@@ -12,7 +12,7 @@ Action History provides a comprehensive audit trail of all user activities withi
 - **Date**: The date and time when the action occurred
 - **Data**: Additional action-specific data (if available)
 
-Access Action History via `Administration > Audit > Action History`.
+Access Action History via `Administration / Audit / Action History`.
 
 The Action History list displays all recorded actions:
 
