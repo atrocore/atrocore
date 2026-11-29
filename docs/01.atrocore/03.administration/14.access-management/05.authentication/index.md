@@ -25,7 +25,6 @@ For LDAP authentication, see [LDAP authentication](https://store.atrocore.com/en
 
 The *Password Reset* panel controls the password reset links that users request with **Forgot Password?** on the login page and that administrators send with the [Reset Password](../01.users/index.md#password-operations) action.
 
-<!-- To Do: add screenshot of the Password Reset panel -->
 ![password-reset-settings](./_assets/password-reset-settings.png){.medium}
 
 - **Password Reset Resend Interval (minutes)**: defines how long a user has to wait before requesting another password reset link. Set to 1 minute by default.
@@ -41,13 +40,13 @@ Only the most recent password reset link of a user is valid – each new link re
 
 ## Rate Limit
 
-The *Rate Limit* panel protects the login and the password reset request from automated abuse. Clients that send too many requests receive the status `429 Too Many Requests` and have to wait before trying again.
+The *Rate Limit* panel protects the password reset request and the login from automated abuse. Clients that send too many requests receive the status `429 Too Many Requests` and have to wait before trying again.
 
-- **Rate Limit: Requests**: how many requests one IP address may send to a limited endpoint within the period. Set to 3 by default.
+- **Rate Limit: Requests**: how many password reset requests one IP address may send within the period. Set to 3 by default.
 - **Rate Limit: Period (seconds)**: the length of that period. Fractions are allowed, for example `0.5`. Set to 1 second by default.
 - **Max Source IPs Per User**: how many different IP addresses may be used for the same user name within 60 seconds when logging in. Set to 5 by default.
 
-The login is limited per IP address and per user name; the password reset request per IP address. All other API requests are not limited. Users behind one shared address (for example an office network) share the limit of that address, so raise **Rate Limit: Requests** if many of them open the application at the same moment.
+The login has its own limit that does not depend on these settings: after 10 failed attempts within a minute from one IP address, further attempts from it are rejected. Successful logins are not counted, so users behind one shared address (for example an office network) do not block each other. The same limit applies to the login of an OAuth client and to the token requests of the OAuth clients.
 
 For details, including how to limit requests in the web server in addition, see [Rate Limiting](../../../../08.security/02.rate-limiting/index.md).
 
