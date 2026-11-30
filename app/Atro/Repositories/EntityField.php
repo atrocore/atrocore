@@ -48,6 +48,7 @@ class EntityField extends ReferenceData
         'foreignCode',
         'relationName',
         'linkMultipleField',
+        'withoutForeignField',
         'isNonComparable',
         'isDuplicatableRelation',
         'modifiedExtendedEnabled',
@@ -64,6 +65,14 @@ class EntityField extends ReferenceData
      * record is stored as "default".
      */
     public const LINK_PARAMS_STORED_BY_NAME = ['default', 'defaultUnit'];
+
+    /**
+     * The relation types of a link field that can be created without the field in the foreign entity.
+     */
+    public const RELATION_TYPES_WITHOUT_FOREIGN_FIELD = [
+        'link'         => 'manyToOne',
+        'linkMultiple' => 'manyToMany',
+    ];
 
     protected ?array $boolFields = null;
 
@@ -218,6 +227,7 @@ class EntityField extends ReferenceData
                 }
             }
             $fieldDefs['foreignCode'] = $linkDefs['foreign'] ?? null;
+            $fieldDefs['withoutForeignField'] = !empty($linkDefs) && empty($linkDefs['foreign']);
         }
 
         $label = $this->translate($fieldName, 'fields', $entityName);
@@ -882,15 +892,19 @@ class EntityField extends ReferenceData
             throw new Conflict("Entity field '{$entity->get('code')}' is already exists.");
         }
 
+        if (in_array($entity->get('type'), ['link', 'linkMultiple']) && $this->isWithoutForeignField($entity)) {
+            $entity->set('foreignCode', null);
+        }
+
         if (in_array($entity->get('type'), ['link', 'linkMultiple'])) {
-            if (
+            if (!$this->isWithoutForeignField($entity) && (
                 empty($entity->get('foreignCode'))
                 || !preg_match('/^[a-z]([a-zA-Z0-9_]*[a-zA-Z0-9])?$/', $entity->get('foreignCode'))
-            ) {
+            )) {
                 throw new BadRequest("Foreign System Name is invalid.");
             }
 
-            if ($this->getMetadata()->get("entityDefs.{$entity->get('foreignEntityId')}.fields.{$entity->get('foreignCode')}")) {
+            if (!empty($entity->get('foreignCode')) && $this->getMetadata()->get("entityDefs.{$entity->get('foreignEntityId')}.fields.{$entity->get('foreignCode')}")) {
                 throw new Conflict("Entity field '{$entity->get('foreignCode')}' is already exists.");
             }
 
@@ -911,7 +925,7 @@ class EntityField extends ReferenceData
 
         $this->validateSubtypeNames($entity->get('entityId'), $entity->get('code'), $entity->get('type'), !empty($entity->get('isMultilang')));
 
-        if (in_array($entity->get('type'), ['link', 'linkMultiple']) && !empty($entity->get('foreignEntityId'))) {
+        if (in_array($entity->get('type'), ['link', 'linkMultiple']) && !empty($entity->get('foreignEntityId')) && !empty($entity->get('foreignCode'))) {
             $foreignType = $entity->get('type') === 'link' && $entity->get('relationType') === 'oneToOne' ? 'link' : 'linkMultiple';
             $this->validateSubtypeNames($entity->get('foreignEntityId'), $entity->get('foreignCode'), $foreignType, false);
         }
@@ -923,6 +937,43 @@ class EntityField extends ReferenceData
         $this->updateField($entity, []);
 
         return true;
+    }
+
+    /**
+     * A link field without the field in the foreign entity, only a many-to-one link or a many-to-many link can be such,
+     * because a one-to-one link and a one-to-many link are stored in the table of the foreign entity.
+     */
+    public function isWithoutForeignField(OrmEntity $entity): bool
+    {
+        $relationType = self::RELATION_TYPES_WITHOUT_FOREIGN_FIELD[$entity->get('type')] ?? null;
+
+        return !empty($entity->get('withoutForeignField'))
+            && !empty($relationType)
+            && $this->getMetadata()->get(['scopes', $entity->get('foreignEntityId'), 'type']) !== 'ReferenceData'
+            && ($entity->get('relationType') ?? 'manyToOne') === $relationType;
+    }
+
+    protected function createLinkWithoutForeignField(OrmEntity $entity): void
+    {
+        if ($entity->get('type') === 'link') {
+            $linkDefs = [
+                'type'         => 'belongsTo',
+                'relationType' => 'manyToOne',
+                'entity'       => $entity->get('foreignEntityId'),
+            ];
+        } else {
+            $linkDefs = [
+                'type'         => 'hasMany',
+                'relationName' => $entity->get('relationName'),
+                'entity'       => $entity->get('foreignEntityId'),
+            ];
+        }
+
+        $this->getMetadata()->set('entityDefs', $entity->get('entityId'), [
+            'links' => [
+                $entity->get('code') => $linkDefs
+            ]
+        ]);
     }
 
     /**
@@ -1027,6 +1078,10 @@ class EntityField extends ReferenceData
             throw new BadRequest("Foreign Entity cannot be changed.");
         }
 
+        if (!empty($entity->get('withoutForeignField')) !== !empty($entity->getFetched('withoutForeignField'))) {
+            throw new BadRequest("Without Foreign Field cannot be changed.");
+        }
+
         if ($entity->isAttributeChanged('relationName')) {
             throw new BadRequest("Middle Table Name cannot be changed.");
         }
@@ -1043,7 +1098,9 @@ class EntityField extends ReferenceData
         $saveMetadata = $entity->isNew();
 
         if ($entity->isNew()) {
-            if ($entity->get('type') === 'link') {
+            if ($this->isWithoutForeignField($entity)) {
+                $this->createLinkWithoutForeignField($entity);
+            } elseif ($entity->get('type') === 'link') {
                 $foreignType = $this->getMetadata()->get(['scopes', $entity->get('foreignEntityId'), 'type']);
 
                 if ($foreignType !== 'ReferenceData') {

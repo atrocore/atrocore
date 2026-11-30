@@ -19,6 +19,42 @@
             {
               "type": "isEmpty",
               "attribute": "id"
+            },
+            {
+              "type": "or",
+              "value": [
+                {
+                  "type": "isFalse",
+                  "attribute": "withoutForeignField"
+                },
+                {
+                  "type": "notIn",
+                  "attribute": "relationType",
+                  "value": [
+                    "manyToMany"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "or",
+              "value": [
+                {
+                  "type": "isFalse",
+                  "attribute": "withoutForeignField"
+                },
+                {
+                  "type": "notIn",
+                  "attribute": "relationType",
+                  "value": [
+                    "manyToMany"
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -41,6 +77,31 @@
         }
       },
       "required": true
+    },
+    "withoutForeignField": {
+      "type": "bool",
+      "tooltip": true,
+      "conditionalProperties": {
+        "readOnly": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            }
+          ]
+        },
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "in",
+              "attribute": "relationType",
+              "value": [
+                "manyToMany"
+              ]
+            }
+          ]
+        }
+      }
     },
     "foreignEntity": {
       "type": "link",

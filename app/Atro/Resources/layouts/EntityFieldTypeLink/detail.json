@@ -121,7 +121,9 @@
         {
           "name": "relationType"
         },
-        false
+        {
+          "name": "withoutForeignField"
+        }
       ],
       [
         {

@@ -125,7 +125,8 @@
     "subtypeParamCannotBeChanged": "Parameter \"%s\" cannot be changed for an entity of type \"Subtype\". Only fields and relations can be added to a subtype.",
     "derivativeFromSubtypeNotSupporting": "A derived entity cannot be created from a subtype.",
     "treeFieldIsReserved": "Tree cannot be enabled because the entity \"%s\" already has the field or relation \"%s\".",
-    "treeIsAllowedOnlyForBase": "Tree can be enabled only for entities of type \"Base\"."
+    "treeIsAllowedOnlyForBase": "Tree can be enabled only for entities of type \"Base\".",
+    "entityIsUsedByFieldsWithoutForeignField": "The entity cannot be deleted because it is used by the link fields without a reverse field: %s. Please delete them first."
   },
   "actions": {
     "resetToDefault": "Reset to default"
