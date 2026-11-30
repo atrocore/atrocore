@@ -55,31 +55,35 @@ class Thumbnail extends AbstractEntryPoint
 
         $version = $tc->getVersion($file, $size);
         $etag = '"' . $version . '"';
+        $cacheControl = ($_GET['cache'] ?? null) === $version
+            ? 'private, max-age=' . self::MAX_AGE . ', immutable'
+            : 'private, no-cache';
 
         header('X-Content-Type-Options: nosniff');
-        header('ETag: ' . $etag);
-        if (($_GET['cache'] ?? null) === $version) {
-            header('Cache-Control: private, max-age=' . self::MAX_AGE . ', immutable');
-        } else {
-            header('Cache-Control: private, no-cache');
-        }
 
         if ($this->isNotModified($etag)) {
+            $this->sendCacheHeaders($etag, $cacheControl);
             http_response_code(304);
             exit;
         }
 
+        // the cache headers are sent after a successful generation only, so a failure is never cached
         $path = $tc->generate($file, $size);
         if ($path === null) {
-            header('Cache-Control: no-store');
-            header_remove('ETag');
             if (!$tc->isPending($file, $size)) {
                 throw new NotFound();
             }
             $this->output('image/svg+xml', self::PLACEHOLDER);
         }
 
+        $this->sendCacheHeaders($etag, $cacheControl);
         $this->sendFile($path);
+    }
+
+    protected function sendCacheHeaders(string $etag, string $cacheControl): void
+    {
+        header('ETag: ' . $etag);
+        header('Cache-Control: ' . $cacheControl);
     }
 
     protected function sendFile(string $path): never

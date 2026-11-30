@@ -191,6 +191,10 @@ class Thumbnail
             return gd_info()['AVIF Support'] ?? false;
         }
 
+        if ($file->get('mimeType') === 'image/webp') {
+            return gd_info()['WebP Support'] ?? false;
+        }
+
         if ($this->isSvg($file)) {
             return false;
         }
