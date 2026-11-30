@@ -109,25 +109,59 @@ class RDB extends \Espo\ORM\Repositories\RDB
             $this->getMemoryStorage()->set('deleteRelEntities', true);
             foreach ($entity->getRelations() as $defs) {
                 if (!empty($defs['relationName']) && !empty($defs['key']) && !empty($defs['midKeys'][0])) {
-                    $repository = $this->getEntityManager()->getRepository(ucfirst($defs['relationName']));
-                    while (true) {
-                        $collection = $repository
-                            ->select(['id'])
-                            ->where([$defs['midKeys'][0] => $entity->get($defs['key'])])
-                            ->limit(0, $this->getConfig()->get('removeCollectionPart', 2000))
-                            ->find();
-                        if (empty($collection[0])) {
-                            break;
-                        }
-                        foreach ($collection as $item) {
-                            $repository->deleteFromDb($item->get('id'));
-                        }
-                    }
+                    $this->deleteRelationEntities(ucfirst($defs['relationName']), $defs['midKeys'][0], $entity->get($defs['key']));
                 }
+            }
+
+            // a many-to-many link without the link in the current entity is not in the relations of the entity
+            foreach ($this->getRelationEntitiesWithoutForeignLink() as $relationEntity) {
+                $this->deleteRelationEntities($relationEntity, lcfirst($this->entityType) . 'Id', $entity->get('id'));
             }
         }
 
         return $res;
+    }
+
+    protected function deleteRelationEntities(string $relationEntity, string $key, $value): void
+    {
+        $repository = $this->getEntityManager()->getRepository($relationEntity);
+        while (true) {
+            $collection = $repository
+                ->select(['id'])
+                ->where([$key => $value])
+                ->limit(0, $this->getConfig()->get('removeCollectionPart', 2000))
+                ->find();
+            if (empty($collection[0])) {
+                break;
+            }
+            foreach ($collection as $item) {
+                $repository->deleteFromDb($item->get('id'));
+            }
+        }
+    }
+
+    /**
+     * The relation entities of the many-to-many links of other entities to the current entity, that have no link in
+     * the current entity.
+     */
+    protected function getRelationEntitiesWithoutForeignLink(): array
+    {
+        $result = [];
+        foreach ($this->getMetadata()->get('entityDefs', []) as $entityName => $entityDefs) {
+            foreach ($entityDefs['links'] ?? [] as $defs) {
+                if (
+                    ($defs['type'] ?? null) === 'hasMany'
+                    && ($defs['entity'] ?? null) === $this->entityType
+                    && !empty($defs['relationName'])
+                    && empty($defs['foreign'])
+                    && $this->getMetadata()->get(['scopes', ucfirst($defs['relationName']), 'type']) === 'Relation'
+                ) {
+                    $result[] = ucfirst($defs['relationName']);
+                }
+            }
+        }
+
+        return array_unique($result);
     }
 
     protected function beforeMassRelate(Entity $entity, $relationName, array $params = [], array $options = [])

@@ -125,7 +125,8 @@
         "subtypeParamCannotBeChanged": "Der Parameter \"%s\" kann für eine Entität vom Type \"Untertyp\" nicht geändert werden. Einem Untertyp können nur Felder und Beziehungen hinzugefügt werden.",
         "derivativeFromSubtypeNotSupporting": "Eine abgeleitete Entität kann nicht aus einem Untertyp erstellt werden.",
         "treeFieldIsReserved": "Der Baum kann nicht aktiviert werden, da die Entität \"%s\" bereits das Feld oder die Beziehung \"%s\" enthält.",
-        "treeIsAllowedOnlyForBase": "Der Baum kann nur für Entitäten vom Typ \"Base\" aktiviert werden."
+        "treeIsAllowedOnlyForBase": "Der Baum kann nur für Entitäten vom Typ \"Base\" aktiviert werden.",
+        "entityIsUsedByFieldsWithoutForeignField": "Die Entität kann nicht gelöscht werden, da sie von Verknüpfungsfeldern ohne Rückwärtsfeld verwendet wird: %s. Bitte löschen Sie diese zuerst."
     },
     "actions": {
         "resetToDefault": "Auf Standardwert zurücksetzen"

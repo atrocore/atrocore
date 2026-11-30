@@ -626,7 +626,42 @@ class Entity extends ReferenceData
             throw new BadRequest($this->getLanguage()->translate('subtypeHasRecords', 'exceptions', 'Entity'));
         }
 
+        $fields = $this->getFieldsWithoutForeignField($entity->get('code'));
+        if (!empty($fields)) {
+            throw new BadRequest(sprintf($this->getLanguage()->translate('entityIsUsedByFieldsWithoutForeignField', 'exceptions', 'Entity'), implode(', ', $fields)));
+        }
+
         parent::beforeRemove($entity, $options);
+    }
+
+    /**
+     * The link fields of other entities to the entity, that have no field in the entity. The fields of subtypes,
+     * derivatives and relations are the copies of the fields of their entities, so they are skipped.
+     */
+    protected function getFieldsWithoutForeignField(string $entityName): array
+    {
+        $result = [];
+        foreach ($this->getMetadata()->get('entityDefs', []) as $scope => $entityDefs) {
+            if (
+                $scope === $entityName
+                || in_array($this->getMetadata()->get(['scopes', $scope, 'type']), ['Subtype', 'Relation'], true)
+                || !empty($this->getMetadata()->get(['scopes', $scope, 'primaryEntityId']))
+            ) {
+                continue;
+            }
+
+            foreach ($entityDefs['links'] ?? [] as $link => $defs) {
+                if (
+                    ($defs['entity'] ?? null) === $entityName
+                    && empty($defs['foreign'])
+                    && in_array($entityDefs['fields'][$link]['type'] ?? null, ['link', 'linkMultiple'], true)
+                ) {
+                    $result[] = "$scope.$link";
+                }
+            }
+        }
+
+        return $result;
     }
 
     /**

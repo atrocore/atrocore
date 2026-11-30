@@ -1241,7 +1241,8 @@ class Metadata extends AbstractMetadataListener
                         $res[$entityName]['links'][$right]['foreignName']  = $data['scopes'][$relationParams['entity']]['nameField'];
                     }
 
-                    if (!empty($additionalFields)) {
+                    // a link without the link in the foreign entity adds no field to the foreign entity
+                    if (!empty($additionalFields) && !empty($relationParams['foreign'])) {
                         $relFieldName = $right . ucfirst(Util::pluralize($left));
                         if (empty($data['entityDefs'][$relationParams['entity']]['fields'][$relFieldName])
                             && empty($data['entityDefs'][$relationParams['entity']]['links'][$relFieldName])) {
