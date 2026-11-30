@@ -144,6 +144,93 @@
       "exportDisabled": true,
       "importDisabled": true
     },
+    "entityHasDerivatives": {
+      "type": "bool",
+      "notStorable": true,
+      "readOnly": true,
+      "layoutListDisabled": true,
+      "layoutDetailDisabled": true,
+      "massUpdateDisabled": true,
+      "filterDisabled": true,
+      "exportDisabled": true,
+      "importDisabled": true,
+      "emHidden": true
+    },
+    "excludeFromDerivatives": {
+      "type": "bool",
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isTrue",
+              "attribute": "entityHasDerivatives"
+            },
+            {
+              "type": "notIn",
+              "attribute": "code",
+              "value": [
+                "id",
+                "createdAt",
+                "createdBy",
+                "modifiedAt",
+                "modifiedBy",
+                "followers",
+                "ownerUser",
+                "assignedUser",
+                "teams",
+                "isActive",
+                "isArchived",
+                "parents",
+                "children",
+                "isRoot",
+                "hierarchySortOrder",
+                "routes",
+                "routesNames",
+                "routesNamesSimplified"
+              ]
+            }
+          ]
+        },
+        "protected": {
+          "conditionGroup": [
+            {
+              "type": "or",
+              "value": [
+                {
+                  "type": "isFalse",
+                  "attribute": "entityHasDerivatives"
+                },
+                {
+                  "type": "in",
+                  "attribute": "code",
+                  "value": [
+                    "id",
+                    "createdAt",
+                    "createdBy",
+                    "modifiedAt",
+                    "modifiedBy",
+                    "followers",
+                    "ownerUser",
+                    "assignedUser",
+                    "teams",
+                    "isActive",
+                    "isArchived",
+                    "parents",
+                    "children",
+                    "isRoot",
+                    "hierarchySortOrder",
+                    "routes",
+                    "routesNames",
+                    "routesNamesSimplified"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
     "entityContainsPersonalData": {
       "type": "bool",
       "notStorable": true,

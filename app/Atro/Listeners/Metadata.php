@@ -2841,10 +2841,19 @@ class Metadata extends AbstractMetadataListener
             }
 
             $primaryEntity = $scopeDefs['primaryEntityId'];
+            $excludedFields = [];
 
             // clone entity defs
             foreach ($data['entityDefs'][$primaryEntity]['fields'] ?? [] as $fieldName => $fieldDefs) {
                 if (empty($fieldDefs['type'])) {
+                    continue;
+                }
+
+                if (!empty($fieldDefs['excludeFromDerivatives'])) {
+                    $excludedFields[] = $fieldName;
+                    if (empty($data['entityDefs'][$scope]['fields'][$fieldName]['type'])) {
+                        unset($data['entityDefs'][$scope]['fields'][$fieldName], $data['entityDefs'][$scope]['links'][$fieldName]);
+                    }
                     continue;
                 }
 
@@ -3006,10 +3015,10 @@ class Metadata extends AbstractMetadataListener
             }
 
             if (!empty($data['entityDefs'][$primaryEntity]['indexes'])) {
-                $data['entityDefs'][$scope]['indexes'] = $data['entityDefs'][$primaryEntity]['indexes'];
+                $data['entityDefs'][$scope]['indexes'] = $this->getDerivativeIndexes($data['entityDefs'][$primaryEntity]['indexes'], $excludedFields);
             }
             if (!empty($data['entityDefs'][$primaryEntity]['collection'])) {
-                $data['entityDefs'][$scope]['collection'] = $data['entityDefs'][$primaryEntity]['collection'];
+                $data['entityDefs'][$scope]['collection'] = $this->getDerivativeCollection($data['entityDefs'][$primaryEntity]['collection'], $excludedFields);
             }
 
             $derivativeOverride = [
@@ -3107,6 +3116,41 @@ class Metadata extends AbstractMetadataListener
                 'notMergeable' => true
             ];
         }
+    }
+
+    /**
+     * The indexes of the primary entity without the indexes on the fields excluded from the derivative entity.
+     */
+    protected function getDerivativeIndexes(array $indexes, array $excludedFields): array
+    {
+        $excludedColumns = [];
+        foreach ($excludedFields as $field) {
+            array_push($excludedColumns, $field, $field . 'Id', $field . 'Type');
+        }
+
+        foreach ($indexes as $indexName => $indexDefs) {
+            if (!empty(array_intersect($indexDefs['columns'] ?? [], $excludedColumns))) {
+                unset($indexes[$indexName]);
+            }
+        }
+
+        return $indexes;
+    }
+
+    /**
+     * The collection parameters of the primary entity without the fields excluded from the derivative entity.
+     */
+    protected function getDerivativeCollection(array $collection, array $excludedFields): array
+    {
+        if (in_array($collection['sortBy'] ?? null, $excludedFields, true)) {
+            unset($collection['sortBy'], $collection['asc']);
+        }
+
+        if (!empty($collection['textFilterFields'])) {
+            $collection['textFilterFields'] = array_values(array_diff($collection['textFilterFields'], $excludedFields));
+        }
+
+        return $collection;
     }
 
     protected function prepareMetadataViaMatchings(array &$data): void

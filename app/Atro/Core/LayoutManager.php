@@ -114,6 +114,10 @@ class LayoutManager
         // remove fields from layout if this fields not exist in metadata
         $layout = $this->disableNotExistingFields($scope, $relatedEntity, $relatedLink, $viewType, $layout);
 
+        if (!empty($derivativeScope)) {
+            $layout = $this->removeFieldsExcludedFromDerivatives($scope, $layout);
+        }
+
         if (empty($isAdminPage) && in_array($viewType, ['list', 'selection', 'detail'])) {
             $layout = $this->injectMultiLanguageFields($layout, $viewType, $scope, $relatedEntity, $relatedLink);
         }
@@ -185,6 +189,48 @@ class LayoutManager
             'selectedProfileId' => empty($selectedProfileId) ? null : $selectedProfileId,
             'canEdit'           => empty($layoutProfile) ? false : $this->getAcl()->check($layoutProfile, 'edit')
         ];
+    }
+
+    /**
+     * The layout of the primary entity inherited by a derivative entity has no fields excluded from the derivatives.
+     */
+    protected function removeFieldsExcludedFromDerivatives(string $primaryScope, array $layout): array
+    {
+        $excludedFields = [];
+        foreach ($this->getMetadata()->get(['entityDefs', $primaryScope, 'fields'], []) as $field => $fieldDefs) {
+            if (!empty($fieldDefs['excludeFromDerivatives'])) {
+                $excludedFields[] = $field;
+            }
+        }
+
+        if (empty($excludedFields)) {
+            return $layout;
+        }
+
+        $result = [];
+        foreach ($layout as $key => $item) {
+            // a panel of the detail layout
+            if (is_array($item) && isset($item['rows'])) {
+                foreach ($item['rows'] as $rowKey => $row) {
+                    foreach ($row as $cellKey => $cell) {
+                        if (is_array($cell) && in_array($cell['name'] ?? null, $excludedFields, true)) {
+                            $item['rows'][$rowKey][$cellKey] = false;
+                        }
+                    }
+                }
+                $result[$key] = $item;
+                continue;
+            }
+
+            $name = is_array($item) ? ($item['name'] ?? null) : $item;
+            if (in_array($name, $excludedFields, true)) {
+                continue;
+            }
+
+            $result[$key] = $item;
+        }
+
+        return array_is_list($layout) ? array_values($result) : $result;
     }
 
     protected function injectDataLineagePanel(array $layout, string $scope): array

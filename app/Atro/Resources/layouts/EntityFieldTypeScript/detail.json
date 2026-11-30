@@ -26,6 +26,12 @@
       ],
       [
         {
+          "name": "excludeFromDerivatives"
+        },
+        false
+      ],
+      [
+        {
           "name": "isMultilang"
         },
         false

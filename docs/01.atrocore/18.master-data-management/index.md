@@ -42,6 +42,8 @@ The contributor entity contains a Master Record field, which can be used to link
 
 The contributor entity fully inherits the fields, attributes, and layouts of the master entity. These settings cannot be modified manually for the contributor entity, as they are always inherited automatically from the master entity.
 
+To keep a field or a relation of the master entity out of its derivative entities, enable the `Exclude from Derivatives` option of the field in the master entity. The field disappears from the derivative entities, including their layouts, and its values in the derivative entities are deleted.
+
 ### Navigation between Contributor and Master entities
 
 For convenient navigation between Contributor and Master entities, the buttons "Open Contributor Entity" and "Open Master Entity" are available in the top-right corner of the list view.

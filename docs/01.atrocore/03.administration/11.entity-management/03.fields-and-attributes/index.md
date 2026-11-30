@@ -93,6 +93,7 @@ The following options are available for all or most field types:
 - **Read-only**: Field is not editable in the UI.
 - **Non Comparable**: Field is excluded from [comparison](../../../09.comparison-and-merge/) operation.
 - **Uninherited**: Field value is not inherited in entity [hierarchies](../04.hierarchies-and-inheritance/).
+- **Exclude from Derivatives**: Field or relation is not available in the [derivative entities](../../../18.master-data-management/index.md#contributor-entity-derivative-entity) of the entity. The values of the field in the derivative entities are deleted. Available only for entities that have derivative entities, not available for the system fields.
 - **Tooltip**: Enables contextual help for the field, supporting text and links. Can be localized — see [Labels](../../13.user-interface/03.labels/index.md#alternative-editing-methods).
 - **Create no record activity**: Changes in this field are not displayed as [Activity](../../../06.activities/).
 - **No recording as modification**: Changes to this field will not update the `Modified at` timestamp.
