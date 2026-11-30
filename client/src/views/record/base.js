@@ -653,10 +653,10 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
             this.trigger('before:save', attrs);
             model.trigger('before:save', attrs);
 
-            this.notify(false);
-
             let confirmMessage = this.getConfirmMessage(_prev, attrs, model);
             if (confirmMessage) {
+                // cleared only here: the clearing is deferred and would also hide the saving message shown by saveModel
+                this.notify(false);
                 Espo.Ui.confirm(confirmMessage, {
                     confirmText: self.translate('Apply'),
                     cancelText: self.translate('Cancel'),
@@ -674,8 +674,13 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
             return true;
         },
 
+        notifySaving() {
+            // kept until the server responds (replaced by the result message), so a long save does not look like a frozen page
+            window.Notifier.notify(this.translate('Saving...', 'labels'), {duration: 1000 * 60 * 60 * 2});
+        },
+
         saveModel(model, callback, skipExit, attrs) {
-            this.notify('Saving...');
+            this.notifySaving();
             let self = this;
 
             let isNew = this.isNew;
@@ -744,6 +749,8 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
                     if (xhr.status === 304) {
                         Espo.Ui.notify(self.translate('notModified', 'messages'), 'warning', 1000 * 60 * 60 * 2, true);
                     } else {
+                        // the error message is sticky and does not replace the saving one
+                        self.notify(false);
                         Espo.Ui.notify(`${self.translate("Error")} ${xhr.status}: ${statusReason}`, "error", 1000 * 60 * 60 * 2, true);
                     }
                 }

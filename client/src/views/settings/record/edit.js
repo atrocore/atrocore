@@ -59,7 +59,7 @@ Espo.define('views/settings/record/edit', 'views/record/edit', function (Dep) {
         },
 
         saveModel(model, callback, skipExit, attrs) {
-            this.notify('Saving...');
+            this.notifySaving();
             let self = this;
 
             this.ajaxPatchRequest('settings', attrs).success(function (res) {
@@ -107,6 +107,8 @@ Espo.define('views/settings/record/edit', 'views/record/edit', function (Dep) {
                     if (xhr.status === 304) {
                         Espo.Ui.notify(self.translate('notModified', 'messages'), 'warning', 1000 * 60 * 60 * 2, true);
                     } else {
+                        // the error message is sticky and does not replace the saving one
+                        self.notify(false);
                         Espo.Ui.notify(`${self.translate("Error")} ${xhr.status}: ${statusReason}`, "error", 1000 * 60 * 60 * 2, true);
                     }
                 }
