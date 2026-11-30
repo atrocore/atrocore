@@ -841,31 +841,28 @@ class Entity extends ReferenceData
             $this->getMetadata()->save();
         }
 
-        // delete metadata
-        foreach (['clientDefs', 'entityDefs', 'scopes'] as $type) {
-            $fileName = "data/metadata/$type/{$entity->get('code')}.json";
-            if (file_exists($fileName)) {
-                unlink($fileName);
-            }
-        }
-
         // delete translations
-        $labels = $this->getEntityManager()->getRepository('Translation')->find();
+        $code = $entity->get('code');
+        $labels = $this->getEntityManager()->getRepository('Translation')
+            ->where([
+                'OR' => [
+                    [
+                        'code*'  => "$code.%",
+                        'module' => 'custom',
+                    ],
+                    [
+                        'code' => [
+                            "Global.scopeNames.$code",
+                            "Global.scopeNamesPlural.$code",
+                            "Global.scopeDescriptions.$code",
+                            "Global.subtypeDescriptions.$code",
+                        ],
+                    ],
+                ],
+            ])
+            ->find();
         foreach ($labels as $label) {
-            if (
-                str_starts_with($label->get('code'), "{$entity->get('code')}.")
-                && $label->get('module') === 'custom'
-            ) {
-                $this->getEntityManager()->removeEntity($label);
-            }
-            if (
-                $label->get('code') === "Global.scopeNames.{$entity->get('code')}"
-                || $label->get('code') === "Global.scopeNamesPlural.{$entity->get('code')}"
-                || $label->get('code') === "Global.scopeDescriptions.{$entity->get('code')}"
-                || $label->get('code') === "Global.subtypeDescriptions.{$entity->get('code')}"
-            ) {
-                $this->getEntityManager()->removeEntity($label);
-            }
+            $this->getEntityManager()->removeEntity($label);
         }
 
         // cascade remove Entity Matchings
@@ -887,6 +884,14 @@ class Entity extends ReferenceData
             ->find();
         foreach ($pipelines as $pipeline) {
             $this->getEntityManager()->removeEntity($pipeline);
+        }
+
+        // delete metadata
+        foreach (['clientDefs', 'entityDefs', 'scopes'] as $type) {
+            $fileName = "data/metadata/$type/{$entity->get('code')}.json";
+            if (file_exists($fileName)) {
+                unlink($fileName);
+            }
         }
 
         $this->getDataManager()->clearCache();
