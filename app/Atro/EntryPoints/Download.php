@@ -60,17 +60,20 @@ class Download extends AbstractEntryPoint
         }
         $etag = '"' . substr(md5(implode('|', $key)), 0, 12) . '"';
 
-        header('Cache-Control: private, no-cache');
-        header('ETag: ' . $etag);
         header('X-Content-Type-Options: nosniff');
 
         if ($this->isNotModified($etag)) {
+            header('Cache-Control: private, no-cache');
+            header('ETag: ' . $etag);
             http_response_code(304);
             exit;
         }
 
+        // the cache headers are sent after a successful conversion only, so a failure is never cached
         $result = $this->container->get(Custom::class)->convertToBlob($file, $params);
 
+        header('Cache-Control: private, no-cache');
+        header('ETag: ' . $etag);
         header('Content-Type: ' . $result['mimeType']);
         header('Content-Length: ' . strlen($result['content']));
         header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($result['name']));
