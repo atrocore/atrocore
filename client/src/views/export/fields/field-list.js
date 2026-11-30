@@ -84,6 +84,11 @@ Espo.define('views/export/fields/field-list', 'views/fields/multi-enum',
                 this.optionGroups['_addAttribute'] = this.translate('Attribute', 'scopeNamesPlural');
             }
 
+            if (this.getMetadata().get(`scopes.${entity}.hasSubtypeFields`)) {
+                this.addActions['_addSubtypeField'] = { label: this.translate('addSubtypeField'), view: 'views/modals/select-subtype-field' };
+                this.optionGroups['_addSubtypeField'] = this.translate('Subtype Fields');
+            }
+
             $.each(this.getMetadata().get(['clientDefs', entity, 'directExportFieldsActions']) || {}, (key, defs) => {
                 const option = '_add' + Espo.utils.upperCaseFirst(key);
                 this.addActions[option] = { label: this.translate(defs.label), view: defs.view };

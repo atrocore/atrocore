@@ -9,8 +9,8 @@
  */
 
 /**
- * Selects fields of a subtype to show on its supertype - for the columns of a layout, or for the filters of a list,
- * where one field is selected at a time. Sibling subtypes may have fields with the same name, so the subtype is chosen
+ * Selects fields of a subtype to show on its supertype - for the columns of a layout or of an export, or for the filters
+ * of a list, where one field is selected at a time unless "multiple" is given. Sibling subtypes may have fields with the same name, so the subtype is chosen
  * first, then its fields. A field is named on the supertype after its subtype: "<Subtype>_<field>".
  */
 Espo.define('views/modals/select-subtype-field', 'view', Dep => Dep.extend({
@@ -48,7 +48,7 @@ Espo.define('views/modals/select-subtype-field', 'view', Dep => Dep.extend({
         this.notify('Loading...');
         this.createView('dialog', 'views/modals/select-records', {
             scope: 'EntityField',
-            multiple: this.isLayout(),
+            multiple: this.options.multiple ?? this.isLayout(),
             createButton: false,
             massRelateEnabled: false,
             allowSelectAllResult: false,
