@@ -885,8 +885,16 @@ class Base extends AbstractRecordService implements
             'id', 'createdAt', 'modifiedAt', 'createdById', 'modifiedById',
             'ownerUserId', 'assignedUserId', 'teamsIds', 'followersIds', 'deleted'];
 
+        // the fields excluded from the derivatives are a part of the primary entity only
+        $emptyPrimaryEntity = $this->getEntityManager()->getEntity($primaryEntityId);
+        $derivativeEntity   = $this->getEntityManager()->getEntity($this->entityName);
+
         foreach ($primaryEntity->toArray() as $field => $value) {
             if (in_array($field, $skippedFields)) {
+                continue;
+            }
+
+            if ($emptyPrimaryEntity->hasAttribute($field) && !$derivativeEntity->hasAttribute($field)) {
                 continue;
             }
 
@@ -908,7 +916,7 @@ class Base extends AbstractRecordService implements
         // build input for many-to-many relations
         foreach ($primaryEntity->getRelations() as $link => $defs) {
             if (!empty($defs['relationName'])) {
-                if (in_array($link, ['children', 'parents', 'followers', 'teams']) || empty($defs['key']) || empty($defs['midKeys'][0])) {
+                if (in_array($link, ['children', 'parents', 'followers', 'teams']) || empty($defs['key']) || empty($defs['midKeys'][0]) || !$derivativeEntity->hasRelation($link)) {
                     continue;
                 }
 

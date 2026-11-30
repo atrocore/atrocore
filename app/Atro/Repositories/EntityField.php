@@ -67,6 +67,8 @@ class EntityField extends ReferenceData
 
     protected ?array $boolFields = null;
 
+    protected array $entitiesHasDerivatives = [];
+
     /**
      * The default value of a field has to be valid for the field: an option of a list field, a unit of the measure
      * of the field.
@@ -252,6 +254,7 @@ class EntityField extends ReferenceData
             'conditionalVisible'        => $this->getMetadata()->get("entityDefs.$entityName.fields.$fieldName.conditionalProperties.visible"),
             'conditionalDisableOptions' => $this->getMetadata()->get("entityDefs.$entityName.fields.$fieldName.conditionalProperties.disableOptions"),
             'multilangField'            => $this->getMetadata()->get("entityDefs.$entityName.fields.$fieldName.multilangField"),
+            'entityHasDerivatives'      => $this->entityHasDerivatives($entityName),
         ]);
 
         if (!empty($translatedOptions)) {
@@ -1441,6 +1444,15 @@ class EntityField extends ReferenceData
         }
 
         return false;
+    }
+
+    protected function entityHasDerivatives(string $entityName): bool
+    {
+        if (!isset($this->entitiesHasDerivatives[$entityName])) {
+            $this->entitiesHasDerivatives[$entityName] = !empty($this->getEntityManager()->getRepository('Entity')->getDerivativeEntitiesIds($entityName));
+        }
+
+        return $this->entitiesHasDerivatives[$entityName];
     }
 
     protected function updateEntityFromVirtualFields(OrmEntity $entity): void

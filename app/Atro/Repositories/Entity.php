@@ -1006,7 +1006,7 @@ class Entity extends ReferenceData
         $entity->set('nonDuplicatableFields', $fields);
     }
 
-    protected function getDerivativeEntitiesIds(string $code): array
+    public function getDerivativeEntitiesIds(string $code): array
     {
         $res = [];
         foreach ($this->getMetadata()->get('scopes', []) as $scopeName => $scopeDefs) {

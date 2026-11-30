@@ -4,6 +4,7 @@
     "type": "Type",
     "entity": "Entity",
     "isCustom": "Custom",
+    "excludeFromDerivatives": "Exclude from Derivatives",
     "isMultilang": "Multilingual",
     "required": "Required",
     "notNull": "Disable null value",
@@ -83,6 +84,7 @@
     "relevantForAccessRequest": "Relevant for Access Request"
   },
   "tooltips": {
+    "excludeFromDerivatives": "The field is not available in the derivative entities. The data of the field in the derivative entities is deleted.",
     "defaultScript": "The script that calculates the default value of the field.",
     "foreignCode": "This code name is used for the field created in the related entity for the backward relationship.",
     "foreignEntity": "This is the related entity which records are referenced in the current field.",
