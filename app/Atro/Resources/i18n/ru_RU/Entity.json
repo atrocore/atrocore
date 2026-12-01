@@ -125,7 +125,8 @@
         "subtypeParamCannotBeChanged": "Нельзя изменить параметр \"%s\" для сущности типа «Subtype». К подтипу можно добавлять только поля и связи.",
         "derivativeFromSubtypeNotSupporting": "Невозможно создать производную сущность на основе подтипа.",
         "treeFieldIsReserved": "Нельзя включить дерево, так как сущность «%s» уже имеет поле или связь «%s».",
-        "treeIsAllowedOnlyForBase": "Дерево можно включить только для сущностей типа «Base»."
+        "treeIsAllowedOnlyForBase": "Дерево можно включить только для сущностей типа «Base».",
+        "entityIsUsedByFieldsWithoutForeignField": "Сущность нельзя удалить, так как она используется полями связей без обратного поля: %s. Сначала удалите их."
     },
     "actions": {
         "resetToDefault": "Восстановить по умолчанию"
