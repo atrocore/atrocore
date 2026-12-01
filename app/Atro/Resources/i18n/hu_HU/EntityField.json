@@ -81,7 +81,9 @@
         "specialCategory": "Különleges kategória",
         "specialPersonDataCategory": "Különleges személyesadat-kategória",
         "erasureMode": "Adattörlési mód",
-        "relevantForAccessRequest": "Hozzáférési kérelem szempontjából releváns"
+        "relevantForAccessRequest": "Hozzáférési kérelem szempontjából releváns",
+        "excludeFromDerivatives": "Kizárás a származtatott entitásokból",
+        "withoutForeignField": "Fordított mező nélkül"
     },
     "tooltips": {
         "defaultScript": "A mező alapértelmezett értékét kiszámító szkript.",
@@ -110,7 +112,9 @@
         "modifiedExtendedDisabled": "Ha be van állítva, az ezen a mezőn végzett módosítások nem frissítik a „Módosítás időpontja” időbélyeget.",
         "isAuditableRelation": "A kapcsolat módosításai tevékenységként jelennek meg.",
         "auditableDisabled": "A mező módosításai nem jelennek meg a tevékenységek között.",
-        "selectPageSize": "A kiválasztási párbeszédablakban oldalanként megjelenített rekordok száma. Ne állítson be túl magas értéket, mert az lelassíthatja vagy lefagyaszthatja a böngészőt."
+        "selectPageSize": "A kiválasztási párbeszédablakban oldalanként megjelenített rekordok száma. Ne állítson be túl magas értéket, mert az lelassíthatja vagy lefagyaszthatja a böngészőt.",
+        "excludeFromDerivatives": "A mező nem érhető el a származtatott entitásokban. A mező adatai törlődnek a származtatott entitásokból.",
+        "withoutForeignField": "A mező csak az aktuális entitásban jön létre, a külső entitásban nem jön létre fordított mező. A „Több az egyhez” és a „Több a többhöz” kapcsolattípusok esetén érhető el."
     },
     "options": {
         "type": {
