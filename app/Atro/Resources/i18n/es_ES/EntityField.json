@@ -81,7 +81,9 @@
         "erasureMode": "Modo de supresión",
         "relevantForAccessRequest": "Relevante para la solicitud de acceso",
         "defaultScript": "Script de valor predeterminado",
-        "isSlug": "Slug"
+        "isSlug": "Slug",
+        "excludeFromDerivatives": "Excluir de entidades derivadas",
+        "withoutForeignField": "Sin campo inverso"
     },
     "tooltips": {
         "foreignCode": "Este nombre en clave se utiliza para el campo creado en la entidad relacionada para la relación hacia atrás.",
@@ -110,7 +112,9 @@
         "auditableDisabled": "Los cambios en este campo no se muestran como Actividad.",
         "selectPageSize": "Número de registros mostrados por página en el diálogo de selección. Evite valores demasiado altos, ya que pueden ralentizar o bloquear el navegador del usuario.",
         "defaultScript": "El script que calcula el valor predeterminado del campo.",
-        "isSlug": "El registro se puede buscar por el valor de este campo en lugar de por su ID (por ejemplo, en la URL). Solo se puede marcar un campo por entidad como slug y debe ser único."
+        "isSlug": "El registro se puede buscar por el valor de este campo en lugar de por su ID (por ejemplo, en la URL). Solo se puede marcar un campo por entidad como slug y debe ser único.",
+        "excludeFromDerivatives": "El campo no está disponible en las entidades derivadas. Se eliminan los datos del campo en las entidades derivadas.",
+        "withoutForeignField": "El campo se crea solo en la entidad actual; no se crea ningún campo inverso en la entidad externa. Disponible para los tipos de relación \"Muchos a uno\" y \"Muchos a muchos\"."
     },
     "options": {
         "type": {
