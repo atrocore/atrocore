@@ -15,6 +15,7 @@ namespace Atro\Core\Services\Traits;
 
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\Forbidden;
+use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Utils\Language;
 
@@ -49,9 +50,13 @@ trait MassActionsTrait
         [$count, $errors, $sync, $jobEntity] = array_pad(
             $this->executeMassAction($params, function ($id) use ($input) {
                 try {
-                    $this->updateEntity($id, $input);
+                    $this->massUpdateEntity($id, clone $input);
                 } catch (NotModified $e) {
+                    // the record is not counted as updated
+                    return false;
                 }
+
+                return true;
             }),
             4, null
         );
@@ -63,6 +68,42 @@ trait MassActionsTrait
         return $this
             ->dispatchEvent('afterMassUpdate', new Event(['data' => $data, 'service' => $this, 'result' => $result]))
             ->getArgument('result');
+    }
+
+    /**
+     * Updates one record of the mass update. A record of an entity with subtypes is updated via its subtype, as both
+     * are one record: the input gets the fields of the supertype and the fields of the own subtype, named
+     * "<Subtype>_<field>" on the supertype, the fields of the other subtypes are left out.
+     */
+    public function massUpdateEntity(string $id, \stdClass $input): bool
+    {
+        if (empty($this->getMetadata()->get(['scopes', $this->getEntityType(), 'hasSubtypes']))) {
+            return $this->updateEntity($id, $input);
+        }
+
+        $entity = $this->getRepository()->get($id);
+        if (empty($entity)) {
+            throw new NotFound();
+        }
+
+        $subtype = $this->getMetadata()->getSubtypeScope($this->getEntityType(), $entity->get('type'));
+
+        $data = new \stdClass();
+        foreach (get_object_vars($input) as $name => $value) {
+            $subtypeField = $this->getMetadata()->getSubtypeField($this->getEntityType(), (string)$name);
+            if ($subtypeField === null) {
+                $data->$name = $value;
+            } elseif ($subtypeField['entityName'] === $subtype) {
+                $data->{$subtypeField['attribute']} = $value;
+            }
+        }
+
+        // a record of a subtype that is not available any more is updated via the supertype
+        if ($subtype === null || !$this->getServiceFactory()->checkExists($subtype)) {
+            return $this->updateEntity($id, $data);
+        }
+
+        return $this->getServiceFactory()->create($subtype)->updateEntity($id, $data);
     }
 
     public function massRestore(array $params)

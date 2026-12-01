@@ -58,6 +58,9 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
             },
             'click .btn-select-attribute': function (e) {
                 this.selectAttribute();
+            },
+            'click .btn-select-subtype-field': function (e) {
+                this.selectSubtypeField();
             }
         },
 
@@ -93,6 +96,15 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
                     name: 'selectAttribute',
                     label: 'Select Attribute',
                     className: 'btn-select-attribute'
+                });
+            }
+
+            // a record is updated via its subtype, so the fields of the subtypes can be updated too
+            if (this.getMetadata().get(`scopes.${this.scope}.hasSubtypeFields`)) {
+                this.buttonList.push({
+                    name: 'selectSubtypeField',
+                    label: 'Select Subtype Field',
+                    className: 'btn-select-subtype-field'
                 });
             }
 
@@ -220,6 +232,82 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
                     this.notify(false);
                 });
             });
+        },
+
+        selectSubtypeField() {
+            this.notify('Loading...');
+            this.createView('dialog', 'views/modals/select-subtype-field', {
+                entityName: this.scope,
+                multiple: true,
+                boolFilterList: ['notLingual', 'massUpdatable']
+            }, this.onSubtypeFieldDialogCreated.bind(this));
+        },
+
+        onSubtypeFieldDialogCreated(dialog) {
+            dialog.render();
+            this.notify(false);
+            dialog.once('add', this.addSubtypeFields, this);
+            // the dialog stays a child of the modal until cleared
+            dialog.once('add close', this.clearSubtypeFieldDialog, this);
+        },
+
+        clearSubtypeFieldDialog() {
+            this.clearView('dialog');
+        },
+
+        /**
+         * The dialog gives the fields named "<Subtype>_<field>", each one is applied only to the records of its
+         * subtype. A multilingual field comes with its fields of the languages.
+         */
+        addSubtypeFields(items) {
+            items.forEach(item => {
+                const pos = item.name.indexOf('_');
+                const subtype = item.name.substring(0, pos);
+                const field = item.name.substring(pos + 1);
+
+                this.addSubtypeField(subtype, field);
+
+                if (this.getMetadata().get(['entityDefs', subtype, 'fields', field, 'isMultilang'])) {
+                    $.each(this.getMetadata().get(['entityDefs', subtype, 'fields']) || {}, (name, fieldDefs) => {
+                        if (fieldDefs.multilangField === field) {
+                            this.addSubtypeField(subtype, name);
+                        }
+                    });
+                }
+            });
+        },
+
+        addSubtypeField(subtype, field) {
+            const name = `${subtype}_${field}`;
+            const defs = Espo.Utils.cloneDeep(this.getMetadata().get(['entityDefs', subtype, 'fields', field]) || {});
+            if (!defs.type || defs.massUpdateDisabled) {
+                return;
+            }
+
+            // the own view and the conditions of the field refer to the other fields of the subtype
+            delete defs.view;
+            delete defs.conditionalProperties;
+            delete defs.required;
+            delete defs.default;
+
+            const linkEntity = this.getMetadata().get(['entityDefs', subtype, 'links', field, 'entity']);
+            if (linkEntity && !defs.entity) {
+                defs.entity = linkEntity;
+            }
+
+            if (['int', 'float', 'varchar'].includes(defs.type) && defs.measureId) {
+                defs.view = `views/fields/unit-${defs.type}`;
+
+                // the view of the value with the unit uses the unit field of the same name
+                const unitDefs = Espo.Utils.cloneDeep(this.getMetadata().get(['entityDefs', subtype, 'fields', field + 'Unit']) || {});
+                delete unitDefs.default;
+                delete unitDefs.required;
+                unitDefs.entity = 'Unit';
+                this.model.defs['fields'][name + 'Unit'] = unitDefs;
+            }
+
+            this.model.defs['fields'][name] = defs;
+            this.addField(name, this.translate(name, 'fields', this.scope));
         },
 
         isFieldForbidden(name) {

@@ -92,7 +92,7 @@ class ActionManager
                     $this->executeNow($action, $newInput);
                 });
 
-            // executeMassAction returns [$total, $errors, $sync, $job], $sync is false when the records are processed by a job
+            // executeMassAction returns [$count, $errors, $sync, $job], $sync is false when the records are processed by a job
             return (is_array($massResult) && ($massResult[2] ?? true) === false) ? ActionResultDTO::queued() : ActionResultDTO::done();
         }
 

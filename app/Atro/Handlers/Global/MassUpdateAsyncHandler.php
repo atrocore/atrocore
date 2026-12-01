@@ -70,7 +70,7 @@ use Atro\Core\Services\Interfaces\MassActionsInterface;
                         ],
                         'values'     => [
                             'type'        => 'object',
-                            'description' => 'Field values to apply to every matched record. The accepted keys depend on the entity specified in `entityName` — use the same field names as in a regular entity update request.',
+                            'description' => 'Field values to apply to every matched record. The accepted keys depend on the entity specified in `entityName` — use the same field names as in a regular entity update request. For an entity with subtypes the fields of a subtype are named after it, e.g. `ExportFeedTypeSimple_fileNameMask`: a record gets the values of the fields of its own subtype only and is updated via its subtype.',
                             'example'     => ['status' => 'Active', 'assignedUserId' => 'user-uuid'],
                         ],
                     ],
