@@ -181,7 +181,16 @@ Actions can be executed manually through the user interface:
 
 ### Automatic Execution
 
-Actions can be triggered automatically through the [Workflows](https://store.atrocore.com/en/workflows/20194) module, which supports both event-driven execution based on entity changes and time-based scheduled execution.
+Actions are executed automatically by:
+
+- **[Scheduled Jobs](../05.system-jobs/01.scheduled-jobs/)** – on a schedule.
+- **[Workflows](https://store.atrocore.com/en/workflows/20194)** – on entity changes.
+- **Incoming Webhooks** – on a request of an external system.
+- **Action Sets** – as a step of an `Action Set`.
+
+The type of an action defines which of them can execute it, e.g. an action of the type `Update System` cannot be executed by a workflow. The actions that cannot be executed by a trigger are not available for selection in it.
+
+Some action types are allowed once per system, e.g. `Clear Deleted Data` or `Check System Updates`: a second action of such a type cannot be created.
 
 ## Monitoring Actions
 

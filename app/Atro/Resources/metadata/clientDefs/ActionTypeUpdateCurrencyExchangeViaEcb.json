@@ -1,0 +1,6 @@
+{
+  "iconClass": "currency-eur",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}

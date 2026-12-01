@@ -2,38 +2,15 @@
   "fields": {
     "name": "Название",
     "scheduling": "Планирование",
-    "jobs": "Задания",
     "action": "Действие"
   },
   "links": {
     "action": "Действие"
   },
   "exceptions": {
-    "wrongCrontabConfiguration": "Неправильная конфигурация crontab",
-    "onlyOneJobTypeAllowed": "Разрешено только одно задание '%s'"
-  },
-  "options": {
-    "type": {
-      "ComposerAutoUpdate": "Автообновление модулей",
-      "ClearEntities": "Очистите удаленные данные",
-      "UpdateCurrencyExchangeViaECB": "Обновление обмена валюты через ЕЦБ",
-      "CheckUpdates": "Проверьте обновления системы",
-      "ScanStorage": "Сканирование хранилища",
-      "CalculateScriptFieldsForEntities": "Вычислите поля сценария",
-      "FindMatches": "Найдите соответствия",
-      "SendReports": "Отправлять анонимные отчеты об ошибках",
-      "CreateClusters": "Создавайте кластеры",
-      "Action": "Действие"
-    }
+    "wrongCrontabConfiguration": "Неправильная конфигурация crontab"
   },
   "tooltips": {
     "scheduling": "Определяет периодичность выполнения задания.\n\n`*/5 * * * *` - каждые 5 минут\n\n`0 */2 * * *` - каждые 2 часа\n\n`30 1 * * *` - каждый день один раз в 01:30\n\n`0 0 1 * *` - каждый первый день месяца"
-  },
-  "labels": {
-    "executeNow": "Выполнить сейчас"
-  },
-  "messages": {
-    "jobLaunched": "Работа была создана",
-    "jobAlreadyExist": "Работа была создана менее минуты назад"
   }
 }

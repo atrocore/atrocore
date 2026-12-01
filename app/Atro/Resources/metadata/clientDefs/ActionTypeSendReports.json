@@ -1,0 +1,6 @@
+{
+  "iconClass": "paper-plane-tilt",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}

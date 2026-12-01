@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Jobs;
 
-use Atro\ActionTypes\AbstractBulkAction;
+use Atro\Core\ActionTypes\AbstractBulkAction;
 use Atro\Core\ActionManager;
 use Atro\Entities\Job;
 
@@ -31,7 +31,8 @@ class ActionHandler extends AbstractJob implements JobInterface
         // execute standalone action in job
         if (empty($data['ids'])) {
             $input = new \stdClass();
-            $input->executedViaScheduledJob = true;
+            $input->trigger = $data['trigger'] ?? ActionManager::TRIGGER_MANUAL;
+            $input->scheduledJobId = $data['scheduledJobId'] ?? null;
             $input->job = $job;
             $input->queueData = $data;
             $this->getActionManager()->executeNow($action, $input);
@@ -66,7 +67,8 @@ class ActionHandler extends AbstractJob implements JobInterface
 
         foreach ($data['ids'] as $id) {
             $input = new \stdClass();
-            $input->executedViaScheduledJob = true;
+            $input->trigger = $data['trigger'] ?? ActionManager::TRIGGER_MANUAL;
+            $input->scheduledJobId = $data['scheduledJobId'] ?? null;
             $input->job = $job;
             $input->entityId = $id;
             $input->queueData = $data;

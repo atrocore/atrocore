@@ -13,26 +13,28 @@ declare(strict_types=1);
 
 namespace Atro\Jobs;
 
+use Atro\Core\ActionManager;
 use Atro\Entities\Job;
 
 class Action extends AbstractJob implements JobInterface
 {
     public function run(Job $job): void
     {
-        $scheduledJob = $this->getEntityManager()->getEntity('ScheduledJob', $job->get('scheduledJobId'));
-        if (empty($scheduledJob)) {
+        $scheduledJobId = $job->getPayload()['scheduledJobId'] ?? null;
+        if (empty($scheduledJobId)) {
             return;
         }
 
-        $actionId = $scheduledJob->get('actionId');
-        if (empty($actionId)) {
+        $scheduledJob = $this->getEntityManager()->getEntity('ScheduledJob', $scheduledJobId);
+        if (empty($scheduledJob) || empty($scheduledJob->get('actionId'))) {
             return;
         }
 
         $input = new \stdClass();
-        $input->executedViaScheduledJob = true;
+        $input->trigger = ActionManager::TRIGGER_SCHEDULED_JOB;
+        $input->scheduledJobId = $scheduledJob->get('id');
         $input->job = $job;
 
-        $this->getServiceFactory()->create('Action')->executeNow($actionId, $input);
+        $this->getServiceFactory()->create('Action')->executeNow($scheduledJob->get('actionId'), $input);
     }
 }

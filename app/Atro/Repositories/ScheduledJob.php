@@ -11,6 +11,7 @@
 
 namespace Atro\Repositories;
 
+use Atro\Core\ActionManager;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Templates\Repositories\Base;
 use Espo\ORM\Entity;
@@ -29,76 +30,12 @@ class ScheduledJob extends Base
                     )
                 );
             }
-        }
 
-        $this->validateByType($entity);
+            if (!empty($action)) {
+                $this->container->get('actionManager')->checkTrigger($action, ActionManager::TRIGGER_SCHEDULED_JOB);
+            }
+        }
 
         parent::beforeSave($entity, $options);
-    }
-
-    protected function beforeRestore($id)
-    {
-        parent::beforeRestore($id);
-
-        $entity = $this
-            ->where(['id' => $id])
-            ->findOne(['withDeleted' => true]);
-
-        if (!empty($entity)) {
-            $this->validateByType($entity);
-        }
-    }
-
-    protected function validateByType(Entity $entity): void
-    {
-        // validation for unique job types
-        if ($this->getMetadata()->get("app.jobTypes.{$entity->get('type')}.unique")) {
-            $where = ['type' => $entity->get('type')];
-            if (!$entity->isNew()) {
-                $where['id!='] = $entity->id;
-            }
-
-            if ($entity->get('type') === 'ScanStorage') {
-                $where['storageId'] = $entity->get('storageId');
-            }
-
-            $exists = $this->where($where)->findOne();
-            if (!empty($exists)) {
-                $message   = $this->container->get('language')->translate('onlyOneJobTypeAllowed', 'exceptions', 'ScheduledJob');
-                $typeLabel = $this->container->get('language')->translateOption($entity->get('type'), 'type', 'ScheduledJob');
-
-                throw new BadRequest(sprintf($message, $typeLabel));
-            }
-        }
-    }
-
-    protected function afterSave(Entity $entity, array $options = [])
-    {
-        parent::afterSave($entity, $options);
-
-        if ($entity->isAttributeChanged('isActive') && $entity->get('type') === 'SendReports') {
-            $this->getConfig()->set('reportingEnabled', $entity->get('isActive'));
-            $this->getConfig()->save();
-        }
-    }
-
-    protected function afterRestore($entity)
-    {
-        parent::afterRestore($entity);
-
-        if ($entity->get('type') === 'SendReports') {
-            $this->getConfig()->set('reportingEnabled', $entity->get('isActive'));
-            $this->getConfig()->save();
-        }
-    }
-
-    protected function afterRemove(Entity $entity, array $options = [])
-    {
-        parent::afterRemove($entity, $options);
-
-        if ($entity->get('type') === 'SendReports') {
-            $this->getConfig()->remove('reportingEnabled');
-            $this->getConfig()->save();
-        }
     }
 }

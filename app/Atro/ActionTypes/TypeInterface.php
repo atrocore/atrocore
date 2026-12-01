@@ -13,9 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\ActionTypes;
 
-use Atro\Entities\ActionExecution;
-
-interface TypeInterface
-{
-    public function execute(ActionExecution $execution, \stdClass $input): bool;
-}
+/**
+ * @deprecated Use \Atro\Core\ActionTypes\TypeInterface. The old name is kept for the custom code.
+ */
+class_alias(\Atro\Core\ActionTypes\TypeInterface::class, TypeInterface::class);

@@ -18,8 +18,8 @@ use Atro\Core\Utils\Config;
 use Espo\ORM\EntityManager;
 
 /**
- * Creates the scheduled jobs of the system. Sending the anonymous error reports is active when it is enabled
- * in the config.
+ * Creates the actions of the system and the scheduled jobs that execute them. Sending the anonymous error reports is
+ * active when it is enabled in the config.
  */
 class CreateScheduledJobs implements AfterInstallInterface
 {
@@ -36,55 +36,68 @@ class CreateScheduledJobs implements AfterInstallInterface
 
     public function run(): void
     {
+        $reportingEnabled = !empty($this->config->get('reportingEnabled'));
+
         $jobs = [
             [
                 'name'       => 'Update system automatically',
-                'type'       => 'ComposerAutoUpdate',
+                'subtype'    => 'ActionTypeComposerAutoUpdate',
                 'isActive'   => false,
                 'scheduling' => '0 0 * * SUN',
             ],
             [
                 'name'       => 'Update currency exchange via ECB',
-                'type'       => 'UpdateCurrencyExchangeViaECB',
+                'subtype'    => 'ActionTypeUpdateCurrencyExchangeViaEcb',
                 'isActive'   => true,
                 'scheduling' => '0 2 * * *',
             ],
             [
                 'name'       => 'Clear deleted data',
-                'type'       => 'ClearEntities',
+                'subtype'    => 'ActionTypeClearEntities',
                 'isActive'   => true,
                 'scheduling' => '0 2 1 * *',
             ],
             [
                 'name'       => 'Check system updates',
-                'type'       => 'CheckUpdates',
+                'subtype'    => 'ActionTypeCheckUpdates',
                 'isActive'   => true,
                 'scheduling' => '0 2 * * *',
             ],
             [
                 'name'       => 'Calculate script fields',
-                'type'       => 'CalculateScriptFieldsForEntities',
+                'subtype'    => 'ActionTypeCalculateScriptFields',
                 'isActive'   => true,
                 'scheduling' => '0 3 * * *',
             ],
             [
                 'name'       => 'Find matches',
-                'type'       => 'FindMatches',
+                'subtype'    => 'ActionTypeFindMatches',
                 'isActive'   => true,
                 'scheduling' => '0 */2 * * *',
             ],
             [
                 'name'       => 'Send anonymous error reports to AtroCore',
-                'type'       => 'SendReports',
-                'isActive'   => !empty($this->config->get('reportingEnabled')),
+                'subtype'    => 'ActionTypeSendReports',
+                'isActive'   => $reportingEnabled,
                 'scheduling' => '*/15 * * * *',
             ],
         ];
 
         foreach ($jobs as $data) {
-            $job = $this->entityManager->getRepository('ScheduledJob')->get();
-            $job->set($data);
+            $action = $this->entityManager->getRepository($data['subtype'])->get();
+            $action->set([
+                'name'     => $data['name'],
+                'isActive' => $data['subtype'] !== 'ActionTypeSendReports' || $reportingEnabled,
+            ]);
+            $this->entityManager->saveEntity($action);
 
+            $job = $this->entityManager->getRepository('ScheduledJob')->get();
+            $job->set([
+                'name'       => $data['name'],
+                'actionId'   => $action->get('id'),
+                'isActive'   => $data['isActive'],
+                'scheduling' => $data['scheduling'],
+            ]);
             $this->entityManager->saveEntity($job);
         }
     }

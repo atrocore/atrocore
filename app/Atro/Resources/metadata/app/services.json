@@ -59,5 +59,14 @@
   "BlockingRuleTypeFieldSimilar": "\\Atro\\Services\\BlockingRuleSubtype",
   "BlockingRuleTypeFieldContains": "\\Atro\\Services\\BlockingRuleSubtype",
   "BlockingRuleTypeSet": "\\Atro\\Services\\BlockingRuleSubtype",
-  "BlockingRuleTypeExpression": "\\Atro\\Services\\BlockingRuleSubtype"
+  "BlockingRuleTypeExpression": "\\Atro\\Services\\BlockingRuleSubtype",
+  "ActionTypeClearEntities": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeCheckUpdates": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeComposerAutoUpdate": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeUpdateCurrencyExchangeViaEcb": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeFindMatches": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeCreateClusters": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeCalculateScriptFields": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeSendReports": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeScanStorage": "\\Atro\\Services\\ActionSubtype"
 }

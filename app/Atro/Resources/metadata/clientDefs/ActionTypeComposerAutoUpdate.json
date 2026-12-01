@@ -1,0 +1,6 @@
+{
+  "iconClass": "download-simple",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}

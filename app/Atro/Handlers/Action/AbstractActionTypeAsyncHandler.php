@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Handlers\Action;
 
+use Atro\Core\ActionManager;
 use Atro\Handlers\AbstractHandler;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -28,6 +29,7 @@ abstract class AbstractActionTypeAsyncHandler extends AbstractHandler
         $input = $this->getRequestBody($request);
         $input = json_decode(json_encode($input), true);
         $input['actionUserId'] = $this->getUser()->get('id');
+        $input['trigger'] = ActionManager::TRIGGER_MANUAL;
 
         $jobEntity = $this->getEntityManager()->getEntity('Job');
         $jobEntity->set([

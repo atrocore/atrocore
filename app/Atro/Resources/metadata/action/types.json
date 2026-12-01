@@ -5,5 +5,14 @@
   "update": "\\Atro\\ActionTypes\\Update",
   "createOrUpdate": "\\Atro\\ActionTypes\\Create",
   "delete": "\\Atro\\ActionTypes\\Delete",
-  "erasure": "\\Atro\\ActionTypes\\Erasure"
+  "erasure": "\\Atro\\ActionTypes\\Erasure",
+  "clearEntities": "\\Atro\\ActionTypes\\ClearEntities",
+  "checkUpdates": "\\Atro\\ActionTypes\\CheckUpdates",
+  "composerAutoUpdate": "\\Atro\\ActionTypes\\ComposerAutoUpdate",
+  "updateCurrencyExchangeViaEcb": "\\Atro\\ActionTypes\\UpdateCurrencyExchangeViaEcb",
+  "findMatches": "\\Atro\\ActionTypes\\FindMatches",
+  "createClusters": "\\Atro\\ActionTypes\\CreateClusters",
+  "calculateScriptFields": "\\Atro\\ActionTypes\\CalculateScriptFields",
+  "sendReports": "\\Atro\\ActionTypes\\SendReports",
+  "scanStorage": "\\Atro\\ActionTypes\\ScanStorage"
 }

@@ -6,7 +6,6 @@
     "priority": "Priorita",
     "handler": "Handler",
     "payload": "Payload (užitečná data)",
-    "scheduledJob": "Naplánovaná úloha",
     "message": "Zpráva",
     "startedAt": "Začato v",
     "endedAt": "Ukončeno v"

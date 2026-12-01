@@ -1,17 +1,3 @@
 {
-  "controller": "controllers/record",
-  "recordViews": {
-    "detail": "views/scheduled-job/record/detail"
-  },
-  "relationshipPanels": {
-    "jobs": {
-      "create": false,
-      "select": false,
-      "actions": {
-        "unlinkRelated": {
-          "disabled": true
-        }
-      }
-    }
-  }
+  "controller": "controllers/record"
 }

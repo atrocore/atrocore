@@ -1,0 +1,6 @@
+{
+  "iconClass": "intersect",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}

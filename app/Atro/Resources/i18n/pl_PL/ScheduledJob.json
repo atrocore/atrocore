@@ -2,36 +2,13 @@
   "fields": {
     "name": "Nazwa",
     "scheduling": "Harmonogram",
-    "jobs": "Zadania",
     "action": "Akcja"
   },
   "links": {
     "action": "Akcja"
   },
-  "labels": {
-    "executeNow": "Wykonaj teraz"
-  },
   "exceptions": {
-    "wrongCrontabConfiguration": "Błędna konfiguracja crontab",
-    "onlyOneJobTypeAllowed": "Dozwolone jest tylko jedno zadanie \"%s"
-  },
-  "messages": {
-    "jobLaunched": "Zadanie zostało utworzone",
-    "jobAlreadyExist": "Zadanie zostało utworzone mniej niż minutę temu"
-  },
-  "options": {
-    "type": {
-      "ComposerAutoUpdate": "Automatyczna aktualizacja systemu",
-      "ClearEntities": "Wyczyść usunięte dane",
-      "UpdateCurrencyExchangeViaECB": "Aktualizacja wymiany walut przez EBC",
-      "CheckUpdates": "Proszę sprawdzić aktualizacje systemu",
-      "ScanStorage": "Przechowywanie skanów",
-      "FindMatches": "Proszę znaleźć dopasowania",
-      "CalculateScriptFieldsForEntities": "Obliczanie pól skryptu",
-      "SendReports": "Wysyłanie anonimowych raportów o błędach",
-      "CreateClusters": "Tworzenie klastrów",
-      "Action": "Akcja"
-    }
+    "wrongCrontabConfiguration": "Błędna konfiguracja crontab"
   },
   "tooltips": {
     "scheduling": "Notacja crontab. Określa częstotliwość uruchamiania zadań.\n\n*/5 * * * * - co 5 minut\n\n0 */2 * * * - co 2 godziny\n\n30 1 * * * - o 01:30 raz dziennie\n\n0 0 1 * * - pierwszego dnia miesiąca"

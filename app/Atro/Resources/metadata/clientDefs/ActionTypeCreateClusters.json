@@ -1,0 +1,6 @@
+{
+  "iconClass": "circles-three",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}

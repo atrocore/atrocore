@@ -139,7 +139,7 @@ entity.get('brandId') and entity.get('brand').get('name') == 'Atro'
 
 `entity` is the record as it is stored in the database. It does **not** contain the values the user has just typed into the form.
 
-This is worth spelling out, because the two condition types differ here. `Atro\ActionTypes\AbstractAction::canExecute()` applies the form data to the entity in the `basic` branch — `$sourceEntity->set($input->uiRecord)` — before the conditions are checked. The `expression` branch does not: its context is built straight from the stored record, and the form data stays in `uiRecord`.
+This is worth spelling out, because the two condition types differ here. `Atro\Core\ActionTypes\AbstractAction::canExecute()` applies the form data to the entity in the `basic` branch — `$sourceEntity->set($input->uiRecord)` — before the conditions are checked. The `expression` branch does not: its context is built straight from the stored record, and the form data stays in `uiRecord`.
 
 A condition that has to react to what the user is editing right now therefore reads `uiRecord`, not `entity`:
 
@@ -193,7 +193,7 @@ Two things to note:
 
 ## Runtime evaluation
 
-`Atro\ActionTypes\AbstractAction::canExecute()` switches on `conditionsType`. The `expression` branch resolves the class name from the repository, asserts the contract, builds the context and evaluates:
+`Atro\Core\ActionTypes\AbstractAction::canExecute()` switches on `conditionsType`. The `expression` branch resolves the class name from the repository, asserts the contract, builds the context and evaluates:
 
 ```php
 if ($action->get('conditionsType') === 'expression') {

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\ActionTypes;
 
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Services\Interfaces\PersonalDataErasableInterface;
 use Atro\DTOs\ActionResultDTO;

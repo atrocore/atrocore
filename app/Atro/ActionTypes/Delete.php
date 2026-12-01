@@ -11,7 +11,7 @@
 
 namespace Atro\ActionTypes;
 
-use Atro\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity;
 

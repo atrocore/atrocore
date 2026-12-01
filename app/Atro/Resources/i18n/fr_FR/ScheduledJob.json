@@ -2,36 +2,13 @@
   "fields": {
     "name": "Nom",
     "scheduling": "Programmation",
-    "jobs": "Tâches",
     "action": "Action"
   },
   "links": {
     "action": "Action"
   },
-  "labels": {
-    "executeNow": "Exécuter maintenant"
-  },
   "exceptions": {
-    "wrongCrontabConfiguration": "Mauvaise configuration de la crontab",
-    "onlyOneJobTypeAllowed": "Une seule tâche \"%s\" est autorisé"
-  },
-  "messages": {
-    "jobLaunched": "La tâche a été créé",
-    "jobAlreadyExist": "Une tâche a été créé il y a moins d'une minute"
-  },
-  "options": {
-    "type": {
-      "ComposerAutoUpdate": "Mise à jour automatique du système",
-      "UpdateCurrencyExchangeViaECB": "Mise à jour du taux de change via la BCE",
-      "CheckUpdates": "Vérification des mises à jour système",
-      "ScanStorage": "Scan du stockage",
-      "ClearEntities": "Nettoyage des données supprimées",
-      "FindMatches": "Recherce de correspondances",
-      "CalculateScriptFieldsForEntities": "Calcule des champs scripts",
-      "SendReports": "Envoie des rapports d'erreur anonymes",
-      "CreateClusters": "Créer des clusters",
-      "Action": "Action"
-    }
+    "wrongCrontabConfiguration": "Mauvaise configuration de la crontab"
   },
   "tooltips": {
     "scheduling": "Notation Crontab. Définit la fréquence d'exécution des tâches.\n\n*/5 * * * * - toutes les 5 minutes\n\n0 */2 * * * - toutes les 2 heures\n\n30 1 * * * * - à 01:30 une fois par jour\n\n0 0 1 * * - le premier jour du mois"

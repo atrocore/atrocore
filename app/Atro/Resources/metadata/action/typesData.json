@@ -1,0 +1,41 @@
+{
+  "clearEntities": {
+    "workflowExecutionDisabled": true,
+    "incomingWebhookExecutionDisabled": true,
+    "actionSetExecutionDisabled": true,
+    "uniqueKey": "clearEntities"
+  },
+  "checkUpdates": {
+    "workflowExecutionDisabled": true,
+    "uniqueKey": "checkUpdates"
+  },
+  "composerAutoUpdate": {
+    "workflowExecutionDisabled": true,
+    "incomingWebhookExecutionDisabled": true,
+    "actionSetExecutionDisabled": true,
+    "uniqueKey": "composerAutoUpdate"
+  },
+  "updateCurrencyExchangeViaEcb": {
+    "workflowExecutionDisabled": true,
+    "uniqueKey": "updateCurrencyExchangeViaEcb"
+  },
+  "findMatches": {
+    "workflowExecutionDisabled": true,
+    "uniqueKey": "findMatches"
+  },
+  "createClusters": {
+    "workflowExecutionDisabled": true,
+    "uniqueKey": "createClusters"
+  },
+  "calculateScriptFields": {
+    "workflowExecutionDisabled": true,
+    "uniqueKey": "calculateScriptFields"
+  },
+  "sendReports": {
+    "workflowExecutionDisabled": true,
+    "uniqueKey": "sendReports"
+  },
+  "scanStorage": {
+    "workflowExecutionDisabled": true
+  }
+}

@@ -43,7 +43,7 @@ This command generates a PHP file on the server with a skeleton class, for examp
 
 namespace CustomActions;
 
-use Atro\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\EventManager\Event;
 use Espo\ORM\Entity;
 
@@ -138,14 +138,14 @@ The REST response of an action contains `success`, `message` and `executed`.
 
 ## Bulk Action Type (`AbstractBulkAction`)
 
-A custom action that needs to run the same logic over **many records at once** — instead of a single triggering record — should extend `Atro\ActionTypes\AbstractBulkAction` rather than `AbstractAction`. It already implements the mass-processing mechanics (record fan-out, chunking into background jobs for large sets, per-record logging) so the developer only has to implement what happens for one record.
+A custom action that needs to run the same logic over **many records at once** — instead of a single triggering record — should extend `Atro\Core\ActionTypes\AbstractBulkAction` rather than `AbstractAction`. It already implements the mass-processing mechanics (record fan-out, chunking into background jobs for large sets, per-record logging) so the developer only has to implement what happens for one record.
 
 ```php
 <?php
 
 namespace CustomActions;
 
-use Atro\ActionTypes\AbstractBulkAction;
+use Atro\Core\ActionTypes\AbstractBulkAction;
 use Espo\ORM\Entity;
 
 class Foo extends AbstractBulkAction
@@ -189,6 +189,84 @@ An Action based on `AbstractBulkAction` supports two mutually exclusive modes, t
 | Preselected Records | On | The action is meant to be run from the mass-actions dropdown of a list view. It processes only the records the user has checked, or every record matching the list's current search when **select all matching** is used. |
 
 Both the **Search Entity** and **Apply to preselected records** fields on the Action form become available automatically for any action type that extends `AbstractBulkAction` — a custom action registered under `data/custom-code/CustomActions/` does not need any extra metadata to expose them.
+
+---
+
+## Job-Based Action Type (`AbstractJobAction`)
+
+An action type whose work runs in the background extends `Atro\Core\ActionTypes\AbstractJobAction`. The action creates a job of the given type and returns `queued()`, the job does the work. The job type is registered in `app.jobTypes`.
+
+```php
+<?php
+
+namespace Foo\ActionTypes;
+
+use Atro\Core\ActionTypes\AbstractJobAction;
+use Espo\ORM\Entity;
+
+class CleanupFoo extends AbstractJobAction
+{
+    protected function getJobType(): string
+    {
+        return 'CleanupFoo';
+    }
+
+    protected function getJobPayload(Entity $action): array
+    {
+        return ['days' => $action->getSubtype()?->get('days')];
+    }
+}
+```
+
+The job is named after the action. When the action runs in an Action Set, the payload contains `actionSetLinkerId`, so the set continues once the job is finished.
+
+The work of such a type is always done in the background, so the type has one route, `POST /api/ActionType<Type>/{id}/<type>`, which creates the job and returns immediately. The type has no `Async` route and its detail layout has no `inBackground` field.
+
+## Settings of an Action Type
+
+The settings of an action type are in `Resources/metadata/action/typesData.json` of the module, keyed by the type:
+
+```json
+{
+  "cleanupFoo": {
+    "workflowExecutionDisabled": true,
+    "incomingWebhookExecutionDisabled": true,
+    "actionSetExecutionDisabled": true,
+    "uniqueKey": "cleanupFoo"
+  }
+}
+```
+
+### Triggers
+
+An action is executed by one of the triggers. A flag disables the trigger for the type:
+
+| Trigger | Flag |
+|---|---|
+| Manual execution (UI, REST API) | `manualExecutionDisabled` |
+| Scheduled job | `scheduledExecutionDisabled` |
+| Workflow | `workflowExecutionDisabled` |
+| Incoming webhook | `incomingWebhookExecutionDisabled` |
+| Action Set | `actionSetExecutionDisabled` |
+
+An action of a disabled type is not offered for selection in the trigger, a record of the trigger with such an action is not saved and the execution is rejected. An action executed as a step of an Action Set is checked for `actionSetExecutionDisabled` and for the trigger that started the set.
+
+The code that executes an action passes the trigger in the input:
+
+```php
+use Atro\Core\ActionManager;
+
+$input = new \stdClass();
+$input->trigger = ActionManager::TRIGGER_SCHEDULED_JOB;
+
+$container->get('actionManager')->execute($action, $input);
+```
+
+### Unique Key
+
+An action type with `uniqueKey` has one action per system. The key is stored in the unique column `action.unique_key`, so the database rejects a second action of the type. A deleted action does not keep the key: a new action of the type can be created, and a deleted one is restored only while no other action of the type exists.
+
+The fields of `Action` that do not fit a type are hidden by the `conditionalProperties` of the fields in `entityDefs.Action`.
 
 ---
 

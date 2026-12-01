@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Atro\Listeners;
 
-use Atro\ActionTypes\AbstractAction;
-use Atro\ActionTypes\AbstractBulkAction;
+use Atro\Core\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractBulkAction;
 use Atro\ConditionTypes\AbstractConditionType;
 use Atro\Console\CreateAction;
 use Atro\Console\CreateConditionType;

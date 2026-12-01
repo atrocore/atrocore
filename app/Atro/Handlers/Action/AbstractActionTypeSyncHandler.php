@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Handlers\Action;
 
+use Atro\Core\ActionManager;
 use Atro\Handlers\AbstractHandler;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -25,6 +26,7 @@ abstract class AbstractActionTypeSyncHandler extends AbstractHandler
     {
         $id    = (string)$request->getAttribute('id');
         $input = $this->getRequestBody($request);
+        $input->trigger = ActionManager::TRIGGER_MANUAL;
 
         /** @var \Atro\Services\Action $service */
         $service = $this->getServiceFactory()->create('Action');

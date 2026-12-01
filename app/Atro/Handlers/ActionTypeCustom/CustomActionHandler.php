@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Handlers\ActionTypeCustom;
 
-use Atro\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Http\Response\JsonResponse;

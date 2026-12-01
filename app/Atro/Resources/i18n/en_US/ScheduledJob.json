@@ -2,36 +2,13 @@
   "fields": {
     "name": "Name",
     "scheduling": "Scheduling",
-    "jobs": "Jobs",
     "action": "Action"
   },
   "links": {
     "action": "Action"
   },
-  "labels": {
-    "executeNow": "Execute Now"
-  },
   "exceptions": {
-    "wrongCrontabConfiguration": "Wrong crontab configuration",
-    "onlyOneJobTypeAllowed": "Only one '%s' job is allowed"
-  },
-  "messages": {
-    "jobLaunched": "The job has been created",
-    "jobAlreadyExist": "A job has been created less than a minute ago"
-  },
-  "options": {
-    "type": {
-      "ClearEntities": "Clear deleted data",
-      "ComposerAutoUpdate": "Update system automatically",
-      "UpdateCurrencyExchangeViaECB": "Update currency exchange via ECB",
-      "CheckUpdates": "Check system updates",
-      "ScanStorage": "Scan Storage",
-      "FindMatches": "Find matches",
-      "CalculateScriptFieldsForEntities": "Calculate script fields",
-      "SendReports": "Send anonymous error reports",
-      "CreateClusters": "Create Clusters",
-      "Action": "Action"
-    }
+    "wrongCrontabConfiguration": "Wrong crontab configuration"
   },
   "tooltips": {
     "scheduling": "Crontab notation. Defines frequency of job runs.\n\n*/5 * * * * - every 5 minutes\n\n0 */2 * * * - every 2 hours\n\n30 1 * * * - at 01:30 once a day\n\n0 0 1 * * - on the first day of the month"

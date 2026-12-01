@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\ActionTypes;
 
+use Atro\Core\ActionTypes\AbstractAction;
 use Espo\ORM\Entity;
 
 class Webhook extends AbstractAction

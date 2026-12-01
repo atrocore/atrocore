@@ -6,7 +6,6 @@
     "priority": "Priorytet",
     "handler": "Prowadzący",
     "payload": "Dane wejściowe",
-    "scheduledJob": "Zaplanowane zadanie",
     "message": "Wiadomość",
     "startedAt": "Rozpoczęto od",
     "endedAt": "Zakończono na"

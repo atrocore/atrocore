@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
+use Atro\Core\ActionManager;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Templates\Repositories\ReferenceData;
 use Espo\ORM\Entity;
@@ -31,6 +32,13 @@ class IncomingWebhook extends ReferenceData
 
         if (!$this->isValidCode($entity->get('code'))) {
             throw new BadRequest($this->translateException('invalidCode'));
+        }
+
+        if (!empty($entity->get('actionId'))) {
+            $action = $this->getEntityManager()->getRepository('Action')->get($entity->get('actionId'));
+            if (!empty($action)) {
+                $this->container->get('actionManager')->checkTrigger($action, ActionManager::TRIGGER_INCOMING_WEBHOOK);
+            }
         }
 
         parent::beforeSave($entity, $options);

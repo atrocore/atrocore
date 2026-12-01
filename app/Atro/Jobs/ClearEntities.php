@@ -39,10 +39,9 @@ class ClearEntities extends AbstractJob implements JobInterface
         foreach ($entities as $entityName) {
             $jobEntity = $this->getEntityManager()->getEntity('Job');
             $jobEntity->set([
-                'name'           => "Clear $entityName",
-                'type'           => 'ClearEntity',
-                'scheduledJobId' => $job->get('scheduledJobId'),
-                'payload'        => [
+                'name'    => "Clear $entityName",
+                'type'    => 'ClearEntity',
+                'payload' => [
                     'entityName' => $entityName
                 ]
             ]);

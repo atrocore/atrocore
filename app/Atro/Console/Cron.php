@@ -134,19 +134,22 @@ class Cron extends AbstractConsole
 
             $exists = $this->getEntityManager()->getRepository('Job')
                 ->where([
-                    'status'         => 'Pending',
-                    'scheduledJobId' => $scheduledJob->get('id'),
-                    'executeTime'    => $nextDate
+                    'status'      => 'Pending',
+                    'type'        => 'Action',
+                    'executeTime' => $nextDate,
+                    'payload*'    => '%"scheduledJobId":"' . $scheduledJob->get('id') . '"%'
                 ])
                 ->findOne();
 
             if (empty($exists)) {
                 $jobEntity = $this->getEntityManager()->getEntity('Job');
                 $jobEntity->set([
-                    'name'           => $scheduledJob->get('name'),
-                    'type'           => $scheduledJob->get('type'),
-                    'scheduledJobId' => $scheduledJob->get('id'),
-                    'executeTime'    => $nextDate
+                    'name'        => $scheduledJob->get('name'),
+                    'type'        => 'Action',
+                    'executeTime' => $nextDate,
+                    'payload'     => [
+                        'scheduledJobId' => $scheduledJob->get('id'),
+                    ],
                 ]);
                 $this->getEntityManager()->saveEntity($jobEntity);
             }

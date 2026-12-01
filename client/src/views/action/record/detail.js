@@ -27,6 +27,7 @@ Espo.define('views/action/record/detail', ['views/subtype/record/detail', 'views
         canExecute() {
             const type = this.model.get('type');
             return this.model.get('isActive')
+                && !this.getMetadata().get(['action', 'typesData', type, 'manualExecutionDisabled'])
                 && type !== 'suggestValueByAi'
                 && type !== 'suggestValue'
                 && type !== 'error';

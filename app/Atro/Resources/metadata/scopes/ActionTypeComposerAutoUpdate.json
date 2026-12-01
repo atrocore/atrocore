@@ -1,0 +1,9 @@
+{
+  "entity": true,
+  "type": "Subtype",
+  "supertypeId": "Action",
+  "module": "Atro",
+  "layouts": false,
+  "customizable": false,
+  "importable": false
+}

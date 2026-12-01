@@ -6,7 +6,6 @@
     "priority": "Priority",
     "handler": "Handler",
     "payload": "Payload",
-    "scheduledJob": "Scheduled Job",
     "message": "Message",
     "startedAt": "Started At",
     "endedAt": "Ended At"

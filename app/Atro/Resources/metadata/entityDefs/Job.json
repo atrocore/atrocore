@@ -62,10 +62,6 @@
       "type": "jsonObject",
       "readOnly": true
     },
-    "scheduledJob": {
-      "type": "link",
-      "readOnly": true
-    },
     "createdAt": {
       "type": "datetime",
       "readOnly": true
@@ -75,13 +71,7 @@
       "readOnly": true
     }
   },
-  "links": {
-    "scheduledJob": {
-      "type": "belongsTo",
-      "entity": "ScheduledJob",
-      "foreign": "jobs"
-    }
-  },
+  "links": {},
   "collection": {
     "sortBy": "executeTime",
     "asc": false

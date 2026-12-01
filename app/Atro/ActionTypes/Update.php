@@ -11,6 +11,7 @@
 
 namespace Atro\ActionTypes;
 
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Exceptions\BadRequest;

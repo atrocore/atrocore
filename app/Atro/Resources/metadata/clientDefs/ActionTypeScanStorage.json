@@ -1,0 +1,6 @@
+{
+  "iconClass": "magnifying-glass",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}
