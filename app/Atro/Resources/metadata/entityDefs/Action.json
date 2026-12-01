@@ -14,7 +14,7 @@
     "uniqueKey": {
       "type": "varchar",
       "unique": true,
-      "readOnly": true,
+      "protected": true,
       "layoutListDisabled": true,
       "layoutListSmallDisabled": true,
       "layoutDetailDisabled": true,
