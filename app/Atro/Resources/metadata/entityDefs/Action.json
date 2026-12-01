@@ -233,6 +233,7 @@
       "engine": "ExpressionLanguage",
       "variables": [
         "entity",
+        "user",
         "uiRecord",
         "uiRecordFromName",
         "uiRecordFrom"
