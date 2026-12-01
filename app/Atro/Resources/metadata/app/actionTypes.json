@@ -1,41 +1,71 @@
 {
+  "webhook": {
+    "className": "\\Atro\\ActionTypes\\Webhook"
+  },
+  "email": {
+    "className": "\\Atro\\ActionTypes\\SendEmail"
+  },
+  "create": {
+    "className": "\\Atro\\ActionTypes\\Create"
+  },
+  "update": {
+    "className": "\\Atro\\ActionTypes\\Update"
+  },
+  "createOrUpdate": {
+    "className": "\\Atro\\ActionTypes\\Create"
+  },
+  "delete": {
+    "className": "\\Atro\\ActionTypes\\Delete"
+  },
+  "erasure": {
+    "className": "\\Atro\\ActionTypes\\Erasure"
+  },
   "clearEntities": {
+    "className": "\\Atro\\ActionTypes\\ClearEntities",
     "workflowExecutionDisabled": true,
     "incomingWebhookExecutionDisabled": true,
     "actionSetExecutionDisabled": true,
     "uniqueKey": "clearEntities"
   },
   "checkUpdates": {
+    "className": "\\Atro\\ActionTypes\\CheckUpdates",
     "workflowExecutionDisabled": true,
     "uniqueKey": "checkUpdates"
   },
   "composerAutoUpdate": {
+    "className": "\\Atro\\ActionTypes\\ComposerAutoUpdate",
     "workflowExecutionDisabled": true,
     "incomingWebhookExecutionDisabled": true,
     "actionSetExecutionDisabled": true,
     "uniqueKey": "composerAutoUpdate"
   },
   "updateCurrencyExchangeViaEcb": {
+    "className": "\\Atro\\ActionTypes\\UpdateCurrencyExchangeViaEcb",
     "workflowExecutionDisabled": true,
     "uniqueKey": "updateCurrencyExchangeViaEcb"
   },
   "findMatches": {
+    "className": "\\Atro\\ActionTypes\\FindMatches",
     "workflowExecutionDisabled": true,
     "uniqueKey": "findMatches"
   },
   "createClusters": {
+    "className": "\\Atro\\ActionTypes\\CreateClusters",
     "workflowExecutionDisabled": true,
     "uniqueKey": "createClusters"
   },
   "calculateScriptFields": {
+    "className": "\\Atro\\ActionTypes\\CalculateScriptFields",
     "workflowExecutionDisabled": true,
     "uniqueKey": "calculateScriptFields"
   },
   "sendReports": {
+    "className": "\\Atro\\ActionTypes\\SendReports",
     "workflowExecutionDisabled": true,
     "uniqueKey": "sendReports"
   },
   "scanStorage": {
+    "className": "\\Atro\\ActionTypes\\ScanStorage",
     "workflowExecutionDisabled": true
   }
 }

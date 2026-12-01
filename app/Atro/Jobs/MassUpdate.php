@@ -91,7 +91,7 @@ class MassUpdate extends AbstractJob implements JobInterface
     protected function getUpdateAction(): Update
     {
         if ($this->updateAction === null) {
-            $className = $this->getMetadata()->get('action.types.update');
+            $className = $this->getMetadata()->get('app.actionTypes.update.className');
             if (empty($className)) {
                 throw new Error('Handler for action type "update" not found.');
             }

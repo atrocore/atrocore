@@ -14,19 +14,19 @@ Espo.define('views/action/fields/type', 'views/fields/enum',
         setup() {
             Dep.prototype.setup.call(this);
 
-            $.each((this.getMetadata().get('action.typesData') || {}), (type, data) => {
+            $.each((this.getMetadata().get('app.actionTypes') || {}), (type, data) => {
                 if (data.typeLabel) {
                     this.translatedOptions[type] = data.typeLabel;
                 }
             });
 
             this.listenTo(this.model, `change:${this.name}`, () => {
-                let name = this.getMetadata().get(`action.typesData.${this.model.get(this.name)}.name`);
+                let name = this.getMetadata().get(`app.actionTypes.${this.model.get(this.name)}.name`);
                 if (name && !this.model.get('name')) {
                     this.model.set('name', name);
                 }
 
-                let description = this.getMetadata().get(`action.typesData.${this.model.get(this.name)}.description`);
+                let description = this.getMetadata().get(`app.actionTypes.${this.model.get(this.name)}.description`);
                 if (description && !this.model.get('description')) {
                     this.model.set('description', description);
                 }

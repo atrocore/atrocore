@@ -50,7 +50,7 @@ class Action extends Base
         $flag = ActionManager::TRIGGER_DISABLING_FLAGS[$trigger];
 
         $types = [];
-        foreach ($this->getMetadata()->get(['action', 'typesData']) ?? [] as $type => $data) {
+        foreach ($this->getMetadata()->get(['app', 'actionTypes']) ?? [] as $type => $data) {
             if (!empty($data[$flag])) {
                 $types[] = $type;
             }

@@ -32,7 +32,7 @@ class ActionManager
     public const TRIGGER_ACTION_SET = 'actionSet';
 
     /**
-     * The flag of the action type (action.typesData.<type>.<flag>) that forbids every trigger.
+     * The flag of the action type (app.actionTypes.<type>.<flag>) that forbids every trigger.
      */
     public const TRIGGER_DISABLING_FLAGS = [
         self::TRIGGER_MANUAL           => 'manualExecutionDisabled',
@@ -235,7 +235,7 @@ class ActionManager
     {
         $flag = self::TRIGGER_DISABLING_FLAGS[$trigger] ?? null;
 
-        return $flag !== null && !empty($this->getMetadata()->get(['action', 'typesData', $actionType, $flag]));
+        return $flag !== null && !empty($this->getMetadata()->get(['app', 'actionTypes', $actionType, $flag]));
     }
 
     public function checkTrigger(Entity $action, string $trigger): void
@@ -347,12 +347,12 @@ class ActionManager
         $type = (string)$action->get('type');
         if ($type === 'custom') {
             $handler = (string)$action->getSubtype()?->get('handler');
-            $className = $this->getMetadata()->get(['action', 'customHandlers', $handler, 'handler']);
+            $className = $this->getMetadata()->get(['app', 'actionCustomHandlers', $handler, 'className']);
             if (empty($className)) {
                 throw new Error("No such custom action handler '$handler'.");
             }
         } else {
-            $className = $this->getMetadata()->get(['action', 'types', $type]);
+            $className = $this->getMetadata()->get(['app', 'actionTypes', $type, 'className']);
             if (empty($className)) {
                 throw new Error("No such action type '$type'.");
             }

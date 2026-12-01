@@ -224,11 +224,12 @@ The work of such a type is always done in the background, so the type has one ro
 
 ## Settings of an Action Type
 
-The settings of an action type are in `Resources/metadata/action/typesData.json` of the module, keyed by the type:
+An action type is registered in `Resources/metadata/app/actionTypes.json` of the module, keyed by the type: `className` is the class of the type, the other keys are its settings:
 
 ```json
 {
   "cleanupFoo": {
+    "className": "\\Foo\\ActionTypes\\CleanupFoo",
     "workflowExecutionDisabled": true,
     "incomingWebhookExecutionDisabled": true,
     "actionSetExecutionDisabled": true,
@@ -236,6 +237,8 @@ The settings of an action type are in `Resources/metadata/action/typesData.json`
   }
 }
 ```
+
+Other settings: `forEditModeOnly` (the action is available only in the edit mode of a record), `filterable` (the executions of the action are shown with the counts and the list of the processed records), `typeLabel`, `name` and `description` (the label of the type and the defaults of a new action).
 
 ### Triggers
 

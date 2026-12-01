@@ -32,7 +32,7 @@ class ActionExecution extends Base
             $entity->set('action', $action);
             $entity->set('actionName', $action->get('name'));
 
-            if (in_array($action->get('type'), array_merge(['create', 'update', 'createOrUpdate', 'createRendition'], array_keys($this->getMetadata()->get(['action', 'filterableTypes'], []))))) {
+            if (in_array($action->get('type'), array_merge(['create', 'update', 'createOrUpdate', 'createRendition'], $this->getFilterableActionTypes()))) {
                 $entity->set('listScope', $action->getSubtype()?->get('targetEntity') ?? $action->get('sourceEntity'));
                 $this->getRepository()->prepareCount($entity, 'createdCount');
                 $this->getRepository()->prepareCount($entity, 'updatedCount');
@@ -51,5 +51,17 @@ class ActionExecution extends Base
         $this->putAclMeta($entity);
 
         $entity->setAvailableAction('allLogs', true);
+    }
+
+    protected function getFilterableActionTypes(): array
+    {
+        $types = [];
+        foreach ($this->getMetadata()->get(['app', 'actionTypes'], []) as $type => $data) {
+            if (!empty($data['filterable'])) {
+                $types[] = $type;
+            }
+        }
+
+        return $types;
     }
 }

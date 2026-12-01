@@ -56,7 +56,7 @@ class MassCreate extends AbstractJob implements JobInterface
     protected function getCreateAction(): Create
     {
         if ($this->createAction === null) {
-            $className = $this->getMetadata()->get('action.types.create');
+            $className = $this->getMetadata()->get('app.actionTypes.create.className');
             if (empty($className)) {
                 throw new Error('Handler for action type "create" not found.');
             }

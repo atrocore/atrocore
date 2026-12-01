@@ -100,7 +100,7 @@ Espo.define('views/record/row-actions/default', 'view', function (Dep) {
 
             return () => this.model.fetchDynamicActions('record').then(dynamicActions =>
                 dynamicActions
-                    .filter(a => !this.hiddenActionTypes.includes(a.type) && !this.getMetadata().get(['action', 'typesData', a.type, 'forEditModeOnly']))
+                    .filter(a => !this.hiddenActionTypes.includes(a.type) && !this.getMetadata().get(['app', 'actionTypes', a.type, 'forEditModeOnly']))
                     .map(a => ({
                         name: a.action,
                         label: a.label,

@@ -22,7 +22,7 @@ class ScheduledJob extends Base
     {
         if (!empty($entity->get('actionId'))) {
             $action = $this->getEntityManager()->getEntity('Action', $entity->get('actionId'));
-            if (!empty($action) && !empty($this->getMetadata()->get("action.typesData.{$action->get('type')}.forEditModeOnly"))) {
+            if (!empty($action) && !empty($this->getMetadata()->get("app.actionTypes.{$action->get('type')}.forEditModeOnly"))) {
                 throw new BadRequest(
                     sprintf(
                         $this->container->get('language')->translate('forEditModeOnly', 'exceptions', 'Action'),

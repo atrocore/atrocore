@@ -40,7 +40,7 @@ class Action extends Base
     }
 
     /**
-     * The action types with the unique key (action.typesData.<type>.uniqueKey) have one action per system: the key is
+     * The action types with the unique key (app.actionTypes.<type>.uniqueKey) have one action per system: the key is
      * stored in the unique column of the action, a deleted action does not keep it.
      */
     public function restore(string $id)
@@ -70,7 +70,7 @@ class Action extends Base
 
     public function getUniqueKey(string $type): ?string
     {
-        $uniqueKey = $this->getMetadata()->get(['action', 'typesData', $type, 'uniqueKey']);
+        $uniqueKey = $this->getMetadata()->get(['app', 'actionTypes', $type, 'uniqueKey']);
 
         return empty($uniqueKey) ? null : (string)$uniqueKey;
     }
