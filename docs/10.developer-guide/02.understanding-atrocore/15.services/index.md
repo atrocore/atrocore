@@ -37,7 +37,7 @@ Every template extends `Atro\Core\Services\AbstractRecordService`, which reads t
 | `SortableTrait` / `SortableInterface` | manual sort order of the records and of the related records | Base, ReferenceData, Subtype |
 | `DeletableTrait` / `DeletableInterface` | delete | Base, Relation, ReferenceData |
 | `SoftDeletableTrait` / `SoftDeletableInterface` | restore, delete permanently | Base, Relation |
-| `MassActionsTrait` / `MassActionsInterface` | mass update, mass delete, mass restore | Base, Relation |
+| `MassActionsTrait` / `MassActionsInterface` | mass update, mass delete, mass restore | Base, Relation, Subtype |
 | `AssignmentTrait` | owner, assigned user and teams by default, assignment permission | Base, Subtype |
 
 The operations of a single entity type are methods of its template: the stream, merging, kanban, the derivatives and the attributes are in `Base` (and `Hierarchy`, which extends it). A trait is created only for an operation used by two or more templates.

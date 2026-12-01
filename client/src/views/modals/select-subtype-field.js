@@ -52,7 +52,8 @@ Espo.define('views/modals/select-subtype-field', 'view', Dep => Dep.extend({
             createButton: false,
             massRelateEnabled: false,
             allowSelectAllResult: false,
-            boolFilterList: ['subtypeFieldsShownOnSupertype'],
+            // the caller can narrow the fields further, e.g. to the ones that can be mass updated
+            boolFilterList: ['subtypeFieldsShownOnSupertype', ...(this.options.boolFilterList || [])],
             boolFilterData: {
                 subtypeFieldsShownOnSupertype: subtype
             }

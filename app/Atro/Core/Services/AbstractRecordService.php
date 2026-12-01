@@ -1584,9 +1584,14 @@ abstract class AbstractRecordService extends AbstractService
                 $collection = $repository->find(array_merge($selectParams, ['select' => ['id']]));
                 $ids        = array_column($collection->toArray(), 'id');
             }
+            // a record is counted when the operation is done for it: it is not failed and not skipped, i.e. the
+            // operation does not return false
+            $count = 0;
             foreach ($ids as $id) {
                 try {
-                    $actionOperation($id);
+                    if ($actionOperation($id) !== false) {
+                        $count++;
+                    }
                 } catch (\Throwable $e) {
                     $GLOBALS['log']->error("{$action} {$this->getEntityType()} '$id' failed: {$e->getMessage()}");
                     $entity   = $this->getRepository()->where(['id' => $id])->findOne(['withDeleted' => true]);
@@ -1601,7 +1606,7 @@ abstract class AbstractRecordService extends AbstractService
                 array_unshift($errors, $this->container->get('language')->translate($label, 'exceptions'));
             }
 
-            return [$total, $errors, true];
+            return [$count, $errors, true];
         } else {
             $chunkSize = Util::getChunkSize($total, $maxChunkSize, $minChunkSize, $maxConcurrentJobs);
 

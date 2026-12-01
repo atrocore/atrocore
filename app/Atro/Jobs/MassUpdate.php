@@ -42,7 +42,7 @@ class MassUpdate extends AbstractJob implements JobInterface
             $input = json_decode(json_encode($data['input']));
 
             try {
-                $service->updateEntity($id, $input);
+                $service->massUpdateEntity($id, $input);
             } catch (NotModified $e) {
             } catch (\Throwable $e) {
                 $message = "Update {$data['entityType']} '$id' failed: {$e->getMessage()}";

@@ -1528,6 +1528,7 @@
     "integerValueValidationFailed": "Integer value for field/attribute '%s' must be between %s and %s.",
     "noAccessToScope": "You don't have access to %s.",
     "recordCanBeCreatedViaSubtypeOnly": "The entity has subtypes, so a record can be created only via one of the subtypes.",
+    "recordHasAnotherType": "The record '%s' has the type '%s', so it cannot be stored via this entity.",
     "recordCannotBeCreated": "Records of this entity cannot be created.",
     "recordCannotBeEdited": "Records of this entity cannot be edited.",
     "recordCannotBeDeleted": "Records of this entity cannot be deleted.",

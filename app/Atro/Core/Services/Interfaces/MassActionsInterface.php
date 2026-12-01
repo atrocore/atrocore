@@ -20,6 +20,8 @@ interface MassActionsInterface
 {
     public function massUpdate($data, array $params);
 
+    public function massUpdateEntity(string $id, \stdClass $input): bool;
+
     public function massRestore(array $params);
 
     public function massRemove(array $params);
