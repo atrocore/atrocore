@@ -36,11 +36,39 @@ For Action and Workflow, the condition is activated by setting `Conditions Type`
 | Variable | Type | Description |
 |---|---|---|
 | `entity` | `Entity` | The source entity of the action. See [Working with the entity object](#working-with-the-entity-object) |
+| `user` | `Entity` | The user the action runs as; the same kind of object as `entity`. See [user, delegator and actor](#user-delegator-and-actor) |
 | `uiRecord` | `array\|null` | The record as it currently looks in the edit form, including unsaved changes. Filled only when the action is invoked from the user interface |
 | `uiRecordFromName` | `string\|null` | The entity type the user navigated from, when the form was opened in the context of another record |
 | `uiRecordFrom` | `array\|null` | The record the user navigated from |
 
 The three `uiRecord*` variables are `null` for actions executed from a workflow, a scheduled job or the API. Guard them before use.
+
+### user, delegator and actor
+
+`user` is the user the code runs as. It is not always the person who clicked the button: a background job runs as a system user created for that person. Every user record carries two links that resolve this:
+
+| Expression | Returns |
+|---|---|
+| `user.get('delegator')` | The person on whose behalf the action runs — the one who clicked the button or started the job. For an ordinary user it is the user itself |
+| `user.get('actor')` | The user that technically performs the action — the global `system` user for a background job. For an ordinary user it is the user itself |
+
+A rule about the person who triggered the action reads `delegator`:
+
+```
+user.get('delegator').get('external') != true
+```
+
+A rule that requires an interactive run, not a background job, compares `actor` with `user`:
+
+```
+user.get('actor').get('id') == user.get('id')
+```
+
+Both rules together:
+
+```
+user.get('actor').get('id') == user.get('id') and user.get('delegator').get('external') != true
+```
 
 ### Workflow condition variables
 

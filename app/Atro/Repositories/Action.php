@@ -24,7 +24,7 @@ use Symfony\Component\ExpressionLanguage\SyntaxError;
 
 class Action extends Base
 {
-    public const array CONDITIONS_EXPRESSION_NAMES = ['entity', 'uiRecord', 'uiRecordFromName', 'uiRecordFrom'];
+    public const array CONDITIONS_EXPRESSION_NAMES = ['entity', 'user', 'uiRecord', 'uiRecordFromName', 'uiRecordFrom'];
 
     public const string CONDITIONS_EXPRESSION_NAMESPACE = 'Compiled\\Condition';
 
