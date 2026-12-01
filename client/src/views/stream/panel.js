@@ -168,7 +168,7 @@ Espo.define('views/stream/panel', ['views/record/panels/relationship', 'lib!Text
             this.onModelReady(() => {
                 this.getCollectionFactory().create('Note', function (collection) {
                     this.collection = collection;
-                    if (this.mode === 'detail') {
+                    if (this.model?.id) {
                         collection.url = 'entityStream?entityName=' + this.model.name + '&id=' + this.model.id;
                     } else {
                         collection.url = 'Stream' + '/' + this.scope
