@@ -386,23 +386,26 @@ Espo.define('views/modals/select-records', ['views/modal', 'search-manager', 'mo
                             view.selectAllResult();
                         }
                     }, this);
+                    this.putSubtypeFieldsToSelect();
                     this.collection.fetch();
                 } else {
                     view.getSelectAttributeList(function (selectAttributeList) {
-                        if (!~selectAttributeList.indexOf('name')) {
-                            selectAttributeList.push('name');
-                        }
-
-                        var mandatorySelectAttributeList = this.options.mandatorySelectAttributeList || this.mandatorySelectAttributeList || [];
-                        mandatorySelectAttributeList.forEach(function (attribute) {
-                            if (!~selectAttributeList.indexOf(attribute)) {
-                                selectAttributeList.push(attribute);
-                            }
-                        }, this);
-
+                        // the list view has no list of attributes to select when it has no scope
                         if (selectAttributeList) {
+                            if (!~selectAttributeList.indexOf('name')) {
+                                selectAttributeList.push('name');
+                            }
+
+                            var mandatorySelectAttributeList = this.options.mandatorySelectAttributeList || this.mandatorySelectAttributeList || [];
+                            mandatorySelectAttributeList.forEach(function (attribute) {
+                                if (!~selectAttributeList.indexOf(attribute)) {
+                                    selectAttributeList.push(attribute);
+                                }
+                            }, this);
+
                             this.collection.data.select = selectAttributeList.join(',');
                         }
+                        this.putSubtypeFieldsToSelect();
                         this.listenToOnce(view, 'after:build-rows', function () {
                             this.wait(false);
                             if (this.selectAllByDefault) {
@@ -413,6 +416,20 @@ Espo.define('views/modals/select-records', ['views/modal', 'search-manager', 'mo
                     }.bind(this));
                 }
             });
+        },
+
+        /**
+         * The fields of the subtypes (e.g. "AttributeTypeLink_entityType") that the records are requested with, in addition
+         * to the ones of the columns of the list.
+         */
+        putSubtypeFieldsToSelect: function () {
+            const subtypeFields = this.options.subtypeFields || [];
+            if (!subtypeFields.length) {
+                return;
+            }
+
+            const current = (this.collection.data.subtypeFields || '').split(',').filter(name => name);
+            this.collection.data.subtypeFields = _.union(current, subtypeFields).join(',');
         },
 
         renderFilterPanel(view) {
