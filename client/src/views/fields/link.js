@@ -434,7 +434,7 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
         },
 
         select: function (model) {
-            let foreignName = this.model.getLinkParam(this.name, 'foreignName') || this.model.getFieldParam(this.name, 'foreignName') || 'name';
+            let foreignName = this.defs?.params?.attribute?.entityField || this.model.getLinkParam(this.name, 'foreignName') || this.model.getFieldParam(this.name, 'foreignName') || 'name';
             const nameValue = this.getLocalizedFieldValue(model, foreignName);
 
             this.$elementName.attr('value', nameValue);
