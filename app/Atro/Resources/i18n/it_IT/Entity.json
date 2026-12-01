@@ -125,7 +125,8 @@
         "subtypeParamCannotBeChanged": "Il parametro \"%s\" non può essere modificato per un’entità di tipo \"Sottotipo\". È possibile aggiungere a un sottotipo solo campi e relazioni.",
         "derivativeFromSubtypeNotSupporting": "Un'entità derivata non può essere creata da un sottotipo.",
         "treeFieldIsReserved": "Impossibile abilitare l'albero perché l'entità \"%s\" ha già il campo o la relazione \"%s\".",
-        "treeIsAllowedOnlyForBase": "L'albero può essere abilitato solo per entità di tipo \"Base\"."
+        "treeIsAllowedOnlyForBase": "L'albero può essere abilitato solo per entità di tipo \"Base\".",
+        "entityIsUsedByFieldsWithoutForeignField": "L'entità non può essere eliminata perché è utilizzata dai campi di collegamento senza un campo inverso: %s. Eliminarli prima."
     },
     "actions": {
         "resetToDefault": "Ripristino delle impostazioni predefinite"
