@@ -81,7 +81,9 @@
         "erasureMode": "Mode d'effacement",
         "relevantForAccessRequest": "Pertinent pour la demande d'accès",
         "defaultScript": "Script de valeur par défaut",
-        "isSlug": "Slug"
+        "isSlug": "Slug",
+        "excludeFromDerivatives": "Exclure des entités dérivées",
+        "withoutForeignField": "Sans champ inverse"
     },
     "tooltips": {
         "foreignCode": "Ce nom de code est utilisé pour le champ créé dans l’entité étrangère pour la relation inverse.",
@@ -110,7 +112,9 @@
         "auditableDisabled": "Les modifications apportées à ce champ ne sont pas affichées dans le panneau Activités.",
         "selectPageSize": "Nombre d'enregistrements affichés par page dans la boîte de dialogue de sélection. Évitez une valeur trop élevée, car cela peut ralentir ou bloquer le navigateur de l'utilisateur.",
         "defaultScript": "Script qui calcule la valeur par défaut du champ.",
-        "isSlug": "L’enregistrement peut être recherché à partir de la valeur de ce champ plutôt que de son ID (par exemple, dans l’URL). Un seul champ par entité peut être défini comme slug, et sa valeur doit être unique."
+        "isSlug": "L’enregistrement peut être recherché à partir de la valeur de ce champ plutôt que de son ID (par exemple, dans l’URL). Un seul champ par entité peut être défini comme slug, et sa valeur doit être unique.",
+        "excludeFromDerivatives": "Le champ n’est pas disponible dans les entités dérivées. Les données du champ dans les entités dérivées sont supprimées.",
+        "withoutForeignField": "Le champ est créé uniquement dans l’entité actuelle ; aucun champ inverse n’est créé dans l’entité étrangère. Disponible pour les types de relation « plusieurs-à-un » et « plusieurs-à-plusieurs »."
     },
     "options": {
         "type": {
