@@ -346,6 +346,31 @@ Possible `status` values: `Created`, `Updated`, `NotModified`, `Failed`. On `Fai
 2. By unique fields — fields marked as `unique: true` in the entity definition.
 3. By unique indexes — if all fields of a unique index are present in the payload.
 
+A record of a [subtype](#fields-of-subtypes) is looked up by the ID and the unique fields of its supertype, then by the unique fields of the subtype. A record of another subtype found by them is not updated: its result is `Failed`.
+
+```json
+[
+    {
+        "entity": "ConnectionTypeSmtp",
+        "payload": {
+            "id": "019a5c2e-7f41-7d3b-9c11-2b8f4e6a0d03",
+            "smtpPort": 587
+        }
+    }
+]
+```
+
+```json
+[
+    {
+        "status": "Failed",
+        "stored": false,
+        "code": 400,
+        "message": "The record '019a5c2e-7f41-7d3b-9c11-2b8f4e6a0d03' has the type 'ftp', so it cannot be stored via this entity."
+    }
+]
+```
+
 ### Mass Update
 
 `PATCH /api/entityMassUpdate` applies the same values to the records with the given IDs. `updated` counts the records actually changed: the records that already have the values and the failed ones are not counted.

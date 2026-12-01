@@ -664,69 +664,16 @@ class GlobalService extends AbstractService
                 continue 1;
             }
 
-            $existed = null;
-            if (property_exists($node->payload, 'id')) {
-                $existed = $this->getEntityManager()->getEntity($node->entity, $node->payload->id);
-            }
-            if (empty($existed)) {
-                // Check if entity exists
-                $fields = $this->getMetadata()->get(['entityDefs', $node->entity, 'fields']);
-                $uniqueFields = [];
-                foreach ($fields as $name => $field) {
-                    if (!empty($field['unique'])) {
-                        $uniqueFields[$name] = $field;
-                    }
-                }
-
-                $uniqueIndexes = [];
-                if (empty($uniqueFields)) {
-                    foreach ($this->getMetadata()->get(['entityDefs', $node->entity, 'uniqueIndexes']) ?? [] as $indexes) {
-                        $camelCaseIndexes = [];
-                        foreach (array_diff($indexes, ['deleted']) as $index) {
-                            $camelCaseIndexes[] = Util::toCamelCase($index);
-                        }
-                        $uniqueIndexes[] = $camelCaseIndexes;
-                    }
-                }
-
-                $whereClause = [];
-                if (count($uniqueFields) > 0) {
-                    foreach ($uniqueFields as $key => $field) {
-                        $value = $node->payload->{$key} ?? null;
-                        if ($value === null && $this->getMetadata()->get(['entityDefs', $node->entity, 'fields', $key, 'notNull'])) {
-                            $value = '';
-                        }
-
-                        if ($value !== null) {
-                            $whereClause[] = [$key => $value];
-                        }
-                    }
-                } else if (count($uniqueIndexes) > 0) {
-                    foreach ($uniqueIndexes as $indexes) {
-                        if ($this->hasAllProperties($node->payload, $indexes)) {
-                            $where = [];
-                            foreach ($indexes as $index) {
-                                $value = $node->payload->{$index};
-                                if ($value === null && $this->getMetadata()->get(['entityDefs', $node->entity, 'fields', $index, 'notNull'])) {
-                                    $value = '';
-                                }
-
-                                $where[$index] = $value;
-                            }
-
-                            if (!empty($where)) {
-                                $whereClause[] = $where;
-                            }
-                        }
-                    }
-                }
-
-                if (count($whereClause) > 0) {
-                    $existed = $this->getEntityManager()
-                        ->getRepository($node->entity)
-                        ->where($whereClause)
-                        ->findOne();
-                }
+            try {
+                $existed = $this->findUpsertRecord($node->entity, $node->payload);
+            } catch (\Throwable $e) {
+                $result[$k] = [
+                    'status'  => 'Failed',
+                    'stored'  => false,
+                    'code'    => $e->getCode(),
+                    'message' => $e->getMessage()
+                ];
+                continue;
             }
 
             if (!empty($existed)) {
@@ -883,6 +830,100 @@ class GlobalService extends AbstractService
     protected function getSoftwarePackageRepository(): SoftwarePackage
     {
         return $this->getEntityManager()->getRepository('SoftwarePackage');
+    }
+
+    /**
+     * The record of the upsert: a record of a subtype is looked up in its supertype by the ID and the unique fields of
+     * the supertype, then in the subtype by its own unique fields. A record of another subtype found in the supertype
+     * cannot be updated via this subtype.
+     */
+    private function findUpsertRecord(string $entityName, \stdClass $payload): ?Entity
+    {
+        $supertype = $this->getMetadata()->get(['scopes', $entityName, 'supertypeId']);
+        if (empty($supertype)) {
+            return $this->findRecordByKeys($entityName, $payload, true);
+        }
+
+        $record = $this->findRecordByKeys($supertype, $payload, true);
+        if (empty($record)) {
+            return $this->findRecordByKeys($entityName, $payload, false);
+        }
+
+        if ($this->getMetadata()->getSubtypeScope($supertype, $record->get('type')) !== $entityName) {
+            throw new BadRequest(sprintf(
+                $this->container->get('language')->translate('recordHasAnotherType', 'exceptions'),
+                $record->get('id'),
+                (string)$record->get('type')
+            ));
+        }
+
+        return $record;
+    }
+
+    /**
+     * The record found by its ID, its unique fields or its unique indexes.
+     */
+    private function findRecordByKeys(string $entityName, \stdClass $payload, bool $byId): ?Entity
+    {
+        if ($byId && property_exists($payload, 'id')) {
+            $record = $this->getEntityManager()->getEntity($entityName, $payload->id);
+            if (!empty($record)) {
+                return $record;
+            }
+        }
+
+        $uniqueFields = [];
+        foreach ($this->getMetadata()->get(['entityDefs', $entityName, 'fields']) ?? [] as $name => $field) {
+            if (!empty($field['unique'])) {
+                $uniqueFields[] = $name;
+            }
+        }
+
+        $whereClause = [];
+        if (!empty($uniqueFields)) {
+            foreach ($uniqueFields as $field) {
+                $value = $this->getKeyValue($entityName, $payload, $field);
+                if ($value !== null) {
+                    $whereClause[] = [$field => $value];
+                }
+            }
+        } else {
+            foreach ($this->getMetadata()->get(['entityDefs', $entityName, 'uniqueIndexes']) ?? [] as $indexes) {
+                $fields = [];
+                foreach (array_diff($indexes, ['deleted']) as $index) {
+                    $fields[] = Util::toCamelCase($index);
+                }
+
+                if (empty($fields) || !$this->hasAllProperties($payload, $fields)) {
+                    continue;
+                }
+
+                $where = [];
+                foreach ($fields as $field) {
+                    $where[$field] = $this->getKeyValue($entityName, $payload, $field);
+                }
+                $whereClause[] = $where;
+            }
+        }
+
+        if (empty($whereClause)) {
+            return null;
+        }
+
+        return $this->getEntityManager()->getRepository($entityName)->where($whereClause)->findOne();
+    }
+
+    /**
+     * A key field that cannot be null is looked up by an empty string instead.
+     */
+    private function getKeyValue(string $entityName, \stdClass $payload, string $field): mixed
+    {
+        $value = $payload->{$field} ?? null;
+        if ($value === null && $this->getMetadata()->get(['entityDefs', $entityName, 'fields', $field, 'notNull'])) {
+            $value = '';
+        }
+
+        return $value;
     }
 
     private function hasAllProperties(\stdClass $object, array $properties): bool
