@@ -81,7 +81,9 @@
         "relevantForAccessRequest": "Rilevante per la richiesta di accesso",
         "defaultScript": "Script del valore predefinito",
         "isSlug": "Slug",
-        "prefixEnabled": "Abilita prefisso"
+        "prefixEnabled": "Abilita prefisso",
+        "excludeFromDerivatives": "Escludi dalle entità derivate",
+        "withoutForeignField": "Senza campo inverso"
     },
     "tooltips": {
         "maxLength": "Lunghezza massima accettabile del testo.",
@@ -110,7 +112,9 @@
         "auditableDisabled": "Le modifiche in questo campo non vengono visualizzate come Attività.",
         "selectPageSize": "Numero di record visualizzati per pagina nella finestra di selezione. Evitare valori troppo alti, poiché potrebbero rallentare o bloccare il browser dell'utente.",
         "defaultScript": "Lo script che calcola il valore predefinito del campo.",
-        "isSlug": "Il record può essere cercato tramite il valore di questo campo anziché tramite il suo ID (ad es. nell'URL). Per ogni entità è possibile contrassegnare come slug un solo campo, che deve essere univoco."
+        "isSlug": "Il record può essere cercato tramite il valore di questo campo anziché tramite il suo ID (ad es. nell'URL). Per ogni entità è possibile contrassegnare come slug un solo campo, che deve essere univoco.",
+        "excludeFromDerivatives": "Il campo non è disponibile nelle entità derivate. I dati del campo nelle entità derivate vengono eliminati.",
+        "withoutForeignField": "Il campo viene creato solo nell'entità corrente; nell'entità esterna non viene creato alcun campo inverso. Disponibile per i tipi di relazione \"Molti-a-uno\" e \"Molti-a-molti\"."
     },
     "options": {
         "type": {
