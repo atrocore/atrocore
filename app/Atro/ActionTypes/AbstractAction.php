@@ -89,6 +89,7 @@ abstract class AbstractAction implements TypeInterface
 
             $context = new ActionConditionContext(
                 $this->getSourceEntity($action, $input),
+                $this->getEntityManager()->getUser(),
                 $input->uiRecord ?? null,
                 $input->uiRecordFromName ?? null,
                 $input->uiRecordFrom ?? null

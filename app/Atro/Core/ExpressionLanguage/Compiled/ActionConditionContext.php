@@ -25,6 +25,7 @@ final readonly class ActionConditionContext
 {
     public function __construct(
         public Entity $entity,
+        public Entity $user,
         public ?array $uiRecord = null,
         public ?string $uiRecordFromName = null,
         public ?array $uiRecordFrom = null
