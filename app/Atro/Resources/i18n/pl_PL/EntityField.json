@@ -81,7 +81,9 @@
         "relevantForAccessRequest": "Istotne dla wniosku o dostęp",
         "defaultScript": "Skrypt wartości domyślnej",
         "isSlug": "Slug",
-        "prefixEnabled": "Włącz prefiks"
+        "prefixEnabled": "Włącz prefiks",
+        "excludeFromDerivatives": "Wyklucz z encji pochodnych",
+        "withoutForeignField": "Bez pola zwrotnego"
     },
     "tooltips": {
         "foreignCode": "Ta nazwa kodowa jest używana dla pola utworzonego w powiązanej jednostce dla relacji wstecznej.",
@@ -110,7 +112,9 @@
         "auditableDisabled": "Zmiany w tym polu nie są wyświetlane jako Aktywność.",
         "selectPageSize": "Liczba rekordów wyświetlanych na stronie w oknie dialogowym wyboru. Unikaj zbyt wysokich wartości, ponieważ może to spowolnić lub zawiesić przeglądarkę użytkownika.",
         "defaultScript": "Skrypt obliczający domyślną wartość pola.",
-        "isSlug": "Rekord można wyszukać na podstawie wartości tego pola zamiast jego ID (np. w adresie URL). Tylko jedno pole w encji może być oznaczone jako slug i musi być unikatowe."
+        "isSlug": "Rekord można wyszukać na podstawie wartości tego pola zamiast jego ID (np. w adresie URL). Tylko jedno pole w encji może być oznaczone jako slug i musi być unikatowe.",
+        "excludeFromDerivatives": "Pole nie jest dostępne w encjach pochodnych. Dane tego pola w encjach pochodnych zostaną usunięte.",
+        "withoutForeignField": "Pole jest tworzone tylko w bieżącej encji; w obcej encji nie jest tworzone pole zwrotne. Dostępne dla typów relacji „wiele do jednego” i „wiele do wielu”."
     },
     "options": {
         "type": {
