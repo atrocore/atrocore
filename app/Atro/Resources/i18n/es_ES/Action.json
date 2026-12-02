@@ -30,7 +30,8 @@
         "searchEntity": "Entidad de búsqueda",
         "executions": "Ejecuciones",
         "deletePermanently": "Borrar permanentemente",
-        "handler": "Controlador"
+        "handler": "Controlador",
+        "uniqueKey": "Clave única"
     },
     "labels": {
         "execute": "Ejecute",
@@ -70,7 +71,16 @@
             "delete": "Borrar",
             "erasure": "Borrar datos personales",
             "createOrUpdate": "Crear o actualizar",
-            "custom": "Código personalizado"
+            "custom": "Código personalizado",
+            "calculateScriptFields": "Calcular campos de script",
+            "createClusters": "Crear clústeres",
+            "findMatches": "Buscar coincidencias",
+            "scanStorage": "Escanear almacenamiento",
+            "checkUpdates": "Comprobar actualizaciones del sistema",
+            "updateCurrencyExchangeViaEcb": "Actualizar tipos de cambio mediante el BCE",
+            "sendReports": "Enviar informes de errores anónimos",
+            "composerAutoUpdate": "Actualizar sistema",
+            "clearEntities": "Borrar datos eliminados"
         },
         "executeAs": {
             "system": "Sistema",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "La expresión no puede estar vacía.",
         "forEditModeOnly": "La acción '%s' sólo está disponible en el modo de edición y no puede utilizarse aquí.",
         "actionTypeDisabledForTargetEntity": "El tipo de acción \"%1$s\" no se puede utilizar porque esta acción está deshabilitada para la entidad \"%2$s\".",
-        "entityDoesNotContainPersonalData": "La entidad '%s' no contiene datos personales"
+        "entityDoesNotContainPersonalData": "La entidad '%s' no contiene datos personales",
+        "manualExecutionDisabled": "La acción '%s' no se puede ejecutar manualmente.",
+        "incomingWebhookExecutionDisabled": "La acción '%s' no se puede ejecutar mediante un webhook entrante.",
+        "uniqueActionTypeExists": "Solo se permite una acción del Type '%s'.",
+        "scheduledExecutionDisabled": "La acción '%s' no se puede ejecutar mediante una tarea programada.",
+        "workflowExecutionDisabled": "La acción '%s' no se puede ejecutar mediante un flujo de trabajo.",
+        "actionSetExecutionDisabled": "La acción '%s' no se puede ejecutar en un conjunto de acciones."
     }
 }
