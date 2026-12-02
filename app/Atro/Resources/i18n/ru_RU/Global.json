@@ -178,7 +178,16 @@
         "BlockingRuleTypeSet": "Правило блокировки: набор",
         "BlockingRuleTypeExpression": "Правило блокировки: выражение",
         "OauthClientClaim": "Утверждение клиента OAuth",
-        "ActionTypeErasure": "Действие: Удаление персональных данных"
+        "ActionTypeErasure": "Действие: Удаление персональных данных",
+        "ActionTypeFindMatches": "Действие: поиск совпадений",
+        "ActionTypeCreateClusters": "Действие: создание кластеров",
+        "ActionTypeCalculateScriptFields": "Действие: вычисление полей скрипта",
+        "ActionTypeSendReports": "Действие: отправка анонимных отчетов об ошибках",
+        "ActionTypeScanStorage": "Действие: сканирование хранилища",
+        "ActionTypeClearEntities": "Действие: очистить удалённые данные",
+        "ActionTypeCheckUpdates": "Действие: проверить наличие обновлений системы",
+        "ActionTypeComposerAutoUpdate": "Действие: обновить систему",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Действие: обновить курсы валют через ЕЦБ"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Программные пакеты",
@@ -346,7 +355,16 @@
         "BlockingRuleTypeSet": "Правило блокировки: набор",
         "BlockingRuleTypeExpression": "Правило блокировки: выражение",
         "OauthClientClaim": "Утверждения клиента OAuth",
-        "ActionTypeErasure": "Действие: Удалить персональные данные"
+        "ActionTypeErasure": "Действие: Удалить персональные данные",
+        "ActionTypeClearEntities": "Действие: очистка удалённых данных",
+        "ActionTypeCheckUpdates": "Действие: проверка обновлений системы",
+        "ActionTypeComposerAutoUpdate": "Действие: обновление системы",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Действие: обновление валютных курсов через ECB",
+        "ActionTypeFindMatches": "Действие: поиск совпадений",
+        "ActionTypeCreateClusters": "Действие: создание кластеров",
+        "ActionTypeCalculateScriptFields": "Действие: расчёт скриптовых полей",
+        "ActionTypeSendReports": "Действие: отправка анонимных отчётов об ошибках",
+        "ActionTypeScanStorage": "Действие: сканирование хранилища"
     },
     "labels": {
         "backgroundProcessingNotWorking": "Фоновая обработка не работает. Скорее всего, crontab настроен неправильно или есть проблема на сервере. Пожалуйста, обратитесь к инструкции по установке.",
@@ -1521,7 +1539,8 @@
         "supertypeRecordIsNotFound": "Запись супертипа не найдена.",
         "recordWithoutSubtypeCannotBeRestored": "Не удаётся восстановить запись, поскольку она не относится ни к одному подтипу.",
         "treeParentCycle": "Родительской записью не может быть сама запись или один из её потомков.",
-        "massUpdateNoFieldsToUpdate": "В массовом обновлении нет полей, которые вам разрешено редактировать."
+        "massUpdateNoFieldsToUpdate": "В массовом обновлении нет полей, которые вам разрешено редактировать.",
+        "recordHasAnotherType": "Запись '%s' имеет Type '%s', поэтому не может быть сохранена через эту сущность."
     },
     "queryBuilderFilter": {
         "add_rule": "Добавить",
@@ -1786,7 +1805,16 @@
         "BlockingRuleTypeFieldContains": "Выбирает кандидатов, значение поля которых содержит значение записи.",
         "BlockingRuleTypeSet": "Объединяет несколько правил с помощью AND или OR.",
         "BlockingRuleTypeExpression": "Выбирает кандидатов с помощью выражения ExpressionLanguage.",
-        "ActionTypeErasure": "Удаляет персональные данные выбранных или найденных записей целевой сущности в соответствии с режимом удаления каждого поля."
+        "ActionTypeErasure": "Удаляет персональные данные выбранных или найденных записей целевой сущности в соответствии с режимом удаления каждого поля.",
+        "ActionTypeClearEntities": "Безвозвратно удаляет удалённые записи и устаревшие системные данные.",
+        "ActionTypeCheckUpdates": "Проверяет наличие новых версий системы и установленных модулей.",
+        "ActionTypeComposerAutoUpdate": "Обновляет систему и установленные модули до последних доступных версий.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Обновляет валютные курсы, используя курсы Европейского центрального банка.",
+        "ActionTypeFindMatches": "Находит совпадающие записи по активным правилам сопоставления.",
+        "ActionTypeCreateClusters": "Группирует сопоставленные записи в кластеры.",
+        "ActionTypeCalculateScriptFields": "Пересчитывает значения скриптовых полей всех записей.",
+        "ActionTypeSendReports": "Отправляет анонимные отчёты об ошибках в AtroCore. Отчёты собираются, пока действие активно.",
+        "ActionTypeScanStorage": "Сканирует хранилище и регистрирует файлы, добавленные или удалённые вне системы."
     },
     "scopeDescriptions": {
         "Action": "Выполняет операцию с записями: например, создаёт, обновляет или удаляет их, отправляет электронное письмо или вызывает вебхук. Может запускаться вручную, в рамках рабочего процесса или по расписанию.",
