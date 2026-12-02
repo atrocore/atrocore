@@ -178,7 +178,16 @@
         "BlockingRuleTypeFieldContains": "Reguła blokująca: pole zawiera",
         "BlockingRuleTypeSet": "Reguła blokująca: zestaw",
         "BlockingRuleTypeExpression": "Reguła blokująca: wyrażenie",
-        "OauthClientClaim": "Atrybut klienta OAuth"
+        "OauthClientClaim": "Atrybut klienta OAuth",
+        "ActionTypeClearEntities": "Akcja: Czyszczenie usuniętych danych",
+        "ActionTypeCheckUpdates": "Akcja: Sprawdzanie aktualizacji systemu",
+        "ActionTypeComposerAutoUpdate": "Akcja: Aktualizacja systemu",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Akcja: Aktualizacja kursów walut według EBC",
+        "ActionTypeFindMatches": "Akcja: Wyszukiwanie dopasowań",
+        "ActionTypeCreateClusters": "Akcja: Tworzenie klastrów",
+        "ActionTypeCalculateScriptFields": "Akcja: Obliczanie pól skryptowych",
+        "ActionTypeSendReports": "Akcja: Wysyłanie anonimowych raportów o błędach",
+        "ActionTypeScanStorage": "Akcja: Skanowanie pamięci"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Pakiety oprogramowania",
@@ -346,7 +355,16 @@
         "BlockingRuleTypeFieldContains": "Reguła blokująca: pole zawiera",
         "BlockingRuleTypeSet": "Reguła blokująca: zestaw",
         "BlockingRuleTypeExpression": "Reguła blokująca: wyrażenie",
-        "OauthClientClaim": "Atrybuty klienta OAuth"
+        "OauthClientClaim": "Atrybuty klienta OAuth",
+        "ActionTypeClearEntities": "Akcja: wyczyść usunięte dane",
+        "ActionTypeCheckUpdates": "Akcja: sprawdź aktualizacje systemu",
+        "ActionTypeComposerAutoUpdate": "Akcja: aktualizuj system",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Akcja: aktualizuj kursy walut za pośrednictwem EBC",
+        "ActionTypeFindMatches": "Akcja: znajdź dopasowania",
+        "ActionTypeCreateClusters": "Akcja: utwórz klastry",
+        "ActionTypeCalculateScriptFields": "Akcja: oblicz pola skryptowe",
+        "ActionTypeSendReports": "Akcja: wysyłaj anonimowe raporty o błędach",
+        "ActionTypeScanStorage": "Akcja: skanuj pamięć masową"
     },
     "labels": {
         "backgroundProcessingNotWorking": "Przetwarzanie w tle nie działa. Najprawdopodobniej crontab nie jest poprawnie skonfigurowany lub wystąpił problem na serwerze. Zapoznaj się z przewodnikiem instalacji.",
@@ -1521,7 +1539,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Rekord podtypu można usunąć tylko razem z rekordem nadtypu.",
         "supertypeRecordIsNotFound": "Nie znaleziono rekordu nadtypu.",
         "recordWithoutSubtypeCannotBeRestored": "Nie można przywrócić rekordu, ponieważ nie należy do żadnego podtypu.",
-        "treeParentCycle": "Rodzicem nie może być sam rekord ani żaden z jego potomków."
+        "treeParentCycle": "Rodzicem nie może być sam rekord ani żaden z jego potomków.",
+        "recordHasAnotherType": "Rekord '%s' ma typ '%s', dlatego nie można go przechowywać w tej encji."
     },
     "queryBuilderFilter": {
         "add_rule": "Dodaj regułę",
@@ -1786,7 +1805,16 @@
         "ConnectionTypeAtrocore": "Łączy się z inną instancją AtroCore 2.x za pomocą jej tokenu API.",
         "ConnectionTypeCookie": "Loguje się za pomocą żądania logowania i wysyła otrzymane pliki cookie z każdym żądaniem.",
         "ConnectionTypeTokenAuthApi": "Loguje się za pomocą żądania logowania i tworzy nagłówki żądania na podstawie odpowiedzi, np. tokenu.",
-        "ConnectionTypeOtto": "Łączy się z API OTTO Market za pomocą OAuth."
+        "ConnectionTypeOtto": "Łączy się z API OTTO Market za pomocą OAuth.",
+        "ActionTypeClearEntities": "Trwale usuwa usunięte rekordy i nieaktualne dane systemowe.",
+        "ActionTypeCheckUpdates": "Sprawdza, czy są dostępne nowe wersje systemu i zainstalowanych modułów.",
+        "ActionTypeComposerAutoUpdate": "Aktualizuje system i zainstalowane moduły do najnowszych dostępnych wersji.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktualizuje kursy walut na podstawie kursów Europejskiego Banku Centralnego.",
+        "ActionTypeFindMatches": "Wyszukuje pasujące rekordy na podstawie aktywnych reguł dopasowywania.",
+        "ActionTypeCreateClusters": "Grupuje dopasowane rekordy w klastry.",
+        "ActionTypeCalculateScriptFields": "Przelicza wartości pól skryptowych wszystkich rekordów.",
+        "ActionTypeSendReports": "Wysyła do AtroCore anonimowe raporty o błędach. Raporty są zbierane, gdy działanie jest aktywne.",
+        "ActionTypeScanStorage": "Skanuje pamięć masową i rejestruje pliki dodane lub usunięte poza systemem."
     },
     "scopeDescriptions": {
         "Action": "Wykonuje operację na rekordach, np. tworzy je, aktualizuje lub usuwa, wysyła wiadomość e-mail albo wywołuje webhook. Można ją uruchomić ręcznie, za pomocą przepływu pracy lub zgodnie z harmonogramem.",
