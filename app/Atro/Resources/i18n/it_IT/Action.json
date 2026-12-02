@@ -30,7 +30,8 @@
         "searchEntity": "Entità di ricerca",
         "executions": "Esecuzioni",
         "deletePermanently": "Cancellare in modo permanente",
-        "handler": "Gestore"
+        "handler": "Gestore",
+        "uniqueKey": "Chiave univoca"
     },
     "labels": {
         "execute": "Eseguire",
@@ -70,7 +71,16 @@
             "customCode": "Codice personalizzato",
             "email": "Invii l'e-mail",
             "createOrUpdate": "Creare o aggiornare",
-            "custom": "Codice personalizzato"
+            "custom": "Codice personalizzato",
+            "calculateScriptFields": "Calcola i campi script",
+            "createClusters": "Crea cluster",
+            "findMatches": "Trova corrispondenze",
+            "scanStorage": "Scansiona l'archiviazione",
+            "checkUpdates": "Verifica aggiornamenti di sistema",
+            "updateCurrencyExchangeViaEcb": "Aggiorna i tassi di cambio tramite la BCE",
+            "sendReports": "Invia report anonimi sugli errori",
+            "composerAutoUpdate": "Aggiorna il sistema",
+            "clearEntities": "Pulisci i dati eliminati"
         },
         "executeAs": {
             "system": "Sistema",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "L'espressione non può essere vuota.",
         "forEditModeOnly": "L'azione '%s' è disponibile solo in modalità di modifica e non può essere utilizzata qui.",
         "actionTypeDisabledForTargetEntity": "Il tipo di azione \"%1$s\" non può essere utilizzato, perché questa azione è disabilitata per l'entità \"%2$s\".",
-        "entityDoesNotContainPersonalData": "L'entità '%s' non contiene dati personali"
+        "entityDoesNotContainPersonalData": "L'entità '%s' non contiene dati personali",
+        "manualExecutionDisabled": "L'azione '%s' non può essere eseguita manualmente.",
+        "incomingWebhookExecutionDisabled": "L'azione '%s' non può essere eseguita tramite un webhook in ingresso.",
+        "uniqueActionTypeExists": "È consentita una sola azione di tipo '%s'.",
+        "scheduledExecutionDisabled": "L'azione '%s' non può essere eseguita da un processo pianificato.",
+        "workflowExecutionDisabled": "L'azione '%s' non può essere eseguita da un workflow.",
+        "actionSetExecutionDisabled": "L'azione '%s' non può essere eseguita in un insieme di azioni."
     }
 }
