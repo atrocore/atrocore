@@ -30,7 +30,8 @@
         "updateScript": "Szkript",
         "executions": "Végrehajtások",
         "deletePermanently": "Végleges törlés",
-        "handler": "Kezelő"
+        "handler": "Kezelő",
+        "uniqueKey": "Egyedi kulcs"
     },
     "labels": {
         "execute": "Végrehajtás",
@@ -70,7 +71,16 @@
             "webhook": "Webhook",
             "customCode": "Egyéni kód",
             "email": "E-mail küldése",
-            "custom": "Egyéni kód"
+            "custom": "Egyéni kód",
+            "calculateScriptFields": "Szkriptmezők kiszámítása",
+            "createClusters": "Klaszterek létrehozása",
+            "findMatches": "Egyezések keresése",
+            "scanStorage": "Tárhely vizsgálata",
+            "checkUpdates": "Rendszerfrissítések keresése",
+            "updateCurrencyExchangeViaEcb": "Árfolyamok frissítése az ECB-n keresztül",
+            "sendReports": "Névtelen hibajelentések küldése",
+            "composerAutoUpdate": "Rendszer frissítése",
+            "clearEntities": "Törölt adatok eltávolítása"
         },
         "updateType": {
             "basic": "Alap",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "A kifejezés nem lehet üres.",
         "forEditModeOnly": "A(z) „%s” művelet csak szerkesztési módban érhető el, itt nem használható.",
         "actionTypeDisabledForTargetEntity": "A(z) „%1$s” művelettípus nem használható, mert ez a művelet le van tiltva a(z) „%2$s” entitás esetén.",
-        "entityDoesNotContainPersonalData": "A(z) '%s' entitás nem tartalmaz személyes adatokat"
+        "entityDoesNotContainPersonalData": "A(z) '%s' entitás nem tartalmaz személyes adatokat",
+        "manualExecutionDisabled": "A(z) „%s” műveletet nem lehet manuálisan végrehajtani.",
+        "incomingWebhookExecutionDisabled": "A(z) „%s” műveletet nem lehet bejövő webhookkal végrehajtani.",
+        "uniqueActionTypeExists": "A(z) „%s” típusú műveletből csak egy engedélyezett.",
+        "scheduledExecutionDisabled": "A(z) „%s” műveletet nem lehet ütemezett feladattal végrehajtani.",
+        "workflowExecutionDisabled": "A(z) „%s” műveletet nem lehet munkafolyamattal végrehajtani.",
+        "actionSetExecutionDisabled": "A(z) „%s” műveletet nem lehet műveletkészletben végrehajtani."
     }
 }
