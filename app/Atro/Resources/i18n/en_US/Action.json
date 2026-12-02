@@ -30,7 +30,8 @@
     "updateScript": "Script",
     "executions": "Executions",
     "deletePermanently": "Delete Permanently",
-    "handler": "Handler"
+    "handler": "Handler",
+    "uniqueKey": "Unique Key"
   },
   "labels": {
     "execute": "Execute",
@@ -70,7 +71,16 @@
       "webhook": "Webhook",
       "customCode": "Custom Code",
       "email": "Send E-mail",
-      "custom": "Custom Code"
+      "custom": "Custom Code",
+      "clearEntities": "Clear Deleted Data",
+      "checkUpdates": "Check System Updates",
+      "composerAutoUpdate": "Update System",
+      "updateCurrencyExchangeViaEcb": "Update Currency Exchange via ECB",
+      "findMatches": "Find Matches",
+      "createClusters": "Create Clusters",
+      "calculateScriptFields": "Calculate Script Fields",
+      "sendReports": "Send Anonymous Error Reports",
+      "scanStorage": "Scan Storage"
     },
     "updateType": {
       "basic": "Basic",
@@ -94,6 +104,12 @@
     "expressionCannotBeEmpty": "Expression cannot be empty.",
     "forEditModeOnly": "The action '%s' is only available in edit mode and cannot be used here.",
     "actionTypeDisabledForTargetEntity": "The action type \"%1$s\" cannot be used, because this action is disabled for the entity \"%2$s\".",
-    "entityDoesNotContainPersonalData": "Entity '%s' does not contain personal data"
+    "entityDoesNotContainPersonalData": "Entity '%s' does not contain personal data",
+    "manualExecutionDisabled": "The action '%s' cannot be executed manually.",
+    "scheduledExecutionDisabled": "The action '%s' cannot be executed by a scheduled job.",
+    "workflowExecutionDisabled": "The action '%s' cannot be executed by a workflow.",
+    "incomingWebhookExecutionDisabled": "The action '%s' cannot be executed by an incoming webhook.",
+    "actionSetExecutionDisabled": "The action '%s' cannot be executed in an action set.",
+    "uniqueActionTypeExists": "Only one action of the type '%s' is allowed."
   }
 }

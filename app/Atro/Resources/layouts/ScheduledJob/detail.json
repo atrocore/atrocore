@@ -5,12 +5,6 @@
         {
           "name": "name"
         },
-        false
-      ],
-      [
-        {
-          "name": "type"
-        },
         {
           "name": "isActive"
         }
@@ -19,19 +13,9 @@
         {
           "name": "action"
         },
-        false
-      ],
-      [
-        {
-          "name": "storage"
-        },
-        false
-      ],
-      [
         {
           "name": "scheduling"
-        },
-        false
+        }
       ]
     ]
   }

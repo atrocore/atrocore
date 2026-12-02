@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Atro\Handlers\ActionTypeCustom;
 
 use Atro\Handlers\Action\AbstractActionTypeAsyncHandler;
-use Atro\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Routing\Route;
 use Psr\Http\Message\ResponseInterface;

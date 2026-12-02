@@ -2,16 +2,25 @@
   "iconClass": "person-simple-run",
   "controller": "controllers/record",
   "boolFilterList": [
-    "notActionSet"
+    "notActionSet",
+    "executableViaScheduledJob",
+    "executableViaWorkflow",
+    "executableViaIncomingWebhook",
+    "executableViaActionSet"
   ],
   "hiddenBoolFilterList": [
-    "notActionSet"
+    "notActionSet",
+    "executableViaScheduledJob",
+    "executableViaWorkflow",
+    "executableViaIncomingWebhook",
+    "executableViaActionSet"
   ],
   "relationshipPanels": {
     "actions": {
       "selectAction": "selectRelatedEntity",
       "selectBoolFilterList": [
-        "notActionSet"
+        "notActionSet",
+        "executableViaActionSet"
       ],
       "view": "views/action/record/panels/actions"
     },

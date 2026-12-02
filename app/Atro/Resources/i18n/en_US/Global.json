@@ -178,7 +178,16 @@
     "BlockingRuleTypeFieldSimilar": "Blocking Rule: Field is Similar",
     "BlockingRuleTypeFieldContains": "Blocking Rule: Field Contains",
     "BlockingRuleTypeSet": "Blocking Rule: Set",
-    "BlockingRuleTypeExpression": "Blocking Rule: Expression"
+    "BlockingRuleTypeExpression": "Blocking Rule: Expression",
+    "ActionTypeClearEntities": "Action: Clear Deleted Data",
+    "ActionTypeCheckUpdates": "Action: Check System Updates",
+    "ActionTypeComposerAutoUpdate": "Action: Update System",
+    "ActionTypeUpdateCurrencyExchangeViaEcb": "Action: Update Currency Exchange via ECB",
+    "ActionTypeFindMatches": "Action: Find Matches",
+    "ActionTypeCreateClusters": "Action: Create Clusters",
+    "ActionTypeCalculateScriptFields": "Action: Calculate Script Fields",
+    "ActionTypeSendReports": "Action: Send Anonymous Error Reports",
+    "ActionTypeScanStorage": "Action: Scan Storage"
   },
   "scopeNamesPlural": {
     "SoftwarePackage": "Software Packages",
@@ -346,7 +355,16 @@
     "BlockingRuleTypeFieldSimilar": "Blocking Rule: Field is Similar",
     "BlockingRuleTypeFieldContains": "Blocking Rule: Field Contains",
     "BlockingRuleTypeSet": "Blocking Rule: Set",
-    "BlockingRuleTypeExpression": "Blocking Rule: Expression"
+    "BlockingRuleTypeExpression": "Blocking Rule: Expression",
+    "ActionTypeClearEntities": "Action: Clear Deleted Data",
+    "ActionTypeCheckUpdates": "Action: Check System Updates",
+    "ActionTypeComposerAutoUpdate": "Action: Update System",
+    "ActionTypeUpdateCurrencyExchangeViaEcb": "Action: Update Currency Exchange via ECB",
+    "ActionTypeFindMatches": "Action: Find Matches",
+    "ActionTypeCreateClusters": "Action: Create Clusters",
+    "ActionTypeCalculateScriptFields": "Action: Calculate Script Fields",
+    "ActionTypeSendReports": "Action: Send Anonymous Error Reports",
+    "ActionTypeScanStorage": "Action: Scan Storage"
   },
   "descriptions": {
     "previewTemplate": "Manage HTML/CSS templates for automatic data preview"
@@ -1796,6 +1814,15 @@
     "BlockingRuleTypeFieldSimilar": "Selects the candidates whose value of the field is equal regardless of case and spaces.",
     "BlockingRuleTypeFieldContains": "Selects the candidates whose value of the field contains the value of the record.",
     "BlockingRuleTypeSet": "Combines several rules with AND or OR.",
-    "BlockingRuleTypeExpression": "Selects the candidates by an ExpressionLanguage expression."
+    "BlockingRuleTypeExpression": "Selects the candidates by an ExpressionLanguage expression.",
+    "ActionTypeClearEntities": "Permanently deletes the deleted records and the outdated system data.",
+    "ActionTypeCheckUpdates": "Checks whether new versions of the system and the installed modules are available.",
+    "ActionTypeComposerAutoUpdate": "Updates the system and the installed modules to the latest available versions.",
+    "ActionTypeUpdateCurrencyExchangeViaEcb": "Updates the currency exchange rates with the rates of the European Central Bank.",
+    "ActionTypeFindMatches": "Finds the matching records by the active matching rules.",
+    "ActionTypeCreateClusters": "Groups the matched records into clusters.",
+    "ActionTypeCalculateScriptFields": "Recalculates the values of the script fields of all records.",
+    "ActionTypeSendReports": "Sends the anonymous error reports to AtroCore. The reports are collected while the action is active.",
+    "ActionTypeScanStorage": "Scans the storage and registers the files that were added or removed outside the system."
   }
 }

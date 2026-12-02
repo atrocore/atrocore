@@ -61,7 +61,7 @@ class JobManager
         $job->set('pid', self::getPid());
         $job->set('startedAt', (new \DateTime())->format('Y-m-d H:i:s'));
 
-        $className = $this->getMetadata()->get(['app', 'jobTypes', $job->get('type'), 'handler']);
+        $className = $this->getMetadata()->get(['app', 'jobTypes', $job->get('type')]);
         if (empty($className) || !is_a($className, JobInterface::class, true)) {
             $job->set('status', 'Failed');
             $job->set('message', "Type class for '{$job->get('type')}' does not exist.");

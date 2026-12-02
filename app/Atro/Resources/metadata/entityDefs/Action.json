@@ -11,6 +11,21 @@
     "type": {
       "view": "views/action/fields/type"
     },
+    "uniqueKey": {
+      "type": "varchar",
+      "unique": true,
+      "protected": true,
+      "layoutListDisabled": true,
+      "layoutListSmallDisabled": true,
+      "layoutDetailDisabled": true,
+      "layoutDetailSmallDisabled": true,
+      "massUpdateDisabled": true,
+      "filterDisabled": true,
+      "exportDisabled": true,
+      "importDisabled": true,
+      "textFilterDisabled": true,
+      "emHidden": true
+    },
     "typePhpCode": {
       "type": "wysiwyg",
       "readOnly": true,

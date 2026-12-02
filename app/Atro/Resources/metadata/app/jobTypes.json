@@ -1,172 +1,42 @@
 {
-  "Rebuild": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Rebuild"
-  },
-  "ClearEntities": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\ClearEntities"
-  },
-  "ClearEntity": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\ClearEntity"
-  },
-  "CheckUpdates": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\CheckUpdates"
-  },
-  "ComposerAutoUpdate": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\ComposerAutoUpdate"
-  },
-  "ScanStorage": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\ScanStorage"
-  },
-  "UpdateCurrencyExchangeViaECB": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\UpdateCurrencyExchangeViaECB"
-  },
-  "SendEmail": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\SendEmail"
-  },
-  "MassActionCreator": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassActionCreator"
-  },
-  "MassCreate": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassCreate"
-  },
-  "MassUpdate": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassUpdate"
-  },
-  "MassDownload": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassDownload"
-  },
-  "MassRemoveAttribute": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassRemoveAttribute"
-  },
-  "MassDataPipelineTransformSource": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassDataPipelineTransformSource"
-  },
-  "MassDataPipelineUpdateFromSource": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\MassDataPipelineUpdateFromSource"
-  },
-  "Upsert": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Upsert"
-  },
-  "EntityRelationBulkAddAction": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\EntityRelationBulkAddAction"
-  },
-  "EntityRelationBulkRemoveAction": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\EntityRelationBulkRemoveAction"
-  },
-  "EntityRelationBulkCreator": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\EntityRelationBulkCreator"
-  },
-  "ActionHandler": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\ActionHandler"
-  },
-  "Action": {
-    "scheduledJob": true,
-    "handler": "\\Atro\\Jobs\\Action"
-  },
-  "ExecuteAction": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\ExecuteAction"
-  },
-  "FindMatches": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\FindMatches"
-  },
-  "FindMatchesForMatching": {
-    "scheduledJob": false,
-    "unique": false,
-    "handler": "\\Atro\\Jobs\\FindMatchesForMatching"
-  },
-  "FindMatchesForRecords": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\FindMatchesForRecords"
-  },
-  "FindMatchesForRecord": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\FindMatchesForRecord"
-  },
-  "CreateClusters": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\Cluster\\CreateClusters"
-  },
-  "CreateClustersForMasterEntity": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\CreateClustersForMasterEntity"
-  },
-  "ClusterMatchedRecords": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\ClusterMatchedRecords"
-  },
-  "RejectInvalidClusterItems": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\RejectInvalidClusterItems"
-  },
-  "ConsolidateClustersAutomatically": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\ConsolidateClustersAutomatically"
-  },
-  "ConsolidateSingleClusterItems": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\ConsolidateSingleClusterItems"
-  },
-  "CreateClustersForOrphans": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\CreateClustersForOrphans"
-  },
-  "DeleteInvalidMasterItems": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\Cluster\\DeleteInvalidMasterItems"
-  },
-  "CalculateScriptFieldsForEntities": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\CalculateScriptFieldsForEntities"
-  },
-  "CalculateScriptFieldsForEntity": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\CalculateScriptFieldsForEntity"
-  },
-  "SendReports": {
-    "scheduledJob": true,
-    "unique": true,
-    "handler": "\\Atro\\Jobs\\SendReports"
-  },
-  "UniversalMassAction": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\UniversalMassAction"
-  },
-  "InheritAllFromParent": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\InheritAllFromParentFactory"
-  },
-  "InheritAllFromParentChunk": {
-    "scheduledJob": false,
-    "handler": "\\Atro\\Jobs\\InheritAllFromParentChunk"
-  }
+  "Rebuild": "\\Atro\\Jobs\\Rebuild",
+  "ClearEntities": "\\Atro\\Jobs\\ClearEntities",
+  "ClearEntity": "\\Atro\\Jobs\\ClearEntity",
+  "CheckUpdates": "\\Atro\\Jobs\\CheckUpdates",
+  "ComposerAutoUpdate": "\\Atro\\Jobs\\ComposerAutoUpdate",
+  "ScanStorage": "\\Atro\\Jobs\\ScanStorage",
+  "UpdateCurrencyExchangeViaECB": "\\Atro\\Jobs\\UpdateCurrencyExchangeViaECB",
+  "SendEmail": "\\Atro\\Jobs\\SendEmail",
+  "MassActionCreator": "\\Atro\\Jobs\\MassActionCreator",
+  "MassCreate": "\\Atro\\Jobs\\MassCreate",
+  "MassUpdate": "\\Atro\\Jobs\\MassUpdate",
+  "MassDownload": "\\Atro\\Jobs\\MassDownload",
+  "MassRemoveAttribute": "\\Atro\\Jobs\\MassRemoveAttribute",
+  "MassDataPipelineTransformSource": "\\Atro\\Jobs\\MassDataPipelineTransformSource",
+  "MassDataPipelineUpdateFromSource": "\\Atro\\Jobs\\MassDataPipelineUpdateFromSource",
+  "Upsert": "\\Atro\\Jobs\\Upsert",
+  "EntityRelationBulkAddAction": "\\Atro\\Jobs\\EntityRelationBulkAddAction",
+  "EntityRelationBulkRemoveAction": "\\Atro\\Jobs\\EntityRelationBulkRemoveAction",
+  "EntityRelationBulkCreator": "\\Atro\\Jobs\\EntityRelationBulkCreator",
+  "ActionHandler": "\\Atro\\Jobs\\ActionHandler",
+  "Action": "\\Atro\\Jobs\\Action",
+  "ExecuteAction": "\\Atro\\Jobs\\ExecuteAction",
+  "FindMatches": "\\Atro\\Jobs\\FindMatches",
+  "FindMatchesForMatching": "\\Atro\\Jobs\\FindMatchesForMatching",
+  "FindMatchesForRecords": "\\Atro\\Jobs\\FindMatchesForRecords",
+  "FindMatchesForRecord": "\\Atro\\Jobs\\FindMatchesForRecord",
+  "CreateClusters": "\\Atro\\Jobs\\Cluster\\CreateClusters",
+  "CreateClustersForMasterEntity": "\\Atro\\Jobs\\Cluster\\CreateClustersForMasterEntity",
+  "ClusterMatchedRecords": "\\Atro\\Jobs\\Cluster\\ClusterMatchedRecords",
+  "RejectInvalidClusterItems": "\\Atro\\Jobs\\Cluster\\RejectInvalidClusterItems",
+  "ConsolidateClustersAutomatically": "\\Atro\\Jobs\\Cluster\\ConsolidateClustersAutomatically",
+  "ConsolidateSingleClusterItems": "\\Atro\\Jobs\\Cluster\\ConsolidateSingleClusterItems",
+  "CreateClustersForOrphans": "\\Atro\\Jobs\\Cluster\\CreateClustersForOrphans",
+  "DeleteInvalidMasterItems": "\\Atro\\Jobs\\Cluster\\DeleteInvalidMasterItems",
+  "CalculateScriptFieldsForEntities": "\\Atro\\Jobs\\CalculateScriptFieldsForEntities",
+  "CalculateScriptFieldsForEntity": "\\Atro\\Jobs\\CalculateScriptFieldsForEntity",
+  "SendReports": "\\Atro\\Jobs\\SendReports",
+  "UniversalMassAction": "\\Atro\\Jobs\\UniversalMassAction",
+  "InheritAllFromParent": "\\Atro\\Jobs\\InheritAllFromParentFactory",
+  "InheritAllFromParentChunk": "\\Atro\\Jobs\\InheritAllFromParentChunk"
 }

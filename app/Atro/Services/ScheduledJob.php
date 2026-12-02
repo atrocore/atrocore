@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Atro\Services;
 
 use Atro\Core\Exceptions\Error;
-use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Templates\Services\Base;
 use Cron\CronExpression;
 use Espo\ORM\Entity;
@@ -52,26 +51,6 @@ class ScheduledJob extends Base
                 throw new Error($message);
             }
         }
-
-        return true;
-    }
-
-    public function executeNow(string $id): bool
-    {
-        $entity = $this->getRepository()->get($id);
-        if (empty($entity)) {
-            throw new NotFound();
-        }
-
-        $jobEntity = $this->getEntityManager()->getEntity('Job');
-        $jobEntity->set([
-            'name'           => $entity->get('name'),
-            'status'         => 'Pending',
-            'scheduledJobId' => $entity->get('id'),
-            'type'           => $entity->get('type'),
-            'priority'       => 200
-        ]);
-        $this->getEntityManager()->saveEntity($jobEntity);
 
         return true;
     }

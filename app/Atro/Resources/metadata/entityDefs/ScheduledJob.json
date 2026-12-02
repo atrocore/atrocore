@@ -4,24 +4,6 @@
       "type": "varchar",
       "required": true
     },
-    "type": {
-      "type": "varchar",
-      "required": true,
-      "view": "views/scheduled-job/fields/type",
-      "conditionalProperties": {
-        "protected": {
-          "conditionGroup": [
-            {
-              "type": "isNotEmpty",
-              "attribute": "id"
-            }
-          ]
-        }
-      }
-    },
-    "job": {
-      "type": "varchar"
-    },
     "isActive": {
       "type": "bool",
       "default": false
@@ -31,10 +13,6 @@
       "required": true,
       "default": "0 2 * * *",
       "tooltip": true
-    },
-    "lastRun": {
-      "type": "datetime",
-      "readOnly": true
     },
     "createdAt": {
       "type": "datetime",
@@ -52,54 +30,12 @@
       "type": "link",
       "readOnly": true
     },
-    "storage": {
-      "type": "link",
-      "conditionalProperties": {
-        "visible": {
-          "conditionGroup": [
-            {
-              "type": "equals",
-              "attribute": "type",
-              "value": "ScanStorage"
-            }
-          ]
-        },
-        "required": {
-          "conditionGroup": [
-            {
-              "type": "equals",
-              "attribute": "type",
-              "value": "ScanStorage"
-            }
-          ]
-        }
-      }
-    },
     "action": {
       "type": "link",
-      "conditionalProperties": {
-        "visible": {
-          "conditionGroup": [
-            {
-              "type": "equals",
-              "attribute": "type",
-              "value": "Action"
-            }
-          ]
-        },
-        "required": {
-          "conditionGroup": [
-            {
-              "type": "equals",
-              "attribute": "type",
-              "value": "Action"
-            }
-          ]
-        }
-      }
-    },
-    "jobs": {
-      "type": "linkMultiple"
+      "required": true,
+      "selectBoolFilterList": [
+        "executableViaScheduledJob"
+      ]
     }
   },
   "links": {
@@ -110,15 +46,6 @@
     "modifiedBy": {
       "type": "belongsTo",
       "entity": "User"
-    },
-    "jobs": {
-      "type": "hasMany",
-      "entity": "Job",
-      "foreign": "scheduledJob"
-    },
-    "storage": {
-      "type": "belongsTo",
-      "entity": "Storage"
     },
     "action": {
       "type": "belongsTo",

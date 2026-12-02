@@ -1,9 +1,0 @@
-{
-  "webhook": "\\Atro\\ActionTypes\\Webhook",
-  "email": "\\Atro\\ActionTypes\\SendEmail",
-  "create": "\\Atro\\ActionTypes\\Create",
-  "update": "\\Atro\\ActionTypes\\Update",
-  "createOrUpdate": "\\Atro\\ActionTypes\\Create",
-  "delete": "\\Atro\\ActionTypes\\Delete",
-  "erasure": "\\Atro\\ActionTypes\\Erasure"
-}

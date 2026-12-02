@@ -45,12 +45,6 @@
           "name": "payload",
           "fullWidth": true
         }
-      ],
-      [
-        {
-          "name": "scheduledJob"
-        },
-        false
       ]
     ]
   }

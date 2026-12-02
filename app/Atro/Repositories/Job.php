@@ -97,7 +97,7 @@ class Job extends Base
             }
 
             if (in_array($entity->get('status'), ['Success', 'Failed'])) {
-                $className = $this->getMetadata()->get(['action', 'types', 'set']);
+                $className = $this->getMetadata()->get(['app', 'actionTypes', 'set', 'className']);
                 if (empty($className)) {
                     return;
                 }

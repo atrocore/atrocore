@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Atro\Listeners;
 
-use Atro\ActionTypes\AbstractAction;
-use Atro\ActionTypes\AbstractBulkAction;
+use Atro\Core\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractBulkAction;
 use Atro\ConditionTypes\AbstractConditionType;
 use Atro\Console\CreateAction;
 use Atro\Console\CreateConditionType;
@@ -196,8 +196,8 @@ class Metadata extends AbstractMetadataListener
             }
 
             $handlers[] = $name;
-            $data['action']['customHandlers'][$name] = [
-                'handler'     => $className,
+            $data['app']['actionCustomHandlers'][$name] = [
+                'className'   => $className,
                 'bulk'        => $isBulk,
                 'typeLabel'   => $className::getTypeLabel(),
                 'name'        => $className::getName(),
@@ -2585,11 +2585,11 @@ class Metadata extends AbstractMetadataListener
     }
 
     /**
-     * The action set is available when a module enables its type in "action.types".
+     * The action set is available when a module enables its type in "app.actionTypes".
      */
     protected function prepareActionSet(array &$data): void
     {
-        if (!empty($data['action']['types']['set'])) {
+        if (!empty($data['app']['actionTypes']['set'])) {
             return;
         }
 

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\SelectManagers;
 
+use Atro\Core\ActionManager;
 use Atro\Core\SelectManagers\Base;
 
 class Action extends Base
@@ -22,5 +23,43 @@ class Action extends Base
         $result['whereClause'][] = [
             'type!=' => 'set'
         ];
+    }
+
+    protected function boolFilterExecutableViaScheduledJob(array &$result): void
+    {
+        $this->excludeTypesDisabledFor(ActionManager::TRIGGER_SCHEDULED_JOB, $result);
+    }
+
+    protected function boolFilterExecutableViaWorkflow(array &$result): void
+    {
+        $this->excludeTypesDisabledFor(ActionManager::TRIGGER_WORKFLOW, $result);
+    }
+
+    protected function boolFilterExecutableViaIncomingWebhook(array &$result): void
+    {
+        $this->excludeTypesDisabledFor(ActionManager::TRIGGER_INCOMING_WEBHOOK, $result);
+    }
+
+    protected function boolFilterExecutableViaActionSet(array &$result): void
+    {
+        $this->excludeTypesDisabledFor(ActionManager::TRIGGER_ACTION_SET, $result);
+    }
+
+    protected function excludeTypesDisabledFor(string $trigger, array &$result): void
+    {
+        $flag = ActionManager::TRIGGER_DISABLING_FLAGS[$trigger];
+
+        $types = [];
+        foreach ($this->getMetadata()->get(['app', 'actionTypes']) ?? [] as $type => $data) {
+            if (!empty($data[$flag])) {
+                $types[] = $type;
+            }
+        }
+
+        if (!empty($types)) {
+            $result['whereClause'][] = [
+                'type!=' => $types
+            ];
+        }
     }
 }

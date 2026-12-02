@@ -27,6 +27,7 @@ Espo.define('views/action/record/detail', ['views/subtype/record/detail', 'views
         canExecute() {
             const type = this.model.get('type');
             return this.model.get('isActive')
+                && !this.getMetadata().get(['app', 'actionTypes', type, 'manualExecutionDisabled'])
                 && type !== 'suggestValueByAi'
                 && type !== 'suggestValue'
                 && type !== 'error';
@@ -72,12 +73,14 @@ Espo.define('views/action/record/detail', ['views/subtype/record/detail', 'views
 
         isBulkCustomAction() {
             return this.model.get('type') === 'custom'
-                && !!this.getMetadata().get(['action', 'customHandlers', this.model.get('handler'), 'bulk']);
+                && !!this.getMetadata().get(['app', 'actionCustomHandlers', this.model.get('handler'), 'bulk']);
         },
 
         getAllowedActionTypes() {
             return ['update', 'delete', 'erasure', 'email'].concat(
-                Object.keys(this.getMetadata().get(['action', 'filterableTypes']) || {})
+                Object.entries(this.getMetadata().get(['app', 'actionTypes']) || {})
+                    .filter(([, data]) => data.filterable)
+                    .map(([type]) => type)
             );
         }
     })

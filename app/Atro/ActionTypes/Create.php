@@ -11,6 +11,7 @@
 
 namespace Atro\ActionTypes;
 
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Exceptions\NotUnique;

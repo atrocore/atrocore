@@ -21,41 +21,17 @@ class ScanStorage extends AbstractJob implements JobInterface
     {
         $payload = $job->getPayload();
 
-        if (!empty($job->get('scheduledJobId'))) {
-            $scheduledJob = $this->getEntityManager()->getEntity('ScheduledJob', $job->get('scheduledJobId'));
-            if (empty($scheduledJob)) {
-                return;
-            }
-            $storageId = $scheduledJob->get('storageId');
-        } else {
-            $storageId = $payload['storageId'] ?? null;
-        }
-
+        $storageId = $payload['storageId'] ?? null;
         if (empty($storageId)) {
             return;
         }
 
-        if (empty($scheduledJob)) {
-            // search for a scheduled job for this storage
-            $scheduledJob = $this->getEntityManager()->getRepository('ScheduledJob')
-                ->where(['storageId' => $storageId])
-                ->findOne();
-        }
-
         $where = [
-            'id!='  => $job->get('id'),
-            'status' => 'Running',
-            'type'  => 'ScanStorage',
+            'id!='     => $job->get('id'),
+            'status'   => 'Running',
+            'type'     => 'ScanStorage',
+            'payload*' => '%"storageId":"' . $storageId . '"%',
         ];
-
-        if (!empty($scheduledJob)) {
-            $where['OR'] = [
-                'scheduledJobId' => $scheduledJob->get('id'),
-                'payload*'       => '%"storageId":"' . $storageId . '"%'
-            ];
-        } else {
-            $where['payload*'] = '%"storageId":"' . $storageId . '"%';
-        }
 
         $runningJob = $this->getEntityManager()->getRepository('Job')
             ->where($where)

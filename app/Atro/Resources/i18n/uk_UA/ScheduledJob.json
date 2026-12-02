@@ -2,38 +2,15 @@
   "fields": {
     "name": "Назва",
     "scheduling": "Планування",
-    "jobs": "Завдання",
     "action": "Дія"
   },
   "links": {
     "action": "Дія"
   },
-  "labels": {
-    "executeNow": "Виконати зараз"
-  },
   "exceptions": {
-    "wrongCrontabConfiguration": "Неправильна конфігурація crontab",
-    "onlyOneJobTypeAllowed": "Допускається лише одна робота '%s'"
-  },
-  "options": {
-    "type": {
-      "ComposerAutoUpdate": "Автооновлення модулів",
-      "ClearEntities": "Очистити видалені дані",
-      "UpdateCurrencyExchangeViaECB": "Оновлення курсу валют через ЄЦБ",
-      "CheckUpdates": "Перевірити оновлення системи",
-      "ScanStorage": "Сканувати сховище",
-      "FindMatches": "Знайти збіги",
-      "CalculateScriptFieldsForEntities": "Обчислити поля скриптів",
-      "SendReports": "Надсилати анонімні повідомлення про помилки",
-      "CreateClusters": "Створити кластери",
-      "Action": "Дія"
-    }
+    "wrongCrontabConfiguration": "Неправильна конфігурація crontab"
   },
   "tooltips": {
     "scheduling": "Визначає періодичність виконання завдання.\n\n```/5 * * * * * `` - кожні 5 хвилин\n\n``0 */2 * * * `` - кожні 2 години\n\n``30 1 * * * `` - кожен день один раз о 01:30\n\n``0 0 1 * * * `` - кожен перший день місяця"
-  },
-  "messages": {
-    "jobLaunched": "Завдання було створено",
-    "jobAlreadyExist": "Завдання було створено менше хвилини тому"
   }
 }

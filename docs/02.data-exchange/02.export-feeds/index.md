@@ -49,7 +49,6 @@ Navigate to **Export Feeds** and click `Create`. Enter a name, select a type, an
 Available with the [Synchronization](https://store.atrocore.com/en/synchronization/20124) module fields:
 
 - **Priority** – execution priority: `Low`, `Normal`, or `High`.
-- **Scheduled Job** – links the feed to a [Scheduled Job](../../01.atrocore/03.administration/05.system-jobs/01.scheduled-jobs/index.md) for automated execution.
 
 ### Export Data Settings
 

@@ -25,12 +25,6 @@ class JobEntity extends AbstractListener
         // prepare data
         $entity = $event->getArgument('entity');
 
-        // set scheduledJobId to data
-        if (!empty($scheduledJobId = $entity->get('scheduledJobId'))) {
-            $entity->set('targetType', 'ScheduledJob');
-            $entity->set('targetId', $scheduledJobId);
-        }
-
         // skip saving for Stream action
         if ($entity->get('serviceName') == 'Stream' && $entity->get('methodName') == 'controlFollowersJob') {
             // for skip saving

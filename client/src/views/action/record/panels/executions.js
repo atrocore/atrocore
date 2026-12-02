@@ -45,9 +45,11 @@ Espo.define('views/action/record/panels/executions', 'views/record/panels/relati
                 }
             ];
 
-            const filterableTypes = Object.keys(this.getMetadata().get('action.filterableTypes') ?? {});
+            const filterableTypes = Object.entries(this.getMetadata().get('app.actionTypes') ?? {})
+                .filter(([, data]) => data.filterable)
+                .map(([type]) => type);
             // a custom action is filterable when its handler is a bulk one
-            if (this.model.get('type') === 'custom' && this.getMetadata().get(['action', 'customHandlers', this.model.get('handler'), 'bulk'])) {
+            if (this.model.get('type') === 'custom' && this.getMetadata().get(['app', 'actionCustomHandlers', this.model.get('handler'), 'bulk'])) {
                 filterableTypes.push('custom');
             }
 

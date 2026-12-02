@@ -79,17 +79,11 @@ Register your job in the module's metadata by creating/updating the file `Resour
 
 ```json
 {
-    "ExampleJob": {
-        "scheduledJob": true,
-        "handler": "\\YourModule\\Jobs\\ExampleJob"
-    }
+    "ExampleJob": "\\YourModule\\Jobs\\ExampleJob"
 }
 ```
 
-**Properties:**
-
-- `scheduledJob`: When `true`, this job type becomes available for scheduling in the Admin panel
-- `handler`: The fully qualified namespace of your job class
+The key is the job type, the value is the fully qualified name of your job class.
 
 !! When registering new job types, choose unique names carefully.
 !! If you register a job with the same name as an existing job type (either from core or another module), your implementation will override the original one.
@@ -273,10 +267,10 @@ php console.php job debug_<jobId> --run
 
 ## Scheduled Jobs
 
-Jobs marked with `"scheduledJob": true` in metadata can be scheduled to run periodically via the Admin panel:
+A scheduled job executes an [Action](../../60.custom-action/) on a schedule. To run a job periodically, add an action type that creates the job (see `AbstractJobAction`) and create a scheduled job that executes an action of this type:
 
-1. Navigate to Administration → Scheduled Jobs
-2. Create a new scheduled job and select your job type
+1. Navigate to Administration → Actions and create an action of your type
+2. Navigate to Administration → Scheduled Jobs and create a scheduled job with this action
 3. Configure the execution schedule (cron syntax)
 
 For more information about configuring scheduled jobs, see

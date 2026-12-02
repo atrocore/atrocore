@@ -17,14 +17,14 @@ Espo.define('views/action/fields/handler', 'views/fields/enum',
         setup() {
             Dep.prototype.setup.call(this);
 
-            $.each((this.getMetadata().get('action.customHandlers') || {}), (handler, data) => {
+            $.each((this.getMetadata().get('app.actionCustomHandlers') || {}), (handler, data) => {
                 if (data.typeLabel) {
                     this.translatedOptions[handler] = data.typeLabel;
                 }
             });
 
             this.listenTo(this.model, `change:${this.name}`, () => {
-                const data = this.getMetadata().get(['action', 'customHandlers', this.model.get(this.name)]) || {};
+                const data = this.getMetadata().get(['app', 'actionCustomHandlers', this.model.get(this.name)]) || {};
 
                 if (data.name && !this.model.get('name')) {
                     this.model.set('name', data.name);

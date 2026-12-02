@@ -6,7 +6,6 @@
         "priority": "Prioritás",
         "handler": "Kezelő",
         "payload": "Adattartalom",
-        "scheduledJob": "Ütemezett feladat",
         "message": "Üzenet",
         "startedAt": "Indítás ideje",
         "endedAt": "Befejezés időpontja"

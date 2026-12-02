@@ -1,0 +1,17 @@
+{
+  "fields": {
+    "storage": {
+      "type": "link",
+      "required": true,
+      "filterDisabled": true,
+      "massUpdateDisabled": true,
+      "importDisabled": true
+    }
+  },
+  "links": {
+    "storage": {
+      "type": "belongsTo",
+      "entity": "Storage"
+    }
+  }
+}

@@ -11,7 +11,7 @@
 
 namespace Atro\Core;
 
-use Atro\ActionTypes\TypeInterface;
+use Atro\Core\ActionTypes\TypeInterface;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\KeyValueStorages\MemoryStorage;
@@ -25,6 +25,23 @@ use Espo\ORM\Entity;
 
 class ActionManager
 {
+    public const TRIGGER_MANUAL = 'manual';
+    public const TRIGGER_SCHEDULED_JOB = 'scheduledJob';
+    public const TRIGGER_WORKFLOW = 'workflow';
+    public const TRIGGER_INCOMING_WEBHOOK = 'incomingWebhook';
+    public const TRIGGER_ACTION_SET = 'actionSet';
+
+    /**
+     * The flag of the action type (app.actionTypes.<type>.<flag>) that forbids every trigger.
+     */
+    public const TRIGGER_DISABLING_FLAGS = [
+        self::TRIGGER_MANUAL           => 'manualExecutionDisabled',
+        self::TRIGGER_SCHEDULED_JOB    => 'scheduledExecutionDisabled',
+        self::TRIGGER_WORKFLOW         => 'workflowExecutionDisabled',
+        self::TRIGGER_INCOMING_WEBHOOK => 'incomingWebhookExecutionDisabled',
+        self::TRIGGER_ACTION_SET       => 'actionSetExecutionDisabled',
+    ];
+
     protected Container $container;
 
     public function __construct(Container $container)
@@ -60,6 +77,12 @@ class ActionManager
      */
     public function execute(Entity $action, \stdClass $input): ActionResultDTO
     {
+        $trigger = $this->prepareTrigger($input);
+        $this->checkTrigger($action, $trigger);
+        if (property_exists($input, 'actionSetLinkerId')) {
+            $this->checkTrigger($action, self::TRIGGER_ACTION_SET);
+        }
+
         $actionType = $this->getActionHandler($action);
 
         if (property_exists($input, 'where') && $actionType->useMassActions($action, $input)) {
@@ -120,7 +143,7 @@ class ActionManager
             $input->actionUserId = $currentUser->get('id');
         }
 
-        if (!empty($input->executedViaWorkflow)) {
+        if ($trigger === self::TRIGGER_WORKFLOW) {
             $execution->set('type', 'workflow');
             $workflow = $this->getEntityManager()->getRepository('Workflow')->get($input->workflowData['workflow_id']);
             if (!empty($workflow)) {
@@ -149,15 +172,18 @@ class ActionManager
                     }
                 }
             }
-        } elseif (!empty($input->executedViaWebhook)) {
+        } elseif ($trigger === self::TRIGGER_INCOMING_WEBHOOK) {
             $execution->set('type', 'incomingWebhook');
             if (!empty($input->webhook)) {
                 $execution->set('name', $input->webhook->get('name'));
                 $execution->set('incomingWebhookId', $input->webhook->get('id'));
             }
-        } elseif (!empty($input->executedViaScheduledJob)) {
+        } elseif ($trigger === self::TRIGGER_SCHEDULED_JOB) {
             $execution->set('type', 'scheduledJob');
-            $scheduledJob = $this->getEntityManager()->getRepository('ScheduledJob')->get($input->job->get('scheduledJobId'));
+            $scheduledJob = null;
+            if (!empty($input->scheduledJobId)) {
+                $scheduledJob = $this->getEntityManager()->getRepository('ScheduledJob')->get($input->scheduledJobId);
+            }
             if (!empty($scheduledJob)) {
                 $execution->set('name', $scheduledJob->get('name'));
                 $execution->set('scheduledJobId', $scheduledJob->get('id'));
@@ -203,6 +229,43 @@ class ActionManager
         }
 
         return $result;
+    }
+
+    public function isExecutionDisabled(string $actionType, string $trigger): bool
+    {
+        $flag = self::TRIGGER_DISABLING_FLAGS[$trigger] ?? null;
+
+        return $flag !== null && !empty($this->getMetadata()->get(['app', 'actionTypes', $actionType, $flag]));
+    }
+
+    public function checkTrigger(Entity $action, string $trigger): void
+    {
+        if ($this->isExecutionDisabled((string)$action->get('type'), $trigger)) {
+            $message = $this->container->get('language')
+                ->translate(self::TRIGGER_DISABLING_FLAGS[$trigger], 'exceptions', 'Action');
+
+            throw new BadRequest(sprintf($message, $action->get('name')));
+        }
+    }
+
+    /**
+     * The trigger the action is executed by is given by the caller. The callers that do not give it are recognized by
+     * the legacy flags of the input, every other execution is a manual one.
+     */
+    protected function prepareTrigger(\stdClass $input): string
+    {
+        $triggers = [self::TRIGGER_MANUAL, self::TRIGGER_SCHEDULED_JOB, self::TRIGGER_WORKFLOW, self::TRIGGER_INCOMING_WEBHOOK];
+
+        if (!in_array($input->trigger ?? null, $triggers, true)) {
+            $input->trigger = match (true) {
+                !empty($input->executedViaWorkflow) => self::TRIGGER_WORKFLOW,
+                !empty($input->executedViaWebhook) => self::TRIGGER_INCOMING_WEBHOOK,
+                !empty($input->executedViaScheduledJob) => self::TRIGGER_SCHEDULED_JOB,
+                default => self::TRIGGER_MANUAL,
+            };
+        }
+
+        return $input->trigger;
     }
 
     protected function preparePayload(\stdClass $input): \stdClass
@@ -284,12 +347,12 @@ class ActionManager
         $type = (string)$action->get('type');
         if ($type === 'custom') {
             $handler = (string)$action->getSubtype()?->get('handler');
-            $className = $this->getMetadata()->get(['action', 'customHandlers', $handler, 'handler']);
+            $className = $this->getMetadata()->get(['app', 'actionCustomHandlers', $handler, 'className']);
             if (empty($className)) {
                 throw new Error("No such custom action handler '$handler'.");
             }
         } else {
-            $className = $this->getMetadata()->get(['action', 'types', $type]);
+            $className = $this->getMetadata()->get(['app', 'actionTypes', $type, 'className']);
             if (empty($className)) {
                 throw new Error("No such action type '$type'.");
             }

@@ -6,7 +6,6 @@
     "priority": "Priorité",
     "handler": "Gestionnaire",
     "payload": "Charge utile",
-    "scheduledJob": "Tâche planifiée",
     "message": "Message",
     "startedAt": "Démarré à",
     "endedAt": "Terminé le"

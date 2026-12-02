@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\ActionTypes;
 
-use Atro\ActionTypes\AbstractAction;
+use Atro\Core\ActionTypes\AbstractAction;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Mail\Sender;
 use Atro\Core\Twig\Twig;

@@ -1,39 +1,16 @@
 {
   "fields": {
     "scheduling": "Planung",
-    "jobs": "Aufträge",
     "name": "Name",
     "action": "Aktion"
   },
   "links": {
     "action": "Aktion"
   },
-  "labels": {
-    "executeNow": "Jetzt ausführen"
-  },
-  "messages": {
-    "jobLaunched": "Der Job wurde erstellt",
-    "jobAlreadyExist": "Ein Job wurde vor weniger als einer Minute erstellt"
-  },
-  "options": {
-    "type": {
-      "ComposerAutoUpdate": "Alle installierten Module automatisch aktualisieren",
-      "ClearEntities": "Gelöschte Daten entgültig löschen",
-      "UpdateCurrencyExchangeViaECB": "Währungsumtausch über die EZB aktualisieren",
-      "CheckUpdates": "System-Updates prüfen",
-      "ScanStorage": "Speicher scannen",
-      "FindMatches": "Treffer finden",
-      "CalculateScriptFieldsForEntities": "Skriptfelder berechnen",
-      "SendReports": "Anonyme Fehlerberichte senden",
-      "CreateClusters": "Cluster erstellen",
-      "Action": "Aktion"
-    }
-  },
   "tooltips": {
     "scheduling": "Definiert wann und wie oft ein Job läuft\n\n*/5 * * * * - alle 5 Minuten\n\n0 */2 * * * - alle 2 Stunden\n\n30 1 * * * - um 01:30 einmal am Tag\n\n0 0 1 * * - am ersten Tag des Monats"
   },
   "exceptions": {
-    "wrongCrontabConfiguration": "Falsche Crontab-Konfiguration",
-    "onlyOneJobTypeAllowed": "Nur ein '%s' Auftrag ist erlaubt"
+    "wrongCrontabConfiguration": "Falsche Crontab-Konfiguration"
   }
 }

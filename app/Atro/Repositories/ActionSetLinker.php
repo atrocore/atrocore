@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
+use Atro\Core\ActionManager;
 use Atro\Core\Templates\Repositories\Relation;
 use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity;
@@ -33,6 +34,8 @@ class ActionSetLinker extends Relation
         if (empty($action) || $action->get('type') === 'set') {
             throw new BadRequest("Action Set shouldn't be chosen.");
         }
+
+        $this->container->get('actionManager')->checkTrigger($action, ActionManager::TRIGGER_ACTION_SET);
 
         if(empty($this->sortOrder)){
             $this->sortOrder = time() - (new \DateTime('2024-01-01'))->getTimestamp();
