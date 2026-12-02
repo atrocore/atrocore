@@ -58,6 +58,8 @@ Uses a dynamic value generated from a [Twig](../../../10.developer-guide/80.twig
 
 ![Script Value Type](./_assets/Script-Value-Type.png){.small}
 
+A [Date](../02.data-types/index.md#date) or a [Date-time](../02.data-types/index.md#date-time) field can also start with the current date. Tick **Use current date as default value** and the new record gets today's date, or the current date and time for a Date-time field. The **Default Value** is hidden then and is not used. Through the user interface the date of the user is used, for a record created via the API or an import it is the current date in UTC.
+
 A static default value has to be a valid value of the field, otherwise the field cannot be saved:
 
 - a number is within **Min** and **Max**, and **Min** is not greater than **Max**;

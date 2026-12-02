@@ -80,9 +80,23 @@
         }
       }
     },
+    "defaultCurrentDate": {
+      "type": "bool",
+      "tooltip": true
+    },
     "default": {
       "type": "datetime",
-      "tooltip": true
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isFalse",
+              "attribute": "defaultCurrentDate"
+            }
+          ]
+        }
+      }
     },
     "useNumericFormat": {
       "type": "bool"
