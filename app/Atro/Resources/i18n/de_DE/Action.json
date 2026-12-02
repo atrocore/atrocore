@@ -30,7 +30,8 @@
         "searchEntity": "Suchentität",
         "executions": "Läufe",
         "deletePermanently": "Dauerhaft löschen",
-        "handler": "Handler"
+        "handler": "Handler",
+        "uniqueKey": "Eindeutiger Schlüssel"
     },
     "labels": {
         "execute": "Ausführen",
@@ -62,7 +63,16 @@
             "webhook": "Webhook",
             "customCode": "Benutzerdefinierter Code",
             "createOrUpdate": "Erstellen oder Aktualisieren",
-            "custom": "Benutzerdefinierter Code"
+            "custom": "Benutzerdefinierter Code",
+            "calculateScriptFields": "Skriptfelder berechnen",
+            "createClusters": "Cluster erstellen",
+            "findMatches": "Übereinstimmungen finden",
+            "scanStorage": "Speicher durchsuchen",
+            "checkUpdates": "Systemupdates prüfen",
+            "updateCurrencyExchangeViaEcb": "Wechselkurse über die EZB aktualisieren",
+            "sendReports": "Anonyme Fehlerberichte senden",
+            "composerAutoUpdate": "System aktualisieren",
+            "clearEntities": "Gelöschte Daten löschen"
         },
         "executeAs": {
             "system": "System",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "Der Ausdruck darf nicht leer sein.",
         "forEditModeOnly": "Die Aktion '%s' ist nur im Bearbeitungsmodus verfügbar und kann hier nicht verwendet werden.",
         "actionTypeDisabledForTargetEntity": "Der Aktionstyp \"%1$s\" kann nicht verwendet werden, da diese Aktion für die Entität \"%2$s\" deaktiviert ist.",
-        "entityDoesNotContainPersonalData": "Die Entität '%s' enthält keine personenbezogenen Daten"
+        "entityDoesNotContainPersonalData": "Die Entität '%s' enthält keine personenbezogenen Daten",
+        "manualExecutionDisabled": "Die Aktion '%s' kann nicht manuell ausgeführt werden.",
+        "incomingWebhookExecutionDisabled": "Die Aktion '%s' kann nicht über einen eingehenden Webhook ausgeführt werden.",
+        "uniqueActionTypeExists": "Es ist nur eine Aktion vom Typ '%s' zulässig.",
+        "scheduledExecutionDisabled": "Die Aktion '%s' kann nicht über einen geplanten Job ausgeführt werden.",
+        "workflowExecutionDisabled": "Die Aktion '%s' kann nicht über einen Workflow ausgeführt werden.",
+        "actionSetExecutionDisabled": "Die Aktion '%s' kann nicht in einer Aktionsgruppe ausgeführt werden."
     }
 }
