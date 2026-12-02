@@ -178,7 +178,16 @@
         "BlockingRuleTypeSet": "Blocking-Regel: Set",
         "BlockingRuleTypeExpression": "Blocking-Regel: Ausdruck",
         "AttributeTypeEnum": "Attribut: Liste",
-        "AttributeTypeMultiEnum": "Attribut: Mehrfachauswahlliste"
+        "AttributeTypeMultiEnum": "Attribut: Mehrfachauswahlliste",
+        "ActionTypeClearEntities": "Aktion: Gelöschte Daten bereinigen",
+        "ActionTypeCheckUpdates": "Aktion: Systemupdates prüfen",
+        "ActionTypeComposerAutoUpdate": "Aktion: System aktualisieren",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktion: Wechselkurse über ECB aktualisieren",
+        "ActionTypeFindMatches": "Aktion: Übereinstimmungen finden",
+        "ActionTypeCreateClusters": "Aktion: Cluster erstellen",
+        "ActionTypeCalculateScriptFields": "Aktion: Skriptfelder berechnen",
+        "ActionTypeSendReports": "Aktion: Anonyme Fehlerberichte senden",
+        "ActionTypeScanStorage": "Aktion: Speicher scannen"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Softwarepakete",
@@ -346,7 +355,16 @@
         "BlockingRuleTypeSet": "Blocking-Regel: Set",
         "BlockingRuleTypeExpression": "Blocking-Regel: Ausdruck",
         "AttributeTypeEnum": "Attribut: Liste",
-        "AttributeTypeMultiEnum": "Attribut: Mehrfachwerteliste"
+        "AttributeTypeMultiEnum": "Attribut: Mehrfachwerteliste",
+        "ActionTypeClearEntities": "Aktion: Gelöschte Daten bereinigen",
+        "ActionTypeCheckUpdates": "Aktion: Systemupdates prüfen",
+        "ActionTypeComposerAutoUpdate": "Aktion: System aktualisieren",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktion: Wechselkurse über die EZB aktualisieren",
+        "ActionTypeFindMatches": "Aktion: Übereinstimmungen finden",
+        "ActionTypeCreateClusters": "Aktion: Cluster erstellen",
+        "ActionTypeCalculateScriptFields": "Aktion: Skriptfelder berechnen",
+        "ActionTypeSendReports": "Aktion: Anonyme Fehlerberichte senden",
+        "ActionTypeScanStorage": "Aktion: Speicher durchsuchen"
     },
     "descriptions": {
         "previewTemplate": "Verwalten von HTML/CSS-Vorlagen für die automatische Datenvorschau"
@@ -1532,7 +1550,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Ein Untertyp-Datensatz kann nur zusammen mit seinem Supertyp-Datensatz gelöscht werden.",
         "supertypeRecordIsNotFound": "Der Supertyp-Datensatz wurde nicht gefunden.",
         "recordWithoutSubtypeCannotBeRestored": "Der Datensatz kann nicht wiederhergestellt werden, da er keinem Untertyp angehört.",
-        "treeParentCycle": "Das Elternelement darf weder der Datensatz selbst noch einer seiner Nachkommen sein."
+        "treeParentCycle": "Das Elternelement darf weder der Datensatz selbst noch einer seiner Nachkommen sein.",
+        "recordHasAnotherType": "Der Datensatz '%s' hat den Type '%s' und kann daher nicht über diese Entität gespeichert werden."
     },
     "firstStepsDashlet": {
         "title": {
@@ -1796,6 +1815,15 @@
         "BlockingRuleTypeFieldSimilar": "Wählt die Kandidaten, deren Feldwert ohne Berücksichtigung von Groß- und Kleinschreibung und Leerzeichen gleich ist.",
         "BlockingRuleTypeFieldContains": "Wählt die Kandidaten, deren Feldwert den Wert des Datensatzes enthält.",
         "BlockingRuleTypeSet": "Kombiniert mehrere Regeln mit AND oder OR.",
-        "BlockingRuleTypeExpression": "Wählt die Kandidaten mit einem ExpressionLanguage-Ausdruck."
+        "BlockingRuleTypeExpression": "Wählt die Kandidaten mit einem ExpressionLanguage-Ausdruck.",
+        "ActionTypeClearEntities": "Löscht die gelöschten Datensätze und veralteten Systemdaten dauerhaft.",
+        "ActionTypeCheckUpdates": "Prüft, ob neue Versionen des Systems und der installierten Module verfügbar sind.",
+        "ActionTypeComposerAutoUpdate": "Aktualisiert das System und die installierten Module auf die neuesten verfügbaren Versionen.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktualisiert die Wechselkurse anhand der Kurse der Europäischen Zentralbank.",
+        "ActionTypeFindMatches": "Findet passende Datensätze anhand der aktiven Abgleichsregeln.",
+        "ActionTypeCreateClusters": "Gruppiert die abgeglichenen Datensätze zu Clustern.",
+        "ActionTypeCalculateScriptFields": "Berechnet die Werte der Skriptfelder aller Datensätze neu.",
+        "ActionTypeSendReports": "Sendet anonyme Fehlerberichte an AtroCore. Die Berichte werden gesammelt, solange die Aktion aktiv ist.",
+        "ActionTypeScanStorage": "Durchsucht den Speicher und registriert Dateien, die außerhalb des Systems hinzugefügt oder entfernt wurden."
     }
 }
