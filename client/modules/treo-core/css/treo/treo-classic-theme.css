@@ -18193,8 +18193,14 @@ a[data-attr-tooltip=true][data-tippy=true]:hover {
     cursor: pointer;
 }
 
-.highlighted-required {
+.highlighted-required,
+.highlighted-readiness {
     background-color: var(--highlighting-color-for-required);
+}
+
+/* the heading of a panel has a background of its own, which the highlight of a panel that is required for readiness must win over */
+.panel-heading.highlighted-readiness {
+    background-color: var(--highlighting-color-for-required) !important;
 }
 
 .highlighted-qc {
