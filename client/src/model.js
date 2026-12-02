@@ -139,6 +139,13 @@ Espo.define('model', [], function () {
                 for (var field in this.defs.fields) {
                     var defaultValue = this.getFieldParam(field, 'default');
 
+                    // the current date replaces the default value of the field
+                    var currentDate = this.getCurrentDateDefault(field);
+                    if (currentDate !== null) {
+                        defaultHash[field] = currentDate;
+                        defaultValue = null;
+                    }
+
                     if (defaultValue) {
                         if (this.getFieldParam(field, 'type') === "varchar" && typeof defaultValue === 'string') {
                             if (defaultValue.includes('{{') && defaultValue.includes('}}') && seed && seed[field] != null) {
@@ -170,6 +177,26 @@ Espo.define('model', [], function () {
             }
 
             this.set(defaultHash, { silent: true });
+        },
+
+        /**
+         * The current date of the user for a date field, the current date and time for a datetime field, when the
+         * field starts with it.
+         */
+        getCurrentDateDefault: function (field) {
+            if (!this.getFieldParam(field, 'defaultCurrentDate')) {
+                return null;
+            }
+
+            const type = this.getFieldParam(field, 'type');
+            if (type === 'date') {
+                return this.getDateTime() ? this.getDateTime().getToday() : moment().format('YYYY-MM-DD');
+            }
+            if (type === 'datetime') {
+                return moment.utc().format('YYYY-MM-DD HH:mm:ss');
+            }
+
+            return null;
         },
 
         parseDefaultValue: function (defaultValue) {

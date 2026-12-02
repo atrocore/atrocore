@@ -70,6 +70,12 @@
       ],
       [
         {
+          "name": "defaultCurrentDate"
+        },
+        false
+      ],
+      [
+        {
           "name": "default"
         },
         false
