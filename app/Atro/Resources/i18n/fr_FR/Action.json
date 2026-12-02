@@ -30,7 +30,8 @@
         "searchEntity": "Entité de recherche",
         "executions": "Exécutions",
         "deletePermanently": "Supprimer définitivement",
-        "handler": "Gestionnaire"
+        "handler": "Gestionnaire",
+        "uniqueKey": "Clé unique"
     },
     "labels": {
         "execute": "Exécuter",
@@ -62,7 +63,16 @@
             "email": "Envoyer un e-mail",
             "customCode": "Code personnalisé",
             "createOrUpdate": "Création ou mise à jour",
-            "custom": "Code personnalisé"
+            "custom": "Code personnalisé",
+            "calculateScriptFields": "Calculer les champs de script",
+            "createClusters": "Créer des clusters",
+            "findMatches": "Rechercher les correspondances",
+            "scanStorage": "Analyser le stockage",
+            "checkUpdates": "Vérifier les mises à jour du système",
+            "updateCurrencyExchangeViaEcb": "Mettre à jour les taux de change via la BCE",
+            "sendReports": "Envoyer des rapports d’erreur anonymes",
+            "composerAutoUpdate": "Mettre à jour le système",
+            "clearEntities": "Effacer les données supprimées"
         },
         "usage": {
             "entity": "Bouton d'action d'entité",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "L'expression ne peut pas être vide.",
         "forEditModeOnly": "L'action \"%s\" n'est disponible qu'en mode modification et ne peut pas être utilisée ici.",
         "actionTypeDisabledForTargetEntity": "Le type d'action \"%1$s\" ne peut pas être utilisé, car cette action est désactivée pour l'entité \"%2$s\".",
-        "entityDoesNotContainPersonalData": "L'entité '%s' ne contient pas de données personnelles"
+        "entityDoesNotContainPersonalData": "L'entité '%s' ne contient pas de données personnelles",
+        "manualExecutionDisabled": "L’action « %s » ne peut pas être exécutée manuellement.",
+        "incomingWebhookExecutionDisabled": "L’action « %s » ne peut pas être exécutée par un webhook entrant.",
+        "uniqueActionTypeExists": "Une seule action de type « %s » est autorisée.",
+        "scheduledExecutionDisabled": "L’action « %s » ne peut pas être exécutée par une tâche planifiée.",
+        "workflowExecutionDisabled": "L’action « %s » ne peut pas être exécutée par un workflow.",
+        "actionSetExecutionDisabled": "L’action « %s » ne peut pas être exécutée dans un ensemble d’actions."
     }
 }
