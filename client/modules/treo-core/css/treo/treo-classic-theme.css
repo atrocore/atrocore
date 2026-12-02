@@ -59,6 +59,7 @@ body {
     --information: #e0efff;
     --error: #f2dede;
     --highlighting-color-for-required: #f0f8ff;
+    --highlighting-color-for-required-for-readiness: #e9f9e1;
     --highlighting-color-for-data-quality: #fff8B8;
     --highlighting-color-for-qc-failed: #ffe0e0;
     --field-hover-color: #f7f8fa;
@@ -18195,6 +18196,15 @@ a[data-attr-tooltip=true][data-tippy=true]:hover {
 
 .highlighted-required {
     background-color: var(--highlighting-color-for-required);
+}
+
+.highlighted-readiness {
+    background-color: var(--highlighting-color-for-required-for-readiness);
+}
+
+/* the heading of a panel has a background of its own, which the highlight of a panel that is required for readiness must win over */
+.panel-heading.highlighted-readiness {
+    background-color: var(--highlighting-color-for-required-for-readiness) !important;
 }
 
 .highlighted-qc {

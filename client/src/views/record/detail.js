@@ -1768,6 +1768,10 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                     this.highlightRequired();
                 });
 
+                this.listenTo(this.model, 'toggle-readiness-fields-highlight', () => {
+                    this.highlightReadiness();
+                });
+
                 this.listenTo(this.model, 'sync', () => {
                     if (this.layoutHasActionFields()) {
                         this.fetchDynamicFieldActions(() => {
@@ -1882,6 +1886,36 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 } else {
                     $cell.addClass('highlighted-required');
                 }
+            });
+        },
+
+        // highlights the fields, the attributes and the panels that are required for the readiness of the record, the way the
+        // required fields are highlighted; a second click removes the highlight
+        highlightReadiness() {
+            if ($('.highlighted-readiness').length > 0) {
+                $('.highlighted-readiness').removeClass('highlighted-readiness');
+
+                return;
+            }
+
+            $('.readiness-sign').each((k, el) => {
+                // a sign that is hidden belongs to a field that is not required for readiness at the moment
+                if ($(el).css('display') === 'none') {
+                    return;
+                }
+
+                let $cell = $(el).parents('.cell');
+                // for product attribute value panel
+                if ($cell.attr('data-name') === 'attribute') {
+                    $cell = $cell.parents('tr');
+                }
+
+                // the sign of a panel of a link is at the heading of the panel
+                if (!$cell.length) {
+                    $cell = $(el).parents('.panel-heading');
+                }
+
+                $cell.addClass('highlighted-readiness');
             });
         },
 

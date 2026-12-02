@@ -716,7 +716,12 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             let $sign = $title.find('.readiness-sign');
             if (this.isRequiredForReadiness()) {
                 if (!$sign.length) {
-                    $title.append(`<i class="ph ph-plus readiness-sign" style="margin-left: 6px" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
+                    $title.append(`<i class="ph ph-plus readiness-sign pressable-icon" style="margin-left: 6px" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
+                    $title.find('.readiness-sign').click(e => {
+                        // the title of the panel collapses it: the click only highlights
+                        e.stopPropagation();
+                        this.model.trigger('toggle-readiness-fields-highlight');
+                    });
                 } else {
                     $sign.show();
                 }

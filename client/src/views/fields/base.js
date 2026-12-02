@@ -1161,7 +1161,10 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             let $sign = statusIcons.find('.readiness-sign');
             if (this.isRequiredForReadiness() && !this.isRequired()) {
                 if (!$sign.size()) {
-                    statusIcons.prepend(`<i class="ph ph-plus readiness-sign" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
+                    statusIcons.prepend(`<i class="ph ph-plus readiness-sign pressable-icon" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
+                    statusIcons.find('.readiness-sign').click(() => {
+                        this.model.trigger('toggle-readiness-fields-highlight');
+                    });
                 } else {
                     $sign.show();
                 }
