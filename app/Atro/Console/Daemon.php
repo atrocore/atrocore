@@ -190,12 +190,11 @@ class Daemon extends AbstractConsole
                     $workersCount = 50;
                 }
 
-                exec('ps ax | grep console.php', $processes);
-                $processes       = implode(' | ', $processes);
-                $numberOfWorkers = substr_count($processes, $this->getPhpBin() . " console.php job {$id}_");
+                $runningJobIds   = $this->getRunningJobIds($id);
+                $numberOfWorkers = count($runningJobIds);
 
                 if ($numberOfWorkers < $workersCount) {
-                    $jobs = $this->getConnection()->createQueryBuilder()
+                    $qb = $this->getConnection()->createQueryBuilder()
                         ->select('id, name, priority, execute_time')
                         ->from($this->getConnection()->quoteIdentifier('job'))
                         ->where('deleted=:false')
@@ -208,8 +207,15 @@ class Daemon extends AbstractConsole
                         ->setParameter('pendingStatus', 'Pending')
                         ->setParameter('executeTime', (new \DateTime())->format('Y-m-d H:i:s'))
                         ->setFirstResult(0)
-                        ->setMaxResults($workersCount - $numberOfWorkers)
-                        ->fetchAllAssociative();
+                        ->setMaxResults($workersCount - $numberOfWorkers);
+
+                    if (!empty($runningJobIds)) {
+                        $qb
+                            ->andWhere('id NOT IN (:runningJobIds)')
+                            ->setParameter('runningJobIds', $runningJobIds, Connection::PARAM_STR_ARRAY);
+                    }
+
+                    $jobs = $qb->fetchAllAssociative();
 
                     if (empty($jobs[0])) {
                         if (file_exists(JobManager::QUEUE_FILE)) {
@@ -225,6 +231,22 @@ class Daemon extends AbstractConsole
 
             sleep(1);
         }
+    }
+
+    protected function getRunningJobIds(string $daemonId): array
+    {
+        exec('ps ax | grep console.php', $processes);
+
+        $pattern = '/' . preg_quote($this->getPhpBin() . " console.php job {$daemonId}_", '/') . '(\S+)/';
+
+        $jobIds = [];
+        foreach ($processes as $process) {
+            if (preg_match($pattern, $process, $matches)) {
+                $jobIds[] = $matches[1];
+            }
+        }
+
+        return $jobIds;
     }
 
     protected function getEntityManager(): EntityManager
