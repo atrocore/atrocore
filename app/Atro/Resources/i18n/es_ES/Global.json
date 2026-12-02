@@ -178,7 +178,16 @@
         "BlockingRuleTypeFieldContains": "Regla de bloqueo: el campo contiene",
         "BlockingRuleTypeSet": "Regla de bloqueo: conjunto",
         "BlockingRuleTypeExpression": "Regla de bloqueo: expresión",
-        "OauthClientClaim": "Atributo de cliente OAuth"
+        "OauthClientClaim": "Atributo de cliente OAuth",
+        "ActionTypeClearEntities": "Acción: borrar datos eliminados",
+        "ActionTypeCheckUpdates": "Acción: comprobar actualizaciones del sistema",
+        "ActionTypeComposerAutoUpdate": "Acción: actualizar el sistema",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Acción: actualizar los tipos de cambio mediante el BCE",
+        "ActionTypeFindMatches": "Acción: buscar coincidencias",
+        "ActionTypeCreateClusters": "Acción: crear clústeres",
+        "ActionTypeCalculateScriptFields": "Acción: calcular campos de script",
+        "ActionTypeSendReports": "Acción: enviar informes de errores anónimos",
+        "ActionTypeScanStorage": "Acción: explorar el almacenamiento"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Paquetes de software",
@@ -346,7 +355,16 @@
         "BlockingRuleTypeFieldContains": "Regla de bloqueo: el campo contiene",
         "BlockingRuleTypeSet": "Regla de bloqueo: conjunto",
         "BlockingRuleTypeExpression": "Regla de bloqueo: expresión",
-        "OauthClientClaim": "Atributos de cliente OAuth"
+        "OauthClientClaim": "Atributos de cliente OAuth",
+        "ActionTypeClearEntities": "Acción: borrar datos eliminados",
+        "ActionTypeCheckUpdates": "Acción: comprobar actualizaciones del sistema",
+        "ActionTypeComposerAutoUpdate": "Acción: actualizar el sistema",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Acción: actualizar el tipo de cambio mediante el BCE",
+        "ActionTypeFindMatches": "Acción: buscar coincidencias",
+        "ActionTypeCreateClusters": "Acción: crear grupos",
+        "ActionTypeCalculateScriptFields": "Acción: calcular campos de script",
+        "ActionTypeSendReports": "Acción: enviar informes de errores anónimos",
+        "ActionTypeScanStorage": "Acción: analizar almacenamiento"
     },
     "labels": {
         "backgroundProcessingNotWorking": "El procesamiento en segundo plano no funciona. Lo más probable es que crontab no esté configurado correctamente o que haya un problema en el servidor. Consulte la guía de instalación.",
@@ -1521,7 +1539,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Un registro de subtipo solo se puede eliminar junto con su registro de supertipo.",
         "supertypeRecordIsNotFound": "No se encontró el registro del supertipo.",
         "recordWithoutSubtypeCannotBeRestored": "No se puede restaurar el registro porque no pertenece a ningún subtipo.",
-        "treeParentCycle": "El padre no puede ser el propio registro ni uno de sus descendientes."
+        "treeParentCycle": "El padre no puede ser el propio registro ni uno de sus descendientes.",
+        "recordHasAnotherType": "El registro '%s' tiene el type '%s', por lo que no se puede almacenar mediante esta entidad."
     },
     "queryBuilderFilter": {
         "add_rule": "Añadir regla",
@@ -1786,7 +1805,16 @@
         "BlockingRuleTypeFieldSimilar": "Selecciona los candidatos cuyo valor del campo sea igual, sin tener en cuenta mayúsculas, minúsculas ni espacios.",
         "BlockingRuleTypeFieldContains": "Selecciona los candidatos cuyo valor del campo contenga el valor del registro.",
         "BlockingRuleTypeSet": "Combina varias reglas con AND u OR.",
-        "BlockingRuleTypeExpression": "Selecciona los candidatos mediante una expresión de ExpressionLanguage."
+        "BlockingRuleTypeExpression": "Selecciona los candidatos mediante una expresión de ExpressionLanguage.",
+        "ActionTypeClearEntities": "Elimina permanentemente los registros eliminados y los datos del sistema obsoletos.",
+        "ActionTypeCheckUpdates": "Comprueba si hay nuevas versiones disponibles del sistema y de los módulos instalados.",
+        "ActionTypeComposerAutoUpdate": "Actualiza el sistema y los módulos instalados a las últimas versiones disponibles.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Actualiza los tipos de cambio de divisas con los tipos del Banco Central Europeo.",
+        "ActionTypeFindMatches": "Busca los registros coincidentes según las reglas de coincidencia activas.",
+        "ActionTypeCreateClusters": "Agrupa los registros coincidentes en clústeres.",
+        "ActionTypeCalculateScriptFields": "Recalcula los valores de los campos de script de todos los registros.",
+        "ActionTypeSendReports": "Envía los informes de errores anónimos a AtroCore. Los informes se recopilan mientras la acción está activa.",
+        "ActionTypeScanStorage": "Analiza el almacenamiento y registra los archivos que se hayan añadido o eliminado fuera del sistema."
     },
     "scopeDescriptions": {
         "Action": "Realiza una operación con registros, p. ej., los crea, actualiza o elimina, envía un correo electrónico o llama a un webhook. Puede ejecutarse manualmente, mediante un flujo de trabajo o según una programación.",
