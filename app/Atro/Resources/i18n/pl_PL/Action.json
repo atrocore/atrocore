@@ -30,7 +30,8 @@
         "executions": "Egzekucje",
         "searchEntity": "Podmiot wyszukujący",
         "deletePermanently": "Usuń trwale",
-        "handler": "Program obsługi"
+        "handler": "Program obsługi",
+        "uniqueKey": "Unikalny klucz"
     },
     "labels": {
         "execute": "Wykonaj",
@@ -70,7 +71,16 @@
             "delete": "Usuń",
             "erasure": "Usuń dane osobowe",
             "createOrUpdate": "Tworzenie lub aktualizacja",
-            "custom": "Kod niestandardowy"
+            "custom": "Kod niestandardowy",
+            "calculateScriptFields": "Oblicz pola skryptu",
+            "createClusters": "Utwórz klastry",
+            "findMatches": "Znajdź dopasowania",
+            "scanStorage": "Skanuj magazyn",
+            "checkUpdates": "Sprawdź aktualizacje systemu",
+            "updateCurrencyExchangeViaEcb": "Zaktualizuj kursy walut za pośrednictwem ECB",
+            "sendReports": "Wysyłaj anonimowe raporty o błędach",
+            "composerAutoUpdate": "Zaktualizuj system",
+            "clearEntities": "Wyczyść usunięte dane"
         },
         "executeAs": {
             "sameUser": "Ten sam użytkownik",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "Wyrażenie nie może być puste.",
         "forEditModeOnly": "Akcja \"%s\" jest dostępna tylko w trybie edycji i nie może być tutaj użyta.",
         "actionTypeDisabledForTargetEntity": "Typu akcji \"%1$s\" nie można użyć, ponieważ ta akcja jest wyłączona dla encji \"%2$s\".",
-        "entityDoesNotContainPersonalData": "Encja '%s' nie zawiera danych osobowych"
+        "entityDoesNotContainPersonalData": "Encja '%s' nie zawiera danych osobowych",
+        "manualExecutionDisabled": "Akcji '%s' nie można wykonać ręcznie.",
+        "incomingWebhookExecutionDisabled": "Akcji '%s' nie można wykonać za pomocą przychodzącego webhooka.",
+        "uniqueActionTypeExists": "Dozwolona jest tylko jedna akcja typu '%s'.",
+        "scheduledExecutionDisabled": "Akcji '%s' nie można wykonać za pomocą zaplanowanego zadania.",
+        "workflowExecutionDisabled": "Akcji '%s' nie można wykonać za pomocą przepływu pracy.",
+        "actionSetExecutionDisabled": "Akcji '%s' nie można wykonać w zestawie akcji."
     }
 }
