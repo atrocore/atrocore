@@ -614,6 +614,14 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             }.bind(this), true);
         },
 
+        actionSaveAndEdit: function () {
+            this.save(function () {
+                const id = this.model.get('id');
+                this.getRouter().navigate('#' + this.scope + '/view/' + id, { trigger: false });
+                this.getRouter().dispatch(this.scope, 'view', { id: id, editMode: true });
+            }.bind(this), true);
+        },
+
         actionCancelEdit: function () {
             this.cancelEdit();
         },

@@ -51,6 +51,10 @@ Espo.define('views/record/edit', 'views/record/detail', function (Dep) {
                 style: 'primary',
             },
             {
+                name: 'saveAndEdit',
+                label: 'Save and Edit',
+            },
+            {
                 name: 'saveAndNext',
                 label: 'Save and edit next',
             },
@@ -74,6 +78,13 @@ Espo.define('views/record/edit', 'views/record/detail', function (Dep) {
             if (!this.getAcl().check(this.entityType, 'create') || this.scope === 'Settings') {
                 this.buttonList = (this.buttonList || []).filter(item => {
                     return item.name !== 'saveAndCreate'
+                })
+            }
+
+            // the button creates the record and opens it for editing, so it is for a new record whose user can edit it
+            if (!this.model.isNew() || !this.getAcl().check(this.entityType, 'edit')) {
+                this.buttonList = (this.buttonList || []).filter(item => {
+                    return item.name !== 'saveAndEdit'
                 })
             }
 

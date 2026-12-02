@@ -53,7 +53,7 @@ Creating new records is straightforward across all entities. There are several w
 1. Navigate to the entity's list view
 2. Click the `Create` button
 3. Fill in the required fields in the creation form
-4. Click `Save` to create the record or `Save and Create` to create and start a new one
+4. Click `Save` to create the record, `Save and Edit` to create it and open it right away in edit mode, so that all its fields and attributes can be filled in, or `Save and Create` to create and start a new one
 
 ### From the Navigation Menu
 

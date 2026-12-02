@@ -206,7 +206,7 @@ The Create View page is used to create entity records and has the same layout as
 
 ![Create view](./_assets/quick-create-view.png){.large}
 
-Click the `Save` button to complete the record creation, `Save and Create` to complete the record creation and start a new one or `Cancel` to abort the operation.
+Click the `Save` button to complete the record creation, `Save and Edit` to complete the record creation and open the new record in edit mode, `Save and Create` to complete the record creation and start a new one or `Cancel` to abort the operation.
 
 In all other cases, i.e. when the `+` button is used, you will be taken to the [quick create view](#quick-create-view) page that will be opened in a pop-up window.
 
