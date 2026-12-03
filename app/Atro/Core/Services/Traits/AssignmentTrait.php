@@ -85,6 +85,9 @@ trait AssignmentTrait
             return true;
         }
 
+        if (!$this->isPermittedAssignedUsersVisibility($entity)) {
+            return false;
+        }
         if (!$this->isPermittedAssignedUser($entity)) {
             return false;
         }
@@ -99,6 +102,41 @@ trait AssignmentTrait
                 return false;
             }
         }
+        return true;
+    }
+
+    /**
+     * The current user can set as the owner or the assigned user only the users it can read.
+     */
+    public function isPermittedAssignedUsersVisibility(Entity $entity): bool
+    {
+        if ($this->getUser()->isAdmin()) {
+            return true;
+        }
+
+        $userIds = [];
+        foreach (['assignedUserId', 'ownerUserId'] as $attribute) {
+            if ($entity->hasAttribute($attribute) && !empty($entity->get($attribute)) && ($entity->isNew() || $entity->isAttributeChanged($attribute))) {
+                $userIds[] = $entity->get($attribute);
+            }
+        }
+
+        if ($entity->hasLinkMultipleField('assignedUsers') && ($entity->isNew() || $entity->isAttributeChanged('assignedUsersIds'))) {
+            $fetchedIds = $entity->isNew() ? [] : ($entity->getFetched('assignedUsersIds') ?? []);
+            $userIds = array_merge($userIds, array_diff($entity->getLinkMultipleIdList('assignedUsers'), $fetchedIds));
+        }
+
+        foreach (array_unique($userIds) as $userId) {
+            if ($userId === $this->getUser()->id) {
+                continue;
+            }
+
+            $user = $this->getEntityManager()->getRepository('User')->get($userId);
+            if (empty($user) || !$this->getAcl()->checkEntity($user, 'read')) {
+                return false;
+            }
+        }
+
         return true;
     }
 
