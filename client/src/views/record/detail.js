@@ -1725,11 +1725,14 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             this.setupBeforeFinal();
 
             this.onModelReady(() => {
+                // the buttons are built anew, so the access rights hide them again: a user who cannot edit or delete the record does not get the buttons
                 this.setupActionItems();
+                this.manageAccess();
                 window.dispatchEvent(new CustomEvent('record:buttons-update', { detail: this.getRecordButtons() }));
 
                 this.listenTo(this.model, 'sync after:save after:inlineEditSave', () => {
                     this.setupActionItems();
+                    this.manageAccess();
                     window.dispatchEvent(new CustomEvent('record:buttons-update', { detail: this.getRecordButtons() }));
                 });
             })
