@@ -663,8 +663,7 @@ abstract class AbstractRecordService extends AbstractService
     }
 
     /**
-     * The requested fields of the subtypes, named "<Subtype>_<field>", that the user may read. A field of the own subtype
-     * of the records of a reference data entity is named by the field only.
+     * The requested fields of the subtypes, named "<Subtype>_<field>" or by the field only, that the user may read.
      *
      * @param string[] $names
      *
@@ -680,8 +679,8 @@ abstract class AbstractRecordService extends AbstractService
 
             $subtypeField = $this->getMetadata()->getSubtypeField($this->entityType, (string)$name);
             if ($subtypeField === null) {
-                // a field of the own subtype of a record of a reference data entity is requested by its name
-                $subtypes = $this->getMetadata()->getReferenceDataSubtypesWithField($this->entityType, (string)$name);
+                // a field without the prefix of a subtype stands for the field in each subtype that defines it
+                $subtypes = $this->getMetadata()->getSubtypesWithField($this->entityType, (string)$name);
                 foreach ($subtypes as $subtype) {
                     if (in_array($name, $this->getAcl()->getScopeForbiddenFieldList($subtype, 'read'), true)) {
                         continue 2;

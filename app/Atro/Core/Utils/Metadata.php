@@ -728,24 +728,31 @@ class Metadata
     }
 
     /**
-     * The subtypes of a supertype of type "ReferenceData" that define the field, which the supertype does not, e.g.
-     * the conditions of a field are defined by the subtypes of "EntityField". The records of such an entity are not
-     * stored in tables, so a field of their own subtype is requested by its name, see "subtypeFields" of the list.
+     * The subtypes of a supertype that define the field, which the supertype does not, e.g. the conditions of a field
+     * are defined by the subtypes of "EntityField". A name of a field without the prefix of a subtype stands for the
+     * field in each of them, see "subtypeFields" of the list. The supertype has to be of type "ReferenceData" or to have
+     * "hasSubtypeFields", and for the latter the field has to be one that is read from the table of the subtype.
      *
      * @return string[]
      */
-    public function getReferenceDataSubtypesWithField(string $supertype, string $field): array
+    public function getSubtypesWithField(string $supertype, string $field): array
     {
+        $isReferenceData = $this->get(['scopes', $supertype, 'type']) === 'ReferenceData';
+
         if (
-            $this->get(['scopes', $supertype, 'type']) !== 'ReferenceData'
-            || !empty($this->get(['entityDefs', $supertype, 'fields', $field, 'type']))
+            !empty($this->get(['entityDefs', $supertype, 'fields', $field, 'type']))
+            || (!$isReferenceData && empty($this->get(['scopes', $supertype, 'hasSubtypeFields'])))
         ) {
             return [];
         }
 
         $result = [];
         foreach ($this->get(['scopes'], []) as $scope => $defs) {
-            if (($defs['supertypeId'] ?? null) === $supertype && !empty($this->get(['entityDefs', $scope, 'fields', $field, 'type']))) {
+            if (
+                ($defs['supertypeId'] ?? null) === $supertype
+                && !empty($this->get(['entityDefs', $scope, 'fields', $field, 'type']))
+                && ($isReferenceData || $this->getSubtypeField($supertype, "{$scope}_{$field}") !== null)
+            ) {
                 $result[] = $scope;
             }
         }
