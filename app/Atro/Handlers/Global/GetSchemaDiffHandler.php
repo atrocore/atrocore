@@ -13,11 +13,10 @@ declare(strict_types=1);
 
 namespace Atro\Handlers\Global;
 
-use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Http\Response\TextResponse;
 use Atro\Core\Routing\Route;
-use Atro\Core\Utils\Database\Schema\Schema;
 use Atro\Handlers\AbstractHandler;
+use Atro\Services\GlobalService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -28,7 +27,7 @@ use Psr\Http\Server\RequestHandlerInterface;
         'GET',
     ],
     summary: 'Get database schema diff',
-    description: 'Returns SQL queries needed to synchronize the database schema with the current metadata. Admin only.',
+    description: 'Returns SQL queries needed to synchronize the database schema with the current metadata. Note: when there are no queries, the notification about the needed rebuild of the database is removed. Admin only.',
     tag: 'Global',
     operationId: 'getSchemaDiff',
     responses: [
@@ -52,15 +51,11 @@ class GetSchemaDiffHandler extends AbstractHandler
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (!$this->getUser()->isAdmin()) {
-            throw new Forbidden();
-        }
-
-        /** @var Schema $schema */
-        $schema = $this->container->get('schema');
+        /** @var GlobalService $service */
+        $service = $this->getServiceFactory()->create('Global');
 
         $result = '';
-        foreach ($schema->getDiffQueries() as $query) {
+        foreach ($service->getSchemaDiff() as $query) {
             $result .= $query . PHP_EOL;
         }
 

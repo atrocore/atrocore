@@ -33,7 +33,7 @@ class SqlDiffRun extends AbstractConsole
     {
         try {
             /** @var array $queries */
-            $queries = $this->getContainer()->get('schema')->getDiffQueries();
+            $queries = $this->getContainer()->get('dataManager')->getSchemaDiff();
         } catch (\Throwable $e) {
             echo $e->getTraceAsString() . PHP_EOL;
             self::show($e->getMessage(), self::ERROR, true);
@@ -47,6 +47,9 @@ class SqlDiffRun extends AbstractConsole
                 echo $query;
                 self::show(' Done!', self::SUCCESS);
             }
+
+            // the notification about the needed rebuild of the database is removed when nothing is left to rebuild
+            $this->getContainer()->get('dataManager')->getSchemaDiff();
             die();
         }
 

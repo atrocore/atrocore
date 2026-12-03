@@ -33,7 +33,7 @@ class SqlDiff extends AbstractConsole
     {
         try {
             /** @var array $queries */
-            $queries = $this->getContainer()->get('schema')->getDiffQueries();
+            $queries = $this->getContainer()->get('dataManager')->getSchemaDiff();
         } catch (\Throwable $e) {
             echo $e->getMessage() . PHP_EOL . $e->getTraceAsString() . PHP_EOL;
             die();
