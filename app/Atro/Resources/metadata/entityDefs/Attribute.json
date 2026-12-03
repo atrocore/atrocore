@@ -262,7 +262,10 @@
       "filterDisabled": true,
       "importDisabled": true,
       "exportDisabled": true,
-      "view": "views/fields/conditional-properties"
+      "view": "views/fields/conditional-properties",
+      "requestData": {
+        "subtypeFields": "conditionalDisableOptions"
+      }
     },
     "modifiedExtendedDisabled": {
       "type": "bool"

@@ -101,8 +101,17 @@ class Base extends RDB
         $result = [];
         foreach ($names as $name) {
             $subtypeField = $this->getMetadata()->getSubtypeField($this->entityType, (string)$name);
-            if ($subtypeField !== null && !in_array($subtypeField['field'], $result[$subtypeField['entityName']] ?? [], true)) {
-                $result[$subtypeField['entityName']][] = $subtypeField['field'];
+            if ($subtypeField !== null) {
+                $pairs = [[$subtypeField['entityName'], $subtypeField['field']]];
+            } else {
+                // a field without the prefix of a subtype stands for the field in each subtype that defines it
+                $pairs = array_map(fn($subtype) => [$subtype, (string)$name], $this->getMetadata()->getSubtypesWithField($this->entityType, (string)$name));
+            }
+
+            foreach ($pairs as [$subtype, $field]) {
+                if (!in_array($field, $result[$subtype] ?? [], true)) {
+                    $result[$subtype][] = $field;
+                }
             }
         }
 
@@ -193,21 +202,27 @@ class Base extends RDB
      */
     protected function putSubtypeFieldsToMeta(EntityCollection $collection, array $subtypeFields, array $requested): void
     {
-        $requestedFields = [];
+        // the fields requested with the prefix of a subtype are put under such names, the ones requested without it under their own
+        $prefixed = [];
+        $bare = [];
         foreach ($requested as $name) {
             $subtypeField = $this->getMetadata()->getSubtypeField($this->entityType, (string)$name);
             if ($subtypeField !== null) {
-                $requestedFields[$subtypeField['entityName']][] = $subtypeField['field'];
+                $prefixed[$subtypeField['entityName']][] = $subtypeField['field'];
+            } else {
+                foreach ($this->getMetadata()->getSubtypesWithField($this->entityType, (string)$name) as $subtype) {
+                    $bare[$subtype][] = (string)$name;
+                }
             }
         }
 
         foreach ($subtypeFields as $subtype => $fields) {
-            $fields = array_values(array_intersect($fields, $requestedFields[$subtype] ?? []));
-            if (empty($fields)) {
+            $fieldAttributes = $this->getSubtypeFieldsAttributes($subtype, array_values(array_intersect($fields, array_merge($prefixed[$subtype] ?? [], $bare[$subtype] ?? []))));
+            if (empty($fieldAttributes)) {
                 continue;
             }
 
-            $attributes = array_merge(...array_values($this->getSubtypeFieldsAttributes($subtype, $fields)));
+            $attributes = array_merge(...array_values($fieldAttributes));
             $seed = $this->getEntityManager()->getRepository($subtype)->get();
 
             foreach ($collection as $entity) {
@@ -223,8 +238,15 @@ class Base extends RDB
                 }
                 $seed->set($values);
 
-                foreach ($attributes as $attribute) {
-                    $entity->setMeta('subtypeFields', "{$subtype}_{$attribute}", $seed->get($attribute));
+                foreach ($fieldAttributes as $field => $attributesOfField) {
+                    foreach ($attributesOfField as $attribute) {
+                        if (in_array($field, $prefixed[$subtype] ?? [], true)) {
+                            $entity->setMeta('subtypeFields', "{$subtype}_{$attribute}", $seed->get($attribute));
+                        }
+                        if (in_array($field, $bare[$subtype] ?? [], true)) {
+                            $entity->setMeta('subtypeFields', $attribute, $seed->get($attribute));
+                        }
+                    }
                 }
             }
         }

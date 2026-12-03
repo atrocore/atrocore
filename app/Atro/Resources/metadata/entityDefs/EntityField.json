@@ -133,7 +133,10 @@
     "conditionalProperties": {
       "type": "jsonObject",
       "notStorable": true,
-      "view": "views/fields/conditional-properties"
+      "view": "views/fields/conditional-properties",
+      "requestData": {
+        "subtypeFields": "conditionalRequired,conditionalReadOnly,conditionalProtected,conditionalDisableOptions"
+      }
     },
     "data": {
       "type": "jsonObject",
