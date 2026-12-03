@@ -71,6 +71,17 @@ class RequestHeaders
     }
 
     /**
+     * Whether the With-Meta-Groups header leaves the given group of the meta out. A request without the header is
+     * not limited to groups, so it does not leave any out.
+     */
+    public static function isMetaGroupExcluded(string $group): bool
+    {
+        $groups = self::getRequestedMetaGroups();
+
+        return $groups !== null && !in_array($group, $groups, true);
+    }
+
+    /**
      * The groups of the meta listed by the With-Meta-Groups header, or null when the header is absent and every
      * group is returned.
      *

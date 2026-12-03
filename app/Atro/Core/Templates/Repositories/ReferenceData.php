@@ -22,6 +22,7 @@ use Atro\Core\Utils\Config;
 use Atro\Core\Utils\Language;
 use Atro\ORM\DB\RDB\Query\QueryConverter;
 use Atro\Core\Container;
+use Atro\Core\Http\RequestHeaders;
 use Atro\Core\Utils\Metadata;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityCollection;
@@ -552,7 +553,7 @@ class ReferenceData extends Repository
         $this->listParams  = [];
 
         foreach ($collection as $k => $entity) {
-            $this->putSubtypeFieldsToMeta($entity, $items[$k], $params['subtypeFields'] ?? []);
+            $this->putSubtypeFieldsToMeta($entity, $items[$k], RequestHeaders::isMetaGroupExcluded('subtypeFields') ? [] : ($params['subtypeFields'] ?? []));
             $this->afterEntityPopulated($entity);
         }
 
