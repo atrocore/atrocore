@@ -45,6 +45,11 @@ class ReferenceData extends Repository
      */
     protected array $whereClause = [];
 
+    /**
+     * @var array|null The subtypes of the entity by the type of their records, built when needed.
+     */
+    protected ?array $subtypeScopes = null;
+
     public function __construct(string $entityType, Container $container)
     {
         parent::__construct($entityType, $container);
@@ -340,6 +345,54 @@ class ReferenceData extends Repository
         return $typeOption === null || (string)($item['type'] ?? '') === $typeOption;
     }
 
+    /**
+     * The fields of the own subtype of a record, which the list was asked for by their names, are put into its meta, as
+     * the fields of the other subtypes are not defined for the record. A record of a subtype that does not define
+     * such a field gets nothing for it.
+     *
+     * @param string[] $names
+     */
+    protected function putSubtypeFieldsToMeta(Entity $entity, array $item, array $names): void
+    {
+        if (empty($names)) {
+            return;
+        }
+
+        $subtype = $this->getSubtypeScopes()[(string)($item['type'] ?? '')] ?? null;
+        if ($subtype === null) {
+            return;
+        }
+
+        foreach ($names as $name) {
+            if (!empty($this->getMetadata()->get(['entityDefs', $subtype, 'fields', $name, 'type']))) {
+                $entity->setMeta('subtypeFields', $name, $item[$name] ?? null);
+            }
+        }
+    }
+
+    /**
+     * The subtypes of the entity by the value of the "type" field of their records.
+     */
+    protected function getSubtypeScopes(): array
+    {
+        if ($this->subtypeScopes === null) {
+            $this->subtypeScopes = [];
+
+            foreach ($this->getMetadata()->get(['scopes'], []) as $scope => $defs) {
+                if (($defs['supertypeId'] ?? null) !== $this->entityName) {
+                    continue;
+                }
+
+                $option = $this->getMetadata()->get(['entityDefs', $scope, 'fields', 'type', 'default']);
+                if ($option !== null) {
+                    $this->subtypeScopes[(string)$option] = $scope;
+                }
+            }
+        }
+
+        return $this->subtypeScopes;
+    }
+
     protected function afterEntityPopulated(Entity $entity): void
     {
     }
@@ -498,7 +551,8 @@ class ReferenceData extends Repository
         $this->whereClause = [];
         $this->listParams  = [];
 
-        foreach ($collection as $entity) {
+        foreach ($collection as $k => $entity) {
+            $this->putSubtypeFieldsToMeta($entity, $items[$k], $params['subtypeFields'] ?? []);
             $this->afterEntityPopulated($entity);
         }
 

@@ -663,7 +663,8 @@ abstract class AbstractRecordService extends AbstractService
     }
 
     /**
-     * The requested fields of the subtypes, named "<Subtype>_<field>", that the user may read.
+     * The requested fields of the subtypes, named "<Subtype>_<field>", that the user may read. A field of the own subtype
+     * of the records of a reference data entity is named by the field only.
      *
      * @param string[] $names
      *
@@ -673,8 +674,23 @@ abstract class AbstractRecordService extends AbstractService
     {
         $result = [];
         foreach ($names as $name) {
+            if (in_array($name, $result, true)) {
+                continue;
+            }
+
             $subtypeField = $this->getMetadata()->getSubtypeField($this->entityType, (string)$name);
-            if ($subtypeField === null || in_array($name, $result, true)) {
+            if ($subtypeField === null) {
+                // a field of the own subtype of a record of a reference data entity is requested by its name
+                $subtypes = $this->getMetadata()->getReferenceDataSubtypesWithField($this->entityType, (string)$name);
+                foreach ($subtypes as $subtype) {
+                    if (in_array($name, $this->getAcl()->getScopeForbiddenFieldList($subtype, 'read'), true)) {
+                        continue 2;
+                    }
+                }
+                if (!empty($subtypes)) {
+                    $result[] = $name;
+                }
+
                 continue;
             }
 
@@ -789,6 +805,11 @@ abstract class AbstractRecordService extends AbstractService
             $selectParams['allAttributes'] = true;
         } elseif (!empty($params['attributesIds'])) {
             $selectParams['attributesIds'] = $params['attributesIds'];
+        }
+
+        // the records of a reference data entity get the fields of their own subtype
+        if (!empty($params['subtypeFields']) && $this->getMetadata()->get(['scopes', $foreignEntityName, 'type']) === 'ReferenceData') {
+            $selectParams['subtypeFields'] = $recordService->getReadableSubtypeFields($params['subtypeFields']);
         }
 
         if (array_key_exists($link, $this->linkSelectParams)) {

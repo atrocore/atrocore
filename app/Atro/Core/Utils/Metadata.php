@@ -728,6 +728,32 @@ class Metadata
     }
 
     /**
+     * The subtypes of a supertype of type "ReferenceData" that define the field, which the supertype does not, e.g.
+     * the conditions of a field are defined by the subtypes of "EntityField". The records of such an entity are not
+     * stored in tables, so a field of their own subtype is requested by its name, see "subtypeFields" of the list.
+     *
+     * @return string[]
+     */
+    public function getReferenceDataSubtypesWithField(string $supertype, string $field): array
+    {
+        if (
+            $this->get(['scopes', $supertype, 'type']) !== 'ReferenceData'
+            || !empty($this->get(['entityDefs', $supertype, 'fields', $field, 'type']))
+        ) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($this->get(['scopes'], []) as $scope => $defs) {
+            if (($defs['supertypeId'] ?? null) === $supertype && !empty($this->get(['entityDefs', $scope, 'fields', $field, 'type']))) {
+                $result[] = $scope;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * The defs of a field of a subtype shown on its supertype under the name "<Subtype>_<field>": a read-only field
      * shown by the view of its type. Its own view and its conditions are left out, as they refer to the other fields of
      * the subtype.
