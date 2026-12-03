@@ -933,7 +933,38 @@
     },
     "deleteValuesAfterUnlinkingClassification": {
       "type": "bool",
-      "view": "views/entity/fields/delete-values-after-unlinking-classification"
+      "view": "views/entity/fields/delete-values-after-unlinking-classification",
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            },
+            {
+              "type": "isEmpty",
+              "attribute": "primaryEntityId"
+            },
+            {
+              "type": "isTrue",
+              "attribute": "hasAttribute"
+            },
+            {
+              "type": "isTrue",
+              "attribute": "hasClassification"
+            },
+            {
+              "type": "isFalse",
+              "attribute": "disableAttributeLinking"
+            },
+            {
+              "type": "notEquals",
+              "attribute": "code",
+              "value": "Listing"
+            }
+          ]
+        }
+      }
     },
     "linkAttributesWithClassificationAutomatically": {
       "type": "bool",
