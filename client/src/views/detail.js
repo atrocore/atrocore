@@ -508,9 +508,14 @@ Espo.define('views/detail', ['views/main', 'lib!JsTree'], function (Dep) {
             const record = this.getView('record');
 
             const hasLayoutEditor = this.hasLayoutEditor();
+            const fieldFilter = this.getOverviewFiltersList().find(filter => filter.name === 'fieldFilter');
             const recordButtons = Object.assign(record?.getRecordButtons() || {}, {
                 headerButtons: this.getMenu(),
                 isOverviewFilterActive: this.isOverviewFilterApply(),
+                overviewFieldFilter: fieldFilter ? {
+                    options: fieldFilter.options.filter(option => option !== fieldFilter.defaultValue),
+                    excluded: fieldFilter.selfExcludedFieldsMap || {},
+                } : null,
                 followers: this.model.get('followersNames') ?? {},
                 hasPrevious: this.hasPrevious,
                 hasNext: this.hasNext,
