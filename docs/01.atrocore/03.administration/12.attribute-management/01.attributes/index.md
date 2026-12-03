@@ -32,7 +32,7 @@ The Attribute entity comes with the following preconfigured fields; mandatory ar
 | Protected               | If the checkbox is selected, the field value becomes read-only in both the UI and the API. 'Protected' property on the [Classifications](../04.classifications/index.md) attribute, has a higher priority than on the 'Attribute'.  |
 | No recording as modification               | Selecting the checkbox means that changes to the attribute value on the record page will not affect the modification date of the record.  |
 | Non Duplicatable               | When checked, the attribute value is not copied when [duplicating a record](../../../08.record-management/index.md#single-record-actions). The duplicate record will not have this attribute.  |
-| Disable Inheritance               | When checked, the attribute value is not inherited from parent records to child records. Each child record keeps and manages its own value: a change of the parent value does not update the children, a new child record does not get the value of its parent, and the inheritance indicator and the inherit action are not shown for this attribute.  |
+| Disable Inheritance               | When checked, the attribute value is not inherited from parent records to child records. The attribute stays linked to the child records, but each child record keeps and manages its own value: a change of the parent value does not update the children, a new child record does not get the value of its parent, and the inheritance indicator and the inherit action are not shown for this attribute. It does not apply to composite attributes.  |
 
 The above fields are common to all attributes. There are also some specific fields that are typical only for certain types.
 

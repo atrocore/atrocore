@@ -26,6 +26,7 @@ use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\Core\AclManager;
 use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
@@ -210,29 +211,26 @@ class Attribute extends Base
 
         $tableName = Util::toUnderScore(lcfirst($entity->getEntityName()));
 
-        // the values of the attributes with the disabled inheritance are not inherited
+        // the attributes with the disabled inheritance are linked to the record, but their values are not inherited;
+        // a composite attribute has no value, so the setting has no effect on it
         $notInheritedIds = $this->getEntityManager()->getConnection()->createQueryBuilder()
             ->select('id')
             ->from('attribute')
             ->where('disable_inheritance = :true')
+            ->andWhere('type != :composite')
             ->andWhere('deleted = :false')
             ->setParameter('true', true, ParameterType::BOOLEAN)
+            ->setParameter('composite', 'composite')
             ->setParameter('false', false, ParameterType::BOOLEAN)
             ->fetchFirstColumn();
 
         foreach ($parentsIds as $parentId) {
-            $qb = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            $attrs = $this->getEntityManager()->getConnection()->createQueryBuilder()
                 ->select('*')
                 ->from("{$tableName}_attribute_value")
                 ->where("{$tableName}_id=:id")
-                ->setParameter('id', $parentId);
-
-            if (!empty($notInheritedIds)) {
-                $qb->andWhere('attribute_id NOT IN (:notInheritedIds)')
-                    ->setParameter('notInheritedIds', $notInheritedIds, $this->getEntityManager()->getConnection()::PARAM_STR_ARRAY);
-            }
-
-            $attrs = $qb->fetchAllAssociative();
+                ->setParameter('id', $parentId)
+                ->fetchAllAssociative();
 
             if (empty($attrs)) {
                 continue;
@@ -246,6 +244,25 @@ class Attribute extends Base
                     ->setParameter('recordId', $entity->get('id'))
                     ->setParameter('attributeId', $attr['attribute_id'])
                     ->executeQuery();
+
+                if (in_array($attr['attribute_id'], $notInheritedIds, true)) {
+                    $qb = $this->getEntityManager()->getConnection()->createQueryBuilder()
+                        ->insert("{$tableName}_attribute_value")
+                        ->setValue('id', ':id')
+                        ->setValue('attribute_id', ':attributeId')
+                        ->setValue("{$tableName}_id", ':entityId')
+                        ->setParameter('id', IdGenerator::uuid())
+                        ->setParameter('attributeId', $attr['attribute_id'])
+                        ->setParameter('entityId', $entity->get('id'));
+
+                    $attribute = $this->get($attr['attribute_id']);
+                    if (!empty($attribute)) {
+                        $this->setAttributeValueDefaults($qb, $attribute);
+                    }
+
+                    $qb->executeQuery();
+                    continue;
+                }
 
                 $attr['id']              = IdGenerator::uuid();
                 $attr["{$tableName}_id"] = $entity->get('id');
@@ -313,18 +330,7 @@ class Attribute extends Base
             ->setParameter('attributeId', $attributeId)
             ->setParameter('entityId', $entityId);
 
-        // the settings of the attribute type are stored in its subtype record
-        $settings = $attribute->getSubtype();
-
-        if (!empty($settings?->get('defaultUnit'))) {
-            $qb->setValue('reference_value', ':unitId')
-                ->setParameter('unitId', $settings->get('defaultUnit'));
-        }
-
-        if ($attribute->get('type') === 'bool' && $settings?->get('notNull')) {
-            $qb->setValue('bool_value', ':false')
-                ->setParameter('false', false, ParameterType::BOOLEAN);
-        }
+        $this->setAttributeValueDefaults($qb, $attribute);
 
         $qb->executeQuery();
 
@@ -355,6 +361,22 @@ class Attribute extends Base
                     // ignore
                 }
             }
+        }
+    }
+
+    protected function setAttributeValueDefaults(QueryBuilder $qb, Entity $attribute): void
+    {
+        // the settings of the attribute type are stored in its subtype record
+        $settings = $attribute->getSubtype();
+
+        if (!empty($settings?->get('defaultUnit'))) {
+            $qb->setValue('reference_value', ':unitId')
+                ->setParameter('unitId', $settings->get('defaultUnit'));
+        }
+
+        if ($attribute->get('type') === 'bool' && $settings?->get('notNull')) {
+            $qb->setValue('bool_value', ':false')
+                ->setParameter('false', false, ParameterType::BOOLEAN);
         }
     }
 
