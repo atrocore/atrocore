@@ -118,6 +118,7 @@ class Entity extends ReferenceData
             $entity->set($item);
             $this->prepareVirtualFields($entity);
             $entity->setAsFetched();
+            $this->exposeSubtypeFields($entity, $item);
 
             return $entity;
         }

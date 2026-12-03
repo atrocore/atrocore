@@ -45,6 +45,11 @@ class ReferenceData extends Repository
      */
     protected array $whereClause = [];
 
+    /**
+     * @var array|null The subtypes of the entity by the type of their records, built when needed.
+     */
+    protected ?array $subtypeScopes = null;
+
     public function __construct(string $entityType, Container $container)
     {
         parent::__construct($entityType, $container);
@@ -309,6 +314,7 @@ class ReferenceData extends Repository
                 $entity->set($item);
                 $entity->setAsFetched();
 
+                $this->exposeSubtypeFields($entity, $item);
                 $this->afterEntityPopulated($entity);
 
                 return $entity;
@@ -338,6 +344,61 @@ class ReferenceData extends Repository
         $typeOption = $this->getSubtypeTypeOption();
 
         return $typeOption === null || (string)($item['type'] ?? '') === $typeOption;
+    }
+
+    /**
+     * A record of a supertype is output with the fields of its own subtype too, as the records of the subtype are the
+     * records of the supertype, e.g. the conditions of a field are defined by the subtype of its type. The fields of
+     * the supertype are kept as they are.
+     */
+    protected function exposeSubtypeFields(Entity $entity, array $item): void
+    {
+        if (empty($this->getMetadata()->get(['scopes', $this->entityName, 'hasSubtypes']))) {
+            return;
+        }
+
+        $subtype = $this->getSubtypeScopes()[(string)$entity->get('type')] ?? null;
+        if ($subtype === null) {
+            return;
+        }
+
+        foreach ($this->getMetadata()->get(['entityDefs', $subtype, 'fields'], []) as $name => $defs) {
+            if (isset($entity->fields[$name])) {
+                continue;
+            }
+
+            $entity->fields[$name] = $defs;
+
+            // the value has not been set, as the field was unknown to the entity then
+            if (array_key_exists($name, $item)) {
+                $entity->set($name, $item[$name]);
+            }
+        }
+
+        $entity->setAsFetched();
+    }
+
+    /**
+     * The subtypes of the entity by the value of the "type" field of their records.
+     */
+    protected function getSubtypeScopes(): array
+    {
+        if ($this->subtypeScopes === null) {
+            $this->subtypeScopes = [];
+
+            foreach ($this->getMetadata()->get(['scopes'], []) as $scope => $defs) {
+                if (($defs['supertypeId'] ?? null) !== $this->entityName) {
+                    continue;
+                }
+
+                $option = $this->getMetadata()->get(['entityDefs', $scope, 'fields', 'type', 'default']);
+                if ($option !== null) {
+                    $this->subtypeScopes[(string)$option] = $scope;
+                }
+            }
+        }
+
+        return $this->subtypeScopes;
     }
 
     protected function afterEntityPopulated(Entity $entity): void
@@ -498,7 +559,8 @@ class ReferenceData extends Repository
         $this->whereClause = [];
         $this->listParams  = [];
 
-        foreach ($collection as $entity) {
+        foreach ($collection as $k => $entity) {
+            $this->exposeSubtypeFields($entity, $items[$k]);
             $this->afterEntityPopulated($entity);
         }
 

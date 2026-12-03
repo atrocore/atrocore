@@ -149,6 +149,7 @@ class EntityField extends ReferenceData
             $entity->set($item);
             $this->prepareVirtualBoolFields($entity);
             $entity->setAsFetched();
+            $this->exposeSubtypeFields($entity, $item);
 
             return $entity;
         }
