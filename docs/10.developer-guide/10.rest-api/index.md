@@ -263,7 +263,32 @@ Authorization: Bearer ***************
 
 A condition on a field of a subtype matches the records of this subtype only, `isNull` and `notEquals` included. A link field of a subtype is returned as `<Subtype>_<field>Id` and `<Subtype>_<field>Name`.
 
-The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. The subtypes of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, have no fields on their supertypes.
+The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. A name without the prefix of a subtype stands for the field in every subtype that defines it. The field is returned under its own name in `_meta.subtypeFields` of each record, taken from the subtype of the record, and a record of a subtype that does not define it gets nothing for it. Fields of the supertype are ignored, as they are always returned.
+
+Both forms work for the entities with subtype fields. The records of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, are not stored in tables, so for them only the names without a prefix are supported, and `where` and `sortBy` are not.
+
+```http
+GET /api/EntityField?where[0][attribute]=entityId&where[0][type]=equals&where[0][value]=Product&subtypeFields=conditionalRequired,conditionalReadOnly HTTP/1.1
+```
+
+```json
+{
+  "total": 1,
+  "list": [
+    {
+      "id": "Product_name",
+      "code": "name",
+      "type": "varchar",
+      "_meta": {
+        "subtypeFields": {
+          "conditionalRequired": null,
+          "conditionalReadOnly": null
+        }
+      }
+    }
+  ]
+}
+```
 
 ## Advanced API Features
 
@@ -1422,6 +1447,7 @@ The table below lists the currently known `_meta` categories. This list will gro
 | `locked` | For the entities with field value locking enabled                        | Whether the locks are loaded and the lock of each field |
 | `state` | For the items of a cluster, in the linked records of the cluster          | Whether the item is consolidated and whether it is the golden record |
 | `relationRecord` | In linked-record responses of many-to-many links                    | The record of the relation joining the linked record with the parent one |
+| `subtypeFields` | In lists, when the `subtypeFields` parameter is sent                  | The requested fields of the subtype of each record |
 | *(future)* | Varies                                                                    | Additional categories may be added by modules or core updates |
 
 The category names are the values accepted by the [`With-Meta-Groups`](#the-with-meta-groups-header) header.

@@ -53,7 +53,7 @@ Espo.define('views/fields/conditional-properties', 'views/fields/base',
                 return [];
             }
 
-            return ['conditionalVisible', 'conditionalRequired', 'conditionalReadOnly', 'conditionalProtected', 'conditionalDisableOptions']
+            return ['conditionalVisible', 'conditionalRequired', 'conditionalRequiredForReadiness', 'conditionalReadOnly', 'conditionalProtected', 'conditionalDisableOptions']
                 .filter(conditionType => !!this.model.get(conditionType));
         }
 

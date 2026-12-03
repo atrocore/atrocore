@@ -2379,8 +2379,8 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
         },
 
         /**
-         * A column that is not a field of the entity may ask for the parameters of the list request it needs, giving
-         * them in fieldDefs.requestData. The values that columns give for the same parameter are joined by comma.
+         * A column may ask for the parameters of the list request it needs, giving them in fieldDefs.requestData, or in
+         * the requestData of its field. The values that columns give for the same parameter are joined by comma.
          */
         putColumnsRequestDataToSelect() {
             for (const key of this.columnsRequestDataKeys || []) {
@@ -2389,7 +2389,9 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             const requestData = {};
             for (const item of this.listLayout || []) {
-                const itemRequestData = item.fieldDefs?.requestData || {};
+                const itemRequestData = item.fieldDefs?.requestData
+                    || this.getMetadata().get(['entityDefs', this.scope, 'fields', item.name, 'requestData'])
+                    || {};
                 for (const key in itemRequestData) {
                     requestData[key] = requestData[key] || [];
                     if (!requestData[key].includes(itemRequestData[key])) {
