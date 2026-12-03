@@ -85,6 +85,11 @@ class RoleScope extends Base
                 continue;
             }
 
+            // the records of a supertype are created via its subtypes, which have the access rights of the supertype
+            if ($action === 'create' && !empty($this->getMetadata()->get(['scopes', $entity->get('name'), 'hasSubtypes']))) {
+                continue;
+            }
+
             throw new BadRequest(
                 sprintf(
                     $this->getLanguage()->translate('roleScopeActionDisabled', 'exceptions', 'RoleScope'),
