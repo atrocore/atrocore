@@ -52,7 +52,8 @@ class RangeIntType extends IntType
             'tooltipText'               => $row[$this->prepareKey('tooltip', $row)],
             'fullWidth'                 => !empty($attributeData['fullWidth']),
             'conditionalProperties'     => $this->prepareConditionalProperties($row),
-            'duplicateIgnore'           => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => !empty($row['disable_inheritance'])
         ];
 
         $entity->fields[$name . 'From'] = [

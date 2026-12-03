@@ -28,7 +28,8 @@ class CompositeType extends AbstractFieldType
             'name'                     => $name,
             'attributeId'              => $row['id'],
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => false
         ];
 
         if (empty($skipValueProcessing)) {
@@ -56,7 +57,8 @@ class CompositeType extends AbstractFieldType
             'notSortable'               => true,
             'conditionalProperties'     => $this->prepareConditionalProperties($row),
             'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'           => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => false
         ];
 
         $entity->entityDefs['fields'][$name]['childrenIds'] = $this->em->getConnection()->createQueryBuilder()

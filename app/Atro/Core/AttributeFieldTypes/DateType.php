@@ -33,7 +33,8 @@ class DateType extends AbstractFieldType
             'column'                   => $this->column,
             'required'                 => !empty($row['is_required']),
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => !empty($row['disable_inheritance'])
         ];
 
         if (empty($skipValueProcessing)) {
@@ -71,7 +72,8 @@ class DateType extends AbstractFieldType
             'fullWidth'                 => !empty($attributeData['fullWidth']),
             'conditionalProperties'     => $this->prepareConditionalProperties($row),
             'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'           => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => !empty($row['disable_inheritance'])
         ];
 
         if (!empty($row['disable_field_value_lock'])) {
