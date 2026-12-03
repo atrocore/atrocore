@@ -296,7 +296,16 @@
         "OauthClient": "Client OAuth",
         "AttributeTypeEnum": "Attribut : Liste",
         "AttributeTypeMultiEnum": "Attribut : Liste à valeurs multiples",
-        "OauthClientClaim": "Revendication du client OAuth"
+        "OauthClientClaim": "Revendication du client OAuth",
+        "ActionTypeClearEntities": "Action : Effacer les données supprimées",
+        "ActionTypeCheckUpdates": "Action : Vérifier les mises à jour du système",
+        "ActionTypeComposerAutoUpdate": "Action : Mettre à jour le système",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Action : Mettre à jour le taux de change via la BCE",
+        "ActionTypeFindMatches": "Action : Rechercher les correspondances",
+        "ActionTypeCreateClusters": "Action : Créer des clusters",
+        "ActionTypeCalculateScriptFields": "Action : Calculer les champs de script",
+        "ActionTypeSendReports": "Action : Envoyer des rapports d’erreur anonymes",
+        "ActionTypeScanStorage": "Action : Analyser le stockage"
     },
     "labels": {
         "dataLineage": "Traçabilité des données",
@@ -994,7 +1003,16 @@
         "OauthClient": "Clients OAuth",
         "AttributeTypeEnum": "Attribut : Liste",
         "AttributeTypeMultiEnum": "Attribut : Liste à valeurs multiples",
-        "OauthClientClaim": "Revendications du client OAuth"
+        "OauthClientClaim": "Revendications du client OAuth",
+        "ActionTypeClearEntities": "Action : Effacer les données supprimées",
+        "ActionTypeCheckUpdates": "Action : Vérifier les mises à jour du système",
+        "ActionTypeComposerAutoUpdate": "Action : Mettre à jour le système",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Action : Mettre à jour les taux de change via la BCE",
+        "ActionTypeFindMatches": "Action : Rechercher les correspondances",
+        "ActionTypeCreateClusters": "Action : Créer des clusters",
+        "ActionTypeCalculateScriptFields": "Action : Calculer les champs de script",
+        "ActionTypeSendReports": "Action : Envoyer des rapports d’erreur anonymes",
+        "ActionTypeScanStorage": "Action : Analyser le stockage"
     },
     "descriptions": {
         "previewTemplate": "Gérer les modèles HTML/CSS pour la prévisualisation automatique des données"
@@ -1470,7 +1488,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Un enregistrement de sous-type ne peut être supprimé qu’en même temps que son enregistrement de supertype.",
         "supertypeRecordIsNotFound": "L’enregistrement de supertype est introuvable.",
         "recordWithoutSubtypeCannotBeRestored": "L’enregistrement ne peut pas être restauré, car il n’appartient à aucun sous-type.",
-        "treeParentCycle": "Le parent ne peut être ni l'enregistrement lui-même ni l'un de ses descendants."
+        "treeParentCycle": "Le parent ne peut être ni l'enregistrement lui-même ni l'un de ses descendants.",
+        "recordHasAnotherType": "L’enregistrement '%s' est de type '%s', il ne peut donc pas être stocké via cette entité."
     },
     "queryBuilderFilter": {
         "operators": {
@@ -1804,6 +1823,7 @@
         "ActionTypeCreateClusters": "Regroupe les enregistrements correspondants en groupes.",
         "ActionTypeCalculateScriptFields": "Recalcule les valeurs des champs de script de tous les enregistrements.",
         "ActionTypeSendReports": "Envoie à AtroCore les rapports d’erreur anonymes collectés pendant que l’action est active.",
-        "ActionTypeScanStorage": "Analyse le stockage et enregistre les fichiers ajoutés ou supprimés en dehors du système."
+        "ActionTypeScanStorage": "Analyse le stockage et enregistre les fichiers ajoutés ou supprimés en dehors du système.",
+        "ActionTypeClearEntities": "Efface définitivement les enregistrements supprimés et les données système obsolètes."
     }
 }
