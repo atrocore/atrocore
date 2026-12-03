@@ -54,7 +54,7 @@ use Atro\Handlers\AbstractHandler;
             'name'        => 'subtypeFields',
             'in'          => 'query',
             'required'    => false,
-            'description' => 'Comma-separated fields of the subtypes, each named "<Subtype>_<field>". They are returned in "_meta.subtypeFields" of the records of these subtypes. The same names are taken by "where" and "sortBy". A name without the subtype stands for the field in every subtype that defines it, and is returned under its own name.',
+            'description' => 'Comma-separated fields of the subtypes, each named "<Subtype>_<field>". They are returned in "_meta.subtypeFields" of the records of these subtypes, when the response carries the meta. The same names are taken by "where" and "sortBy". A name without the subtype stands for the field in every subtype that defines it, and is returned under its own name.',
             'x-requires'  => [
                 'hasSubtypeFields',
             ],

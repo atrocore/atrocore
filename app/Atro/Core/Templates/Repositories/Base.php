@@ -83,13 +83,13 @@ class Base extends RDB
     }
 
     /**
-     * The fields of the subtypes the list is asked for, none when the request leaves their meta group out.
+     * The fields of the subtypes the list is asked for, none when the request does not ask for their meta group.
      *
      * @return string[]
      */
     protected function getRequestedSubtypeFields(array $params): array
     {
-        return RequestHeaders::isMetaGroupExcluded('subtypeFields') ? [] : ($params['subtypeFields'] ?? []);
+        return RequestHeaders::isMetaGroupRequested('subtypeFields') ? ($params['subtypeFields'] ?? []) : [];
     }
 
     /**

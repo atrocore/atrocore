@@ -232,7 +232,7 @@ $where = [
 
 The list of an entity with [subtypes](../../01.atrocore/03.administration/11.entity-management/01.entity-types/index.md#subtype) returns the fields of its subtypes too. Sibling subtypes may have fields with the same name, so a field of a subtype is named after its subtype: `<Subtype>_<field>`, e.g. `ConnectionTypeSmtp_smtpServer`.
 
-* **`subtypeFields`**: A comma-separated list of the fields of the subtypes. Each record gets the requested fields of its own subtype in `_meta.subtypeFields`, a record of another subtype gets nothing.
+* **`subtypeFields`**: A comma-separated list of the fields of the subtypes. Each record gets the requested fields of its own subtype in `_meta.subtypeFields`, a record of another subtype gets nothing. The values are part of the meta, so the request has to ask for it with the [`With-Meta`](#the-with-meta-header) header or the `subtypeFields` group of the [`With-Meta-Groups`](#the-with-meta-groups-header) header.
 * **`sortBy`** and **`where`** take the same names.
 
 ```http
@@ -240,6 +240,7 @@ GET /api/Connection?select=id,name,type&subtypeFields=ConnectionTypeSmtp_smtpSer
 Host: demo.atropim.com
 Accept: application/json
 Authorization: Bearer ***************
+With-Meta: true
 ```
 
 ```json
@@ -269,6 +270,7 @@ Both forms work for the entities with subtype fields. The records of the entitie
 
 ```http
 GET /api/EntityField?where[0][attribute]=entityId&where[0][type]=equals&where[0][value]=Product&subtypeFields=conditionalRequired,conditionalReadOnly HTTP/1.1
+With-Meta: true
 ```
 
 ```json
@@ -1447,6 +1449,7 @@ The table below lists the currently known `_meta` categories. This list will gro
 | `locked` | For the entities with field value locking enabled                        | Whether the locks are loaded and the lock of each field |
 | `state` | For the items of a cluster, in the linked records of the cluster          | Whether the item is consolidated and whether it is the golden record |
 | `relationRecord` | In linked-record responses of many-to-many links                    | The record of the relation joining the linked record with the parent one |
+| `subtypeFields` | In lists, when the `subtypeFields` parameter is sent                  | The requested fields of the subtype of each record |
 | *(future)* | Varies                                                                    | Additional categories may be added by modules or core updates |
 
 The category names are the values accepted by the [`With-Meta-Groups`](#the-with-meta-groups-header) header.

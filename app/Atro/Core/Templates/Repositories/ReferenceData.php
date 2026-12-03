@@ -553,7 +553,7 @@ class ReferenceData extends Repository
         $this->listParams  = [];
 
         foreach ($collection as $k => $entity) {
-            $this->putSubtypeFieldsToMeta($entity, $items[$k], RequestHeaders::isMetaGroupExcluded('subtypeFields') ? [] : ($params['subtypeFields'] ?? []));
+            $this->putSubtypeFieldsToMeta($entity, $items[$k], RequestHeaders::isMetaGroupRequested('subtypeFields') ? ($params['subtypeFields'] ?? []) : []);
             $this->afterEntityPopulated($entity);
         }
 
