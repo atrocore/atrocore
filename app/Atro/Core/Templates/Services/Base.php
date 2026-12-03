@@ -483,11 +483,15 @@ class Base extends AbstractRecordService implements
     }
 
     /**
-     * An archived record cannot be changed. The only allowed change is unarchiving.
+     * An archived record cannot be changed unless it is being unarchived in the same request.
      */
     protected function validateArchivedRecordUpdate(Entity $entity, \stdClass $data): void
     {
         if (!$this->isArchivedRecord($entity)) {
+            return;
+        }
+
+        if (property_exists($data, 'isArchived') && empty($data->isArchived)) {
             return;
         }
 
