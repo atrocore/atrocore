@@ -164,7 +164,17 @@
         "EntityFieldTypeDate": "Entitásmező: dátum",
         "EntityFieldTypeJsonObject": "Entitásmező: JSON-objektum",
         "EntityUniqueIndex": "Egyedi indexek",
-        "ConnectionTypeCookie": "Kapcsolat: süti-munkamenet"
+        "ConnectionTypeCookie": "Kapcsolat: süti-munkamenet",
+        "OauthClientClaim": "OAuth-kliens-állítások",
+        "ActionTypeClearEntities": "Művelet: Törölt adatok végleges törlése",
+        "ActionTypeCheckUpdates": "Művelet: Rendszerfrissítések ellenőrzése",
+        "ActionTypeComposerAutoUpdate": "Művelet: Rendszer frissítése",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Művelet: Devizaárfolyamok frissítése az ECB-n keresztül",
+        "ActionTypeFindMatches": "Művelet: Egyezések keresése",
+        "ActionTypeCreateClusters": "Művelet: Klaszterek létrehozása",
+        "ActionTypeCalculateScriptFields": "Művelet: Szkriptmezők kiszámítása",
+        "ActionTypeSendReports": "Művelet: Anonim hibajelentések küldése",
+        "ActionTypeScanStorage": "Művelet: Tárhely vizsgálata"
     },
     "labels": {
         "Yesterday": "Tegnap",
@@ -574,7 +584,10 @@
         "Refresh": "Frissítés",
         "unsetSearch": "Keresés törlése",
         "associatedTitle": "Az aktuális elem :name néven kapcsolódik ehhez:",
-        "label": "Címke"
+        "label": "Címke",
+        "addSubtypeField": "Altípusmező hozzáadása",
+        "Subtype": "Altípus",
+        "Subtype Fields": "Altípusmezők"
     },
     "scopeNames": {
         "SoftwarePackage": "Szoftvercsomag",
@@ -754,7 +767,17 @@
         "DocumentFolder": "Dokumentummappa",
         "AccountGroup": "Fiókcsoport",
         "MatchingRuleTypeFieldEqual": "Egyeztetési szabály: a mező egyenlő",
-        "MatchingRuleTypeFieldsSimilar": "Egyeztetési szabály: a mezők hasonlóak"
+        "MatchingRuleTypeFieldsSimilar": "Egyeztetési szabály: a mezők hasonlóak",
+        "OauthClientClaim": "OAuth-kliens-állítás",
+        "ActionTypeClearEntities": "Művelet: Törölt adatok törlése",
+        "ActionTypeCheckUpdates": "Művelet: Rendszerfrissítések ellenőrzése",
+        "ActionTypeComposerAutoUpdate": "Művelet: Rendszer frissítése",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Művelet: Devizaárfolyamok frissítése az EKB-n keresztül",
+        "ActionTypeFindMatches": "Művelet: Egyezések keresése",
+        "ActionTypeCreateClusters": "Művelet: Klaszterek létrehozása",
+        "ActionTypeCalculateScriptFields": "Művelet: Szkriptmezők kiszámítása",
+        "ActionTypeSendReports": "Művelet: Anonim hibajelentések küldése",
+        "ActionTypeScanStorage": "Művelet: Tárhely vizsgálata"
     },
     "insightsPanels": {
         "summary": "Összegzés",
@@ -1012,7 +1035,8 @@
         "to": "erre",
         "was": "volt",
         "become": "lett",
-        "updateThis": "A(z) {user} frissítette a(z) {entityType} entitást."
+        "updateThis": "A(z) {user} frissítette a(z) {entityType} entitást.",
+        "eraseAutomaticallyThis": "A rekord személyes adatai automatikusan törlődtek ekkor: {datetime}."
     },
     "descriptions": {
         "previewTemplate": "Automatikus adatelőnézet HTML/CSS-sablonjainak kezelése"
@@ -1529,7 +1553,8 @@
         "itselfAssociation": "A rekord nem társítható önmagához.",
         "massUpdateNoFieldsToUpdate": "Ez a tömeges frissítés nem tartalmaz olyan mezőt, amelyet szerkeszthet.",
         "editedByAnotherUser": "Az adatkészlet [%s] időközben megváltozott. Az új értékek megtekintéséhez <a href=\"javascript:\" onclick=\"location.reload();\">az oldal újratöltése</a> válassza ezt a lehetőséget, a szerkesztéshez kattintson a „Mégse” gombra, vagy az adatok felülírásához kattintson az „Alkalmaz” gombra. Felül kívánja írni az adatokat?",
-        "treeParentCycle": "A szülő nem lehet maga a rekord vagy annak egyik leszármazottja."
+        "treeParentCycle": "A szülő nem lehet maga a rekord vagy annak egyik leszármazottja.",
+        "recordHasAnotherType": "A(z) %s rekord típusa %s, ezért nem tárolható ezen az entitáson keresztül."
     },
     "firstStepsDashlet": {
         "title": {
@@ -1780,6 +1805,25 @@
         "BlockingRuleTypeExpression": "Kiválasztja a jelölteket egy ExpressionLanguage-kifejezés alapján.",
         "EntityTypeSubtype": "Az alapentitást saját mezőkkel bővíti, a közös adatok pedig a szuperentitásban vannak tárolva.",
         "AttributeTypeBool": "Olyan igaz vagy hamis érték, amely üresen is hagyható.",
-        "EntityFieldTypeRangeInt": "Egész számokból álló, opcionálisan mértékegységgel megadható tól–ig pár, például 10–20 mm."
+        "EntityFieldTypeRangeInt": "Egész számokból álló, opcionálisan mértékegységgel megadható tól–ig pár, például 10–20 mm.",
+        "ActionTypeClearEntities": "Véglegesen törli a törölt rekordokat és az elavult rendszeradatokat.",
+        "ActionTypeCheckUpdates": "Ellenőrzi, hogy elérhető-e új verzió a rendszerből és a telepített modulokból.",
+        "ActionTypeComposerAutoUpdate": "Frissíti a rendszert és a telepített modulokat az elérhető legújabb verzióra.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Frissíti a valutaárfolyamokat az Európai Központi Bank árfolyamai alapján.",
+        "ActionTypeFindMatches": "Megkeresi az egyező rekordokat az aktív egyeztetési szabályok alapján.",
+        "ActionTypeCreateClusters": "Csoportokba rendezi az egyező rekordokat.",
+        "ActionTypeCalculateScriptFields": "Újraszámítja az összes rekord szkriptmezőinek értékét.",
+        "ActionTypeSendReports": "Elküldi az anonim hibajelentéseket az AtroCore-nak. A jelentések a művelet aktív állapotában gyűlnek.",
+        "ActionTypeScanStorage": "Átvizsgálja a tárhelyet, és nyilvántartásba veszi a rendszeren kívül hozzáadott vagy eltávolított fájlokat."
+    },
+    "scopeDescriptions": {
+        "Action": "Rekordokon végez műveleteket, például létrehozza, frissíti vagy törli őket, e-mailt küld vagy webhookot hív meg. Manuálisan, munkafolyamat részeként vagy ütemezetten futtatható.",
+        "Attribute": "A rekord olyan tulajdonsága, amelyet egyedileg vagy osztályozáson keresztül adnak hozzá a rekordokhoz, nem pedig olyan mező, amellyel az entitás minden rekordja rendelkezik.",
+        "BlockingRule": "Kiválasztja azokat a jelölt rekordokat, amelyeket ezután az egyezési szabályok alapján hasonlítanak össze. Nem pontozza a jelölteket.",
+        "Connection": "Külső rendszerhez, például adatbázishoz, fájlszerverhez, levelezőszerverhez vagy API-hoz tartozó hozzáférési adatokat tárol.",
+        "Entity": "Adatrekordok egy típusa, például termékek vagy márkák, saját mezőkkel, kapcsolatokkal és elrendezésekkel.",
+        "EntityField": "Olyan tulajdonság, amellyel az entitás minden rekordja rendelkezik. A típus határozza meg, hogy a mező milyen adatokat tárol, és hogyan jeleníti meg azokat.",
+        "MatchingRule": "Összehasonlít egy rekordot egy jelölt rekorddal, és egyezés esetén pontozza a jelöltet. A pontszámok összege határozza meg, hogy a rekordok duplikátumok-e.",
+        "Storage": "A fájlok tárolási helye, például egy mappa az AtroCore-kiszolgálón vagy egy külső fájltároló."
     }
 }

@@ -125,7 +125,8 @@
         "subtypeParamCannotBeChanged": "Nie można zmienić parametru „%s” dla encji typu „Podtyp”. Do podtypu można dodawać tylko pola i relacje.",
         "derivativeFromSubtypeNotSupporting": "Nie można utworzyć encji pochodnej na podstawie podtypu.",
         "treeFieldIsReserved": "Nie można włączyć drzewa, ponieważ encja \"%s\" ma już pole lub relację \"%s\".",
-        "treeIsAllowedOnlyForBase": "Drzewo można włączyć tylko dla encji typu \"Base\"."
+        "treeIsAllowedOnlyForBase": "Drzewo można włączyć tylko dla encji typu \"Base\".",
+        "entityIsUsedByFieldsWithoutForeignField": "Nie można usunąć encji, ponieważ jest używana przez pola powiązań bez pola odwrotnego: %s. Najpierw usuń te pola."
     },
     "actions": {
         "resetToDefault": "Resetuj do domyślnego"

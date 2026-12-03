@@ -30,7 +30,8 @@
         "searchEntity": "Сутність пошуку",
         "executions": "Виконання",
         "deletePermanently": "Видалити назавжди",
-        "handler": "Обробник"
+        "handler": "Обробник",
+        "uniqueKey": "Унікальний ключ"
     },
     "labels": {
         "execute": "Виконати",
@@ -62,7 +63,16 @@
             "webhook": "Веб-гачок",
             "customCode": "Користувацький код",
             "createOrUpdate": "Створити або оновити",
-            "custom": "Користувацький код"
+            "custom": "Користувацький код",
+            "calculateScriptFields": "Обчислити поля скрипту",
+            "createClusters": "Створити кластери",
+            "findMatches": "Знайти збіги",
+            "scanStorage": "Сканувати сховище",
+            "checkUpdates": "Перевірити оновлення системи",
+            "updateCurrencyExchangeViaEcb": "Оновити курс валют через ЄЦБ",
+            "sendReports": "Надсилати анонімні звіти про помилки",
+            "composerAutoUpdate": "Оновити систему",
+            "clearEntities": "Очистити видалені дані"
         },
         "usage": {
             "entity": "Кнопка на рівні сутності",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "Вираз не може бути порожнім.",
         "forEditModeOnly": "Дія \"%s\" доступна лише в режимі редагування і не може бути використана тут.",
         "actionTypeDisabledForTargetEntity": "Тип дії \"%1$s\" не можна використати, оскільки ця дія вимкнена для сутності \"%2$s\".",
-        "entityDoesNotContainPersonalData": "Сутність '%s' не містить персональних даних"
+        "entityDoesNotContainPersonalData": "Сутність '%s' не містить персональних даних",
+        "manualExecutionDisabled": "Дію '%s' не можна виконати вручну.",
+        "incomingWebhookExecutionDisabled": "Дію '%s' не можна виконати через вхідний вебхук.",
+        "uniqueActionTypeExists": "Дозволено лише одну дію типу '%s'.",
+        "scheduledExecutionDisabled": "Дію '%s' не можна виконати за допомогою запланованого завдання.",
+        "workflowExecutionDisabled": "Дію '%s' не можна виконати за допомогою робочого процесу.",
+        "actionSetExecutionDisabled": "Дію '%s' не можна виконати в наборі дій."
     }
 }

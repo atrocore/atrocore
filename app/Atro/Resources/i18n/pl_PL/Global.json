@@ -177,7 +177,17 @@
         "BlockingRuleTypeFieldSimilar": "Reguła blokująca: pole jest podobne",
         "BlockingRuleTypeFieldContains": "Reguła blokująca: pole zawiera",
         "BlockingRuleTypeSet": "Reguła blokująca: zestaw",
-        "BlockingRuleTypeExpression": "Reguła blokująca: wyrażenie"
+        "BlockingRuleTypeExpression": "Reguła blokująca: wyrażenie",
+        "OauthClientClaim": "Atrybut klienta OAuth",
+        "ActionTypeClearEntities": "Akcja: Czyszczenie usuniętych danych",
+        "ActionTypeCheckUpdates": "Akcja: Sprawdzanie aktualizacji systemu",
+        "ActionTypeComposerAutoUpdate": "Akcja: Aktualizacja systemu",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Akcja: Aktualizacja kursów walut według EBC",
+        "ActionTypeFindMatches": "Akcja: Wyszukiwanie dopasowań",
+        "ActionTypeCreateClusters": "Akcja: Tworzenie klastrów",
+        "ActionTypeCalculateScriptFields": "Akcja: Obliczanie pól skryptowych",
+        "ActionTypeSendReports": "Akcja: Wysyłanie anonimowych raportów o błędach",
+        "ActionTypeScanStorage": "Akcja: Skanowanie pamięci"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Pakiety oprogramowania",
@@ -344,7 +354,17 @@
         "BlockingRuleTypeFieldSimilar": "Reguła blokująca: pole jest podobne",
         "BlockingRuleTypeFieldContains": "Reguła blokująca: pole zawiera",
         "BlockingRuleTypeSet": "Reguła blokująca: zestaw",
-        "BlockingRuleTypeExpression": "Reguła blokująca: wyrażenie"
+        "BlockingRuleTypeExpression": "Reguła blokująca: wyrażenie",
+        "OauthClientClaim": "Atrybuty klienta OAuth",
+        "ActionTypeClearEntities": "Akcja: wyczyść usunięte dane",
+        "ActionTypeCheckUpdates": "Akcja: sprawdź aktualizacje systemu",
+        "ActionTypeComposerAutoUpdate": "Akcja: aktualizuj system",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Akcja: aktualizuj kursy walut za pośrednictwem EBC",
+        "ActionTypeFindMatches": "Akcja: znajdź dopasowania",
+        "ActionTypeCreateClusters": "Akcja: utwórz klastry",
+        "ActionTypeCalculateScriptFields": "Akcja: oblicz pola skryptowe",
+        "ActionTypeSendReports": "Akcja: wysyłaj anonimowe raporty o błędach",
+        "ActionTypeScanStorage": "Akcja: skanuj pamięć masową"
     },
     "labels": {
         "backgroundProcessingNotWorking": "Przetwarzanie w tle nie działa. Najprawdopodobniej crontab nie jest poprawnie skonfigurowany lub wystąpił problem na serwerze. Zapoznaj się z przewodnikiem instalacji.",
@@ -754,7 +774,10 @@
         "toggleContextSidebar": "Przełącz panel kontekstowy",
         "setDefaultValue": "Ustaw wartość domyślną",
         "Relation": "Relacja",
-        "selectType": "Wybierz Type"
+        "selectType": "Wybierz Type",
+        "addSubtypeField": "Dodaj pole podtypu",
+        "Subtype": "Podtyp",
+        "Subtype Fields": "Pola podtypu"
     },
     "messages": {
         "actionExecuted": "Akcja \"%s\" została pomyślnie wykonana",
@@ -1516,7 +1539,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Rekord podtypu można usunąć tylko razem z rekordem nadtypu.",
         "supertypeRecordIsNotFound": "Nie znaleziono rekordu nadtypu.",
         "recordWithoutSubtypeCannotBeRestored": "Nie można przywrócić rekordu, ponieważ nie należy do żadnego podtypu.",
-        "treeParentCycle": "Rodzicem nie może być sam rekord ani żaden z jego potomków."
+        "treeParentCycle": "Rodzicem nie może być sam rekord ani żaden z jego potomków.",
+        "recordHasAnotherType": "Rekord '%s' ma typ '%s', dlatego nie można go przechowywać w tej encji."
     },
     "queryBuilderFilter": {
         "add_rule": "Dodaj regułę",
@@ -1781,6 +1805,25 @@
         "ConnectionTypeAtrocore": "Łączy się z inną instancją AtroCore 2.x za pomocą jej tokenu API.",
         "ConnectionTypeCookie": "Loguje się za pomocą żądania logowania i wysyła otrzymane pliki cookie z każdym żądaniem.",
         "ConnectionTypeTokenAuthApi": "Loguje się za pomocą żądania logowania i tworzy nagłówki żądania na podstawie odpowiedzi, np. tokenu.",
-        "ConnectionTypeOtto": "Łączy się z API OTTO Market za pomocą OAuth."
+        "ConnectionTypeOtto": "Łączy się z API OTTO Market za pomocą OAuth.",
+        "ActionTypeClearEntities": "Trwale usuwa usunięte rekordy i nieaktualne dane systemowe.",
+        "ActionTypeCheckUpdates": "Sprawdza, czy są dostępne nowe wersje systemu i zainstalowanych modułów.",
+        "ActionTypeComposerAutoUpdate": "Aktualizuje system i zainstalowane moduły do najnowszych dostępnych wersji.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktualizuje kursy walut na podstawie kursów Europejskiego Banku Centralnego.",
+        "ActionTypeFindMatches": "Wyszukuje pasujące rekordy na podstawie aktywnych reguł dopasowywania.",
+        "ActionTypeCreateClusters": "Grupuje dopasowane rekordy w klastry.",
+        "ActionTypeCalculateScriptFields": "Przelicza wartości pól skryptowych wszystkich rekordów.",
+        "ActionTypeSendReports": "Wysyła do AtroCore anonimowe raporty o błędach. Raporty są zbierane, gdy działanie jest aktywne.",
+        "ActionTypeScanStorage": "Skanuje pamięć masową i rejestruje pliki dodane lub usunięte poza systemem."
+    },
+    "scopeDescriptions": {
+        "Action": "Wykonuje operację na rekordach, np. tworzy je, aktualizuje lub usuwa, wysyła wiadomość e-mail albo wywołuje webhook. Można ją uruchomić ręcznie, za pomocą przepływu pracy lub zgodnie z harmonogramem.",
+        "Attribute": "Właściwość rekordu dodawana do rekordów indywidualnie lub za pośrednictwem klasyfikacji, zamiast pola dostępnego w każdym rekordzie encji.",
+        "BlockingRule": "Wybiera rekordy kandydujące, które są następnie porównywane z regułami dopasowywania. Nie ocenia kandydatów.",
+        "Connection": "Przechowuje dane dostępowe do systemu zewnętrznego, np. bazy danych, serwera plików, serwera pocztowego lub API.",
+        "Entity": "Type rekordów danych, np. produktów lub marek, z własnymi polami, relacjami i układami.",
+        "EntityField": "Właściwość, którą ma każdy rekord encji. Type określa, jakie dane przechowuje pole i jak są wyświetlane.",
+        "MatchingRule": "Porównuje rekord z rekordem kandydującym i przyznaje kandydatowi punkty, jeśli pasują do siebie. Suma punktów określa, czy rekordy są duplikatami.",
+        "Storage": "Miejsce przechowywania plików, np. folder na serwerze AtroCore lub zewnętrzny magazyn plików."
     }
 }

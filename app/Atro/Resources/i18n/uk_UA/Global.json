@@ -177,7 +177,17 @@
         "BlockingRuleTypeExpression": "Правило блокування: Вираз",
         "OauthClient": "Клієнт OAuth",
         "AttributeTypeEnum": "Атрибут: список",
-        "AttributeTypeMultiEnum": "Атрибут: список із кількома значеннями"
+        "AttributeTypeMultiEnum": "Атрибут: список із кількома значеннями",
+        "OauthClientClaim": "Твердження клієнта OAuth",
+        "ActionTypeClearEntities": "Дія: Очистити видалені дані",
+        "ActionTypeCheckUpdates": "Дія: Перевірити наявність оновлень системи",
+        "ActionTypeComposerAutoUpdate": "Дія: Оновити систему",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Дія: Оновити курси валют через ЄЦБ",
+        "ActionTypeFindMatches": "Дія: Знайти збіги",
+        "ActionTypeCreateClusters": "Дія: Створити кластери",
+        "ActionTypeCalculateScriptFields": "Дія: Обчислити поля сценарію",
+        "ActionTypeSendReports": "Дія: Надіслати анонімні звіти про помилки",
+        "ActionTypeScanStorage": "Дія: Сканувати сховище"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Програмні пакети",
@@ -344,7 +354,17 @@
         "BlockingRuleTypeExpression": "Правило блокування: Вираз",
         "OauthClient": "Клієнти OAuth",
         "AttributeTypeEnum": "Атрибут: список",
-        "AttributeTypeMultiEnum": "Атрибут: список із кількома значеннями"
+        "AttributeTypeMultiEnum": "Атрибут: список із кількома значеннями",
+        "OauthClientClaim": "Твердження клієнта OAuth",
+        "ActionTypeClearEntities": "Дія: Очистити видалені дані",
+        "ActionTypeCheckUpdates": "Дія: Перевірити оновлення системи",
+        "ActionTypeComposerAutoUpdate": "Дія: Оновити систему",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Дія: Оновити курси валют через ЄЦБ",
+        "ActionTypeFindMatches": "Дія: Знайти збіги",
+        "ActionTypeCreateClusters": "Дія: Створити кластери",
+        "ActionTypeCalculateScriptFields": "Дія: Обчислити поля сценарію",
+        "ActionTypeSendReports": "Дія: Надіслати анонімні звіти про помилки",
+        "ActionTypeScanStorage": "Дія: Просканувати сховище"
     },
     "descriptions": {
         "previewTemplate": "Керуйте HTML/CSS шаблонами для автоматичного попереднього перегляду даних"
@@ -757,7 +777,10 @@
         "Required": "Обов'язковий",
         "purgeAll": "Очистити всі кластери",
         "fillFromChildren": "Заповнити з дочірніх записів",
-        "selectType": "Виберіть тип"
+        "selectType": "Виберіть тип",
+        "addSubtypeField": "Додати поле підтипу",
+        "Subtype": "Підтип",
+        "Subtype Fields": "Поля підтипу"
     },
     "insightsPanels": {
         "summary": "Підсумок",
@@ -1523,7 +1546,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Запис підтипу можна видалити лише разом із записом надтипу.",
         "supertypeRecordIsNotFound": "Запис надтипу не знайдено.",
         "recordWithoutSubtypeCannotBeRestored": "Запис неможливо відновити, оскільки він не належить до жодного підтипу.",
-        "treeParentCycle": "Батьківським записом не може бути сам запис або один із його нащадків."
+        "treeParentCycle": "Батьківським записом не може бути сам запис або один із його нащадків.",
+        "recordHasAnotherType": "Запис «%s» має Type «%s», тому його не можна зберегти через цю сутність."
     },
     "firstStepsDashlet": {
         "title": {
@@ -1791,6 +1815,15 @@
         "BlockingRuleTypeFieldSimilar": "Відбирає кандидатів, у яких значення поля рівне без урахування регістру та пробілів.",
         "BlockingRuleTypeFieldContains": "Відбирає кандидатів, у яких значення поля містить значення запису.",
         "BlockingRuleTypeSet": "Поєднує кілька правил через AND або OR.",
-        "BlockingRuleTypeExpression": "Відбирає кандидатів за виразом ExpressionLanguage."
+        "BlockingRuleTypeExpression": "Відбирає кандидатів за виразом ExpressionLanguage.",
+        "ActionTypeClearEntities": "Назавжди видаляє видалені записи та застарілі системні дані.",
+        "ActionTypeCheckUpdates": "Перевіряє, чи доступні нові версії системи та встановлених модулів.",
+        "ActionTypeComposerAutoUpdate": "Оновлює систему та встановлені модулі до останніх доступних версій.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Оновлює валютні курси за даними Європейського центрального банку.",
+        "ActionTypeFindMatches": "Знаходить записи, що відповідають активним правилам зіставлення.",
+        "ActionTypeCreateClusters": "Групує зіставлені записи в кластери.",
+        "ActionTypeCalculateScriptFields": "Перераховує значення полів скриптів усіх записів.",
+        "ActionTypeSendReports": "Надсилає анонімні звіти про помилки до AtroCore. Звіти збираються, поки дія активна.",
+        "ActionTypeScanStorage": "Сканує сховище та реєструє файли, додані або видалені поза системою."
     }
 }

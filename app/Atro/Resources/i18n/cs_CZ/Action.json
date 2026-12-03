@@ -30,7 +30,8 @@
         "searchEntity": "Vyhledávání entit",
         "executions": "Provedení",
         "deletePermanently": "Trvale odstranit",
-        "handler": "Obslužná rutina"
+        "handler": "Obslužná rutina",
+        "uniqueKey": "Jedinečný klíč"
     },
     "labels": {
         "execute": "Provést",
@@ -70,7 +71,16 @@
             "delete": "Odstranit",
             "erasure": "Vymazat osobní údaje",
             "createOrUpdate": "Vytvořit nebo aktualizovat",
-            "custom": "Vlastní kód"
+            "custom": "Vlastní kód",
+            "calculateScriptFields": "Vypočítat pole skriptu",
+            "createClusters": "Vytvořit shluky",
+            "findMatches": "Najít shody",
+            "scanStorage": "Prohledat úložiště",
+            "checkUpdates": "Zkontrolovat aktualizace systému",
+            "updateCurrencyExchangeViaEcb": "Aktualizovat směnné kurzy podle ECB",
+            "sendReports": "Odesílat anonymní hlášení o chybách",
+            "composerAutoUpdate": "Aktualizovat systém",
+            "clearEntities": "Vymazat odstraněná data"
         },
         "executeAs": {
             "system": "Systém",
@@ -94,6 +104,12 @@
         "expressionCannotBeEmpty": "Výraz nemůže být prázdný.",
         "forEditModeOnly": "Akce \"%s\" je k dispozici pouze v režimu úprav a nelze ji zde použít.",
         "actionTypeDisabledForTargetEntity": "Typ akce \"%1$s\" nelze použít, protože tato akce je pro entitu \"%2$s\" zakázána.",
-        "entityDoesNotContainPersonalData": "Entita '%s' neobsahuje osobní údaje"
+        "entityDoesNotContainPersonalData": "Entita '%s' neobsahuje osobní údaje",
+        "manualExecutionDisabled": "Akci „%s“ nelze spustit ručně.",
+        "incomingWebhookExecutionDisabled": "Akci „%s“ nelze spustit příchozím webhookem.",
+        "uniqueActionTypeExists": "Je povolena pouze jedna akce typu „%s“.",
+        "scheduledExecutionDisabled": "Akci „%s“ nelze spustit plánovanou úlohou.",
+        "workflowExecutionDisabled": "Akci „%s“ nelze spustit workflow.",
+        "actionSetExecutionDisabled": "Akci „%s“ nelze spustit v sadě akcí."
     }
 }

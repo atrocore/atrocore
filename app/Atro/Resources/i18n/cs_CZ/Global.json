@@ -177,7 +177,17 @@
         "BlockingRuleTypeFieldSimilar": "Blokovací pravidlo: pole je podobné",
         "BlockingRuleTypeFieldContains": "Blokovací pravidlo: pole obsahuje",
         "BlockingRuleTypeSet": "Blokovací pravidlo: množina",
-        "BlockingRuleTypeExpression": "Blokovací pravidlo: výraz"
+        "BlockingRuleTypeExpression": "Blokovací pravidlo: výraz",
+        "OauthClientClaim": "Claim klienta OAuth",
+        "ActionTypeClearEntities": "Akce: Vyčistit odstraněná data",
+        "ActionTypeCheckUpdates": "Akce: Zkontrolovat aktualizace systému",
+        "ActionTypeComposerAutoUpdate": "Akce: Aktualizovat systém",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Akce: Aktualizovat směnné kurzy prostřednictvím ECB",
+        "ActionTypeFindMatches": "Akce: Najít shody",
+        "ActionTypeCreateClusters": "Akce: Vytvořit shluky",
+        "ActionTypeCalculateScriptFields": "Akce: Vypočítat skriptová pole",
+        "ActionTypeSendReports": "Akce: Odeslat anonymní hlášení chyb",
+        "ActionTypeScanStorage": "Akce: Prohledat úložiště"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Softwarové balíčky",
@@ -344,7 +354,17 @@
         "BlockingRuleTypeFieldSimilar": "Blokovací pravidlo: pole je podobné",
         "BlockingRuleTypeFieldContains": "Blokovací pravidlo: pole obsahuje",
         "BlockingRuleTypeSet": "Blokovací pravidlo: sada",
-        "BlockingRuleTypeExpression": "Blokovací pravidlo: výraz"
+        "BlockingRuleTypeExpression": "Blokovací pravidlo: výraz",
+        "OauthClientClaim": "Claimy klienta OAuth",
+        "ActionTypeClearEntities": "Akce: vymazat smazaná data",
+        "ActionTypeCheckUpdates": "Akce: zkontrolovat aktualizace systému",
+        "ActionTypeComposerAutoUpdate": "Akce: aktualizovat systém",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Akce: aktualizovat směnné kurzy prostřednictvím ECB",
+        "ActionTypeFindMatches": "Akce: najít shody",
+        "ActionTypeCreateClusters": "Akce: vytvořit klastry",
+        "ActionTypeCalculateScriptFields": "Akce: vypočítat skriptová pole",
+        "ActionTypeSendReports": "Akce: odesílat anonymní hlášení o chybách",
+        "ActionTypeScanStorage": "Akce: prohledat úložiště"
     },
     "labels": {
         "backgroundProcessingNotWorking": "Zpracování na pozadí nefunguje. Pravděpodobně není crontab správně nastaven nebo je na serveru problém. Přečtěte si prosím instalační příručku.",
@@ -754,7 +774,10 @@
         "toggleContextSidebar": "Přepnout kontextový panel",
         "setDefaultValue": "Nastavit výchozí hodnotu",
         "Relation": "Relace",
-        "selectType": "Vybrat Type"
+        "selectType": "Vybrat Type",
+        "addSubtypeField": "Přidat pole podtypu",
+        "Subtype": "Podtyp",
+        "Subtype Fields": "Pole podtypu"
     },
     "fields": {
         "number": "Číslo",
@@ -1459,7 +1482,8 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Záznam podtypu lze smazat pouze společně se záznamem jeho nadtypu.",
         "supertypeRecordIsNotFound": "Záznam nadtypu nebyl nalezen.",
         "recordWithoutSubtypeCannotBeRestored": "Záznam nelze obnovit, protože nepatří k žádnému podtypu.",
-        "treeParentCycle": "Rodičem nemůže být samotný záznam ani žádný z jeho potomků."
+        "treeParentCycle": "Rodičem nemůže být samotný záznam ani žádný z jeho potomků.",
+        "recordHasAnotherType": "Záznam '%s' má typ '%s', proto jej nelze uložit prostřednictvím této entity."
     },
     "queryBuilderFilter": {
         "operators": {
@@ -1781,6 +1805,25 @@
         "BlockingRuleTypeFieldSimilar": "Vybere kandidáty, jejichž hodnota pole je shodná bez ohledu na velikost písmen a mezery.",
         "BlockingRuleTypeFieldContains": "Vybere kandidáty, jejichž hodnota pole obsahuje hodnotu záznamu.",
         "BlockingRuleTypeSet": "Kombinuje několik pravidel pomocí AND nebo OR.",
-        "BlockingRuleTypeExpression": "Vybere kandidáty podle výrazu ExpressionLanguage."
+        "BlockingRuleTypeExpression": "Vybere kandidáty podle výrazu ExpressionLanguage.",
+        "ActionTypeClearEntities": "Trvale odstraní odstraněné záznamy a zastaralá systémová data.",
+        "ActionTypeCheckUpdates": "Kontroluje, zda jsou k dispozici nové verze systému a nainstalovaných modulů.",
+        "ActionTypeComposerAutoUpdate": "Aktualizuje systém a nainstalované moduly na nejnovější dostupné verze.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktualizuje směnné kurzy podle kurzů Evropské centrální banky.",
+        "ActionTypeFindMatches": "Vyhledává odpovídající záznamy podle aktivních pravidel párování.",
+        "ActionTypeCreateClusters": "Seskupuje spárované záznamy do clusterů.",
+        "ActionTypeCalculateScriptFields": "Přepočítává hodnoty skriptových polí všech záznamů.",
+        "ActionTypeSendReports": "Odesílá anonymní hlášení o chybách do AtroCore. Hlášení se shromažďují, dokud je akce aktivní.",
+        "ActionTypeScanStorage": "Prohledává úložiště a registruje soubory přidané nebo odebrané mimo systém."
+    },
+    "scopeDescriptions": {
+        "Action": "Provádí operaci se záznamy, např. je vytváří, aktualizuje nebo maže, odesílá e-mail nebo volá webhook. Lze ji spustit ručně, prostřednictvím workflow nebo podle plánu.",
+        "Attribute": "Vlastnost záznamu, která se přidává k jednotlivým záznamům nebo prostřednictvím klasifikace, na rozdíl od pole, které mají všechny záznamy dané Entity.",
+        "BlockingRule": "Vybírá kandidátní záznamy, které se následně porovnávají podle pravidel párování. Kandidáty neboduje.",
+        "Connection": "Ukládá přístupové údaje k externímu systému, např. k databázi, souborovému serveru, poštovnímu serveru nebo API.",
+        "Entity": "Type datových záznamů, např. produktů nebo značek, s vlastními poli, relacemi a rozvrženími.",
+        "EntityField": "Vlastnost, kterou má každý záznam dané Entity. Type určuje, jaká data pole ukládá a jak se zobrazují.",
+        "MatchingRule": "Porovnává záznam s kandidátním záznamem a při shodě kandidáta oboduje. Součet bodů určuje, zda jde o duplicitní záznamy.",
+        "Storage": "Místo, kde jsou soubory uloženy, např. složka na serveru AtroCore nebo externí úložiště souborů."
     }
 }

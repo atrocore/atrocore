@@ -30,12 +30,14 @@
         "searchEntity": "Объект поиска",
         "executions": "Казни",
         "deletePermanently": "Удалить навсегда",
-        "handler": "Обработчик"
+        "handler": "Обработчик",
+        "uniqueKey": "Уникальный ключ"
     },
     "labels": {
         "execute": "Выполнить",
         "Parameters": "Параметры",
-        "fieldsPanel": "Обновить"
+        "fieldsPanel": "Обновить",
+        "erasureActionName": "Удаление персональных данных: %s"
     },
     "actions": {
         "allLogs": "Все журналы"
@@ -68,7 +70,17 @@
             "update": "Обновить",
             "delete": "Удалить",
             "createOrUpdate": "Создать или обновить",
-            "custom": "Пользовательский код"
+            "custom": "Пользовательский код",
+            "erasure": "Удаление персональных данных",
+            "clearEntities": "Очистить удалённые данные",
+            "checkUpdates": "Проверить наличие обновлений системы",
+            "composerAutoUpdate": "Обновить систему",
+            "updateCurrencyExchangeViaEcb": "Обновить курсы валют через ЕЦБ",
+            "findMatches": "Найти совпадения",
+            "createClusters": "Создать кластеры",
+            "calculateScriptFields": "Рассчитать поля скрипта",
+            "sendReports": "Отправлять анонимные отчёты об ошибках",
+            "scanStorage": "Сканировать хранилище"
         },
         "executeAs": {
             "system": "Система",
@@ -91,6 +103,13 @@
     "exceptions": {
         "expressionCannotBeEmpty": "Выражение не может быть пустым.",
         "forEditModeOnly": "Действие '%s' доступно только в режиме редактирования и не может быть использовано здесь.",
-        "actionTypeDisabledForTargetEntity": "Type действия «%1$s» нельзя использовать, поскольку это действие отключено для сущности «%2$s»."
+        "actionTypeDisabledForTargetEntity": "Type действия «%1$s» нельзя использовать, поскольку это действие отключено для сущности «%2$s».",
+        "entityDoesNotContainPersonalData": "Сущность '%s' не содержит персональных данных",
+        "manualExecutionDisabled": "Действие '%s' не может быть выполнено вручную.",
+        "scheduledExecutionDisabled": "Действие '%s' не может быть выполнено запланированной задачей.",
+        "workflowExecutionDisabled": "Действие '%s' не может быть выполнено рабочим процессом.",
+        "incomingWebhookExecutionDisabled": "Действие '%s' не может быть выполнено входящим вебхуком.",
+        "actionSetExecutionDisabled": "Действие '%s' не может быть выполнено в наборе действий.",
+        "uniqueActionTypeExists": "Разрешено только одно действие с Type '%s'."
     }
 }

@@ -176,7 +176,18 @@
         "BlockingRuleTypeFieldSimilar": "Правило блокировки: поле похоже",
         "BlockingRuleTypeFieldContains": "Правило блокировки: поле содержит",
         "BlockingRuleTypeSet": "Правило блокировки: набор",
-        "BlockingRuleTypeExpression": "Правило блокировки: выражение"
+        "BlockingRuleTypeExpression": "Правило блокировки: выражение",
+        "OauthClientClaim": "Утверждение клиента OAuth",
+        "ActionTypeErasure": "Действие: Удаление персональных данных",
+        "ActionTypeFindMatches": "Действие: поиск совпадений",
+        "ActionTypeCreateClusters": "Действие: создание кластеров",
+        "ActionTypeCalculateScriptFields": "Действие: вычисление полей скрипта",
+        "ActionTypeSendReports": "Действие: отправка анонимных отчетов об ошибках",
+        "ActionTypeScanStorage": "Действие: сканирование хранилища",
+        "ActionTypeClearEntities": "Действие: очистить удалённые данные",
+        "ActionTypeCheckUpdates": "Действие: проверить наличие обновлений системы",
+        "ActionTypeComposerAutoUpdate": "Действие: обновить систему",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Действие: обновить курсы валют через ЕЦБ"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Программные пакеты",
@@ -342,7 +353,18 @@
         "BlockingRuleTypeFieldSimilar": "Правило блокировки: поле похоже",
         "BlockingRuleTypeFieldContains": "Правило блокировки: поле содержит",
         "BlockingRuleTypeSet": "Правило блокировки: набор",
-        "BlockingRuleTypeExpression": "Правило блокировки: выражение"
+        "BlockingRuleTypeExpression": "Правило блокировки: выражение",
+        "OauthClientClaim": "Утверждения клиента OAuth",
+        "ActionTypeErasure": "Действие: Удалить персональные данные",
+        "ActionTypeClearEntities": "Действие: очистка удалённых данных",
+        "ActionTypeCheckUpdates": "Действие: проверка обновлений системы",
+        "ActionTypeComposerAutoUpdate": "Действие: обновление системы",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Действие: обновление валютных курсов через ECB",
+        "ActionTypeFindMatches": "Действие: поиск совпадений",
+        "ActionTypeCreateClusters": "Действие: создание кластеров",
+        "ActionTypeCalculateScriptFields": "Действие: расчёт скриптовых полей",
+        "ActionTypeSendReports": "Действие: отправка анонимных отчётов об ошибках",
+        "ActionTypeScanStorage": "Действие: сканирование хранилища"
     },
     "labels": {
         "backgroundProcessingNotWorking": "Фоновая обработка не работает. Скорее всего, crontab настроен неправильно или есть проблема на сервере. Пожалуйста, обратитесь к инструкции по установке.",
@@ -752,7 +774,10 @@
         "toggleContextSidebar": "Переключить панель контекста",
         "setDefaultValue": "Установить значение по умолчанию",
         "Relation": "Связь",
-        "selectType": "Выбрать Type"
+        "selectType": "Выбрать Type",
+        "addSubtypeField": "Добавить поле подтипа",
+        "Subtype": "Подтип",
+        "Subtype Fields": "Поля подтипа"
     },
     "messages": {
         "confirmInheritAllForChildren": "Вы уверены, что хотите, чтобы все дочерние элементы унаследовали значения полей (и атрибутов), а также отношения от этого родительского элемента? Существующие значения не будут заменены.",
@@ -864,8 +889,6 @@
         "confirmMassFillFromChildren": "Заполнить пустые значения полей (и атрибутов) и связи выбранных записей значениями, общими для всех их непосредственных дочерних записей? Существующие значения не будут заменены.",
         "nothingFilledFromChildren": "Нечего заполнять: у дочерних записей нет общих значений для полей, пустых в этой записи.",
         "notInheritRecordConfirmation": "Прекратить наследование этой записи от родительской?",
-        "erasePersonalDataRecordConfirmation": "Персональные данные этой записи будут удалены безвозвратно в соответствии с режимом удаления каждого поля. Продолжить?",
-        "erasePersonalDataRecordsConfirmation": "Персональные данные выбранных записей будут удалены безвозвратно в соответствии с режимом удаления каждого поля. Продолжить?",
         "selectTwoOrMoreRecords": "Выберите не менее 2 записей",
         "resolveMergeConflictsBeforeMerging": "Некоторые поля конфликтуют. Выберите для них значения перед объединением."
     },
@@ -909,7 +932,6 @@
         "delete": "Удалить",
         "select": "Выбрать",
         "cancel": "Отменить",
-        "erasePersonalData": "Стереть",
         "dataPipelineTransformSource": "Преобразование исходной записи",
         "dataPipelineUpdateFromSource": "Обновить из источника",
         "updateFromSource": "Преобразовать",
@@ -1122,7 +1144,8 @@
         "updateFromToInThis": "{user} в этом {entityType} обновил {relatedEntityType} {relatedEntity}.",
         "changed": "был изменен",
         "eraseThis": "Персональные данные этой записи удалены пользователем {user} {datetime}.",
-        "erase": "Персональные данные сущности {entityType} {entity} удалены пользователем {user} {datetime}."
+        "erase": "Персональные данные сущности {entityType} {entity} удалены пользователем {user} {datetime}.",
+        "eraseAutomaticallyThis": "Персональные данные в этой записи были автоматически удалены {datetime}."
     },
     "streamMessagesMale": {
         "postTargetSelfAndOthers": "{user} оставил сообщение для {target} и для себя"
@@ -1515,7 +1538,9 @@
         "subtypeCanBeDeletedViaSupertypeOnly": "Запись подтипа можно удалить только вместе с записью супертипа.",
         "supertypeRecordIsNotFound": "Запись супертипа не найдена.",
         "recordWithoutSubtypeCannotBeRestored": "Не удаётся восстановить запись, поскольку она не относится ни к одному подтипу.",
-        "treeParentCycle": "Родительской записью не может быть сама запись или один из её потомков."
+        "treeParentCycle": "Родительской записью не может быть сама запись или один из её потомков.",
+        "massUpdateNoFieldsToUpdate": "В массовом обновлении нет полей, которые вам разрешено редактировать.",
+        "recordHasAnotherType": "Запись '%s' имеет Type '%s', поэтому не может быть сохранена через эту сущность."
     },
     "queryBuilderFilter": {
         "add_rule": "Добавить",
@@ -1779,6 +1804,26 @@
         "BlockingRuleTypeFieldSimilar": "Выбирает кандидатов, значение поля которых совпадает без учёта регистра и пробелов.",
         "BlockingRuleTypeFieldContains": "Выбирает кандидатов, значение поля которых содержит значение записи.",
         "BlockingRuleTypeSet": "Объединяет несколько правил с помощью AND или OR.",
-        "BlockingRuleTypeExpression": "Выбирает кандидатов с помощью выражения ExpressionLanguage."
+        "BlockingRuleTypeExpression": "Выбирает кандидатов с помощью выражения ExpressionLanguage.",
+        "ActionTypeErasure": "Удаляет персональные данные выбранных или найденных записей целевой сущности в соответствии с режимом удаления каждого поля.",
+        "ActionTypeClearEntities": "Безвозвратно удаляет удалённые записи и устаревшие системные данные.",
+        "ActionTypeCheckUpdates": "Проверяет наличие новых версий системы и установленных модулей.",
+        "ActionTypeComposerAutoUpdate": "Обновляет систему и установленные модули до последних доступных версий.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Обновляет валютные курсы, используя курсы Европейского центрального банка.",
+        "ActionTypeFindMatches": "Находит совпадающие записи по активным правилам сопоставления.",
+        "ActionTypeCreateClusters": "Группирует сопоставленные записи в кластеры.",
+        "ActionTypeCalculateScriptFields": "Пересчитывает значения скриптовых полей всех записей.",
+        "ActionTypeSendReports": "Отправляет анонимные отчёты об ошибках в AtroCore. Отчёты собираются, пока действие активно.",
+        "ActionTypeScanStorage": "Сканирует хранилище и регистрирует файлы, добавленные или удалённые вне системы."
+    },
+    "scopeDescriptions": {
+        "Action": "Выполняет операцию с записями: например, создаёт, обновляет или удаляет их, отправляет электронное письмо или вызывает вебхук. Может запускаться вручную, в рамках рабочего процесса или по расписанию.",
+        "Attribute": "Свойство записи, которое добавляется к записям отдельно или через Классификацию, а не поле, которое есть у каждой записи Сущности.",
+        "BlockingRule": "Выбирает записи-кандидаты, которые затем сравниваются по правилам сопоставления. Не оценивает кандидатов.",
+        "Connection": "Сохраняет данные доступа к внешней системе, например базе данных, файловому серверу, почтовому серверу или API.",
+        "Entity": "Тип записей данных, например товаров или брендов, со своими полями, связями и макетами.",
+        "EntityField": "Свойство, которое есть у каждой записи Сущности. Значение Type определяет, какие данные хранит поле и как они отображаются.",
+        "MatchingRule": "Сравнивает запись с записью-кандидатом и оценивает кандидата, если они совпадают. Сумма оценок определяет, являются ли записи дубликатами.",
+        "Storage": "Место хранения файлов, например папка на сервере AtroCore или внешнее файловое хранилище."
     }
 }

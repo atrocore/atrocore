@@ -125,7 +125,8 @@
         "subtypeParamCannotBeChanged": "Parametr „%s“ nelze změnit u entity typu „Podtyp“. K podtypu lze přidávat pouze pole a relace.",
         "derivativeFromSubtypeNotSupporting": "Odvozenou entitu nelze vytvořit z podtypu.",
         "treeFieldIsReserved": "Strom nelze povolit, protože entita \"%s\" již obsahuje pole nebo vztah \"%s\".",
-        "treeIsAllowedOnlyForBase": "Strom lze povolit pouze pro entity typu \"Base\"."
+        "treeIsAllowedOnlyForBase": "Strom lze povolit pouze pro entity typu \"Base\".",
+        "entityIsUsedByFieldsWithoutForeignField": "Entitu nelze odstranit, protože je používána poli odkazů bez zpětného pole: %s. Nejprve je prosím odstraňte."
     },
     "actions": {
         "resetToDefault": "Obnovení výchozího nastavení"

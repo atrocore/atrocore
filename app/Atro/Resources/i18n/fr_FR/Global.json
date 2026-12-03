@@ -295,7 +295,8 @@
         "BlockingRuleTypeExpression": "Règle de blocage: Expression",
         "OauthClient": "Client OAuth",
         "AttributeTypeEnum": "Attribut : Liste",
-        "AttributeTypeMultiEnum": "Attribut : Liste à valeurs multiples"
+        "AttributeTypeMultiEnum": "Attribut : Liste à valeurs multiples",
+        "OauthClientClaim": "Revendication du client OAuth"
     },
     "labels": {
         "dataLineage": "Traçabilité des données",
@@ -705,7 +706,10 @@
         "Required": "Requis",
         "purgeAll": "Purger tous les clusters",
         "fillFromChildren": "Compléter à partir des enfants",
-        "selectType": "Sélectionner le type"
+        "selectType": "Sélectionner le type",
+        "addSubtypeField": "Ajouter un champ de sous-type",
+        "Subtype": "Sous-type",
+        "Subtype Fields": "Champs de sous-type"
     },
     "insightsPanels": {
         "summary": "Sommaire",
@@ -989,7 +993,8 @@
         "BlockingRuleTypeExpression": "Règle de blocage: Expression",
         "OauthClient": "Clients OAuth",
         "AttributeTypeEnum": "Attribut : Liste",
-        "AttributeTypeMultiEnum": "Attribut : Liste à valeurs multiples"
+        "AttributeTypeMultiEnum": "Attribut : Liste à valeurs multiples",
+        "OauthClientClaim": "Revendications du client OAuth"
     },
     "descriptions": {
         "previewTemplate": "Gérer les modèles HTML/CSS pour la prévisualisation automatique des données"
@@ -1791,6 +1796,14 @@
         "BlockingRuleTypeFieldSimilar": "Sélectionne les candidats dont la valeur du champ est égale sans tenir compte de la casse et des espaces.",
         "BlockingRuleTypeFieldContains": "Sélectionne les candidats dont la valeur du champ contient la valeur de l'enregistrement.",
         "BlockingRuleTypeSet": "Combine plusieurs règles avec ET ou OU.",
-        "BlockingRuleTypeExpression": "Sélectionne les candidats par une expression ExpressionLanguage."
+        "BlockingRuleTypeExpression": "Sélectionne les candidats par une expression ExpressionLanguage.",
+        "ActionTypeCheckUpdates": "Vérifie si de nouvelles versions du système et des modules installés sont disponibles.",
+        "ActionTypeComposerAutoUpdate": "Met à jour le système et les modules installés vers les dernières versions disponibles.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Met à jour les taux de change avec ceux de la Banque centrale européenne.",
+        "ActionTypeFindMatches": "Recherche les enregistrements correspondants à l’aide des règles de rapprochement actives.",
+        "ActionTypeCreateClusters": "Regroupe les enregistrements correspondants en groupes.",
+        "ActionTypeCalculateScriptFields": "Recalcule les valeurs des champs de script de tous les enregistrements.",
+        "ActionTypeSendReports": "Envoie à AtroCore les rapports d’erreur anonymes collectés pendant que l’action est active.",
+        "ActionTypeScanStorage": "Analyse le stockage et enregistre les fichiers ajoutés ou supprimés en dehors du système."
     }
 }
