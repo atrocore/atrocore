@@ -237,6 +237,14 @@ class Attribute extends Base
             }
 
             foreach ($attrs as $attr) {
+                if (in_array($attr['attribute_id'], $notInheritedIds, true)) {
+                    // a value given to the record on its creation is kept
+                    if (!$this->hasAttributeValue($entity->getEntityName(), $entity->get('id'), $attr['attribute_id'])) {
+                        $this->addEmptyAttributeValue($tableName, $entity->get('id'), $attr['attribute_id']);
+                    }
+                    continue;
+                }
+
                 $this->getEntityManager()->getConnection()->createQueryBuilder()
                     ->delete("{$tableName}_attribute_value")
                     ->where("{$tableName}_id = :recordId")
@@ -244,25 +252,6 @@ class Attribute extends Base
                     ->setParameter('recordId', $entity->get('id'))
                     ->setParameter('attributeId', $attr['attribute_id'])
                     ->executeQuery();
-
-                if (in_array($attr['attribute_id'], $notInheritedIds, true)) {
-                    $qb = $this->getEntityManager()->getConnection()->createQueryBuilder()
-                        ->insert("{$tableName}_attribute_value")
-                        ->setValue('id', ':id')
-                        ->setValue('attribute_id', ':attributeId')
-                        ->setValue("{$tableName}_id", ':entityId')
-                        ->setParameter('id', IdGenerator::uuid())
-                        ->setParameter('attributeId', $attr['attribute_id'])
-                        ->setParameter('entityId', $entity->get('id'));
-
-                    $attribute = $this->get($attr['attribute_id']);
-                    if (!empty($attribute)) {
-                        $this->setAttributeValueDefaults($qb, $attribute);
-                    }
-
-                    $qb->executeQuery();
-                    continue;
-                }
 
                 $attr['id']              = IdGenerator::uuid();
                 $attr["{$tableName}_id"] = $entity->get('id');
@@ -362,6 +351,25 @@ class Attribute extends Base
                 }
             }
         }
+    }
+
+    protected function addEmptyAttributeValue(string $tableName, string $entityId, string $attributeId): void
+    {
+        $qb = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->insert("{$tableName}_attribute_value")
+            ->setValue('id', ':id')
+            ->setValue('attribute_id', ':attributeId')
+            ->setValue("{$tableName}_id", ':entityId')
+            ->setParameter('id', IdGenerator::uuid())
+            ->setParameter('attributeId', $attributeId)
+            ->setParameter('entityId', $entityId);
+
+        $attribute = $this->get($attributeId);
+        if (!empty($attribute)) {
+            $this->setAttributeValueDefaults($qb, $attribute);
+        }
+
+        $qb->executeQuery();
     }
 
     protected function setAttributeValueDefaults(QueryBuilder $qb, Entity $attribute): void
