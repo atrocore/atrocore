@@ -148,6 +148,15 @@ class GlobalService extends AbstractService
         }
     }
 
+    public function getSchemaDiff(): array
+    {
+        if (!$this->getUser()->isAdmin()) {
+            throw new Forbidden();
+        }
+
+        return $this->getDataManager()->getSchemaDiff();
+    }
+
     public function getUserData(): array
     {
         $user = $this->getUser();
