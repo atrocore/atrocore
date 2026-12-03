@@ -265,7 +265,7 @@ A condition on a field of a subtype matches the records of this subtype only, `i
 
 The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. A name without the prefix of a subtype stands for the field in every subtype that defines it, e.g. `conditionalDisableOptions` for the subtypes of `Attribute` that define it. The field is returned under its own name in `_meta.subtypeFields` of each record, taken from the subtype of the record, and a record of a subtype that does not define it gets nothing for it. Fields of the supertype are ignored, as they are always returned.
 
-The records of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, are not stored in tables, so for them only such names are supported, and `where` and `sortBy` are not.
+Both forms work for the entities with subtype fields. The records of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, are not stored in tables, so for them only the names without a prefix are supported, and `where` and `sortBy` are not.
 
 ```http
 GET /api/EntityField?where[0][attribute]=entityId&where[0][type]=equals&where[0][value]=Product&subtypeFields=conditionalRequired,conditionalReadOnly HTTP/1.1
