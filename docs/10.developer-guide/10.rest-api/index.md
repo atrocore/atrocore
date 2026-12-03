@@ -263,7 +263,7 @@ Authorization: Bearer ***************
 
 A condition on a field of a subtype matches the records of this subtype only, `isNull` and `notEquals` included. A link field of a subtype is returned as `<Subtype>_<field>Id` and `<Subtype>_<field>Name`.
 
-The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. The subtypes of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, have no `subtypeFields`: a record of such an entity is returned with the fields of its own subtype, e.g. an `EntityField` of the type `float` has the fields of `EntityFieldTypeFloat`, such as `conditionalRequired`.
+The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. The subtypes of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, have no fields on their supertypes.
 
 ## Advanced API Features
 
