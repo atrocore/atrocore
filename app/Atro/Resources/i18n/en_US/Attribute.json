@@ -42,6 +42,7 @@
     "conditionalDisableOptions": "Disabled Options",
     "modifiedExtendedDisabled": "No recording as modification",
     "duplicateIgnore": "Non Duplicatable",
+    "disableInheritance": "Disable Inheritance",
     "entityType": "Linked Entity",
     "entityField": "Entity Field",
     "selectPageSize": "Records per page (select dialog)",
@@ -88,6 +89,7 @@
     "notLinkedWithAnyRecord": "Not linked with any record"
   },
   "tooltips": {
+    "disableInheritance": "When enabled, the values of this attribute are not inherited from parent records to child records. Each child record keeps and manages its own value, and a change of the parent value does not update the children.",
     "pattern": "To enable only capital letters with 10-symbol length use \"^[A-Z]{1,10}$\"",
     "defaultDate": "Attribute value modifier (e.g. +5 days, -3 months)",
     "dropdown": "Do not use the dropdown if there are more than 300 options in the list.",

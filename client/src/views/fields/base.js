@@ -577,9 +577,17 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
                 return false;
             }
 
+            const name = this.originalName || this.name;
+
+            // attributes with the disabled inheritance keep their own value
+            const attributeDefs = (this.model.get('attributesDefs') || {})[name];
+            if (attributeDefs && attributeDefs.inheritanceDisabled) {
+                return false;
+            }
+
             const nonInheritedFields = this.getNonInheritedFields();
 
-            return !nonInheritedFields.includes(this.originalName || this.name);
+            return !nonInheritedFields.includes(name);
         },
 
         initClassificationFieldMarker: function () {

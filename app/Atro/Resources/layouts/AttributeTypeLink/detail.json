@@ -113,6 +113,12 @@
       ],
       [
         {
+          "name": "disableInheritance"
+        },
+        false
+      ],
+      [
+        {
           "name": "conditionalDisableOptions"
         },
         false

@@ -252,7 +252,7 @@ class Hierarchy extends Base
                 continue;
             }
 
-            if (!empty($fieldData['notStorable'])) {
+            if (!empty($fieldData['notStorable']) || !empty($fieldData['inheritanceDisabled'])) {
                 continue;
             }
 

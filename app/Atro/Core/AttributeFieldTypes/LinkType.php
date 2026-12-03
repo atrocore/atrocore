@@ -50,6 +50,7 @@ class LinkType extends AbstractFieldType
             'required'                 => !empty($row['is_required']),
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
             'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => !empty($row['disable_inheritance']),
             'isLinkEntityId'           => true
         ];
 
@@ -101,6 +102,7 @@ class LinkType extends AbstractFieldType
                 'conditionalProperties'     => $this->prepareConditionalProperties($row),
                 'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
                 'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+                'inheritanceDisabled'       => !empty($row['disable_inheritance']),
                 'where'                     => $data['where'] ?? [],
                 'selectPageSize'            => $this->getSetting($row, 'selectPageSize') ?? null
             ];

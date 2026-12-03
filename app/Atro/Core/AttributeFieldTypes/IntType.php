@@ -51,7 +51,8 @@ class IntType extends AbstractFieldType
             'column'                   => "{$this->type}_value",
             'required'                 => !empty($row['is_required']),
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => !empty($row['disable_inheritance'])
         ];
 
         $entity->set($name, $row[$entity->fields[$name]['column']] ?? null);
@@ -82,7 +83,8 @@ class IntType extends AbstractFieldType
             'fullWidth'                 => !empty($attributeData['fullWidth']),
             'conditionalProperties'     => $this->prepareConditionalProperties($row),
             'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'           => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => !empty($row['disable_inheritance'])
         ];
 
         $attributeData = @json_decode($row['data'], true)['field'] ?? null;

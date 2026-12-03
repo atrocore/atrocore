@@ -96,6 +96,12 @@
         {
           "name": "duplicateIgnore"
         }
+      ],
+      [
+        {
+          "name": "disableInheritance"
+        },
+        false
       ]
     ]
   },

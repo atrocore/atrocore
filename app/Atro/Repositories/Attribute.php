@@ -210,13 +210,29 @@ class Attribute extends Base
 
         $tableName = Util::toUnderScore(lcfirst($entity->getEntityName()));
 
+        // the values of the attributes with the disabled inheritance are not inherited
+        $notInheritedIds = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from('attribute')
+            ->where('disable_inheritance = :true')
+            ->andWhere('deleted = :false')
+            ->setParameter('true', true, ParameterType::BOOLEAN)
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchFirstColumn();
+
         foreach ($parentsIds as $parentId) {
-            $attrs = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            $qb = $this->getEntityManager()->getConnection()->createQueryBuilder()
                 ->select('*')
                 ->from("{$tableName}_attribute_value")
                 ->where("{$tableName}_id=:id")
-                ->setParameter('id', $parentId)
-                ->fetchAllAssociative();
+                ->setParameter('id', $parentId);
+
+            if (!empty($notInheritedIds)) {
+                $qb->andWhere('attribute_id NOT IN (:notInheritedIds)')
+                    ->setParameter('notInheritedIds', $notInheritedIds, $this->getEntityManager()->getConnection()::PARAM_STR_ARRAY);
+            }
+
+            $attrs = $qb->fetchAllAssociative();
 
             if (empty($attrs)) {
                 continue;
