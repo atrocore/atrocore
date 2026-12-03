@@ -1161,7 +1161,10 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             let $sign = statusIcons.find('.readiness-sign');
             if (this.isRequiredForReadiness() && !this.isRequired()) {
                 if (!$sign.size()) {
-                    statusIcons.prepend(`<i class="ph ph-plus readiness-sign" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
+                    statusIcons.prepend(`<i class="ph ph-plus readiness-sign pressable-icon" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
+                    statusIcons.find('.readiness-sign').click(() => {
+                        this.model.trigger('toggle-readiness-fields-highlight');
+                    });
                 } else {
                     $sign.show();
                 }
@@ -1336,7 +1339,7 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
 
         buildConditionStates() {
             const states = {};
-            for (const type of ['visible', 'required']) {
+            for (const type of ['visible', 'required', 'requiredForReadiness']) {
                 const conditions = this.getConditions(type);
                 if (conditions) {
                     states[type] = this.checkConditionGroup(conditions);
@@ -1351,10 +1354,16 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             const prev = this.conditionStates ?? {};
             const next = this.buildConditionStates();
 
-            const changed = Object.keys({ ...prev, ...next }).some(k => prev[k] !== next[k]);
-            if (changed) {
+            const changedTypes = Object.keys({ ...prev, ...next }).filter(k => prev[k] !== next[k]);
+            if (changedTypes.length) {
                 this.conditionStates = next;
-                this.reRender();
+
+                // the mark of the readiness is the only thing that changes: the field keeps its value and its focus
+                if (changedTypes.every(type => type === 'requiredForReadiness')) {
+                    this.toggleReadinessMarker();
+                } else {
+                    this.reRender();
+                }
             }
         },
 

@@ -33,6 +33,7 @@ Espo.define('treo-core:views/site/master', ['class-replace!treo-core:views/site/
             actionIconColor: '--action-icon-color',
             statusIconColor: '--status-icon-color',
             highlightingColorForRequired: '--highlighting-color-for-required',
+            highlightingColorForRequiredForReadiness: '--highlighting-color-for-required-for-readiness',
             highlightingColorForDataQuality: '--highlighting-color-for-data-quality',
             toolbarBackgroundColor: '--toolbar-background-color',
             toolbarFontColor: '--toolbar-font-color',
