@@ -2204,6 +2204,10 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             const fieldFilter = this.getStorage().get('fieldFilter', this.scope) || ['allValues'];
             const fieldHideMap = {};
 
+            // the option "Required for readiness" is only meant for the entities that have a readiness
+            const readinessFilter = !!this.getMetadata().get(['scopes', this.scope, 'hasReadiness']) && fieldFilter.includes('requiredForReadiness');
+            const readinessMissing = readinessFilter ? this.getReadinessMissingNames() : null;
+
             const processField = (name, fieldView) => {
                 name = fieldView.name || name
                 if (fieldView.model.getFieldParam(name, 'advancedFilterDisabled') === true) {
@@ -2254,14 +2258,23 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 let hide = false;
 
                 if (!fieldFilter.includes('allValues')) {
+                    // with the option "Required for readiness" a value is empty when the readiness of the record misses it
+                    const readiness = readinessFilter ? this.getFieldReadinessState(fieldView, name, fieldDef, fieldValues, readinessMissing) : null;
+                    const isEmpty = readiness ? readiness.missing : fieldValues.every(value => this.isEmptyValue(value));
+
                     // hide filled
                     if (!hide && fieldFilter.includes('filled')) {
-                        hide = fieldValues.every(value => this.isEmptyValue(value));
+                        hide = isEmpty;
                     }
 
                     // hide empty
                     if (!hide && fieldFilter.includes('empty')) {
-                        hide = !fieldValues.every(value => this.isEmptyValue(value));
+                        hide = !isEmpty;
+                    }
+
+                    // hide the values that are not required for readiness
+                    if (!hide && readiness) {
+                        hide = !readiness.required;
                     }
 
                     // hide optional
@@ -2302,6 +2315,95 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                     return def?.attributeGroup?.id === attributeGroupId && fieldHideMap[fieldName] === false;
                 });
                 this.controlFieldVisibility(groupHeaderView, !anyVisible);
+            });
+
+            this.applyReadinessFilterToPanels(fieldFilter, readinessFilter, readinessMissing);
+        },
+
+        /**
+         * The names of the fields that the readiness of the record misses, from the meta group `readiness`: the unit of a
+         * value that has a unit counts for the value. Null when the record has no such meta group.
+         *
+         * @returns {Set<string>|null}
+         */
+        getReadinessMissingNames() {
+            const missing = this.model.get('_meta')?.readiness?.missing;
+            if (!Array.isArray(missing)) {
+                return null;
+            }
+
+            const names = new Set();
+            missing.forEach(item => {
+                names.add(item.field);
+                if (item.field.endsWith('Unit')) {
+                    names.add(item.field.slice(0, -4));
+                }
+            });
+
+            return names;
+        },
+
+        /**
+         * Whether a field or an attribute is required for the readiness of the record, and whether the readiness misses it.
+         * A field of several languages is judged per language: a language is missed when the field is missed and its value is empty.
+         */
+        getFieldReadinessState(fieldView, name, fieldDef, fieldValues, missingNames) {
+            const fieldName = fieldView.originalName || name;
+            const defs = fieldView.getAttributeDefs?.(fieldName) ?? fieldDef ?? {};
+            const mainName = defs.multilangField || fieldName;
+
+            let missing;
+            if (missingNames) {
+                missing = missingNames.has(mainName);
+                if (missing && (defs.multilangField || defs.isMultilang)) {
+                    missing = fieldValues.every(value => this.isEmptyValue(value));
+                }
+            } else {
+                missing = fieldValues.every(value => this.isEmptyValue(value));
+            }
+
+            return {
+                required: !!(missingNames && missingNames.has(mainName)) || fieldView.isRequiredForReadiness(),
+                missing: missing
+            };
+        },
+
+        /**
+         * The panels of the links follow the option "Required for readiness" like the fields: only the panels of the links that
+         * are required for readiness are shown, and with the options Filled and Empty the ones that are not missed or are missed.
+         */
+        applyReadinessFilterToPanels(fieldFilter, readinessFilter, missingNames) {
+            const bottomView = this.getView('bottom');
+            if (!bottomView || !Array.isArray(bottomView.panelList) || !bottomView.$el) {
+                return;
+            }
+
+            bottomView.panelList.forEach(panel => {
+                const panelView = bottomView.getView(panel.name);
+                if (!panelView || !panelView.link || typeof panelView.isRequiredForReadiness !== 'function') {
+                    return;
+                }
+
+                let hide = false;
+                if (readinessFilter && !fieldFilter.includes('allValues')) {
+                    const isMissing = !!missingNames && missingNames.has(panelView.link);
+                    hide = !(isMissing || panelView.isRequiredForReadiness());
+
+                    if (!hide && missingNames && fieldFilter.includes('filled')) {
+                        hide = isMissing;
+                    }
+
+                    if (!hide && missingNames && fieldFilter.includes('empty')) {
+                        hide = !isMissing;
+                    }
+                }
+
+                const $panel = bottomView.$el.find(`.panel[data-name="${panel.name}"]`);
+                if (hide) {
+                    $panel.hide().data('overviewFiltersHidden', true);
+                } else if ($panel.data('overviewFiltersHidden')) {
+                    $panel.show().removeData('overviewFiltersHidden');
+                }
             });
         },
 

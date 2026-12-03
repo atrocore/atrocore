@@ -895,7 +895,7 @@ Espo.define('views/detail', ['views/main', 'lib!JsTree'], function (Dep) {
                 {
                     name: "fieldFilter",
                     label: this.translate('fieldStatus'),
-                    options: ["allValues", "filled", "empty", "optional", "required"],
+                    options: ["allValues", "filled", "empty", "optional", "required"].concat(this.getMetadata().get(['scopes', this.scope, 'hasReadiness']) ? ['requiredForReadiness'] : []),
                     selfExcludedFieldsMap: {
                         filled: 'empty',
                         empty: 'filled',
