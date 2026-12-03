@@ -263,7 +263,7 @@ Authorization: Bearer ***************
 
 A condition on a field of a subtype matches the records of this subtype only, `isNull` and `notEquals` included. A link field of a subtype is returned as `<Subtype>_<field>Id` and `<Subtype>_<field>Name`.
 
-The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. The records of the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, are not stored in tables, so their subtype fields are not named after the subtype, filtered or sorted. A field of the own subtype of a record is requested by its name: each record gets the requested fields that its subtype defines in `_meta.subtypeFields`, a record of a subtype that does not define a field gets nothing for it. Fields of the supertype are ignored here, as they are always returned.
+The fields stored in the table of the subtype are supported. Multiple link fields and passwords are not. A name without the prefix of a subtype stands for the field in every subtype that defines it: each record gets the field from its own subtype, a record of a subtype that does not define it gets nothing for it. Fields of the supertype are ignored, as they are always returned. For now such names are supported by the entities of type `ReferenceData`, e.g. `Entity` and `EntityField`, only. Their records are not stored in tables, so the names with a prefix of a subtype, `where` and `sortBy` are not supported by them.
 
 ```http
 GET /api/EntityField?where[0][attribute]=entityId&where[0][type]=equals&where[0][value]=Product&subtypeFields=conditionalRequired,conditionalReadOnly HTTP/1.1
