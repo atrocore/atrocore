@@ -16,7 +16,6 @@ namespace Atro\Core\Templates\Repositories;
 use Atro\Core\AttributeFieldConverter;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Forbidden;
-use Atro\Core\Http\RequestHeaders;
 use Atro\Core\ORM\Repositories\RDB;
 use Atro\Core\PseudoTransactionManager;
 use Atro\Core\Utils\IdGenerator;
@@ -76,20 +75,10 @@ class Base extends RDB
         }
 
         if (!empty($subtypeFields)) {
-            $this->putSubtypeFieldsToMeta($collection, $subtypeFields, $this->getRequestedSubtypeFields($params));
+            $this->putSubtypeFieldsToMeta($collection, $subtypeFields, $params['subtypeFields'] ?? []);
         }
 
         return $collection;
-    }
-
-    /**
-     * The fields of the subtypes the list is asked for, none when the request does not ask for their meta group.
-     *
-     * @return string[]
-     */
-    protected function getRequestedSubtypeFields(array $params): array
-    {
-        return RequestHeaders::isMetaGroupRequested('subtypeFields') ? ($params['subtypeFields'] ?? []) : [];
     }
 
     /**
@@ -104,7 +93,7 @@ class Base extends RDB
             return [];
         }
 
-        $names = $this->getRequestedSubtypeFields($params);
+        $names = $params['subtypeFields'] ?? [];
         if (!empty($params['orderBy']) && is_string($params['orderBy'])) {
             $names[] = $params['orderBy'];
         }

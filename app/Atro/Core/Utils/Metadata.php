@@ -708,14 +708,7 @@ class Metadata
             $field = $matches[1];
         }
 
-        $defs = $this->get(['entityDefs', $subtype, 'fields', $field]);
-        if (
-            empty($defs['type'])
-            || $field === 'id'
-            || !empty($defs['supertypeField'])
-            || !empty($defs['notStorable'])
-            || in_array($defs['type'], self::SUBTYPE_FIELD_UNSUPPORTED_TYPES, true)
-        ) {
+        if (!$this->isSubtypeFieldSupported($subtype, $field)) {
             return null;
         }
 
@@ -723,36 +716,41 @@ class Metadata
             'entityName' => $subtype,
             'field'      => $field,
             'attribute'  => $attribute,
-            'type'       => $defs['type'],
+            'type'       => $this->get(['entityDefs', $subtype, 'fields', $field, 'type']),
         ];
     }
 
     /**
-     * The subtypes of a supertype that define the field, which the supertype does not, e.g. the conditions of a field
-     * are defined by the subtypes of "EntityField". A name of a field without the prefix of a subtype stands for the
-     * field in each of them, see "subtypeFields" of the list. The supertype has to be of type "ReferenceData" or to have
-     * "hasSubtypeFields", and for the latter the field has to be one that is read from the table of the subtype.
+     * Whether a field of a subtype can be shown on its supertype: the fields of the supertype, the relations to many
+     * records and the passwords cannot, nor can the ones that are not stored.
+     */
+    public function isSubtypeFieldSupported(string $subtype, string $field): bool
+    {
+        $defs = $this->get(['entityDefs', $subtype, 'fields', $field]);
+
+        return !empty($defs['type'])
+            && $field !== 'id'
+            && empty($defs['supertypeField'])
+            && empty($defs['notStorable'])
+            && !in_array($defs['type'], self::SUBTYPE_FIELD_UNSUPPORTED_TYPES, true);
+    }
+
+    /**
+     * The subtypes of a supertype that define the field, which the supertype does not, and that can show it on the
+     * supertype, e.g. the conditions of a field are defined by the subtypes of "EntityField". A name of a field without
+     * the prefix of a subtype stands for the field in each of them, see "subtypeFields" of the list.
      *
      * @return string[]
      */
     public function getSubtypesWithField(string $supertype, string $field): array
     {
-        $isReferenceData = $this->get(['scopes', $supertype, 'type']) === 'ReferenceData';
-
-        if (
-            !empty($this->get(['entityDefs', $supertype, 'fields', $field, 'type']))
-            || (!$isReferenceData && empty($this->get(['scopes', $supertype, 'hasSubtypeFields'])))
-        ) {
+        if (!empty($this->get(['entityDefs', $supertype, 'fields', $field, 'type']))) {
             return [];
         }
 
         $result = [];
         foreach ($this->get(['scopes'], []) as $scope => $defs) {
-            if (
-                ($defs['supertypeId'] ?? null) === $supertype
-                && !empty($this->get(['entityDefs', $scope, 'fields', $field, 'type']))
-                && ($isReferenceData || $this->getSubtypeField($supertype, "{$scope}_{$field}") !== null)
-            ) {
+            if (($defs['supertypeId'] ?? null) === $supertype && $this->isSubtypeFieldSupported($scope, $field)) {
                 $result[] = $scope;
             }
         }

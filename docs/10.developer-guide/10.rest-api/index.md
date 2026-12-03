@@ -232,7 +232,7 @@ $where = [
 
 The list of an entity with [subtypes](../../01.atrocore/03.administration/11.entity-management/01.entity-types/index.md#subtype) returns the fields of its subtypes too. Sibling subtypes may have fields with the same name, so a field of a subtype is named after its subtype: `<Subtype>_<field>`, e.g. `ConnectionTypeSmtp_smtpServer`.
 
-* **`subtypeFields`**: A comma-separated list of the fields of the subtypes. Each record gets the requested fields of its own subtype in `_meta.subtypeFields`, a record of another subtype gets nothing. The values are part of the meta, so the request has to ask for it with the [`With-Meta`](#the-with-meta-header) header or the `subtypeFields` group of the [`With-Meta-Groups`](#the-with-meta-groups-header) header.
+* **`subtypeFields`**: A comma-separated list of the fields of the subtypes. Each record gets the requested fields of its own subtype in `_meta.subtypeFields`, a record of another subtype gets nothing.
 * **`sortBy`** and **`where`** take the same names.
 
 ```http
@@ -240,7 +240,6 @@ GET /api/Connection?select=id,name,type&subtypeFields=ConnectionTypeSmtp_smtpSer
 Host: demo.atropim.com
 Accept: application/json
 Authorization: Bearer ***************
-With-Meta: true
 ```
 
 ```json
@@ -270,7 +269,6 @@ Both forms work for the entities with subtype fields. The records of the entitie
 
 ```http
 GET /api/EntityField?where[0][attribute]=entityId&where[0][type]=equals&where[0][value]=Product&subtypeFields=conditionalRequired,conditionalReadOnly HTTP/1.1
-With-Meta: true
 ```
 
 ```json

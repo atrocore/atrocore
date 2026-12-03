@@ -22,7 +22,6 @@ use Atro\Core\Utils\Config;
 use Atro\Core\Utils\Language;
 use Atro\ORM\DB\RDB\Query\QueryConverter;
 use Atro\Core\Container;
-use Atro\Core\Http\RequestHeaders;
 use Atro\Core\Utils\Metadata;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityCollection;
@@ -365,7 +364,7 @@ class ReferenceData extends Repository
         }
 
         foreach ($names as $name) {
-            if (!empty($this->getMetadata()->get(['entityDefs', $subtype, 'fields', $name, 'type']))) {
+            if ($this->getMetadata()->isSubtypeFieldSupported($subtype, (string)$name)) {
                 $entity->setMeta('subtypeFields', $name, $item[$name] ?? null);
             }
         }
@@ -553,7 +552,7 @@ class ReferenceData extends Repository
         $this->listParams  = [];
 
         foreach ($collection as $k => $entity) {
-            $this->putSubtypeFieldsToMeta($entity, $items[$k], RequestHeaders::isMetaGroupRequested('subtypeFields') ? ($params['subtypeFields'] ?? []) : []);
+            $this->putSubtypeFieldsToMeta($entity, $items[$k], $params['subtypeFields'] ?? []);
             $this->afterEntityPopulated($entity);
         }
 
