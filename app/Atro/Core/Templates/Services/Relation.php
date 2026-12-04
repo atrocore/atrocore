@@ -69,12 +69,6 @@ class Relation extends AbstractRecordService implements
             }
 
             $scope = $this->getMetadata()->get(['scopes', $this->entityType, 'associatesForEntity']);
-            $pdo = $this->getEntityManager()->getPDO();
-
-            if (!$pdo->inTransaction()) {
-                $pdo->beginTransaction();
-                $inTransaction = true;
-            }
 
             $attachments = [];
             if (!empty($attachment?->{"associatedItemsIds"})) {
@@ -102,6 +96,8 @@ class Relation extends AbstractRecordService implements
                 $attachments[] = $attachment;
             }
 
+            $connection = $this->getEntityManager()->getDbal();
+            $connection->beginTransaction();
             try {
                 foreach ($attachments as $attachment) {
                     $id = $this->doCreateEntity($attachment);
@@ -123,13 +119,9 @@ class Relation extends AbstractRecordService implements
                     }
                 }
 
-                if (!empty($inTransaction)) {
-                    $pdo->commit();
-                }
+                $connection->commit();
             } catch (\Throwable $e) {
-                if (!empty($inTransaction)) {
-                    $pdo->rollBack();
-                }
+                $connection->rollBack();
                 throw $e;
             }
 
@@ -142,13 +134,8 @@ class Relation extends AbstractRecordService implements
     public function updateEntity(string $id, \stdClass $data): bool
     {
         if ($this->isAssociatesRelation()) {
-            $pdo = $this->getEntityManager()->getPDO();
-
-            if (!$pdo->inTransaction()) {
-                $pdo->beginTransaction();
-                $inTransaction = true;
-            }
-
+            $connection = $this->getEntityManager()->getDbal();
+            $connection->beginTransaction();
             try {
                 $this->doUpdateEntity($id, $data);
                 $entity = $this->getRepository()->get($id);
@@ -162,13 +149,9 @@ class Relation extends AbstractRecordService implements
                     }
                 }
 
-                if (!empty($inTransaction)) {
-                    $pdo->commit();
-                }
+                $connection->commit();
             } catch (\Throwable $e) {
-                if (!empty($inTransaction)) {
-                    $pdo->rollBack();
-                }
+                $connection->rollBack();
                 throw $e;
             }
 

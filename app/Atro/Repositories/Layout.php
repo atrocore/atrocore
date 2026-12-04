@@ -22,10 +22,8 @@ class Layout extends Base
 {
     public function saveContent(Entity $entity, array $data): bool
     {
-        if (!$this->getEntityManager()->getPDO()->inTransaction()) {
-            $this->getEntityManager()->getPDO()->beginTransaction();
-        }
-
+        $connection = $this->getDbal();
+        $connection->beginTransaction();
         try {
             $reelType = $this->getMetadata()->get("clientDefs.{$entity->get('entity')}.additionalLayouts.{$entity->get('viewType')}", $entity->get('viewType'));
 
@@ -186,13 +184,9 @@ class Layout extends Base
                     break;
             }
 
-            if ($this->getEntityManager()->getPDO()->inTransaction()) {
-                $this->getEntityManager()->getPDO()->commit();
-            }
+            $connection->commit();
         } catch (\Throwable $e) {
-            if ($this->getEntityManager()->getPDO()->inTransaction()) {
-                $this->getEntityManager()->getPDO()->rollBack();
-            }
+            $connection->rollBack();
             return false;
         }
         return true;

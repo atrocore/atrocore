@@ -321,7 +321,7 @@ class Attribute extends Base
 
         $this->setAttributeValueDefaults($qb, $attribute);
 
-        $qb->executeQuery();
+        $this->getMapper()->executeWrite($qb->getSQL(), $qb->getParameters(), $qb->getParameterTypes());
 
         $note = $this->getEntityManager()->getEntity('Note');
         $note->set([

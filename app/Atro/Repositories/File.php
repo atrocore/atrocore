@@ -272,24 +272,23 @@ class File extends Base
 
     public function save(Entity $entity, array $options = [])
     {
-        $inTransaction = false;
+        $inTransaction = empty($this->getMemoryStorage()->get('exportJobId')) && empty($this->getMemoryStorage()->get('disableFileTransactions'));
 
-        if (empty($this->getMemoryStorage()->get('exportJobId')) && empty($this->getMemoryStorage()->get('disableFileTransactions')) && !$this->getPDO()->inTransaction()) {
-            $this->getPDO()->beginTransaction();
-            $inTransaction = true;
+        if ($inTransaction) {
+            $this->getDbal()->beginTransaction();
         }
 
         try {
             $res = parent::save($entity, $options);
         } catch (\Throwable $e) {
             if ($inTransaction) {
-                $this->getPDO()->rollBack();
+                $this->getDbal()->rollBack();
             }
             throw $e;
         }
 
         if ($inTransaction) {
-            $this->getPDO()->commit();
+            $this->getDbal()->commit();
         }
 
         return $res;
@@ -297,24 +296,23 @@ class File extends Base
 
     protected function deleteEntity(Entity $entity): bool
     {
-        $inTransaction = false;
+        $inTransaction = empty($this->getMemoryStorage()->get('exportJobId'));
 
-        if (empty($this->getMemoryStorage()->get('exportJobId')) && !$this->getPDO()->inTransaction()) {
-            $this->getPDO()->beginTransaction();
-            $inTransaction = true;
+        if ($inTransaction) {
+            $this->getDbal()->beginTransaction();
         }
 
         try {
             $res = parent::deleteEntity($entity);
         } catch (\Throwable $e) {
             if ($inTransaction) {
-                $this->getPDO()->rollBack();
+                $this->getDbal()->rollBack();
             }
             throw $e;
         }
 
         if ($inTransaction) {
-            $this->getPDO()->commit();
+            $this->getDbal()->commit();
         }
 
         return $res;

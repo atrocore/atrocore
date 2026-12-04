@@ -46,7 +46,10 @@ class DbalConnection implements FactoryInterface
             Type::addType('jsonObject', JsonObjectType::class);
         }
 
-        return \Doctrine\DBAL\DriverManager::getConnection($params, new \Doctrine\DBAL\Configuration());
+        $connection = \Doctrine\DBAL\DriverManager::getConnection($params, new \Doctrine\DBAL\Configuration());
+        $connection->setNestTransactionsWithSavepoints(true);
+
+        return $connection;
     }
 }
 

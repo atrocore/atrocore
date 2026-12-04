@@ -113,24 +113,16 @@ class ClassificationAttribute extends Base
             throw new BadRequest("'attributeId' is required.");
         }
 
-        $inTransaction = false;
-        if (!$this->getEntityManager()->getPDO()->inTransaction()) {
-            $this->getEntityManager()->getPDO()->beginTransaction();
-            $inTransaction = true;
-        }
-
+        $connection = $this->getEntityManager()->getDbal();
+        $connection->beginTransaction();
         try {
             $this->prepareDefaultValues($attachment);
             $id = parent::createEntity($attachment);
             $this->createPseudoTransactionCreateJobs($attachment);
 
-            if ($inTransaction) {
-                $this->getEntityManager()->getPDO()->commit();
-            }
+            $connection->commit();
         } catch (\Throwable $e) {
-            if ($inTransaction) {
-                $this->getEntityManager()->getPDO()->rollBack();
-            }
+            $connection->rollBack();
             throw $e;
         }
 

@@ -31,17 +31,22 @@ final class IdGenerator
     public function toUuid(string $value): string
     {
         $uuid = self::uuid();
+        $connection = $this->getConnection();
 
+        $connection->beginTransaction();
         try {
-            $this->getConnection()->createQueryBuilder()
+            $connection->createQueryBuilder()
                 ->insert('id_map')
                 ->setValue('id', ':id')
                 ->setValue('value', ':value')
                 ->setParameter('id', $uuid)
                 ->setParameter('value', $value)
-                ->executeQuery();
+                ->executeStatement();
+            $connection->commit();
         } catch (UniqueConstraintViolationException $e) {
-            $uuid = $this->getConnection()->createQueryBuilder()
+            $connection->rollBack();
+
+            $uuid = $connection->createQueryBuilder()
                 ->select('id')
                 ->from('id_map')
                 ->where('value = :value')
@@ -51,6 +56,9 @@ final class IdGenerator
             if (!$uuid) {
                 throw new \Error('Could not resolve UUID for value: ' . $value);
             }
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
         }
 
         return $uuid;

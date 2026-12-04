@@ -452,7 +452,7 @@ class Mapper implements MapperInterface
         }
 
         try {
-            $qb->executeQuery();
+            $this->executeWrite($qb->getSQL(), $qb->getParameters(), $qb->getParameterTypes());
         } catch (\Throwable $e) {
             $sql = $qb->getSQL();
             $this->error("RDB addRelation failed for SQL: $sql");
@@ -526,7 +526,7 @@ class Mapper implements MapperInterface
             ->andWhere('deleted = :true')
             ->setParameter('true', true, ParameterType::BOOLEAN);
         try {
-            $qb1->executeQuery();
+            $this->executeWrite($qb1->getSQL(), $qb1->getParameters(), $qb1->getParameterTypes());
         } catch (\Throwable $e) {
             $sql = $qb1->getSQL();
             $this->error("RDB removeRelation failed for SQL: $sql");
@@ -545,7 +545,7 @@ class Mapper implements MapperInterface
             ->setParameter('userId', $this->entityFactory->getEntityManager()->getUser()->get('id'));
 
         try {
-            $qb2->executeQuery();
+            $this->executeWrite($qb2->getSQL(), $qb2->getParameters(), $qb2->getParameterTypes());
         } catch (\Throwable $e) {
             $sql = $qb2->getSQL();
             $this->error("RDB removeRelation failed for SQL: $sql");
@@ -589,7 +589,7 @@ class Mapper implements MapperInterface
             }
 
             try {
-                $this->connection->executeQuery($sql, $qb->getParameters(), $qb->getParameterTypes());
+                $this->executeWrite($sql, $qb->getParameters(), $qb->getParameterTypes());
             } catch (\Throwable $e) {
                 $sql = $qb->getSQL();
                 $this->error("RDB INSERT failed for SQL: $sql. Message: {$e->getMessage()}");
@@ -647,7 +647,7 @@ class Mapper implements MapperInterface
             }
 
             try {
-                $qb->executeQuery();
+                $this->executeWrite($qb->getSQL(), $qb->getParameters(), $qb->getParameterTypes());
             } catch (\Throwable $e) {
                 $sql = $qb->getSQL();
                 $this->error("RDB UPDATE failed for SQL: $sql");
@@ -669,7 +669,7 @@ class Mapper implements MapperInterface
             ->setParameter('id', $entity->id, self::getParameterType($entity->id));
 
         try {
-            $qb->executeQuery();
+            $this->executeWrite($qb->getSQL(), $qb->getParameters(), $qb->getParameterTypes());
         } catch (\Throwable $e) {
             $sql = $qb->getSQL();
             $this->error("RDB DELETE failed for SQL: $sql");
@@ -677,6 +677,28 @@ class Mapper implements MapperInterface
         }
 
         return true;
+    }
+
+    /**
+     * Within an active transaction the statement runs in its own savepoint: a failed statement is rolled back alone,
+     * so a caller that catches the error (e.g. a unique violation) can continue the outer transaction. Without it,
+     * PostgreSQL aborts the whole transaction on any error.
+     */
+    public function executeWrite(string $sql, array $params, array $types): void
+    {
+        if (!$this->connection->isTransactionActive()) {
+            $this->connection->executeStatement($sql, $params, $types);
+            return;
+        }
+
+        $this->connection->beginTransaction();
+        try {
+            $this->connection->executeStatement($sql, $params, $types);
+            $this->connection->commit();
+        } catch (\Throwable $e) {
+            $this->connection->rollBack();
+            throw $e;
+        }
     }
 
     protected function upsertAttributes(array $attrs, IEntity $entity): void
