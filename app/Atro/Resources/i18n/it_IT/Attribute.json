@@ -45,7 +45,8 @@
         "selectPageSize": "Record per pagina (finestra di selezione)",
         "prefixEnabled": "Enable Prefisso",
         "duplicateIgnore": "Non duplicabile",
-        "options": "Opzioni"
+        "options": "Opzioni",
+        "disableInheritance": "Disattiva ereditarietà"
     },
     "exceptions": {
         "attributeIsUsedInProducts": "L'attributo è utilizzato nei prodotti. Per favore, aggiorni prima i prodotti.",
@@ -107,7 +108,8 @@
         "pattern": "Per abilitare solo le lettere maiuscole con lunghezza di 10 simboli, usi \"^[A-Z]{1,10}$\".",
         "defaultDate": "Modificatore del valore dell'attributo (ad esempio +5 giorni, -3 mesi)",
         "dropdown": "Non utilizzi il menu a tendina se l'elenco contiene più di 300 opzioni.",
-        "selectPageSize": "Numero di record per pagina nella finestra di selezione. Evitare valori troppo alti, poiché potrebbero rallentare o bloccare il browser dell'utente."
+        "selectPageSize": "Numero di record per pagina nella finestra di selezione. Evitare valori troppo alti, poiché potrebbero rallentare o bloccare il browser dell'utente.",
+        "disableInheritance": "Se attivata, i valori di questo attributo non vengono ereditati dai record padre ai record figlio. Ogni record figlio conserva e gestisce il proprio valore e le modifiche al valore del record padre non aggiornano i record figlio."
     },
     "subtypeGroups": {
         "character": "Carattere",
