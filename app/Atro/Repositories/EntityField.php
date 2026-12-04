@@ -1086,7 +1086,7 @@ class EntityField extends ReferenceData
             throw new BadRequest("Middle Table Name cannot be changed.");
         }
 
-        $loadedData = json_decode(json_encode($this->getMetadata()->loadData()), true);
+        $loadedData = $this->getMetadata()->loadData();
 
         $this->updateField($entity, $loadedData);
 

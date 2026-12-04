@@ -15,7 +15,6 @@ namespace Atro\Handlers\Global;
 
 use Atro\Core\Http\Response\JsonResponse;
 use Atro\Core\Routing\Route;
-use Atro\Core\Utils\DataUtil;
 use Atro\Handlers\AbstractHandler;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -71,6 +70,6 @@ class MetadataHandler extends AbstractHandler
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        return new JsonResponse(DataUtil::toArray($this->getMetadata()->getAllForFrontend()));
+        return new JsonResponse($this->getMetadata()->getAllForFrontend());
     }
 }
