@@ -43,7 +43,6 @@ class Metadata
     private DataManager $dataManager;
 
     private $data = null;
-    private $objData = null;
     private string $customPath = 'data/metadata';
     private array $deletedData = [];
     private array $changedData = [];
@@ -63,7 +62,29 @@ class Metadata
 
     public function init(bool $reload = false): void
     {
-        $this->data = json_decode(json_encode($this->getObjData($reload)), true);
+        $data = $reload ? null : $this->dataManager->getCacheData('metadata');
+        if ($data === null) {
+            $data = $this
+                ->getEventManager()
+                ->dispatch('Metadata', 'loadData', new Event(['data' => $this->loadData()]))
+                ->getArgument('data');
+
+            $this->dataManager->setCacheData('metadata', $data);
+        }
+
+        $data = $this
+            ->getEventManager()
+            ->dispatch('Metadata', 'modify', new Event(['data' => $data]))
+            ->getArgument('data');
+
+        $data = $this
+            ->getEventManager()
+            ->dispatch('Metadata', 'afterInit', new Event(['data' => $data]))
+            ->getArgument('data');
+
+        $this->clearMetadata($data);
+
+        $this->data = $data;
     }
 
     public function getFieldList(string $scope, string $field): array
@@ -122,64 +143,32 @@ class Metadata
         return $this->data;
     }
 
-    public function getAllForFrontend()
+    /**
+     * The metadata without the paths of app.frontendHiddenPathList, and with the "id" field in each entity.
+     */
+    public function getAllForFrontend(): array
     {
-        $data = $this->getObjData();
+        $data = $this->getData();
 
-        $frontendHiddenPathList   = $data->app->frontendHiddenPathList;
+        $frontendHiddenPathList = $data['app']['frontendHiddenPathList'] ?? [];
         $frontendHiddenPathList[] = ['app', 'frontendHiddenPathList'];
 
-        foreach ($frontendHiddenPathList as $row) {
-            $p    =& $data;
-            $path = [&$p];
-            foreach ($row as $i => $item) {
-                if (is_array($item)) {
-                    break;
-                }
-                if (!property_exists($p, $item)) {
-                    break;
-                }
-                if ($i == count($row) - 1) {
-                    unset($p->$item);
-                    $o =& $p;
-                    for ($j = $i - 1; $j > 0; $j--) {
-                        if (is_object($o) && !count(get_object_vars($o))) {
-                            $o =& $path[$j];
-                            $k = $row[$j];
-                            unset($o->$k);
-                        } else {
-                            break;
-                        }
-                    }
-                } else {
-                    $p      =& $p->$item;
-                    $path[] = &$p;
-                }
-            }
+        foreach ($frontendHiddenPathList as $path) {
+            $this->unsetPath($data, $path);
         }
 
-        if (property_exists($data, 'entityDefs')) {
-            foreach ($data->entityDefs as $entityType => $entityDefs) {
-                if (!is_object($entityDefs) || !property_exists($entityDefs,
-                        'fields') || !is_object($entityDefs->fields) || property_exists($entityDefs->fields, 'id')) {
-                    continue;
-                }
-
-                $id             = new \stdClass();
-                $id->type       = 'varchar';
-                $id->emDisabled = true;
-
-                $data->entityDefs->{$entityType}->fields = (object)array_merge(['id' => $id],
-                    (array)$data->entityDefs->{$entityType}->fields);
+        foreach ($data['entityDefs'] ?? [] as $entityType => $entityDefs) {
+            if (!is_array($entityDefs['fields'] ?? null) || array_key_exists('id', $entityDefs['fields'])) {
+                continue;
             }
+
+            $data['entityDefs'][$entityType]['fields'] = ['id' => ['type' => 'varchar', 'emDisabled' => true]] + $entityDefs['fields'];
         }
 
-        $data = $this
+        return $this
             ->getEventManager()
             ->dispatch('FrontendMetadata', 'modify', new Event(['data' => $data]))
             ->getArgument('data');
-
-        return $data;
     }
 
     /**
@@ -196,39 +185,36 @@ class Metadata
         return $this->data;
     }
 
-    protected function objInit(bool $reload = false): void
+    /**
+     * Removes the item by the path. The arrays left empty are removed too, except the sections, e.g. "app".
+     *
+     * @return bool whether the item is removed
+     */
+    private function unsetPath(array &$data, array $path, int $depth = 0): bool
     {
-        $this->objData = $this->dataManager->getCacheData('metadata');
-        if ($this->objData === null || $reload) {
-            $this->objData = json_decode(json_encode($this->loadData()), true);
-            $this->objData = $this
-                ->getEventManager()
-                ->dispatch('Metadata', 'loadData', new Event(['data' => $this->objData]))
-                ->getArgument('data');
-
-            $this->dataManager->setCacheData('metadata', $this->objData);
+        $key = $path[$depth] ?? null;
+        if ((!is_string($key) && !is_int($key)) || !array_key_exists($key, $data)) {
+            return false;
         }
 
-        $data = $this
-            ->getEventManager()
-            ->dispatch('Metadata', 'modify', new Event(['data' => $this->objData]))
-            ->getArgument('data');
+        if ($depth === count($path) - 1) {
+            unset($data[$key]);
 
-        $data = $this
-            ->getEventManager()
-            ->dispatch('Metadata', 'afterInit', new Event(['data' => $data]))
-            ->getArgument('data');
+            return true;
+        }
 
-        $this->clearMetadata($data);
+        if (!is_array($data[$key]) || !$this->unsetPath($data[$key], $path, $depth + 1)) {
+            return false;
+        }
 
-        // set object data
-        $this->objData = json_decode(json_encode($data));
+        if ($depth > 0 && $data[$key] === []) {
+            unset($data[$key]);
+        }
 
-        // clearing metadata
-        $this->clearingMetadata();
+        return true;
     }
 
-    public function loadData(bool $ignoreCustom = false): \stdClass
+    public function loadData(bool $ignoreCustom = false): array
     {
         $content = $this->readMetadataDir(CORE_PATH . '/Atro/Resources/metadata');
         foreach ($this->getModules() as $module) {
@@ -239,41 +225,28 @@ class Metadata
             $content = DataUtil::merge($content, $this->readMetadataDir($this->customPath));
         }
 
-        return $this->addAdditionalFieldsObj($content);
-    }
-
-    protected function clearingMetadata(): void
-    {
-        foreach ($this->objData->entityDefs as $scope => $rows) {
-            if (isset($rows->fields)) {
-                foreach ($rows->fields as $field => $params) {
-                    if (!isset($params->type)) {
-                        unset($this->objData->entityDefs->$scope->fields->$field);
-                    }
-                }
-            }
-        }
+        return $this->addAdditionalFields($content);
     }
 
     /**
-     * Reads <path>/<section>/<name>.json files into {section: {name: content}}.
+     * Reads <path>/<section>/<name>.json files into [section => [name => content]].
      */
-    private function readMetadataDir(string $path): \stdClass
+    private function readMetadataDir(string $path): array
     {
-        $data = new \stdClass();
+        $data = [];
 
         foreach (glob($path . '/*', GLOB_ONLYDIR) as $dir) {
             $section = basename($dir);
-            $data->$section = new \stdClass();
+            $data[$section] = [];
 
             foreach (glob($dir . '/*.json') as $file) {
-                $content = json_decode(file_get_contents($file));
+                $content = json_decode(file_get_contents($file), true);
                 if (json_last_error() !== JSON_ERROR_NONE) {
                     $GLOBALS['log']->emergency("Syntax error in $file");
-                    $content = new \stdClass();
+                    $content = [];
                 }
 
-                $data->$section->{basename($file, '.json')} = $content;
+                $data[$section][basename($file, '.json')] = $content;
             }
         }
 
@@ -288,50 +261,43 @@ class Metadata
         return $this->eventManager;
     }
 
-    protected function getObjData($reload = false)
+    /**
+     * Adds the params of the type of each field (fields.<type>.fieldTypeDefs), the fields generated by its type and
+     * the "_meta" field of each entity.
+     */
+    private function addAdditionalFields(array $data): array
     {
-        if (!isset($this->objData) || $reload) {
-            $this->objInit($reload);
-        }
-
-        return $this->objData;
-    }
-
-    protected function addAdditionalFieldsObj($data)
-    {
-        if (!isset($data->entityDefs) || !is_object($data->entityDefs)) {
+        if (empty($data['entityDefs']) || !is_array($data['entityDefs'])) {
             return $data;
         }
 
-        $fieldDefinitionList = Util::objectToArray($data->fields);
+        $fieldDefinitionList = $data['fields'] ?? [];
 
-        foreach (get_object_vars($data->entityDefs) as $entityType => $entityDefsItem) {
-            if (!isset($entityDefsItem->fields) || !is_object($entityDefsItem->fields)) {
+        foreach ($data['entityDefs'] as $entityType => $entityDefs) {
+            if (!is_array($entityDefs['fields'] ?? null)) {
                 continue;
             }
 
-            foreach (get_object_vars($entityDefsItem->fields) as $field => $fieldDefsItem) {
-                if (!empty($fieldDefsItem->type) && !empty($fieldDefinitionList[$fieldDefsItem->type]['fieldTypeDefs'])) {
-                    foreach ($fieldDefinitionList[$fieldDefsItem->type]['fieldTypeDefs'] as $param => $value) {
-                        $data->entityDefs->$entityType->fields->$field->$param = $value;
-                    }
-                }
+            $fields = &$data['entityDefs'][$entityType]['fields'];
 
-                $additionalFields = $this->getAdditionalFieldList($field, Util::objectToArray($fieldDefsItem), $fieldDefinitionList);
-                if (!$additionalFields) {
+            foreach (array_keys($entityDefs['fields']) as $field) {
+                if (!is_array($fields[$field])) {
                     continue;
                 }
 
-                foreach ($additionalFields as $subFieldName => $subFieldParams) {
-                    if (isset($entityDefsItem->fields->$subFieldName)) {
-                        $data->entityDefs->$entityType->fields->$subFieldName = DataUtil::merge(Util::arrayToObject($subFieldParams), $entityDefsItem->fields->$subFieldName);
-                    } else {
-                        $data->entityDefs->$entityType->fields->$subFieldName = Util::arrayToObject($subFieldParams);
-                    }
+                $fieldTypeDefs = $fieldDefinitionList[$fields[$field]['type'] ?? '']['fieldTypeDefs'] ?? null;
+                if (!empty($fieldTypeDefs)) {
+                    $fields[$field] = array_merge($fields[$field], $fieldTypeDefs);
+                }
+
+                foreach ($this->getAdditionalFieldList($field, $fields[$field], $fieldDefinitionList) as $subField => $subFieldParams) {
+                    $fields[$subField] = isset($fields[$subField])
+                        ? DataUtil::merge($subFieldParams, $fields[$subField])
+                        : $subFieldParams;
                 }
             }
 
-            $data->entityDefs->$entityType->fields->_meta = Util::arrayToObject([
+            $fields['_meta'] = [
                 'type'                 => 'jsonObject',
                 'notStorable'          => true,
                 'protected'            => true,
@@ -342,7 +308,9 @@ class Metadata
                 'importDisabled'       => true,
                 'exportDisabled'       => true,
                 'emHidden'             => true,
-            ]);
+            ];
+
+            unset($fields);
         }
 
         return $data;
@@ -831,7 +799,12 @@ class Metadata
         foreach ($data['entityDefs'] as $entityType => $entityDefs) {
             if (!empty($entityDefs['fields'])) {
                 foreach ($entityDefs['fields'] as $field => $fieldDefs) {
-                    foreach ($fieldDefs ?? [] as $param => $paramValue) {
+                    if (!isset($fieldDefs['type'])) {
+                        unset($data['entityDefs'][$entityType]['fields'][$field]);
+                        continue;
+                    }
+
+                    foreach ($fieldDefs as $param => $paramValue) {
                         if (in_array($param, $boolParameters) && $paramValue === false) {
                             if (!empty($fieldDefs['type']) && $fieldDefs['type'] === 'bool' && $param === 'notNull') {
                                 continue;

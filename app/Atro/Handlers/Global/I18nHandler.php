@@ -15,7 +15,6 @@ namespace Atro\Handlers\Global;
 
 use Atro\Core\Http\Response\JsonResponse;
 use Atro\Core\Routing\Route;
-use Atro\Core\Utils\DataUtil;
 use Atro\Handlers\AbstractHandler;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -103,6 +102,6 @@ class I18nHandler extends AbstractHandler
             ? $this->container->get('defaultLanguage')->getAll()
             : $this->getLanguage()->getAll();
 
-        return new JsonResponse(DataUtil::toArray($data));
+        return new JsonResponse($data);
     }
 }

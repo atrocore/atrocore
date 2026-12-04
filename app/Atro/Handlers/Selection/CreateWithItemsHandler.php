@@ -15,7 +15,6 @@ namespace Atro\Handlers\Selection;
 
 use Atro\Core\Http\Response\JsonResponse;
 use Atro\Core\Routing\Route;
-use Atro\Core\Utils\DataUtil;
 use Atro\Handlers\AbstractHandler;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -84,6 +83,6 @@ class CreateWithItemsHandler extends AbstractHandler
 
         $selection = $this->getRecordService('Selection')->createSelectionWithRecords($data->entityName, $data->entityIds);
 
-        return new JsonResponse(DataUtil::toArray($selection->getValueMap()));
+        return new JsonResponse((array)$selection->getValueMap());
     }
 }

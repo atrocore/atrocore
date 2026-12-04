@@ -460,7 +460,7 @@ class Entity extends ReferenceData
             throw new BadRequest("Type cannot be changed.");
         }
 
-        $loadedData = json_decode(json_encode($this->getMetadata()->loadData(true)), true);
+        $loadedData = $this->getMetadata()->loadData(true);
         $isCustom   = !empty($this->getMetadata()->get(['scopes', $entity->get('code'), 'isCustom']));
 
         $this->updateScope($entity, $loadedData, $isCustom);

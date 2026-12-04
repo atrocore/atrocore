@@ -21,27 +21,21 @@ class DataUtil
     public const APPEND_MARKER = '__APPEND__';
 
     /**
-     * Recursively converts stdClass objects (and any mixed nested structure) to plain arrays.
-     */
-    public static function toArray(mixed $data): array
-    {
-        return json_decode(json_encode($data), true) ?? [];
-    }
-
-    /**
      * Deep merges $overrideData into $data:
-     * - objects are merged property by property;
+     * - associative arrays are merged key by key, an empty array leaves an associative array as is;
      * - lists are replaced, unless the override list contains APPEND_MARKER, then its items are appended;
      * - scalars are replaced.
      */
     public static function merge(mixed $data, mixed $overrideData): mixed
     {
-        if (is_object($overrideData)) {
-            return self::mergeObject($data, $overrideData);
-        }
-
         if (is_array($overrideData)) {
-            return self::mergeArray($data, $overrideData);
+            if ($overrideData === []) {
+                return is_array($data) && !array_is_list($data) ? $data : [];
+            }
+
+            return array_is_list($overrideData)
+                ? self::mergeList($data, $overrideData)
+                : self::mergeMap($data, $overrideData);
         }
 
         if ($data === [] && empty($overrideData)) {
@@ -51,29 +45,27 @@ class DataUtil
         return $overrideData;
     }
 
-    private static function mergeObject(mixed $data, object $overrideData): object
+    private static function mergeMap(mixed $data, array $overrideData): array
     {
-        if (!is_object($data)) {
-            $data = new \stdClass();
+        if (!is_array($data) || array_is_list($data)) {
+            $data = [];
         }
 
-        foreach (get_object_vars($overrideData) as $key => $value) {
-            $data->$key = isset($data->$key) ? self::merge($data->$key, $value) : self::removeAppendMarker($value);
+        foreach ($overrideData as $key => $value) {
+            $data[$key] = isset($data[$key]) ? self::merge($data[$key], $value) : self::removeAppendMarker($value);
         }
 
         return $data;
     }
 
-    private static function mergeArray(mixed $data, array $overrideData): array
+    private static function mergeList(mixed $data, array $overrideData): array
     {
         if (!in_array(self::APPEND_MARKER, $overrideData, true)) {
             return $overrideData;
         }
 
-        if (empty($data)) {
+        if (!is_array($data)) {
             $data = [];
-        } elseif (!is_array($data)) {
-            $data = self::toArray($data);
         }
 
         foreach ($overrideData as $item) {
@@ -87,32 +79,21 @@ class DataUtil
 
     private static function removeAppendMarker(mixed $data): mixed
     {
-        if (is_object($data)) {
-            foreach (get_object_vars($data) as $key => $value) {
-                if ($value === self::APPEND_MARKER) {
-                    unset($data->$key);
-                } else {
-                    $data->$key = self::removeAppendMarker($value);
-                }
-            }
-
+        if (!is_array($data)) {
             return $data;
         }
 
-        if (is_array($data)) {
-            $isRemoved = false;
-            foreach ($data as $key => $value) {
-                if ($value === self::APPEND_MARKER) {
-                    unset($data[$key]);
-                    $isRemoved = true;
-                } else {
-                    $data[$key] = self::removeAppendMarker($value);
-                }
+        $isList = array_is_list($data);
+        $isRemoved = false;
+        foreach ($data as $key => $value) {
+            if ($value === self::APPEND_MARKER) {
+                unset($data[$key]);
+                $isRemoved = true;
+            } else {
+                $data[$key] = self::removeAppendMarker($value);
             }
-
-            return $isRemoved ? array_values($data) : $data;
         }
 
-        return $data;
+        return $isRemoved && $isList ? array_values($data) : $data;
     }
 }
