@@ -629,8 +629,8 @@ class EntityField extends ReferenceData
         }
 
         if ($entity->isNew() || $entity->isAttributeChanged('options')) {
-            $options = $entity->get('options') ?? [];
-            if (count($options) !== count(array_unique($options))) {
+            $optionCodes = $entity->get('options') ?? [];
+            if (count($optionCodes) !== count(array_unique($optionCodes))) {
                 throw new BadRequest(
                     $this->getLanguage()->translate('optionCodeShouldBeUnique', 'exceptions', 'EntityField')
                 );
@@ -656,7 +656,8 @@ class EntityField extends ReferenceData
                 }
             }
 
-            if (!empty($deletedOptions)) {
+            // the code of an option is replaced in the existing records by `updateOptionCode`
+            if (!empty($deletedOptions) && empty($options['skipOptionsUsageCheck'])) {
                 $tableName = $this->getEntityManager()->getMapper()->toDb($entity->get('entityId'));
                 $column = $this->getEntityManager()->getMapper()->toDb($entity->get('code'));
 
@@ -725,7 +726,7 @@ class EntityField extends ReferenceData
         if ($fieldEntity->get('default') === $oldValue) {
             $fieldEntity->set('default', $newValue);
         }
-        $this->save($fieldEntity);
+        $this->save($fieldEntity, ['skipOptionsUsageCheck' => true]);
 
         // replace Translations
         $translationRepository = $this->getEntityManager()->getRepository('Translation');
