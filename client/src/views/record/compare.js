@@ -22,8 +22,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
 
         panelNavigationView: 'views/record/compare/panel-navigation',
 
-        overviewFilterView: 'views/modals/overview-filter',
-
         buttonList: [],
 
         fieldsArr: [],
