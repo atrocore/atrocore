@@ -2,13 +2,11 @@
 title: Export: HTTP Request
 ---
 
-Module [Export: HTTP Request](https://store.atrocore.com/en/export-http-request/201400.1) extends [Export Feeds](../02.export-feeds/index.md) to automate data exports by sending exported data directly to external systems via HTTP endpoints—eliminating the need to manually transfer files after export.
+The export feed type **HTTP Request** of [Export Feeds](../02.export-feeds/index.md) automates data exports by sending exported data directly to external systems via HTTP endpoints—eliminating the need to manually transfer files after export.
 
 Connect to any HTTP-based target—REST APIs, web services, or custom endpoints—and push data directly from AtroCore without intermediate file handling. Combined with [Scheduled Jobs](../../01.atrocore/03.administration/05.system-jobs/01.scheduled-jobs/index.md), you can fully automate recurring exports to keep external systems synchronized with your PIM data.
 
 The key distinction of the HTTP Request type is that it is designed for API-driven integrations: data is pushed to an endpoint, and the response can be inspected and validated using a linked Import Feed and a Response Validator.
-
-> Module `Export Feeds` is required for this module to work.
 
 ## Configuration
 
