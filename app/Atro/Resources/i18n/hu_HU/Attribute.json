@@ -45,7 +45,8 @@
         "entityType": "Kapcsolt entitás",
         "entityField": "Entitásmező",
         "selectPageSize": "Rekordok oldalanként (kiválasztási párbeszédablak)",
-        "options": "Opciók"
+        "options": "Opciók",
+        "disableInheritance": "Öröklődés letiltása"
     },
     "labels": {
         "Classification": "Osztályozás",
@@ -91,7 +92,8 @@
         "pattern": "Csak nagybetűk engedélyezéséhez, legfeljebb 10 karakteres hosszúsággal használja ezt: \"^[A-Z]{1,10}$\"",
         "defaultDate": "Attribútumérték-módosító (pl. +5 nap, -3 hónap)",
         "dropdown": "Ne használja a legördülő listát, ha a lista több mint 300 lehetőséget tartalmaz.",
-        "selectPageSize": "A kiválasztási párbeszédablakban oldalanként megjelenített rekordok száma. Ne állítson be túl magas értéket, mert az lelassíthatja vagy lefagyaszthatja a böngészőt."
+        "selectPageSize": "A kiválasztási párbeszédablakban oldalanként megjelenített rekordok száma. Ne állítson be túl magas értéket, mert az lelassíthatja vagy lefagyaszthatja a böngészőt.",
+        "disableInheritance": "Bekapcsolásakor ennek az attribútumnak az értékei nem öröklődnek a szülőrekordokról a gyermekrekordokra. Minden gyermekrekord megőrzi és kezeli a saját értékét, a szülő értékének módosítása pedig nem frissíti a gyermekrekordokat."
     },
     "exceptions": {
         "entityNotAllowToChoose": "Az Entitás nem választható ki.",
