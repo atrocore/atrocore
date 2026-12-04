@@ -195,6 +195,8 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
 
             this.required = this.required || this.options.required || this.model.getFieldParam(this.name, 'required');
 
+            this.setupOptionsRequest();
+
             this.disableOptions(this.getDisableOptionsViaConditions());
             this.listenTo(this.model, 'change', () => {
                 this.disableOptions(this.getDisableOptionsViaConditions());
@@ -282,6 +284,13 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
                     this.optionsFieldListened = true;
                     this.listenTo(this.model, 'change:' + optionsField, () => {
                         this.setupOptions();
+
+                        // a value that is not one of the options anymore is cleared
+                        const value = this.model.get(this.name);
+                        if (value && !(this.params.options || []).includes(value)) {
+                            this.model.set(this.name, null);
+                        }
+
                         this.reRender();
                     });
                 }
@@ -308,6 +317,110 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
 
                 this.params.options = options;
             }
+        },
+
+        /**
+         * The options can be loaded from the server in the edit mode. The field defs describe the request:
+         *
+         * "optionsRequest": {
+         *     "url": "Shipment/services",         // the route that returns a list of {id, name, ...properties}
+         *     "method": "POST",                   // POST (default) or GET
+         *     "params": {"carrier": "carrier"},   // request parameter => attribute of the record that holds its value
+         *     "reloadOn": ["carrier"]             // attributes of the record, the options are reloaded when they change
+         * }
+         *
+         * "optionsAttributes": {"supportsTracking": "supportsTracking"} // property of the selected option => attribute of the record
+         */
+        setupOptionsRequest: function () {
+            const request = this.model.getFieldParam(this.name, 'optionsRequest');
+            if (!request || !request.url) {
+                return;
+            }
+
+            this.optionsRequest = request;
+            this.params.options = this.params.options || [];
+
+            // the field of a record in the detail view is switched to the edit mode without a new setup
+            this.on('after:render', () => {
+                if (this.mode === 'edit' && !this.optionsRequestStarted) {
+                    this.optionsRequestStarted = true;
+                    this.loadOptionsFromRequest();
+                }
+            });
+
+            (request.reloadOn || []).forEach(attribute => {
+                this.listenTo(this.model, 'change:' + attribute, () => {
+                    clearTimeout(this.optionsRequestTimer);
+                    if (this.mode === 'edit' && this.optionsRequestStarted) {
+                        this.optionsRequestTimer = setTimeout(() => this.loadOptionsFromRequest(), 600);
+                    }
+                });
+            });
+
+            this.listenTo(this.model, 'change:' + this.name, () => {
+                if (this.optionsRequestItems) {
+                    this.setOptionsAttributes();
+                }
+            });
+
+            this.listenToOnce(this, 'remove', () => clearTimeout(this.optionsRequestTimer));
+        },
+
+        loadOptionsFromRequest: function () {
+            const request = this.optionsRequest;
+
+            const data = {};
+            $.each(request.params || {}, (param, attribute) => {
+                const value = this.model.get(attribute);
+                if (value !== undefined && value !== null && value !== '') {
+                    data[param] = value;
+                }
+            });
+
+            const requestId = this.optionsRequestId = (this.optionsRequestId || 0) + 1;
+            const url = request.url + '?silent=true';
+            const xhr = (request.method || 'POST').toUpperCase() === 'GET'
+                ? this.ajaxGetRequest(url, data)
+                : this.ajaxPostRequest(url, data);
+
+            xhr.done(items => {
+                if (requestId !== this.optionsRequestId || this.isRemoved() || !Array.isArray(items)) {
+                    return;
+                }
+
+                const options = [];
+                const translatedOptions = {};
+                items.forEach(item => {
+                    options.push(item.id);
+                    translatedOptions[item.id] = item.name || item.id;
+                });
+
+                // the current value stays selectable even if the list does not contain it
+                const current = this.model.get(this.name);
+                if (current && !options.includes(current)) {
+                    options.unshift(current);
+                    translatedOptions[current] = current;
+                }
+
+                this.optionsRequestItems = items;
+                this.params.options = options;
+                this.originalOptionList = Espo.Utils.clone(options);
+                this.translatedOptions = translatedOptions;
+
+                this.setOptionsAttributes();
+
+                this.reRender();
+            });
+        },
+
+        setOptionsAttributes: function () {
+            const mapping = this.model.getFieldParam(this.name, 'optionsAttributes') || {};
+            const selected = (this.optionsRequestItems || []).find(item => item.id === this.model.get(this.name));
+
+            $.each(mapping, (property, attribute) => {
+                const value = selected && selected[property] !== undefined ? selected[property] : null;
+                this.model.set(attribute, Array.isArray(value) && !value.length ? null : value);
+            });
         },
 
         disableOptions: function (disabledOptionList) {

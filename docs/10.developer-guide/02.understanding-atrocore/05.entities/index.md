@@ -256,6 +256,37 @@ This file defines the entity's data structure, including fields, validation rule
 
 There are more fields properties available depending on the field type.
 
+### Options of an `enum` Field Loaded from the Server
+
+The options of an `enum` field can be requested from the server when the record is edited, e.g. the delivery services that depend on the carrier selected in the same record. The field is a `varchar` with the view `views/fields/enum`, so the stored value is the plain `id`. The `optionsRequest` property describes the request:
+
+```json
+"service": {
+    "type": "varchar",
+    "view": "views/fields/enum",
+    "optionsRequest": {
+        "url": "Shipment/services",
+        "method": "POST",
+        "params": {
+            "carrier": "carrier",
+            "shipmentId": "id"
+        },
+        "reloadOn": ["carrier"]
+    },
+    "optionsAttributes": {
+        "supportsTracking": "supportsTracking"
+    }
+}
+```
+
+- **`url`**: the route that returns a list of objects with `id`, `name` and any other properties. The `id` is the value of the field, the `name` is its label.
+- **`method`**: `POST` (default) or `GET`.
+- **`params`**: the parameters of the request; the key is the name of the parameter, the value is the attribute of the record that supplies it. Empty attributes are not sent.
+- **`reloadOn`**: the attributes of the record whose change loads the options again.
+- **`optionsAttributes`**: copies a property of the selected option to an attribute of the record, e.g. `supportsTracking` of the selected service to show or hide a field with a [conditional property](#conditional-properties), or a list of values to use as the `optionsField` of another `enum` field. Declare these attributes as fields with `notStorable: true`.
+
+The current value always stays selectable, even if the list does not contain it. The options are not requested in the detail view.
+
 ## 3. Defining Entity Relationships
 
 AtroCore provides a flexible system for defining relationships between entities in your metadata. This section explains
