@@ -32,4 +32,6 @@ interface MapperInterface
     public function update(IEntity $entity): bool;
 
     public function delete(IEntity $entity): bool;
+
+    public function executeWrite(string $sql, array $params, array $types): void;
 }

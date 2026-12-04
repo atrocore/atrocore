@@ -275,50 +275,30 @@ SQL;
 
     public function save(Entity $entity, array $options = [])
     {
-        $inTransaction = false;
-
-        if (!$this->getPDO()->inTransaction()) {
-            $this->getPDO()->beginTransaction();
-            $inTransaction = true;
-        }
-
+        $connection = $this->getDbal();
+        $connection->beginTransaction();
         try {
             $res = parent::save($entity, $options);
         } catch (\Throwable $e) {
-            if ($inTransaction) {
-                $this->getPDO()->rollBack();
-            }
+            $connection->rollBack();
             throw $e;
         }
-
-        if ($inTransaction) {
-            $this->getPDO()->commit();
-        }
+        $connection->commit();
 
         return $res;
     }
 
     public function remove(Entity $entity, array $options = [])
     {
-        $inTransaction = false;
-
-        if (!$this->getPDO()->inTransaction()) {
-            $this->getPDO()->beginTransaction();
-            $inTransaction = true;
-        }
-
+        $connection = $this->getDbal();
+        $connection->beginTransaction();
         try {
             $res = parent::remove($entity, $options);
         } catch (\Throwable $e) {
-            if ($inTransaction) {
-                $this->getPDO()->rollBack();
-            }
+            $connection->rollBack();
             throw $e;
         }
-
-        if ($inTransaction) {
-            $this->getPDO()->commit();
-        }
+        $connection->commit();
 
         return $res;
     }
