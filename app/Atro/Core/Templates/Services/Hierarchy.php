@@ -986,6 +986,11 @@ class Hierarchy extends Base
 
         $this->getAttributeFieldConverter()->putAttributesToEntity($entity);
 
+        // an attribute with the disabled inheritance keeps its own value
+        if (!empty($entity->entityDefs['fields'][$field]['inheritanceDisabled'])) {
+            return false;
+        }
+
         $parents = $entity->get('parents');
         if (empty($parents[0])) {
             throw new BadRequest('No parents found.');
@@ -1689,6 +1694,14 @@ class Hierarchy extends Base
 
             $unInheritedFields = array_merge($unInheritedFields, $list);
             $unInheritedFields[] = $field;
+        }
+
+        // the attributes with the disabled inheritance are defined on the entity, not in the metadata
+        foreach ($entity->entityDefs['fields'] ?? [] as $field => $defs) {
+            if (!empty($defs['inheritanceDisabled'])) {
+                $unInheritedFields = array_merge($unInheritedFields, $this->getFieldManagerUtil()->getActualAttributeList($this->entityName, $field, $entity));
+                $unInheritedFields[] = $field;
+            }
         }
 
         $inputData = new \stdClass();

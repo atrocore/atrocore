@@ -39,7 +39,8 @@ class EnumType extends AbstractFieldType
             'column'                   => $this->column,
             'required'                 => !empty($row['is_required']),
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => !empty($row['disable_inheritance'])
         ];
 
         if (empty($skipValueProcessing)) {
@@ -72,6 +73,7 @@ class EnumType extends AbstractFieldType
             'conditionalProperties'     => $conditionals,
             'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
             'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => !empty($row['disable_inheritance']),
             'options'                   => $this->getSetting($row, 'options') ?? [],
             'optionColors'              => $this->getSetting($row, 'optionColors') ?? [],
         ];

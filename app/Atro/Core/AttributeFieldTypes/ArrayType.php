@@ -32,7 +32,8 @@ class ArrayType extends AbstractFieldType
             'column'                   => "json_value",
             'required'                 => !empty($row['is_required']),
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => !empty($row['disable_inheritance'])
         ];
 
         $attributeData = @json_decode($row['data'], true)['field'] ?? null;
@@ -71,7 +72,8 @@ class ArrayType extends AbstractFieldType
             'notSortable'               => true,
             'conditionalProperties'     => $this->prepareConditionalProperties($row),
             'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'           => !empty($row['duplicate_ignore'])
+            'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => !empty($row['disable_inheritance'])
         ];
 
         if (!empty($row['disable_field_value_lock'])) {

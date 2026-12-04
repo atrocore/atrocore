@@ -40,6 +40,7 @@ class LinkMultipleType extends AbstractFieldType
             'fullWidth'                => !empty($attributeData['fullWidth']),
             'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
             'duplicateIgnore'          => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'      => !empty($row['disable_inheritance']),
             'isLinkMultipleIdList'     => true
         ];
 
@@ -140,6 +141,7 @@ class LinkMultipleType extends AbstractFieldType
             'conditionalProperties'     => $this->prepareConditionalProperties($row),
             'modifiedExtendedDisabled'  => !empty($row['modified_extended_disabled']),
             'duplicateIgnore'           => !empty($row['duplicate_ignore']),
+            'inheritanceDisabled'       => !empty($row['disable_inheritance']),
             'where'                     => $data['where'] ?? [],
             'selectPageSize'            => $this->getSetting($row, 'selectPageSize') ?? null
         ];

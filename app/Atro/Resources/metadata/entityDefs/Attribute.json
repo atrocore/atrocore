@@ -275,6 +275,12 @@
       "default": false,
       "notNull": true,
       "layoutRemoveDisabled": true
+    },
+    "disableInheritance": {
+      "type": "bool",
+      "default": false,
+      "notNull": true,
+      "tooltip": true
     }
   },
   "links": {

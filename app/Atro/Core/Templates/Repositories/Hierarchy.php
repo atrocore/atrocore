@@ -247,12 +247,20 @@ class Hierarchy extends Base
 
         $fields = [];
 
-        foreach ($fieldsDefs ?? $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $fieldData) {
+        $fieldsDefs = $fieldsDefs ?? $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []);
+
+        foreach ($fieldsDefs as $field => $fieldData) {
             if (in_array($field, $fields) || in_array($field, $unInheritableFields)) {
                 continue;
             }
 
-            if (!empty($fieldData['notStorable'])) {
+            if (!empty($fieldData['notStorable']) || !empty($fieldData['inheritanceDisabled'])) {
+                continue;
+            }
+
+            // the parts of an attribute with the disabled inheritance, e.g. the range limits
+            $mainField = $fieldData['mainField'] ?? $fieldData['multilangField'] ?? null;
+            if (!empty($mainField) && !empty($fieldsDefs[$mainField]['inheritanceDisabled'])) {
                 continue;
             }
 
