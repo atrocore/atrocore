@@ -728,23 +728,25 @@ class EntityField extends ReferenceData
         $this->save($fieldEntity);
 
         // replace Translations
-        $label = $this->getEntityManager()->getRepository('Translation')->getEntityByCode("$scope.options.$field.$oldValue");
+        $translationRepository = $this->getEntityManager()->getRepository('Translation');
+        $label = $translationRepository->getOptionTranslation($scope, $field, $oldValue);
         if (!empty($label)) {
-            $newLabel = $this->getEntityManager()->getRepository('Translation')->getEntityByCode("$scope.options.$field.$newValue");
+            $newLabel = $translationRepository->getOptionTranslation($scope, $field, $newValue);
             if (empty($newLabel)) {
-                $newLabel = $this->getEntityManager()->getEntity('Translation');
-                $newLabel->set($label->toArray());
-                $newLabel->id = md5("$scope.options.$field.$newValue");
-            } else {
-                $id = $newLabel->id;
-                $newLabel->set($label->toArray());
-                $newLabel->id = $id;
+                $newLabel = $translationRepository->get();
             }
 
+            // the labels of all languages and the languages marked as customized move to the new code
+            foreach ($label->entityDefs['fields'] as $name => $defs) {
+                if (!empty($defs['isValue'])) {
+                    $newLabel->set($name, $label->get($name));
+                }
+            }
+            $newLabel->set('customizedLanguages', $label->get('customizedLanguages'));
             $newLabel->set(['module' => 'custom', 'code' => "$scope.options.$field.$newValue"]);
 
             if ($label->get('module') === 'custom') {
-                $this->getEntityManager()->removeEntity($label);
+                $translationRepository->deleteTranslationOption($scope, $field, $oldValue);
             }
 
             $this->getEntityManager()->saveEntity($newLabel);
