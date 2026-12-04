@@ -45,7 +45,8 @@
         "selectPageSize": "Rekordów na stronie (okno dialogowe wyboru)",
         "prefixEnabled": "Enable Prefiks",
         "duplicateIgnore": "Nie można duplikować",
-        "options": "Opcje"
+        "options": "Opcje",
+        "disableInheritance": "Wyłącz dziedziczenie"
     },
     "labels": {
         "Classification": "Klasyfikacja",
@@ -88,7 +89,8 @@
         "pattern": "Aby włączyć tylko wielkie litery o długości 10 znaków, proszę użyć \"^[A-Z]{1,10}$\".",
         "defaultDate": "Modyfikator wartości atrybutu (np. +5 dni, -3 miesiące)",
         "dropdown": "Proszę nie używać listy rozwijanej, jeśli na liście znajduje się więcej niż 300 opcji.",
-        "selectPageSize": "Liczba rekordów na stronie w oknie dialogowym wyboru. Unikaj zbyt wysokich wartości, ponieważ może to spowolnić lub zawiesić przeglądarkę użytkownika."
+        "selectPageSize": "Liczba rekordów na stronie w oknie dialogowym wyboru. Unikaj zbyt wysokich wartości, ponieważ może to spowolnić lub zawiesić przeglądarkę użytkownika.",
+        "disableInheritance": "Po włączeniu wartości tego atrybutu nie są dziedziczone z rekordów nadrzędnych przez podrzędne. Każdy rekord podrzędny zachowuje własną wartość i zarządza nią samodzielnie, a zmiana wartości rekordu nadrzędnego nie aktualizuje rekordów podrzędnych."
     },
     "exceptions": {
         "wrongAttributeEntity": "Wybrany podmiot nie jest dozwolony. Podmiot musi być taki sam jak w panelu atrybutów i grupie atrybutów.",
