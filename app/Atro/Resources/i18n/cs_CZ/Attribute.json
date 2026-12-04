@@ -45,7 +45,8 @@
         "selectPageSize": "Záznamů na stránce (dialog výběru)",
         "prefixEnabled": "Enable Prefix",
         "duplicateIgnore": "Nelze duplikovat",
-        "options": "Možnosti"
+        "options": "Možnosti",
+        "disableInheritance": "Zakázat dědění"
     },
     "labels": {
         "Classification": "Klasifikace",
@@ -88,7 +89,8 @@
         "pattern": "Chcete-li povolit pouze velká písmena s délkou 10 znaků, použijte \"^[A-Z]{1,10}$\".",
         "defaultDate": "Modifikátor hodnoty atributu (např. +5 dní, -3 měsíce)",
         "dropdown": "Pokud je v seznamu více než 300 možností, rozbalovací seznam nepoužívejte.",
-        "selectPageSize": "Počet záznamů na stránce v dialogu výběru. Vyhněte se příliš vysokým hodnotám, protože by to mohlo zpomalit nebo zmrazit prohlížeč uživatele."
+        "selectPageSize": "Počet záznamů na stránce v dialogu výběru. Vyhněte se příliš vysokým hodnotám, protože by to mohlo zpomalit nebo zmrazit prohlížeč uživatele.",
+        "disableInheritance": "Je-li tato možnost povolena, hodnoty tohoto atributu se nepřebírají z nadřazených záznamů do podřízených. Každý podřízený záznam si uchovává a spravuje vlastní hodnotu a změna hodnoty nadřazeného záznamu podřízené záznamy neaktualizuje."
     },
     "exceptions": {
         "wrongAttributeEntity": "Zvolená entita není povolena. Entita musí být stejná jako panel atributů a skupina atributů.",
