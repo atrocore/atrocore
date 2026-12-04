@@ -2,13 +2,11 @@
 title: Import: HTTP Request
 ---
 
-Module [Import: HTTP Request](https://store.atrocore.com/en/import-http-request/20151) extends [Import Feeds](../01.import-feeds/) to automate data imports from REST APIs and HTTP endpoints, eliminating the need for manual file downloads and uploads.
+The **HTTP Request** import feed type of the module [Import Feeds](../01.import-feeds/) automates data imports from REST APIs and HTTP endpoints, eliminating the need for manual file downloads and uploads.
 
-Connect to any HTTP-based data source—REST APIs, web services, or custom endpoints—and import data directly from API responses. The module supports various response formats (JSON, XML, CSV, Excel)
+Connect to any HTTP-based data source—REST APIs, web services, or custom endpoints—and import data directly from API responses. This feed type supports various response formats (JSON, XML, CSV, Excel)
 
 Schedule regular imports via [Scheduled Jobs](../../01.atrocore/03.administration/05.system-jobs/01.scheduled-jobs/) to keep your AtroCore data synchronized automatically, ensuring your system always has the latest information from external APIs without manual intervention.
-
-> Module `Import Feeds` is required for this module to work.
 
 ## Configuration
 
