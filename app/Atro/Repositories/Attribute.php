@@ -27,6 +27,7 @@ use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\Core\AclManager;
 use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
@@ -209,6 +210,19 @@ class Attribute extends Base
 
         $tableName = Util::toUnderScore(lcfirst($entity->getEntityName()));
 
+        // the attributes with the disabled inheritance are linked to the record, but their values are not inherited;
+        // a composite attribute has no value, so the setting has no effect on it
+        $notInheritedIds = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from('attribute')
+            ->where('disable_inheritance = :true')
+            ->andWhere('type != :composite')
+            ->andWhere('deleted = :false')
+            ->setParameter('true', true, ParameterType::BOOLEAN)
+            ->setParameter('composite', 'composite')
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchFirstColumn();
+
         foreach ($parentsIds as $parentId) {
             $attrs = $this->getEntityManager()->getConnection()->createQueryBuilder()
                 ->select('*')
@@ -222,6 +236,14 @@ class Attribute extends Base
             }
 
             foreach ($attrs as $attr) {
+                if (in_array($attr['attribute_id'], $notInheritedIds, true)) {
+                    // a value given to the record on its creation is kept
+                    if (!$this->hasAttributeValue($entity->getEntityName(), $entity->get('id'), $attr['attribute_id'])) {
+                        $this->addEmptyAttributeValue($tableName, $entity->get('id'), $attr['attribute_id']);
+                    }
+                    continue;
+                }
+
                 $this->getEntityManager()->getConnection()->createQueryBuilder()
                     ->delete("{$tableName}_attribute_value")
                     ->where("{$tableName}_id = :recordId")
@@ -297,15 +319,7 @@ class Attribute extends Base
             ->setParameter('attributeId', $attributeId)
             ->setParameter('entityId', $entityId);
 
-        if (!empty($attribute->get('defaultUnit'))) {
-            $qb->setValue('reference_value', ':unitId')
-                ->setParameter('unitId', $attribute->get('defaultUnit'));
-        }
-
-        if ($attribute->get('type') === 'bool' && $attribute->get('notNull')) {
-            $qb->setValue('bool_value', ':false')
-                ->setParameter('false', false, ParameterType::BOOLEAN);
-        }
+        $this->setAttributeValueDefaults($qb, $attribute);
 
         $qb->executeQuery();
 
@@ -337,6 +351,38 @@ class Attribute extends Base
                     // ignore
                 }
             }
+        }
+    }
+
+    protected function addEmptyAttributeValue(string $tableName, string $entityId, string $attributeId): void
+    {
+        $qb = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->insert("{$tableName}_attribute_value")
+            ->setValue('id', ':id')
+            ->setValue('attribute_id', ':attributeId')
+            ->setValue("{$tableName}_id", ':entityId')
+            ->setParameter('id', IdGenerator::uuid())
+            ->setParameter('attributeId', $attributeId)
+            ->setParameter('entityId', $entityId);
+
+        $attribute = $this->get($attributeId);
+        if (!empty($attribute)) {
+            $this->setAttributeValueDefaults($qb, $attribute);
+        }
+
+        $qb->executeQuery();
+    }
+
+    protected function setAttributeValueDefaults(QueryBuilder $qb, Entity $attribute): void
+    {
+        if (!empty($attribute->get('defaultUnit'))) {
+            $qb->setValue('reference_value', ':unitId')
+                ->setParameter('unitId', $attribute->get('defaultUnit'));
+        }
+
+        if ($attribute->get('type') === 'bool' && $attribute->get('notNull')) {
+            $qb->setValue('bool_value', ':false')
+                ->setParameter('false', false, ParameterType::BOOLEAN);
         }
     }
 
