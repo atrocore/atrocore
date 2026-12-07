@@ -81,7 +81,7 @@ class MatchingManager
 
                 $fieldType = $this->getMetadata()->get("entityDefs.{$entityName}.fields.{$field}.type");
 
-                if ($fieldType === 'link') {
+                if (in_array($fieldType, ['link', 'file'])) {
                     $field .= 'Id';
                 } elseif ($fieldType === 'linkMultiple') {
                     $field .= 'Ids';
