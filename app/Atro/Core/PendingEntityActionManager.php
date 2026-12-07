@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Core;
 
+use Atro\Core\Exceptions\Error;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Services\AbstractRecordService;
 use Atro\Core\Utils\IdGenerator;
@@ -24,15 +25,6 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\EntityManager;
 
-/**
- * The deferred actions with the related records: create, update, delete, link, unlink or another
- * method of the service of the entity. Each action is a step kept in the table "pending_entity_action". The steps
- * pushed by one process belong to one Job, which executes them in the background, and to its Action Execution, which
- * logs them. A step is executed by whoever comes first: the Job or an access to the record of the step.
- *
- * A step is executed by the system user on behalf of the user who made the original change: the access rights are
- * checked only for the record changed by the user.
- */
 class PendingEntityActionManager
 {
     public const string TABLE = 'pending_entity_action';
@@ -91,11 +83,11 @@ class PendingEntityActionManager
     }
 
     /**
-     * A step calling the method of the service of the entity with the data as the only argument.
+     * The attribute value is created only if the record has no value of the attribute.
      */
-    public function pushServiceMethod(string $entityName, string $method, mixed $data, ?string $parentId = null): string
+    public function pushCreateAttributeValue(string $entityName, string $entityId, array|\stdClass $data, ?string $parentId = null): string
     {
-        return $this->push($entityName, null, $method, $data, $parentId);
+        return $this->push($entityName, $entityId, 'createAttributeValue', $data, $parentId);
     }
 
     /**
@@ -396,8 +388,12 @@ class PendingEntityActionManager
     {
         $payload = $step['payload'] === null ? null : json_decode($step['payload']);
 
-        if ($payload === null && in_array($step['action'], ['createEntity', 'updateEntity', 'massUpdate', 'linkEntity', 'unlinkEntity'])) {
+        if ($payload === null && $step['action'] !== 'deleteEntity') {
             return self::NOT_EXECUTED;
+        }
+
+        if ($step['action'] === 'createAttributeValue') {
+            return $this->createAttributeValue($step);
         }
 
         $service = $this->container->get('serviceFactory')->create($step['entity_name']);
@@ -419,15 +415,24 @@ class PendingEntityActionManager
                     ? $service->linkEntity($step['entity_id'], $payload->link, $payload->foreignId)
                     : $service->duplicateAndLinkEntity($step['entity_id'], $payload->link, $payload->foreignId),
                 'unlinkEntity' => $service->unlinkEntity($step['entity_id'], $payload->link, $payload->foreignId),
-                default        => $payload === null
-                    ? $service->{$step['action']}()
-                    : $service->{$step['action']}(json_decode($step['payload'], true)),
+                default        => throw new Error("Unknown pending entity action '{$step['action']}'."),
             };
         } finally {
             if ($service instanceof AbstractRecordService) {
                 $service->setPendingEntityActionId($previousPendingEntityActionId);
             }
         }
+    }
+
+    protected function createAttributeValue(array $step): bool|string
+    {
+        $created = $this->container->get('serviceFactory')->create('Attribute')->createAttributeValue([
+            'entityName' => $step['entity_name'],
+            'entityId'   => $step['entity_id'],
+            'data'       => json_decode($step['payload'], true),
+        ]);
+
+        return $created ?: self::NOT_EXECUTED;
     }
 
     /**

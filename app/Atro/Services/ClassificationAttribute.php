@@ -158,11 +158,7 @@ class ClassificationAttribute extends Base
         foreach ($this->getRepository()->getClassificationRelatedRecords($classification) as $id) {
             $parentId = $this
                 ->getPendingEntityActionManager()
-                ->pushServiceMethod('Attribute', 'createAttributeValue', [
-                    'entityName' => $entityName,
-                    'entityId'   => $id,
-                    'data'       => $data
-                ]);
+                ->pushCreateAttributeValue($entityName, $id, $data);
 
             $this
                 ->getPendingEntityActionManager()
@@ -189,14 +185,8 @@ class ClassificationAttribute extends Base
         }
     }
 
-    public function deleteEntityWithThemAttributeValues($id): bool
+    public function deleteEntityWithThemAttributeValues(string $id): bool
     {
-        /**
-         * ID can be an array with one item: the method is executed as a pending entity action of the advanced classification module
-         */
-        if (is_array($id)) {
-            $id = array_shift($id);
-        }
 
         $classificationData = $this->getRepository()->getClassificationDataForClassificationAttributeId($id);
 

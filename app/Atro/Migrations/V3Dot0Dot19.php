@@ -143,5 +143,41 @@ class V3Dot0Dot19 extends Base
              SELECT id, parent_id, entity_type, NULLIF(entity_id, ''), $action, NULLIF(input_data, ''), md5, created_by_id
              FROM " . self::OLD_TABLE
         );
+
+        $this->moveAttributeValueSteps();
+    }
+
+    /**
+     * The creation of an attribute value was a call of the method of the service "Attribute" with the record in the
+     * payload: now the step belongs to the record.
+     */
+    protected function moveAttributeValueSteps(): void
+    {
+        $action = $this->getDbal()->quoteIdentifier('action');
+
+        $rows = $this->getDbal()->createQueryBuilder()
+            ->select('id', 'payload')
+            ->from(self::TABLE)
+            ->where('entity_name = :entityName')
+            ->andWhere("$action = :action")
+            ->setParameter('entityName', 'Attribute')
+            ->setParameter('action', 'createAttributeValue')
+            ->fetchAllAssociative();
+
+        foreach ($rows as $row) {
+            $input = json_decode((string)$row['payload'], true);
+
+            $this->getDbal()->createQueryBuilder()
+                ->update(self::TABLE)
+                ->set('entity_name', ':entityName')
+                ->set('entity_id', ':entityId')
+                ->set('payload', ':payload')
+                ->where('id = :id')
+                ->setParameter('entityName', $input['entityName'] ?? null)
+                ->setParameter('entityId', $input['entityId'] ?? null)
+                ->setParameter('payload', isset($input['data']) ? json_encode($input['data'], JSON_UNESCAPED_UNICODE) : null)
+                ->setParameter('id', $row['id'])
+                ->executeStatement();
+        }
     }
 }
