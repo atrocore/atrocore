@@ -9,10 +9,9 @@ Data import can be performed:
 - **Manually** – using configured import feeds directly
 - **Automatically** – via [scheduled jobs](../../01.atrocore/03.administration/05.system-jobs/01.scheduled-jobs/)
 
-The free module supports file-based imports (CSV, Excel, JSON, XML). Additional modules extend import feed capabilities:
+The free module supports file-based imports (CSV, Excel, JSON, XML) and [HTTP request imports](../08.import-feeds-http-request/) from REST APIs and HTTP endpoints. Additional modules extend import feed capabilities:
 
 - [Import: Database](https://store.atrocore.com/en/import-database/20148) – MSSQL, MySQL, PostgreSQL, Oracle, HANA database imports
-- [Import: HTTP Request](../08.import-feeds-http-request/) – REST API and HTTP request imports
 - [Import: Remote File](https://store.atrocore.com/en/import-remote-file/20154) – automated imports from FTP, sFTP, or URL sources
 - [Synchronization](https://store.atrocore.com/en/synchronization/20124) – orchestrates multiple import and export feeds for complex data exchange
 
@@ -68,7 +67,7 @@ Define main feed parameters:
 The `Data Sourcing` section is type-dependent—each import feed type has its own specific settings. This article describes settings for the **File** type (the default). For other types, see the respective module documentation:
 
 - [Import: Database](https://store.atrocore.com/en/import-database/20148) – database connection and SQL query settings
-- [Import: HTTP Request](../08.import-feeds-http-request/) – REST API and HTTP request settings
+- [HTTP Request](../08.import-feeds-http-request/) – REST API and HTTP request settings
 - [Import: Remote File](https://store.atrocore.com/en/import-remote-file/20154) – FTP, sFTP, and URL source settings
 
 **File type settings:**
