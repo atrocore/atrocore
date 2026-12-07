@@ -222,8 +222,6 @@ class Update extends AbstractAction
 
         try {
             $service->updateEntity($entity->get('id'), $inputData);
-            $log->set('type', 'update');
-            $this->getEntityManager()->saveEntity($log);
         } catch (Forbidden|NotModified|NotFound $e) {
         } catch (\Throwable $e) {
             $log->set('type', 'error');

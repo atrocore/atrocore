@@ -75,6 +75,10 @@ class V3Dot0Dot19 extends Base
             $toSchema->getTable('action_execution')->addColumn('list_scope', 'string', ['length' => 100, 'notnull' => false]);
         }
 
+        if ($toSchema->hasTable('action_execution') && !$toSchema->getTable('action_execution')->hasColumn('deleted_count')) {
+            $toSchema->getTable('action_execution')->addColumn('deleted_count', 'integer', ['notnull' => false]);
+        }
+
         foreach ($this->schemasDiffToSql($fromSchema, $toSchema) as $sql) {
             $this->getDbal()->executeStatement($sql);
         }

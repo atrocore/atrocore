@@ -25,7 +25,6 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
-use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
 class PendingEntityActionManager
@@ -46,12 +45,7 @@ class PendingEntityActionManager
     protected const string NOT_EXECUTED = 'notExecuted';
 
     /**
-     * The Action Execution logging the steps pushed by this process.
-     */
-    protected ?string $actionExecutionId = null;
-
-    /**
-     * The step being executed: the steps pushed by its execution belong to its Action Execution.
+     * The step being executed: the steps pushed by its execution belong to its executor.
      */
     protected ?array $executingStep = null;
 
@@ -127,29 +121,6 @@ class PendingEntityActionManager
         }
     }
 
-    /**
-     * The Action Executions are finished when they have no steps: e.g. their last step was executed by a process that
-     * has died before finishing them.
-     */
-    public function finishExecutions(): void
-    {
-        $ids = $this->getConnection()->createQueryBuilder()
-            ->select('ae.id')
-            ->from('action_execution', 'ae')
-            ->where('ae.type = :type')
-            ->andWhere('ae.status = :running')
-            ->andWhere('ae.deleted = :false')
-            ->andWhere('NOT EXISTS (SELECT 1 FROM ' . self::TABLE . ' s WHERE s.action_execution_id = ae.id)')
-            ->setParameter('type', 'system')
-            ->setParameter('running', 'running')
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchFirstColumn();
-
-        foreach ($ids as $id) {
-            $this->getActionExecutionRepository()->finish($id);
-        }
-    }
-
     protected function push(string $entityName, ?string $entityId, string $action, mixed $data, ?string $parentId): string
     {
         $payload = $this->preparePayload($data);
@@ -162,20 +133,12 @@ class PendingEntityActionManager
         // the steps pushed by the execution of a step belong to its executor: it executes the whole tree
         $jobId = $this->executingStep['job_id'] ?? null;
 
+        // the step is a consequence of the change: it belongs to the execution of the change
+        $actionExecutionId = $this->getActionExecutionContext()->getId();
+
         // the step is pushed within the transaction of the change: a duplicate must not abort it
         $connection->beginTransaction();
-        $executionCreated = false;
         try {
-            if ($this->executingStep !== null) {
-                $actionExecutionId = $this->executingStep['action_execution_id'];
-            } elseif ($this->actionExecutionId === null) {
-                $actionExecutionId = $this->actionExecutionId = $this->createActionExecution($entityName);
-                $executionCreated = true;
-            } else {
-                $actionExecutionId = $this->actionExecutionId;
-                $this->getActionExecutionRepository()->reopen($actionExecutionId);
-            }
-
             $connection->createQueryBuilder()
                 ->insert(self::TABLE)
                 ->values([
@@ -208,9 +171,6 @@ class PendingEntityActionManager
             $connection->commit();
         } catch (UniqueConstraintViolationException $e) {
             $connection->rollBack();
-            if ($executionCreated) {
-                $this->actionExecutionId = null;
-            }
 
             return (string)$connection->createQueryBuilder()
                 ->select('id')
@@ -220,27 +180,10 @@ class PendingEntityActionManager
                 ->fetchOne();
         } catch (\Throwable $e) {
             $connection->rollBack();
-            if ($executionCreated) {
-                $this->actionExecutionId = null;
-            }
             throw $e;
         }
 
         return $id;
-    }
-
-    protected function createActionExecution(string $entityName): string
-    {
-        $execution = $this->getEntityManager()->getRepository('ActionExecution')->get();
-        $execution->set([
-            'name'      => $this->getLanguage()->translate('pendingEntityActions', 'labels', 'Job'),
-            'type'      => 'system',
-            'status'    => 'running',
-            'listScope' => $entityName,
-        ]);
-        $this->getEntityManager()->saveEntity($execution);
-
-        return $execution->get('id');
     }
 
     /**
@@ -397,10 +340,7 @@ class PendingEntityActionManager
                 return true;
             }
 
-            $log = $this->execute($step);
-            if ($log !== null) {
-                $this->getEntityManager()->saveEntity($log);
-            }
+            $this->execute($step);
             $this->deleteSteps([$id]);
 
             $connection->commit();
@@ -457,46 +397,32 @@ class PendingEntityActionManager
         }
 
         if (!empty($step['action_execution_id'])) {
-            $log = $this->createLog($step);
-            $log->set('type', 'error');
-            $log->set('message', $message);
-            $this->getEntityManager()->saveEntity($log);
+            $this->getActionExecutionContext()->log('error', $step['entity_name'], $step['entity_id'], $message, $step['action_execution_id']);
         }
     }
 
     /**
-     * Returns the log of the executed step, or null when the step has changed nothing or has no Action Execution.
+     * The changes made by the step are logged by the services in the Action Execution of the step.
      */
-    protected function execute(array $step): ?Entity
+    protected function execute(array $step): void
     {
         $previousUser = $this->container->get(UserContext::class)->getUser();
         $previousStep = $this->executingStep;
 
         $this->executingStep = $step;
+        $this->getActionExecutionContext()->enter($step['action_execution_id']);
         try {
             $this->setUser($this->getSystemUser($step['created_by_id']));
 
-            $result = $this->executeAction($step);
+            $this->executeAction($step);
         } catch (NotModified $e) {
-            return null;
         } finally {
+            $this->getActionExecutionContext()->leave();
             $this->executingStep = $previousStep;
             if ($previousUser !== null) {
                 $this->setUser($previousUser);
             }
         }
-
-        if ($result === self::NOT_EXECUTED || empty($step['action_execution_id'])) {
-            return null;
-        }
-
-        $log = $this->createLog($step);
-        $log->set('type', $step['action'] === 'createEntity' ? 'create' : 'update');
-        if ($step['action'] === 'createEntity' && is_string($result)) {
-            $log->set('entityId', $result);
-        }
-
-        return $log;
     }
 
     /**
@@ -550,38 +476,20 @@ class PendingEntityActionManager
             'data'       => json_decode($step['payload'], true),
         ]);
 
-        return $created ?: self::NOT_EXECUTED;
-    }
+        if (!$created) {
+            return self::NOT_EXECUTED;
+        }
 
-    protected function createLog(array $step): Entity
-    {
-        $log = $this->getEntityManager()->getRepository('ActionExecutionLog')->get();
-        $log->set([
-            'actionExecutionId' => $step['action_execution_id'],
-            'entityName'        => $step['entity_name'],
-            'entityId'          => $step['entity_id'],
-        ]);
+        // the attribute value is created not by an update of the record, so the change is logged here
+        $this->getActionExecutionContext()->log('update', $step['entity_name'], $step['entity_id']);
 
-        return $log;
+        return true;
     }
 
     protected function finishExecutionIfDone(?string $actionExecutionId): void
     {
-        if (empty($actionExecutionId)) {
-            return;
-        }
-
-        $pendingStepId = $this->getConnection()->createQueryBuilder()
-            ->select('id')
-            ->from(self::TABLE)
-            ->where('action_execution_id = :actionExecutionId')
-            ->setFirstResult(0)
-            ->setMaxResults(1)
-            ->setParameter('actionExecutionId', $actionExecutionId)
-            ->fetchOne();
-
-        if ($pendingStepId === false) {
-            $this->getActionExecutionRepository()->finish($actionExecutionId);
+        if (!empty($actionExecutionId)) {
+            $this->getActionExecutionRepository()->finishIfDone($actionExecutionId);
         }
     }
 
@@ -652,6 +560,11 @@ class PendingEntityActionManager
     protected function getActionExecutionRepository(): ActionExecutionRepository
     {
         return $this->getEntityManager()->getRepository('ActionExecution');
+    }
+
+    protected function getActionExecutionContext(): ActionExecutionContext
+    {
+        return $this->container->get(ActionExecutionContext::class);
     }
 
     protected function getConnection(): Connection

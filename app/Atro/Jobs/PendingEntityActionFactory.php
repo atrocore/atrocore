@@ -59,7 +59,7 @@ class PendingEntityActionFactory extends AbstractJob implements JobInterface
             return;
         }
 
-        $this->getManager()->finishExecutions();
+        $this->getEntityManager()->getRepository('ActionExecution')->finishForgottenRequestExecutions();
 
         $maxExecutors = max(1, (int)$this->getConfig()->get('maxPendingEntityActionExecutors', self::DEFAULT_MAX_EXECUTORS));
 
@@ -217,10 +217,5 @@ class PendingEntityActionFactory extends AbstractJob implements JobInterface
             ->find();
 
         return array_column($jobs->toArray(), 'id');
-    }
-
-    protected function getManager(): PendingEntityActionManager
-    {
-        return $this->getContainer()->get(PendingEntityActionManager::class);
     }
 }

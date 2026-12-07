@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Jobs;
 
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\Exceptions\Error;
 use Atro\Entities\Job;
 use Atro\Services\ClusterItem;
@@ -44,6 +45,7 @@ class UniversalMassAction extends AbstractJob implements JobInterface
                 $message = ucfirst($action)." {$entityType} '$id' failed: {$e->getTraceAsString()}";
                 $GLOBALS['log']->error($message);
                 $this->createNotification($job, $message);
+                $this->getContainer()->get(ActionExecutionContext::class)->log('error', $entityType, $id, $e->getMessage());
             }
         }
     }

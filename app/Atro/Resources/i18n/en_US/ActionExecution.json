@@ -9,7 +9,15 @@
     "logs": "Logs",
     "createdCount": "Created",
     "updatedCount": "Updated",
+    "deletedCount": "Deleted",
     "failedCount": "Failed"
+  },
+  "labels": {
+    "createRecord": "Create %s",
+    "updateRecord": "Update %s",
+    "deleteRecord": "Delete %s",
+    "massUpdateRecords": "Mass update %s",
+    "massDeleteRecords": "Mass delete %s"
   },
   "notifications": {
     "actionExecutionFinished": "%s is finished. To view the result, <a href=\"/#ActionExecution/view/%s\">click here</a>"
@@ -19,8 +27,7 @@
       "manual": "Manual",
       "incomingWebhook": "Incoming Webhook",
       "scheduledJob": "Scheduled Job",
-      "workflow": "Workflow",
-      "system": "System"
+      "workflow": "Workflow"
     },
     "status": {
       "running": "Running",

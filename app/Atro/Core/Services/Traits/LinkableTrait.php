@@ -98,6 +98,8 @@ trait LinkableTrait
 
         $this->getRepository()->relate($entity, $link, $foreignEntity, null, $this->getDefaultRepositoryOptions());
 
+        $this->logActionExecution('update', $entity->get('id'));
+
         return $this
             ->dispatchEvent('afterLinkEntity', new Event(['id' => $id, 'service' => $this, 'entity' => $entity, 'link' => $link, 'foreignEntity' => $foreignEntity, 'result' => true]))
             ->getArgument('result');
@@ -187,6 +189,10 @@ trait LinkableTrait
         $this->validateArchivedRelation($entity, $foreignEntity);
 
         $result = $this->getRepository()->unrelate($entity, $link, $foreignEntity, $this->getDefaultRepositoryOptions());
+
+        if ($result) {
+            $this->logActionExecution('update', $entity->get('id'));
+        }
 
         return $this
             ->dispatchEvent('afterUnlinkEntity', new Event(['id' => $id, 'service' => $this, 'link' => $link, 'foreignEntity' => $foreignEntity, 'result' => $result]))

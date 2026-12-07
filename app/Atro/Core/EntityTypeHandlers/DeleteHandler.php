@@ -87,8 +87,16 @@ class DeleteHandler extends AbstractHandler
             ? 'deleteEntityPermanently'
             : 'deleteEntity';
 
-        if (!$service->$method($id)) {
-            throw new Error();
+        $context = $this->startActionExecution('deleteRecord', $entityName);
+        try {
+            if (!$service->$method($id)) {
+                throw new Error();
+            }
+        } catch (\Throwable $e) {
+            $context->fail($e);
+            throw $e;
+        } finally {
+            $context->finish();
         }
 
         return new BoolResponse(true);

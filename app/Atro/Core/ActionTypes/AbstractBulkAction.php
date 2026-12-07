@@ -102,25 +102,26 @@ abstract class AbstractBulkAction extends AbstractAction
             'entityId'          => $entity->get('id'),
         ]);
 
+        // the changes of the records are logged by the services, the action logs only its own errors
         try {
             $result = $this->processEntity($entity, $log);
-            if (empty($log->get('type'))) {
-                $log->set('type', $result ? 'update' : 'error');
-            }
-            if (!$result && empty($log->get('message'))) {
-                $log->set('message', 'Action was not applicable to this record.');
+            if (!$result) {
+                $log->set('type', 'error');
+                if (empty($log->get('message'))) {
+                    $log->set('message', 'Action was not applicable to this record.');
+                }
             }
         } catch (\Throwable $e) {
             $result = false;
-            if (empty($log->get('type'))) {
-                $log->set('type', 'error');
-            }
+            $log->set('type', 'error');
             if (empty($log->get('message'))) {
                 $log->set('message', $e->getMessage());
             }
         }
 
-        $this->getEntityManager()->saveEntity($log);
+        if ($log->get('type') === 'error') {
+            $this->getEntityManager()->saveEntity($log);
+        }
 
         return $result;
     }

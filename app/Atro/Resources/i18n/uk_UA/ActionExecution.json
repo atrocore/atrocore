@@ -8,8 +8,16 @@
     "finishedAt": "Завершено о",
     "createdCount": "Створено",
     "updatedCount": "Оновлено",
+    "deletedCount": "Видалено",
     "failedCount": "Не виконано",
     "logs": "Журнали"
+  },
+  "labels": {
+    "createRecord": "Створення: %s",
+    "updateRecord": "Оновлення: %s",
+    "deleteRecord": "Видалення: %s",
+    "massUpdateRecords": "Масове оновлення: %s",
+    "massDeleteRecords": "Масове видалення: %s"
   },
   "notifications": {
     "actionExecutionFinished": "%s закінчено. Щоб переглянути результат, <a href=\"/#ActionExecution/view/%s\">перейдіть за посиланням</a>"
@@ -19,8 +27,7 @@
       "manual": "Вручну",
       "incomingWebhook": "Вхідний веб-хук",
       "scheduledJob": "Заплановане завдання",
-      "workflow": "Робочий процес",
-      "system": "Системний"
+      "workflow": "Робочий процес"
     },
     "status": {
       "done": "Виконано",

@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
+use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Templates\Repositories\Base;
 use Atro\Core\Utils\Util;
 use Atro\Entities\ActionExecution as ActionExecutionEntity;
+use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
 
@@ -100,6 +102,7 @@ class ActionExecution extends Base
         $types = [
             'createdCount' => 'create',
             'updatedCount' => 'update',
+            'deletedCount' => 'delete',
             'failedCount'  => 'error',
         ];
 
@@ -116,41 +119,71 @@ class ActionExecution extends Base
         }
     }
 
-    public function finish(string $id): void
+    /**
+     * The execution is done when everything it has started is done: its jobs and its pending entity actions.
+     */
+    public function finishIfDone(string $id): void
     {
-        $now = (new \DateTime())->format('Y-m-d H:i:s');
+        $activeJobId = $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from($this->getConnection()->quoteIdentifier('job'))
+            ->where('payload LIKE :payload')
+            ->andWhere('status IN (:statuses)')
+            ->andWhere('deleted = :false')
+            ->setFirstResult(0)
+            ->setMaxResults(1)
+            ->setParameter('payload', '%"actionExecutionId":"' . $id . '"%')
+            ->setParameter('statuses', ['Awaiting', 'Pending', 'Running'], Mapper::getParameterType(['Awaiting', 'Pending', 'Running']))
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchOne();
 
-        $this->getConnection()->createQueryBuilder()
-            ->update('action_execution')
-            ->set('status', ':done')
-            ->set('finished_at', ':now')
-            ->set('modified_at', ':now')
-            ->where('id = :id')
-            ->andWhere('status = :running')
-            ->setParameter('done', 'done')
-            ->setParameter('running', 'running')
-            ->setParameter('now', $now)
+        if ($activeJobId !== false) {
+            return;
+        }
+
+        $pendingStepId = $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from(PendingEntityActionManager::TABLE)
+            ->where('action_execution_id = :id')
+            ->setFirstResult(0)
+            ->setMaxResults(1)
             ->setParameter('id', $id)
-            ->executeStatement();
+            ->fetchOne();
+
+        if ($pendingStepId !== false) {
+            return;
+        }
+
+        $execution = $this->get($id);
+        if (!empty($execution) && $execution->get('status') === 'running') {
+            $execution->set('status', 'done');
+            $this->getEntityManager()->saveEntity($execution);
+        }
     }
 
     /**
-     * The finished execution gets new log entries: its counters are calculated again.
+     * The executions of the requests are finished when the request has finished. The execution of a request that has
+     * died is finished here, an hour after the start.
      */
-    public function reopen(string $id): void
+    public function finishForgottenRequestExecutions(): void
     {
-        $this->getConnection()->createQueryBuilder()
-            ->update('action_execution')
-            ->set('status', ':running')
-            ->set('finished_at', 'NULL')
-            ->set('created_count', 'NULL')
-            ->set('updated_count', 'NULL')
-            ->set('failed_count', 'NULL')
-            ->where('id = :id')
-            ->andWhere('status <> :running')
+        $ids = $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from('action_execution')
+            ->where('status = :running')
+            ->andWhere('type = :manual')
+            ->andWhere('action_id IS NULL')
+            ->andWhere('started_at < :startedBefore')
+            ->andWhere('deleted = :false')
             ->setParameter('running', 'running')
-            ->setParameter('id', $id)
-            ->executeStatement();
+            ->setParameter('manual', 'manual')
+            ->setParameter('startedBefore', (new \DateTime('-1 hour'))->format('Y-m-d H:i:s'))
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchFirstColumn();
+
+        foreach ($ids as $id) {
+            $this->finishIfDone($id);
+        }
     }
 
     public function calculateCount(string $actionExecutionId, string $type): int

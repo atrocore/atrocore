@@ -25,6 +25,7 @@ use Atro\Core\Services\Interfaces\MassActionsInterface;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Http\RequestHeaders;
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Utils\Language;
 use Atro\Core\Utils\Metadata;
@@ -1439,6 +1440,14 @@ abstract class AbstractRecordService extends AbstractService
         $this->getPendingEntityActionManager()->runForEntity($this->getEntityType(), $id);
     }
 
+    /**
+     * The change of the record is logged in the Action Execution it belongs to.
+     */
+    protected function logActionExecution(string $type, string $id): void
+    {
+        $this->container->get(ActionExecutionContext::class)->log($type, $this->getEntityType(), $id);
+    }
+
     protected function getMeasureUnits(string $measureId): array
     {
         if (!isset($this->measureUnits[$measureId])) {
@@ -1622,6 +1631,7 @@ abstract class AbstractRecordService extends AbstractService
                     }
                 } catch (\Throwable $e) {
                     $GLOBALS['log']->error("{$action} {$this->getEntityType()} '$id' failed: {$e->getMessage()}");
+                    $this->container->get(ActionExecutionContext::class)->log('error', $this->getEntityType(), $id, $e->getMessage());
                     $entity   = $this->getRepository()->where(['id' => $id])->findOne(['withDeleted' => true]);
                     $name     = !empty($entity) ? $entity->get('name') : $id;
                     $errors[] = "Error for '$name': {$e->getMessage()}";

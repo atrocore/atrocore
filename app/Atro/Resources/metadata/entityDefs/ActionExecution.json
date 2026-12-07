@@ -70,8 +70,7 @@
         "manual",
         "incomingWebhook",
         "scheduledJob",
-        "workflow",
-        "system"
+        "workflow"
       ]
     },
     "startedAt": {
@@ -121,6 +120,23 @@
             {
               "type": "isNotEmpty",
               "attribute": "updatedCount"
+            }
+          ]
+        }
+      }
+    },
+    "deletedCount": {
+      "type": "int",
+      "logType": "delete",
+      "view": "views/action-execution/fields/counter-link-to-logs",
+      "massUpdateDisabled": true,
+      "protected": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "deletedCount"
             }
           ]
         }

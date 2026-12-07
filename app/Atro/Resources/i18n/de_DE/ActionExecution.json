@@ -6,10 +6,18 @@
     "statusMessage": "Statusmeldung",
     "updatedCount": "Aktualisiert",
     "failedCount": "Gescheitert",
+    "deletedCount": "Gelöscht",
     "startedAt": "Angefangen um",
     "finishedAt": "Beendet am",
     "createdCount": "Erstellt",
     "logs": "Protokolle"
+  },
+  "labels": {
+    "createRecord": "%s erstellen",
+    "updateRecord": "%s aktualisieren",
+    "deleteRecord": "%s löschen",
+    "massUpdateRecords": "Massenaktualisierung: %s",
+    "massDeleteRecords": "Massenlöschung: %s"
   },
   "notifications": {
     "actionExecutionFinished": "%s beendet. Um das Ergebnis anzuzeigen, <a href=\"/#ActionExecution/view/%s\">klicken Sie hier</a>"
@@ -19,8 +27,7 @@
       "manual": "Manuell",
       "incomingWebhook": "Eingehender Webhook",
       "scheduledJob": "Geplante Aufgabe",
-      "workflow": "Workflow",
-      "system": "System"
+      "workflow": "Workflow"
     },
     "status": {
       "failed": "Gescheitert",

@@ -835,6 +835,8 @@ trait EditableTrait
             $this->afterCreateEntity($entity, $attachment);
             $this->afterCreateProcessDuplicating($entity, $attachment);
 
+            $this->logActionExecution('create', $entity->get('id'));
+
             $this->dispatchEvent('afterCreateEntity', new Event(['attachment' => $attachment, 'entity' => $entity, 'service' => $this]));
 
             return $entity->get('id');
@@ -969,6 +971,8 @@ trait EditableTrait
             $entity = $entity->_freshEntity ?? $entity;
 
             $this->afterUpdateEntity($entity, $data);
+
+            $this->logActionExecution('update', $entity->get('id'));
 
             $this->dispatchEvent('afterUpdateEntity', new Event(['id' => $id, 'data' => $data, 'entity' => $entity, 'beforeUpdateEvent' => $event, 'service' => $this]));
 

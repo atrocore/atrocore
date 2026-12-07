@@ -69,7 +69,15 @@ Espo.define('views/action/record/panels/executions', 'views/record/panels/relati
                 });
             }
 
-            if (['create', 'update', 'createOrUpdate', 'createRendition', ...filterableTypes].includes(this.model.get('type'))) {
+            if (this.model.get('type') === 'delete') {
+                layout.push({
+                    "name": "deletedCount",
+                    "notSortable": true,
+                    "width": 10
+                });
+            }
+
+            if (['create', 'update', 'createOrUpdate', 'createRendition', 'delete', ...filterableTypes].includes(this.model.get('type'))) {
                 layout.push({
                     "name": "failedCount",
                     "notSortable": true,

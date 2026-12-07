@@ -12,6 +12,7 @@
 namespace Atro\Repositories;
 
 use Atro\ActionTypes\Set;
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\JobManager;
@@ -32,6 +33,15 @@ class Job extends Base
 
         if (empty($entity->get('ownerUserId'))) {
             $entity->set('ownerUserId', $this->getEntityManager()->getUser()->get('id'));
+        }
+
+        // the job is a part of the execution that has created it: the execution is done when the job is done
+        if ($entity->isNew() && !array_key_exists('actionExecutionId', $payload = $entity->getPayload())) {
+            $actionExecutionId = $this->container->get(ActionExecutionContext::class)->getId();
+            if ($actionExecutionId !== null) {
+                $payload['actionExecutionId'] = $actionExecutionId;
+                $entity->set('payload', $payload);
+            }
         }
 
         if (!$entity->isNew() && $entity->isAttributeChanged('status')) {
@@ -125,26 +135,7 @@ class Job extends Base
             return;
         }
 
-        $res = $this->getConnection()->createQueryBuilder()
-            ->select('id')
-            ->from($this->getConnection()->quoteIdentifier('job'))
-            ->where('payload LIKE :payload')
-            ->andWhere('status IN (:statuses)')
-            ->andWhere('deleted = :false')
-            ->setParameter('payload', '%"actionExecutionId":"' . $actionExecutionId . '"%')
-            ->setParameter('statuses', ['Pending', 'Running'], \Doctrine\DBAL\Connection::PARAM_STR_ARRAY)
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchAssociative();
-
-        if (!empty($res)) {
-            return;
-        }
-
-        $execution = $this->getEntityManager()->getRepository('ActionExecution')->get($actionExecutionId);
-        if (!empty($execution)) {
-            $execution->set('status', 'done');
-            $this->getEntityManager()->saveEntity($execution);
-        }
+        $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($actionExecutionId);
     }
 
     public function cancelMatchingJobs(string $matchingId): void
