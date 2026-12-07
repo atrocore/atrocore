@@ -116,10 +116,7 @@ class TextType extends AbstractFieldType
         $languages = $this->getLanguageMap();
 
         if (!empty($row['is_multilang'])) {
-            // the fields of the languages that are not active for the record are not built
-            $fieldLanguages = isset($row['active_languages']) ? array_intersect_key($languages, array_flip($row['active_languages'])) : $languages;
-
-            foreach ($fieldLanguages as $language => $languageName) {
+            foreach ($languages as $language => $languageName) {
                 $lName                  = $name . ucfirst(Util::toCamelCase(strtolower($language)));
                 $entity->fields[$lName] = array_merge($entity->fields[$name], [
                     'name'   => $lName,
