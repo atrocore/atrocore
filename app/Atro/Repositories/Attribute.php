@@ -421,7 +421,7 @@ class Attribute extends Base
      * Writes the value of the attribute field together with the other changed fields of the same attribute value
      * (translations, unit...), so an attribute value is written with one statement.
      */
-    public function upsertAttributeValue(IEntity $entity, string $fieldName, $value, bool $insertOnly = false): void
+    public function upsertAttributeValue(IEntity $entity, string $fieldName, $value): void
     {
         $name      = Util::toUnderScore(lcfirst($entity->getEntityName()));
         $valColumn = $entity->fields[$fieldName]['column'] ?? null;
@@ -458,10 +458,6 @@ class Attribute extends Base
         unset($data);
 
         if (!$this->getAcl()->check($entity->getEntityName(), 'createAttributeValue')) {
-            if ($insertOnly) {
-                return;
-            }
-
             $qb = $this->getDbal()->createQueryBuilder()->update("{$name}_attribute_value");
             $i  = 0;
             foreach ($fields as $data) {
@@ -480,19 +476,11 @@ class Attribute extends Base
             $placeholders = implode(', ', array_map(fn($i) => ":value$i", array_keys($columns)));
 
             $sql = "INSERT INTO {$name}_attribute_value (id, {$name}_id, attribute_id, " . implode(', ', $columns) . ") VALUES (:id, :entityId, :attributeId, $placeholders)";
-            if (!$insertOnly) {
-                $set = array_map(fn($column) => $isPgSQL ? "$column = EXCLUDED.$column" : "$column = VALUES($column)", $columns);
-                if ($isPgSQL) {
-                    $sql .= " ON CONFLICT ({$name}_id, attribute_id) DO UPDATE SET " . implode(', ', $set) . " RETURNING xmax";
-                } else {
-                    $sql .= " ON DUPLICATE KEY UPDATE " . implode(', ', $set);
-                }
+            $set = array_map(fn($column) => $isPgSQL ? "$column = EXCLUDED.$column" : "$column = VALUES($column)", $columns);
+            if ($isPgSQL) {
+                $sql .= " ON CONFLICT ({$name}_id, attribute_id) DO UPDATE SET " . implode(', ', $set) . " RETURNING xmax";
             } else {
-                if ($isPgSQL) {
-                    $sql .= ' ON CONFLICT DO NOTHING';
-                } else {
-                    $sql = str_replace('INSERT INTO', 'INSERT IGNORE INTO', $sql);
-                }
+                $sql .= " ON DUPLICATE KEY UPDATE " . implode(', ', $set);
             }
 
             $stmt             = $this->getEntityManager()->getPDO()->prepare($sql);
