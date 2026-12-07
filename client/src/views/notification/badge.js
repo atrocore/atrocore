@@ -52,20 +52,6 @@ Espo.define('views/notification/badge', 'view', function (Dep) {
         setup: function () {
 
             const processPublicData = data => {
-                // a negative count means that it is outdated, the server calculates the current one on request
-                if (data.notReadCount && (JSON.parse(data.notReadCount) || {})[this.getUser().id] < 0) {
-                    // shared by both badge instances, see the comment below
-                    if (!window._notificationCountRequested) {
-                        window._notificationCountRequested = true;
-                        this.ajaxGetRequest('Notification/unreadCount')
-                            .done(response => processPublicData({
-                                notReadCount: JSON.stringify({[this.getUser().id]: response.count})
-                            }))
-                            .always(() => window._notificationCountRequested = false);
-                    }
-                    return;
-                }
-
                 this.$number?.addClass('hidden').html('');
 
                 if (data.notReadCount) {
