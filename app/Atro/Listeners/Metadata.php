@@ -1394,6 +1394,10 @@ class Metadata extends AbstractMetadataListener
             $data['entityDefs'][$scope]['fields']['parents']['layoutNavigationDisabled']  = true;
             $data['entityDefs'][$scope]['fields']['children']['layoutNavigationDisabled'] = true;
 
+            if (isset($data['entityDefs'][$scope]['fields']['sortOrder'])) {
+                $data['entityDefs'][$scope]['fields']['sortOrder']['matchingIgnore'] = true;
+            }
+
             $data['entityDefs'][$scope]['fields']['routes'] = [
                 "type"               => "jsonObject",
                 "view"               => "views/fields/hierarchy-routes",

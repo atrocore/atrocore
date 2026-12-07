@@ -149,6 +149,8 @@ class FieldsSimilar extends AbstractMatchingRule
                 || !empty($defs['disabled'])
                 || !empty($visibilityDefs['disabled'])
                 || !empty($visibilityDefs['emHidden'])
+                || !empty($defs['matchingIgnore'])
+                || !empty($visibilityDefs['matchingIgnore'])
                 || !empty($defs['autoincrement'])
                 || !empty($defs['dataLineage'])
                 || $this->getMetadata()->get("entityDefs.{$matching->get('entity')}.fields.{$field}.type") !== $type
