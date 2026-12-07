@@ -523,18 +523,21 @@ class Attribute extends Base
                         $this->addAttributeToClassification($entity, $attributeId);
                     }
 
-                    $note = $this->getEntityManager()->getEntity('Note');
-                    $note->set([
-                        'type'       => 'Relate',
-                        'parentType' => $entity->getEntityName(),
-                        'parentId'   => $entity->id,
-                        'data'       => [
-                            'relatedType' => 'Attribute',
-                            'relatedId'   => $attributeId,
-                            'link'        => lcfirst($entity->getEntityName()) . "AttributeValues"
-                        ],
-                    ]);
-                    $this->getEntityManager()->saveEntity($note);
+                    // the attributes of a new record are not reported as related
+                    if (!$entity->isNew()) {
+                        $note = $this->getEntityManager()->getEntity('Note');
+                        $note->set([
+                            'type'       => 'Relate',
+                            'parentType' => $entity->getEntityName(),
+                            'parentId'   => $entity->id,
+                            'data'       => [
+                                'relatedType' => 'Attribute',
+                                'relatedId'   => $attributeId,
+                                'link'        => lcfirst($entity->getEntityName()) . "AttributeValues"
+                            ],
+                        ]);
+                        $this->getEntityManager()->saveEntity($note);
+                    }
                 }
 
             } catch (\PDOException $e) {
