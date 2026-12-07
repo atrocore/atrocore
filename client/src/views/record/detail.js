@@ -1127,6 +1127,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
 
             this.openInlineFields = [];
             this.currentInlineFieldView = null;
+            this.updateInlineEditingButtons();
 
             var fieldInEditMode = null;
             for (var field in fields) {
@@ -1161,6 +1162,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 });
             }
             this.setCurrentInlineField(fieldView);
+            this.updateInlineEditingButtons();
         },
 
         unregisterOpenInlineField: function (fieldView) {
@@ -1172,6 +1174,26 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 this.currentInlineFieldView = null;
             }
             this.refreshInlineMultiToolbar();
+            this.updateInlineEditingButtons();
+        },
+
+        isInlineEditing: function () {
+            return (this.openInlineFields || []).length > 0;
+        },
+
+        /**
+         * The additional buttons act on the saved record, so the toolbar hides them while a field is open for inline editing.
+         */
+        updateInlineEditingButtons: function () {
+            const inlineEditing = this.isInlineEditing();
+            if (!!this._inlineEditingButtons === inlineEditing) {
+                return;
+            }
+            this._inlineEditingButtons = inlineEditing;
+
+            if (this.isRendered()) {
+                window.dispatchEvent(new CustomEvent('record:buttons-update', { detail: this.getRecordButtons() }));
+            }
         },
 
         setCurrentInlineField: function (fieldView) {
@@ -2812,6 +2834,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 dropdownEditButtons: this.dropdownEditItemList,
                 additionalButtons: this.additionalButtons,
                 additionalEditButtons: this.additionalEditButtons,
+                inlineEditing: this.isInlineEditing(),
             }
         },
 
