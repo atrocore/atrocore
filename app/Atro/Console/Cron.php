@@ -16,6 +16,7 @@ namespace Atro\Console;
 use Atro\Core\Authentication\CurrentUser;
 use Atro\Core\Application;
 use Atro\Core\JobManager;
+use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Authentication\PasswordChangeRequests;
 use Atro\Core\OAuth\BrowserSession;
 use Atro\Core\OAuth\TokenRevoker;
@@ -78,11 +79,6 @@ class Cron extends AbstractConsole
             return;
         }
 
-        // open daemon for pseudo transaction manager
-        if (empty(strpos($processes, "console.php daemon pt $id"))) {
-            exec("$php console.php daemon pt $id >/dev/null 2>&1 &");
-        }
-
         // open daemon for job manager
         if (empty(strpos($processes, "console.php daemon job-manager $id"))) {
             exec("$php console.php daemon job-manager $id >/dev/null 2>&1 &");
@@ -100,6 +96,9 @@ class Cron extends AbstractConsole
 
         // find and close jobs that has not finished
         $this->closeFailedJobs();
+
+        // the pending steps pushed after their Job has finished get a new Job
+        $this->getContainer()->get(PendingEntityActionManager::class)->assignJobToOrphanedSteps();
 
         // clear realtime manager data
         $this->getContainer()->get('realtimeManager')->clear();

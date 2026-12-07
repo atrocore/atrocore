@@ -11,7 +11,8 @@
     "endedAt": "Завершено о"
   },
   "labels": {
-    "cancel": "Скасувати"
+    "cancel": "Скасувати",
+    "pendingEntityActions": "Відкладені дії із записами"
   },
   "options": {
     "status": {

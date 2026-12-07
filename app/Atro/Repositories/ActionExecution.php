@@ -28,6 +28,10 @@ class ActionExecution extends Base
     {
         parent::beforeSave($entity, $options);
 
+        if ($entity->isNew() && empty($entity->get('listScope')) && !empty($action = $entity->get('action'))) {
+            $entity->set('listScope', $this->getListScope($action));
+        }
+
         if ($entity->get('status') === 'running') {
             $entity->set('startedAt', (new \DateTime())->format('Y-m-d H:i:s'));
         }
@@ -68,25 +72,38 @@ class ActionExecution extends Base
         $this->getEntityManager()->saveEntity($notification);
     }
 
+    /**
+     * The entity of the records created and updated by the action: the counters of the execution link to them.
+     */
+    public function getListScope(Entity $action): ?string
+    {
+        $types = ['create', 'update', 'createOrUpdate', 'createRendition'];
+        foreach ($this->getMetadata()->get(['app', 'actionTypes'], []) as $type => $data) {
+            if (!empty($data['filterable'])) {
+                $types[] = $type;
+            }
+        }
+
+        if (!in_array($action->get('type'), $types)) {
+            return null;
+        }
+
+        return $action->getSubtype()?->get('targetEntity') ?? $action->get('sourceEntity');
+    }
+
     public function prepareCount(ActionExecutionEntity $execution, string $field): void
     {
         if ($execution->get($field) !== null) {
             return;
         }
 
-        $action = $execution->get('action');
+        $types = [
+            'createdCount' => 'create',
+            'updatedCount' => 'update',
+            'failedCount'  => 'error',
+        ];
 
-        switch ($field) {
-            case 'createdCount':
-                $execution->set($field, $action->get('type') === 'update' ? 0 : $this->calculateCount($execution->get('id'), 'create'));
-                break;
-            case 'updatedCount':
-                $execution->set($field, $action->get('type') === 'create' ? 0 : $this->calculateCount($execution->get('id'), 'update'));
-                break;
-            case 'failedCount':
-                $execution->set($field, $this->calculateCount($execution->get('id'), 'error'));
-                break;
-        }
+        $execution->set($field, $this->calculateCount($execution->get('id'), $types[$field]));
 
         if ($execution->get('status') !== 'running') {
             $this->getConnection()->createQueryBuilder()

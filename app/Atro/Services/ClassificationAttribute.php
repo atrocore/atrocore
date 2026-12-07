@@ -118,7 +118,7 @@ class ClassificationAttribute extends Base
         try {
             $this->prepareDefaultValues($attachment);
             $id = parent::createEntity($attachment);
-            $this->createPseudoTransactionCreateJobs($attachment);
+            $this->pushAttributeValueCreation($attachment);
 
             $connection->commit();
         } catch (\Throwable $e) {
@@ -142,7 +142,7 @@ class ClassificationAttribute extends Base
         $entity->setAvailableAction('cascadeUnlinkRelatedAttribute', $this->getUser()->isAdmin() ?? $this->getAcl()->check($entity, 'delete'));
     }
 
-    protected function createPseudoTransactionCreateJobs(\stdClass $data, string $parentTransactionId = null): void
+    protected function pushAttributeValueCreation(\stdClass $data): void
     {
         if (!property_exists($data, 'classificationId') || !property_exists($data, 'attributeId')) {
             return;
@@ -157,16 +157,16 @@ class ClassificationAttribute extends Base
 
         foreach ($this->getRepository()->getClassificationRelatedRecords($classification) as $id) {
             $parentId = $this
-                ->getPseudoTransactionManager()
-                ->pushCustomJob('Attribute', 'createAttributeValue', [
+                ->getPendingEntityActionManager()
+                ->pushServiceMethod('Attribute', 'createAttributeValue', [
                     'entityName' => $entityName,
                     'entityId'   => $id,
                     'data'       => $data
                 ]);
 
             $this
-                ->getPseudoTransactionManager()
-                ->pushUpdateEntityJob($entityName, $id, ['modifiedAt' => date('Y-m-d H:i:s')], $parentId);
+                ->getPendingEntityActionManager()
+                ->pushUpdateEntity($entityName, $id, ['modifiedAt' => date('Y-m-d H:i:s')], $parentId);
         }
     }
 
@@ -192,7 +192,7 @@ class ClassificationAttribute extends Base
     public function deleteEntityWithThemAttributeValues($id): bool
     {
         /**
-         * ID can be an array with one item. It is needs to execute this method from custom pseudo transaction in advanced classification module
+         * ID can be an array with one item: the method is executed as a pending entity action of the advanced classification module
          */
         if (is_array($id)) {
             $id = array_shift($id);

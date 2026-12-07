@@ -205,11 +205,16 @@ class Update extends AbstractAction
 
         /** @var AbstractRecordService $service */
         $service = $this->getServiceFactory()->create($entity->getEntityType());
+
+        // the services are shared: the mark of the pending step is restored after the update
+        $previousPendingEntityActionId = null;
         if ($service instanceof AbstractRecordService) {
+            $previousPendingEntityActionId = $service->getPendingEntityActionId();
+
             /** @var Event $event */
             $event = $input->event ?? null;
-            if (!empty($event) && !empty($event->getArgument('options')['pseudoTransactionId'])) {
-                $service->setPseudoTransactionId($event->getArgument('options')['pseudoTransactionId']);
+            if (!empty($event) && !empty($event->getArgument('options')['pendingEntityActionId'])) {
+                $service->setPendingEntityActionId($event->getArgument('options')['pendingEntityActionId']);
             }
         }
         $cacheKey = $this->getEntityManager()->getRepository($entity->getEntityType())->getCacheKey($entity->get('id'));
@@ -224,6 +229,10 @@ class Update extends AbstractAction
             $log->set('type', 'error');
             $log->set('message', $e->getMessage());
             $this->getEntityManager()->saveEntity($log);
+        } finally {
+            if ($service instanceof AbstractRecordService) {
+                $service->setPendingEntityActionId($previousPendingEntityActionId);
+            }
         }
 
         return true;

@@ -38,5 +38,6 @@
   "SendReports": "\\Atro\\Jobs\\SendReports",
   "UniversalMassAction": "\\Atro\\Jobs\\UniversalMassAction",
   "InheritAllFromParent": "\\Atro\\Jobs\\InheritAllFromParentFactory",
-  "InheritAllFromParentChunk": "\\Atro\\Jobs\\InheritAllFromParentChunk"
+  "InheritAllFromParentChunk": "\\Atro\\Jobs\\InheritAllFromParentChunk",
+  "PendingEntityAction": "\\Atro\\Jobs\\PendingEntityAction"
 }

@@ -17,7 +17,7 @@ use Espo\ORM\Entity;
 
 class ActionExecution extends Base
 {
-    protected $mandatorySelectAttributeList = ['actionId', 'status', 'statusMessage', 'createdCount', 'updatedCount', 'failedCount'];
+    protected $mandatorySelectAttributeList = ['actionId', 'status', 'statusMessage', 'listScope', 'createdCount', 'updatedCount', 'failedCount'];
 
     /**
      * @param ActionExecutionEntity $entity
@@ -26,18 +26,10 @@ class ActionExecution extends Base
     {
         parent::prepareEntityForOutput($entity);
 
-        $action = $this->getEntityManager()->getRepository('Action')->get($entity->get('actionId'));
-        if (!empty($action)) {
-            // put object into entity
-            $entity->set('action', $action);
-            $entity->set('actionName', $action->get('name'));
-
-            if (in_array($action->get('type'), array_merge(['create', 'update', 'createOrUpdate', 'createRendition'], $this->getFilterableActionTypes()))) {
-                $entity->set('listScope', $action->getSubtype()?->get('targetEntity') ?? $action->get('sourceEntity'));
-                $this->getRepository()->prepareCount($entity, 'createdCount');
-                $this->getRepository()->prepareCount($entity, 'updatedCount');
-                $this->getRepository()->prepareCount($entity, 'failedCount');
-            }
+        if (!empty($entity->get('listScope'))) {
+            $this->getRepository()->prepareCount($entity, 'createdCount');
+            $this->getRepository()->prepareCount($entity, 'updatedCount');
+            $this->getRepository()->prepareCount($entity, 'failedCount');
         }
     }
 
@@ -51,17 +43,5 @@ class ActionExecution extends Base
         $this->putAclMeta($entity);
 
         $entity->setAvailableAction('allLogs', true);
-    }
-
-    protected function getFilterableActionTypes(): array
-    {
-        $types = [];
-        foreach ($this->getMetadata()->get(['app', 'actionTypes'], []) as $type => $data) {
-            if (!empty($data['filterable'])) {
-                $types[] = $type;
-            }
-        }
-
-        return $types;
     }
 }

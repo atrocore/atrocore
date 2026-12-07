@@ -19,7 +19,8 @@
       "manual": "Manual",
       "incomingWebhook": "Incoming Webhook",
       "scheduledJob": "Scheduled Job",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "system": "System"
     },
     "status": {
       "running": "Running",

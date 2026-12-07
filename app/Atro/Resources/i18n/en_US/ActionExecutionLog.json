@@ -15,5 +15,8 @@
       "delete": "Delete",
       "error": "Error"
     }
+  },
+  "messages": {
+    "pendingEntityActionsCanceled": "%s dependent pending entity actions are canceled."
   }
 }

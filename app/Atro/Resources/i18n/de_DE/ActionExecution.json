@@ -19,7 +19,8 @@
       "manual": "Manuell",
       "incomingWebhook": "Eingehender Webhook",
       "scheduledJob": "Geplante Aufgabe",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "system": "System"
     },
     "status": {
       "failed": "Gescheitert",

@@ -70,7 +70,8 @@
         "manual",
         "incomingWebhook",
         "scheduledJob",
-        "workflow"
+        "workflow",
+        "system"
       ]
     },
     "startedAt": {
@@ -83,7 +84,7 @@
     },
     "listScope": {
       "type": "varchar",
-      "notStorable": true,
+      "len": 100,
       "readOnly": true,
       "layoutListDisabled": true,
       "layoutDetailDisabled": true,

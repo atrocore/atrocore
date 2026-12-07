@@ -43,6 +43,8 @@ trait DeletableTrait
             throw new Forbidden();
         }
 
+        $this->runPendingEntityActions($id);
+
         $entity = $this->getRepository()->get($id);
 
         if (!$entity) {

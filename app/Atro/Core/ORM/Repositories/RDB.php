@@ -20,6 +20,7 @@ use Atro\Core\Exceptions\Error;
 use Atro\Core\Exceptions\NotUnique;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\EventManager\Event;
+use Atro\Core\PendingEntityActionManager;
 use Atro\Core\UserContext;
 use Atro\Core\Utils\IdGenerator;
 use Doctrine\DBAL\Connection;
@@ -85,8 +86,8 @@ class RDB extends \Espo\ORM\Repositories\RDB
                 $data->modifiedAt           = (new \DateTime())->format('Y-m-d H:i') . ':00';
                 $data->_skipIsEntityUpdated = true;
 
-                $this->container->get('pseudoTransactionManager')
-                    ->pushUpdateEntityJob($defs['entity'], $entity->get($relation . 'Id'), $data);
+                $this->getPendingEntityActionManager()
+                    ->pushUpdateEntity($defs['entity'], $entity->get($relation . 'Id'), $data);
             }
         }
 
@@ -678,8 +679,8 @@ class RDB extends \Espo\ORM\Repositories\RDB
             if (($defs['type'] ?? null) === 'belongsTo'
                 && $entity->isAttributeChanged($relation . 'Id')
                 && !empty($previousId = $entity->getFetched($relation . 'Id'))) {
-                $this->container->get('pseudoTransactionManager')
-                    ->pushUpdateEntityJob($defs['entity'], $previousId, $data);
+                $this->getPendingEntityActionManager()
+                    ->pushUpdateEntity($defs['entity'], $previousId, $data);
             }
 
             $params = [
@@ -692,7 +693,7 @@ class RDB extends \Espo\ORM\Repositories\RDB
                 ]
             ];
 
-            $this->container->get('pseudoTransactionManager')->pushMassUpdateEntityJob($defs['entity'], $data, $params);
+            $this->getPendingEntityActionManager()->pushMassUpdate($defs['entity'], $data, $params);
         }
     }
 
@@ -1050,6 +1051,11 @@ class RDB extends \Espo\ORM\Repositories\RDB
     public function getConnection(): Connection
     {
         return $this->getDbal();
+    }
+
+    protected function getPendingEntityActionManager(): PendingEntityActionManager
+    {
+        return $this->container->get(PendingEntityActionManager::class);
     }
 
     public function calculateScriptFields(Entity $entity, $save = true): bool

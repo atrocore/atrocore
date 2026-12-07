@@ -1,0 +1,70 @@
+{
+  "fields": {
+    "job": {
+      "type": "link",
+      "readOnly": true
+    },
+    "parent": {
+      "type": "link",
+      "readOnly": true
+    },
+    "entityName": {
+      "type": "varchar",
+      "len": 100,
+      "readOnly": true
+    },
+    "entityId": {
+      "type": "varchar",
+      "len": 36,
+      "readOnly": true
+    },
+    "action": {
+      "type": "varchar",
+      "readOnly": true
+    },
+    "payload": {
+      "type": "jsonObject",
+      "readOnly": true
+    },
+    "hash": {
+      "type": "varchar",
+      "len": 32,
+      "unique": true,
+      "readOnly": true
+    },
+    "createdAt": {
+      "type": "datetime",
+      "readOnly": true
+    },
+    "createdBy": {
+      "type": "link",
+      "readOnly": true
+    }
+  },
+  "links": {
+    "job": {
+      "type": "belongsTo",
+      "entity": "Job"
+    },
+    "parent": {
+      "type": "belongsTo",
+      "entity": "PendingEntityAction"
+    },
+    "createdBy": {
+      "type": "belongsTo",
+      "entity": "User"
+    }
+  },
+  "collection": {
+    "sortBy": "id",
+    "asc": true
+  },
+  "indexes": {
+    "entity": {
+      "columns": [
+        "entityName",
+        "entityId"
+      ]
+    }
+  }
+}

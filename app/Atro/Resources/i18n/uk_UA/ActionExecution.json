@@ -19,7 +19,8 @@
       "manual": "Вручну",
       "incomingWebhook": "Вхідний веб-хук",
       "scheduledJob": "Заплановане завдання",
-      "workflow": "Робочий процес"
+      "workflow": "Робочий процес",
+      "system": "Системний"
     },
     "status": {
       "done": "Виконано",

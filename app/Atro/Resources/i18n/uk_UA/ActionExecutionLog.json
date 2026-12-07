@@ -15,5 +15,8 @@
       "delete": "Видалити",
       "error": "Помилка"
     }
+  },
+  "messages": {
+    "pendingEntityActionsCanceled": "Скасовано залежних відкладених дій із записами: %s."
   }
 }

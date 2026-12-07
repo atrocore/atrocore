@@ -869,6 +869,9 @@ trait EditableTrait
             throw new Forbidden();
         }
 
+        // otherwise a pending step would overwrite the change later
+        $this->runPendingEntityActions($id);
+
         $entity = $this->getRepository()->get($id);
         if (empty($entity)) {
             throw new NotFound();
@@ -1655,7 +1658,7 @@ trait EditableTrait
      */
     protected function getFieldsThatConflict(Entity $entity, \stdClass $data): array
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return [];
         }
 
@@ -1768,11 +1771,14 @@ trait EditableTrait
         return $isNull;
     }
 
+    /**
+     * The option "pendingEntityActionId" is passed only by the services: the repositories push the changes of the related
+     * records for the changes made via the services, not executing a pending step.
+     */
     protected function getDefaultRepositoryOptions(): array
     {
         return [
-            'pseudoTransactionId'      => $this->getPseudoTransactionId(),
-            'pseudoTransactionManager' => $this->getPseudoTransactionManager()
+            'pendingEntityActionId' => $this->getPendingEntityActionId()
         ];
     }
 

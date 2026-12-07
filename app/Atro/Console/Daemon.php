@@ -15,7 +15,6 @@ namespace Atro\Console;
 
 use Atro\Core\Application;
 use Atro\Core\JobManager;
-use Atro\Core\PseudoTransactionManager;
 use Atro\Core\Utils\Config;
 use Atro\Core\Utils\IdGenerator;
 use Atro\Services\SoftwarePackage;
@@ -153,21 +152,6 @@ class Daemon extends AbstractConsole
                 }
 
                 break;
-            }
-
-            sleep(1);
-        }
-    }
-
-    protected function ptDaemon(string $id): void
-    {
-        while (true) {
-            if (file_exists(Cron::DAEMON_KILLER) || file_exists(Application::COMPOSER_LOG_FILE)) {
-                break;
-            }
-
-            if (PseudoTransactionManager::hasJobs()) {
-                exec($this->getPhpBin() . " console.php pt --run");
             }
 
             sleep(1);

@@ -16,7 +16,6 @@ namespace Atro\Core\Templates\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
-use Atro\Core\PseudoTransactionManager;
 use Atro\Core\Utils\IdGenerator;
 use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\ParameterType;
@@ -508,7 +507,7 @@ class Relation extends Base
                         }
                     }
 
-                    $this->getPseudoTransactionManager()->pushUpdateEntityJob($defs['entity'], $entity->get($link . 'Id'), [
+                    $this->getPendingEntityActionManager()->pushUpdateEntity($defs['entity'], $entity->get($link . 'Id'), [
                         'modifiedAt'   => (new \DateTime())->format('Y-m-d H:i') . ':00',
                         'modifiedById' => $this->getEntityManager()->getUser()->get('id')
                     ]);
@@ -580,11 +579,6 @@ class Relation extends Base
         }
 
         return $result;
-    }
-
-    protected function getPseudoTransactionManager(): PseudoTransactionManager
-    {
-        return $this->container->get('pseudoTransactionManager');
     }
 
     public function getRelatedLink(string $entityName): ?string

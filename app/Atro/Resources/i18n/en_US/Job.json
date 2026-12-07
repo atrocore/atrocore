@@ -11,7 +11,8 @@
     "endedAt": "Ended At"
   },
   "labels": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pendingEntityActions": "Pending entity actions"
   },
   "options": {
     "status": {

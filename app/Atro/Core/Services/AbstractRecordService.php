@@ -25,7 +25,7 @@ use Atro\Core\Services\Interfaces\MassActionsInterface;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Http\RequestHeaders;
-use Atro\Core\PseudoTransactionManager;
+use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Utils\Language;
 use Atro\Core\Utils\Metadata;
 use Atro\Core\Utils\Util;
@@ -68,7 +68,7 @@ abstract class AbstractRecordService extends AbstractService
 
     protected $forceSelectAllAttributes = false;
 
-    protected string $pseudoTransactionId = '';
+    protected ?string $pendingEntityActionId = null;
 
     protected array|null $collectionUsers = null;
 
@@ -98,19 +98,22 @@ abstract class AbstractRecordService extends AbstractService
         return $this->entityType;
     }
 
-    public function setPseudoTransactionId(string $id): void
+    /**
+     * The pending entity action executed by the service (see PendingEntityActionManager).
+     */
+    public function setPendingEntityActionId(?string $id): void
     {
-        $this->pseudoTransactionId = $id;
+        $this->pendingEntityActionId = $id;
     }
 
-    public function getPseudoTransactionId(): string
+    public function getPendingEntityActionId(): ?string
     {
-        return $this->pseudoTransactionId;
+        return $this->pendingEntityActionId;
     }
 
-    public function isPseudoTransaction(): bool
+    public function isPendingEntityAction(): bool
     {
-        return !empty($this->getPseudoTransactionId());
+        return !empty($this->pendingEntityActionId);
     }
 
     protected function getServiceFactory()
@@ -184,7 +187,7 @@ abstract class AbstractRecordService extends AbstractService
             }
         }
 
-        $this->getPseudoTransactionManager()->runForEntity($this->getEntityType(), $id);
+        $this->runPendingEntityActions($id);
 
         $entity = $this->prepareEntityById($id, true, true, $withRelationships);
 
@@ -494,7 +497,7 @@ abstract class AbstractRecordService extends AbstractService
 
     public function loadPreview(Entity $entity): void
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return;
         }
 
@@ -741,7 +744,7 @@ abstract class AbstractRecordService extends AbstractService
         $link   = $event->getArgument('link');
         $params = $event->getArgument('params');
 
-        $this->getPseudoTransactionManager()->runForEntity($this->getEntityType(), $id);
+        $this->runPendingEntityActions($id);
 
         $entity = $this->getRepository()->get($id);
         if (!$entity) {
@@ -1191,7 +1194,7 @@ abstract class AbstractRecordService extends AbstractService
      */
     protected function prepareOutputValues(Entity $entity): void
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return;
         }
 
@@ -1426,9 +1429,14 @@ abstract class AbstractRecordService extends AbstractService
         return $this->container->get('eventManager')->dispatch($supertype . 'Service', $action, $event);
     }
 
-    protected function getPseudoTransactionManager(): PseudoTransactionManager
+    protected function getPendingEntityActionManager(): PendingEntityActionManager
     {
-        return $this->container->get('pseudoTransactionManager');
+        return $this->container->get(PendingEntityActionManager::class);
+    }
+
+    protected function runPendingEntityActions(string $id): void
+    {
+        $this->getPendingEntityActionManager()->runForEntity($this->getEntityType(), $id);
     }
 
     protected function getMeasureUnits(string $measureId): array
