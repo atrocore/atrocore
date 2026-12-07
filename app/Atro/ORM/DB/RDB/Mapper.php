@@ -706,20 +706,30 @@ class Mapper implements MapperInterface
         /* @var $attributeRepository Attribute */
         $attributeRepository = $this->em->getRepository('Attribute');
 
-        if (!empty($attrs)) {
-            foreach ($attrs as $key => $value) {
-                if ($value !== null && $entity->fields[$key]['type'] === 'jsonArray') {
-                    $value = json_encode($value);
-                }
+        $batch = [];
 
-                if (empty($entity->fields[$key]['column'])) {
-                    if (!$attributeRepository->hasAttributeValue($entity->getEntityName(), $entity->id, $entity->fields[$key]['attributeId'])) {
-                        $attributeRepository->addAttributeValue($entity->getEntityName(), $entity->id, $entity->fields[$key]['attributeId']);
-                    }
-                } else {
-                    $attributeRepository->upsertAttributeValue($entity, $key, $value);
-                }
+        foreach ($attrs as $key => $value) {
+            if ($value !== null && $entity->fields[$key]['type'] === 'jsonArray') {
+                $value = json_encode($value);
             }
+
+            if (!empty($entity->fields[$key]['column'])) {
+                $batch[$key] = $value;
+                continue;
+            }
+
+            if (!empty($batch)) {
+                $attributeRepository->upsertAttributeValues($entity, $batch);
+                $batch = [];
+            }
+
+            if (!$attributeRepository->hasAttributeValue($entity->getEntityName(), $entity->id, $entity->fields[$key]['attributeId'])) {
+                $attributeRepository->addAttributeValue($entity->getEntityName(), $entity->id, $entity->fields[$key]['attributeId']);
+            }
+        }
+
+        if (!empty($batch)) {
+            $attributeRepository->upsertAttributeValues($entity, $batch);
         }
 
         foreach ($entity->_originalInput->__attributesToRemove ?? [] as $attributeId) {
