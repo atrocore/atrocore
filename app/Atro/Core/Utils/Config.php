@@ -55,11 +55,6 @@ final class Config
 
     private ?array $additionalConfigCache = null;
 
-    /**
-     * True while the contributed and computed keys in $data are up to date. They derive from data that only changes
-     * on a reload, a set()/remove() or clearCache(), so they are not rebuilt on every read.
-     */
-    private bool $derivedKeysApplied = false;
     private array $data = [];
     private array $changedData = [];
     private array $removeData = [];
@@ -118,7 +113,6 @@ final class Config
     public function clearCache(): void
     {
         $this->additionalConfigCache = null;
-        $this->derivedKeysApplied = false;
     }
     
     public function getAdditionalConfigKeys(): array
@@ -179,7 +173,6 @@ final class Config
 
         $this->data[$name] = $value;
         $this->changedData[$name] = $value;
-        $this->derivedKeysApplied = false;
     }
 
     public function remove(string $name): bool
@@ -191,7 +184,6 @@ final class Config
         if (array_key_exists($name, $this->data)) {
             unset($this->data[$name]);
             $this->removeData[] = $name;
-            $this->derivedKeysApplied = false;
             return true;
         }
 
@@ -243,14 +235,10 @@ final class Config
             $this->assertNoConflictsWithStoredConfig($data);
 
             $this->data = $data;
-            $this->derivedKeysApplied = false;
         }
 
-        if (!$this->derivedKeysApplied) {
-            $this->applyAdditionalConfigData();
-            $this->applyComputedKeys();
-            $this->derivedKeysApplied = true;
-        }
+        $this->applyAdditionalConfigData();
+        $this->applyComputedKeys();
 
         return $this->data;
     }
