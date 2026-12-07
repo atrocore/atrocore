@@ -39,5 +39,6 @@
   "UniversalMassAction": "\\Atro\\Jobs\\UniversalMassAction",
   "InheritAllFromParent": "\\Atro\\Jobs\\InheritAllFromParentFactory",
   "InheritAllFromParentChunk": "\\Atro\\Jobs\\InheritAllFromParentChunk",
+  "PendingEntityActionFactory": "\\Atro\\Jobs\\PendingEntityActionFactory",
   "PendingEntityAction": "\\Atro\\Jobs\\PendingEntityAction"
 }

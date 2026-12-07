@@ -80,6 +80,7 @@
       "createClusters": "Create Clusters",
       "calculateScriptFields": "Calculate Script Fields",
       "sendReports": "Send Anonymous Error Reports",
+      "executePendingEntityActions": "Execute Pending Entity Actions",
       "scanStorage": "Scan Storage"
     },
     "updateType": {

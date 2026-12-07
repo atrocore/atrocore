@@ -4,6 +4,10 @@
       "type": "link",
       "readOnly": true
     },
+    "actionExecution": {
+      "type": "link",
+      "readOnly": true
+    },
     "parent": {
       "type": "link",
       "readOnly": true
@@ -32,6 +36,12 @@
       "unique": true,
       "readOnly": true
     },
+    "attempts": {
+      "type": "int",
+      "default": 0,
+      "required": true,
+      "readOnly": true
+    },
     "createdAt": {
       "type": "datetime",
       "readOnly": true
@@ -45,6 +55,10 @@
     "job": {
       "type": "belongsTo",
       "entity": "Job"
+    },
+    "actionExecution": {
+      "type": "belongsTo",
+      "entity": "ActionExecution"
     },
     "parent": {
       "type": "belongsTo",

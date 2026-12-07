@@ -116,6 +116,43 @@ class ActionExecution extends Base
         }
     }
 
+    public function finish(string $id): void
+    {
+        $now = (new \DateTime())->format('Y-m-d H:i:s');
+
+        $this->getConnection()->createQueryBuilder()
+            ->update('action_execution')
+            ->set('status', ':done')
+            ->set('finished_at', ':now')
+            ->set('modified_at', ':now')
+            ->where('id = :id')
+            ->andWhere('status = :running')
+            ->setParameter('done', 'done')
+            ->setParameter('running', 'running')
+            ->setParameter('now', $now)
+            ->setParameter('id', $id)
+            ->executeStatement();
+    }
+
+    /**
+     * The finished execution gets new log entries: its counters are calculated again.
+     */
+    public function reopen(string $id): void
+    {
+        $this->getConnection()->createQueryBuilder()
+            ->update('action_execution')
+            ->set('status', ':running')
+            ->set('finished_at', 'NULL')
+            ->set('created_count', 'NULL')
+            ->set('updated_count', 'NULL')
+            ->set('failed_count', 'NULL')
+            ->where('id = :id')
+            ->andWhere('status <> :running')
+            ->setParameter('running', 'running')
+            ->setParameter('id', $id)
+            ->executeStatement();
+    }
+
     public function calculateCount(string $actionExecutionId, string $type): int
     {
         return $this->getEntityManager()->getRepository('ActionExecutionLog')

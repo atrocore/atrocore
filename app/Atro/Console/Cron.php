@@ -16,7 +16,6 @@ namespace Atro\Console;
 use Atro\Core\Authentication\CurrentUser;
 use Atro\Core\Application;
 use Atro\Core\JobManager;
-use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Authentication\PasswordChangeRequests;
 use Atro\Core\OAuth\BrowserSession;
 use Atro\Core\OAuth\TokenRevoker;
@@ -96,9 +95,6 @@ class Cron extends AbstractConsole
 
         // find and close jobs that has not finished
         $this->closeFailedJobs();
-
-        // the pending steps pushed after their Job has finished get a new Job
-        $this->getContainer()->get(PendingEntityActionManager::class)->assignJobToOrphanedSteps();
 
         // clear realtime manager data
         $this->getContainer()->get('realtimeManager')->clear();

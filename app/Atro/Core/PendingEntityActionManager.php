@@ -20,31 +20,42 @@ use Atro\Core\Utils\IdGenerator;
 use Atro\Core\Utils\Language;
 use Atro\Entities\User;
 use Atro\ORM\DB\RDB\Mapper;
+use Atro\Repositories\ActionExecution as ActionExecutionRepository;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
+use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
 class PendingEntityActionManager
 {
     public const string TABLE = 'pending_entity_action';
 
-    public const string JOB_TYPE = 'PendingEntityAction';
+    public const string FACTORY_JOB_TYPE = 'PendingEntityActionFactory';
+
+    public const string EXECUTOR_JOB_TYPE = 'PendingEntityAction';
 
     public const int JOB_PRIORITY = 200;
 
+    /**
+     * A step is failed when the process executing it has died this number of times.
+     */
+    public const int MAX_ATTEMPTS = 3;
+
     protected const string NOT_EXECUTED = 'notExecuted';
 
-    protected ?string $jobId = null;
+    /**
+     * The Action Execution logging the steps pushed by this process.
+     */
+    protected ?string $actionExecutionId = null;
 
     /**
-     * The Job of the step being executed: the steps pushed by its execution belong to the same Job.
+     * The step being executed: the steps pushed by its execution belong to its Action Execution.
      */
-    protected ?string $executingJobId = null;
+    protected ?array $executingStep = null;
 
     protected array $executingRecords = [];
-
-    protected array $actionExecutionIds = [];
 
     protected array $systemUsers = [];
 
@@ -91,7 +102,8 @@ class PendingEntityActionManager
     }
 
     /**
-     * The pending steps of the record are executed before the record is read or changed.
+     * The pending steps of the record are executed before the record is read or changed. A step being executed by an
+     * executor is waited for.
      */
     public function runForEntity(string $entityName, string $entityId): void
     {
@@ -101,68 +113,41 @@ class PendingEntityActionManager
         }
 
         $this->executingRecords[$key] = true;
+
+        // the rows already executed by others may be still visible in the snapshot of the outer transaction
+        $skippedIds = [];
         try {
-            while (!empty($step = $this->fetchNextStep(null, $entityName, $entityId))) {
-                $this->execute($step);
+            while (!empty($step = $this->fetchFirstStep(['entity_name' => $entityName, 'entity_id' => $entityId], $skippedIds))) {
+                if (!$this->executeWithPredecessors($step, $skippedIds)) {
+                    break;
+                }
             }
         } finally {
             unset($this->executingRecords[$key]);
         }
     }
 
-    public function runForJob(string $jobId): void
-    {
-        while (!empty($step = $this->fetchNextStep($jobId))) {
-            $this->execute($step);
-        }
-    }
-
     /**
-     * The steps left without a Job, e.g. pushed after their Job has finished, get a new Job.
+     * The Action Executions are finished when they have no steps: e.g. their last step was executed by a process that
+     * has died before finishing them.
      */
-    public function assignJobToOrphanedSteps(): void
+    public function finishExecutions(): void
     {
-        $rows = $this->getConnection()->createQueryBuilder()
-            ->select('pu.entity_name')
-            ->from(self::TABLE, 'pu')
-            ->leftJoin('pu', $this->getConnection()->quoteIdentifier('job'), 'j', 'j.id = pu.job_id AND j.status IN (:statuses) AND j.deleted = :false')
-            ->where('j.id IS NULL')
-            ->orderBy('pu.id', 'ASC')
-            ->setFirstResult(0)
-            ->setMaxResults(1)
-            ->setParameter('statuses', ['Pending', 'Running'], Mapper::getParameterType(['Pending', 'Running']))
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchAllAssociative();
-
-        if (empty($rows)) {
-            return;
-        }
-
-        $jobId = $this->createJob($rows[0]['entity_name']);
-
-        $orphanedJobIds = $this->getConnection()->createQueryBuilder()
-            ->select('DISTINCT pu.job_id')
-            ->from(self::TABLE, 'pu')
-            ->leftJoin('pu', $this->getConnection()->quoteIdentifier('job'), 'j', 'j.id = pu.job_id AND j.status IN (:statuses) AND j.deleted = :false')
-            ->where('j.id IS NULL')
-            ->andWhere('pu.job_id IS NOT NULL')
-            ->setParameter('statuses', ['Pending', 'Running'], Mapper::getParameterType(['Pending', 'Running']))
+        $ids = $this->getConnection()->createQueryBuilder()
+            ->select('ae.id')
+            ->from('action_execution', 'ae')
+            ->where('ae.type = :type')
+            ->andWhere('ae.status = :running')
+            ->andWhere('ae.deleted = :false')
+            ->andWhere('NOT EXISTS (SELECT 1 FROM ' . self::TABLE . ' s WHERE s.action_execution_id = ae.id)')
+            ->setParameter('type', 'system')
+            ->setParameter('running', 'running')
             ->setParameter('false', false, ParameterType::BOOLEAN)
             ->fetchFirstColumn();
 
-        $qb = $this->getConnection()->createQueryBuilder()
-            ->update(self::TABLE)
-            ->set('job_id', ':jobId')
-            ->where('job_id IS NULL')
-            ->setParameter('jobId', $jobId);
-
-        if (!empty($orphanedJobIds)) {
-            $qb
-                ->orWhere('job_id IN (:orphanedJobIds)')
-                ->setParameter('orphanedJobIds', $orphanedJobIds, Mapper::getParameterType($orphanedJobIds));
+        foreach ($ids as $id) {
+            $this->getActionExecutionRepository()->finish($id);
         }
-
-        $qb->executeStatement();
     }
 
     protected function push(string $entityName, ?string $entityId, string $action, mixed $data, ?string $parentId): string
@@ -174,37 +159,58 @@ class PendingEntityActionManager
         $id = IdGenerator::uuid();
         $connection = $this->getConnection();
 
+        // the steps pushed by the execution of a step belong to its executor: it executes the whole tree
+        $jobId = $this->executingStep['job_id'] ?? null;
+
         // the step is pushed within the transaction of the change: a duplicate must not abort it
         $connection->beginTransaction();
+        $executionCreated = false;
         try {
+            if ($this->executingStep !== null) {
+                $actionExecutionId = $this->executingStep['action_execution_id'];
+            } elseif ($this->actionExecutionId === null) {
+                $actionExecutionId = $this->actionExecutionId = $this->createActionExecution($entityName);
+                $executionCreated = true;
+            } else {
+                $actionExecutionId = $this->actionExecutionId;
+                $this->getActionExecutionRepository()->reopen($actionExecutionId);
+            }
+
             $connection->createQueryBuilder()
                 ->insert(self::TABLE)
                 ->values([
                     'id'                                   => ':id',
                     'job_id'                               => ':jobId',
+                    'action_execution_id'                  => ':actionExecutionId',
                     'parent_id'                            => ':parentId',
                     'entity_name'                          => ':entityName',
                     'entity_id'                            => ':entityId',
                     $connection->quoteIdentifier('action') => ':action',
                     'payload'                              => ':payload',
                     'hash'                                 => ':hash',
+                    'attempts'                             => ':attempts',
                     'created_at'                           => ':createdAt',
                     'created_by_id'                        => ':createdById',
                 ])
                 ->setParameter('id', $id)
-                ->setParameter('jobId', $this->getJobId($entityName))
+                ->setParameter('jobId', $jobId, Mapper::getParameterType($jobId))
+                ->setParameter('actionExecutionId', $actionExecutionId, Mapper::getParameterType($actionExecutionId))
                 ->setParameter('parentId', $parentId, Mapper::getParameterType($parentId))
                 ->setParameter('entityName', $entityName)
                 ->setParameter('entityId', $entityId, Mapper::getParameterType($entityId))
                 ->setParameter('action', $action)
                 ->setParameter('payload', $payload, Mapper::getParameterType($payload))
                 ->setParameter('hash', $hash)
+                ->setParameter('attempts', 0, ParameterType::INTEGER)
                 ->setParameter('createdAt', date('Y-m-d H:i:s'))
                 ->setParameter('createdById', $this->getEntityManager()->getUser()?->get('id'))
                 ->executeStatement();
             $connection->commit();
         } catch (UniqueConstraintViolationException $e) {
             $connection->rollBack();
+            if ($executionCreated) {
+                $this->actionExecutionId = null;
+            }
 
             return (string)$connection->createQueryBuilder()
                 ->select('id')
@@ -214,68 +220,33 @@ class PendingEntityActionManager
                 ->fetchOne();
         } catch (\Throwable $e) {
             $connection->rollBack();
+            if ($executionCreated) {
+                $this->actionExecutionId = null;
+            }
             throw $e;
         }
 
         return $id;
     }
 
-    protected function getJobId(string $entityName): string
+    protected function createActionExecution(string $entityName): string
     {
-        if ($this->executingJobId !== null) {
-            return $this->executingJobId;
-        }
-
-        if ($this->jobId === null || !$this->isJobActive($this->jobId)) {
-            $this->jobId = $this->createJob($entityName);
-        }
-
-        return $this->jobId;
-    }
-
-    protected function isJobActive(string $jobId): bool
-    {
-        $status = $this->getConnection()->createQueryBuilder()
-            ->select('status')
-            ->from($this->getConnection()->quoteIdentifier('job'))
-            ->where('id = :id')
-            ->andWhere('deleted = :false')
-            ->setParameter('id', $jobId)
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchOne();
-
-        return in_array($status, ['Pending', 'Running'], true);
-    }
-
-    protected function createJob(string $entityName): string
-    {
-        $name = $this->getLanguage()->translate('pendingEntityActions', 'labels', 'Job');
-
         $execution = $this->getEntityManager()->getRepository('ActionExecution')->get();
         $execution->set([
-            'name'      => $name,
+            'name'      => $this->getLanguage()->translate('pendingEntityActions', 'labels', 'Job'),
             'type'      => 'system',
             'status'    => 'running',
             'listScope' => $entityName,
         ]);
         $this->getEntityManager()->saveEntity($execution);
 
-        $job = $this->getEntityManager()->getRepository('Job')->get();
-        $job->set([
-            'name'     => $name,
-            'type'     => self::JOB_TYPE,
-            'priority' => self::JOB_PRIORITY,
-            'payload'  => ['actionExecutionId' => $execution->get('id')],
-        ]);
-        $this->getEntityManager()->saveEntity($job);
-
-        return $job->get('id');
+        return $execution->get('id');
     }
 
     /**
-     * The next step of the Job or of the record. A step whose parent step is not executed yet is preceded by it.
+     * The first step matching the criteria that is not skipped yet.
      */
-    protected function fetchNextStep(?string $jobId, ?string $entityName = null, ?string $entityId = null): ?array
+    protected function fetchFirstStep(array $criteria, array $skippedIds): ?array
     {
         $qb = $this->getConnection()->createQueryBuilder()
             ->select('*')
@@ -284,101 +255,248 @@ class PendingEntityActionManager
             ->setFirstResult(0)
             ->setMaxResults(1);
 
-        if ($jobId !== null) {
-            $qb->andWhere('job_id = :jobId')->setParameter('jobId', $jobId);
+        foreach ($criteria as $column => $value) {
+            $qb->andWhere("$column = :$column")->setParameter($column, $value);
         }
 
-        if ($entityName !== null && $entityId !== null) {
-            $qb
-                ->andWhere('entity_name = :entityName')
-                ->andWhere('entity_id = :entityId')
-                ->setParameter('entityName', $entityName)
-                ->setParameter('entityId', $entityId);
+        if (!empty($skippedIds)) {
+            $qb->andWhere('id NOT IN (:skippedIds)')->setParameter('skippedIds', $skippedIds, Mapper::getParameterType($skippedIds));
         }
 
-        $step = $qb->fetchAssociative() ?: null;
-
-        while (!empty($step['parent_id']) && !empty($parent = $this->fetchStep($step['parent_id']))) {
-            $step = $parent;
-        }
-
-        return $step;
-    }
-
-    protected function fetchStep(string $id): ?array
-    {
-        return $this->getConnection()->createQueryBuilder()
-            ->select('*')
-            ->from(self::TABLE)
-            ->where('id = :id')
-            ->setParameter('id', $id)
-            ->fetchAssociative() ?: null;
+        return $qb->fetchAssociative() ?: null;
     }
 
     /**
-     * The step is executed by the process that has removed its row: it prevents the execution of the same step by the
-     * Job and by an access to the record at the same time.
+     * Executes the step that the given step waits for, the step itself if it waits for nothing: its parent step or an
+     * older step of the same record. The executed step is added to the skipped ones. Returns false when the step is
+     * left in the queue for a retry: the steps waiting for it must not be executed before it.
+     */
+    public function executeWithPredecessors(array $step, array &$skippedIds): bool
+    {
+        while (($predecessor = $this->fetchPredecessor($step, $skippedIds)) !== null) {
+            $step = $predecessor;
+        }
+
+        if ($this->claimStep($step['id']) && !$this->executeStep($step['id'])) {
+            return false;
+        }
+
+        $skippedIds[] = $step['id'];
+
+        return true;
+    }
+
+    protected function fetchPredecessor(array $step, array $skippedIds): ?array
+    {
+        if (!empty($step['parent_id']) && !in_array($step['parent_id'], $skippedIds)) {
+            $parent = $this->getConnection()->createQueryBuilder()
+                ->select('*')
+                ->from(self::TABLE)
+                ->where('id = :id')
+                ->setParameter('id', $step['parent_id'])
+                ->fetchAssociative();
+
+            if (!empty($parent)) {
+                return $parent;
+            }
+        }
+
+        if ($step['entity_id'] === null) {
+            return null;
+        }
+
+        $qb = $this->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(self::TABLE)
+            ->where('entity_name = :entityName')
+            ->andWhere('entity_id = :entityId')
+            ->andWhere('id < :id')
+            ->orderBy('id', 'ASC')
+            ->setFirstResult(0)
+            ->setMaxResults(1)
+            ->setParameter('entityName', $step['entity_name'])
+            ->setParameter('entityId', $step['entity_id'])
+            ->setParameter('id', $step['id']);
+
+        if (!empty($skippedIds)) {
+            $qb->andWhere('id NOT IN (:skippedIds)')->setParameter('skippedIds', $skippedIds, Mapper::getParameterType($skippedIds));
+        }
+
+        return $qb->fetchAssociative() ?: null;
+    }
+
+    /**
+     * Returns false when the step is not executed by this process: it is executed by another one or is failed.
      */
     protected function claimStep(string $id): bool
     {
-        return $this->getConnection()->createQueryBuilder()
-                ->delete(self::TABLE)
-                ->where('id = :id')
-                ->setParameter('id', $id)
-                ->executeStatement() === 1;
-    }
-
-    protected function execute(array $step): void
-    {
-        if (!$this->claimStep($step['id'])) {
-            return;
+        $connection = $this->getConnection();
+        $connection->beginTransaction();
+        try {
+            $step = $this->lockStep($id);
+            $claimed = $step !== null && $this->registerAttempt($step);
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
         }
 
+        if ($step !== null && !$claimed) {
+            $this->finishExecutionIfDone($step['action_execution_id']);
+        }
+
+        return $claimed;
+    }
+
+    /**
+     * The attempt is counted before the execution of the step, in a transaction of its own: it is kept when the
+     * process executing the step dies. A step whose attempts are exhausted is failed.
+     */
+    protected function registerAttempt(array $step): bool
+    {
+        if ((int)$step['attempts'] >= self::MAX_ATTEMPTS) {
+            $this->failStep($step, sprintf($this->getLanguage()->translate('pendingEntityActionAttemptsExceeded', 'messages', 'ActionExecutionLog'), $step['attempts']));
+            return false;
+        }
+
+        $this->getConnection()->createQueryBuilder()
+            ->update(self::TABLE)
+            ->set('attempts', 'attempts + 1')
+            ->where('id = :id')
+            ->setParameter('id', $step['id'])
+            ->executeStatement();
+
+        return true;
+    }
+
+    protected function lockStep(string $id): ?array
+    {
+        $sql = $this->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(self::TABLE)
+            ->where('id = :id')
+            ->getSQL();
+
+        return $this->getConnection()->fetchAssociative("$sql FOR UPDATE", ['id' => $id]) ?: null;
+    }
+
+    /**
+     * The step is executed in a transaction holding the lock of its row: another process waits for it or skips it.
+     * When the process dies, the changes of the step are rolled back and the step stays in the queue.
+     *
+     * Returns false when the step is left in the queue for a retry.
+     */
+    protected function executeStep(string $id): bool
+    {
+        $connection = $this->getConnection();
+        $connection->beginTransaction();
+        try {
+            $step = $this->lockStep($id);
+            if ($step === null) {
+                $connection->commit();
+                return true;
+            }
+
+            $log = $this->execute($step);
+            if ($log !== null) {
+                $this->getEntityManager()->saveEntity($log);
+            }
+            $this->deleteSteps([$id]);
+
+            $connection->commit();
+        } catch (RetryableException $e) {
+            $connection->rollBack();
+            if ($connection->isTransactionActive()) {
+                throw $e;
+            }
+
+            // a deadlock or a lock timeout is not an error of the step: it is executed again later
+            $this->getConnection()->createQueryBuilder()
+                ->update(self::TABLE)
+                ->set('attempts', 'attempts - 1')
+                ->where('id = :id')
+                ->andWhere('attempts > 0')
+                ->setParameter('id', $id)
+                ->executeStatement();
+            return false;
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+
+            $GLOBALS['log']->error("Pending entity action $id failed: ({$e->getCode()}) {$e->getMessage()}");
+
+            $connection->beginTransaction();
+            try {
+                $step = $this->lockStep($id);
+                if ($step !== null) {
+                    $this->failStep($step, $e->getMessage());
+                }
+                $connection->commit();
+            } catch (\Throwable $e) {
+                $connection->rollBack();
+                throw $e;
+            }
+        }
+
+        $this->finishExecutionIfDone($step['action_execution_id'] ?? null);
+
+        return true;
+    }
+
+    /**
+     * The descendant steps of the failed step are canceled: they are based on its result.
+     */
+    protected function failStep(array $step, string $message): void
+    {
+        $childIds = [];
+        $this->collectChildStepIds($step['id'], $childIds);
+
+        $this->deleteSteps(array_merge([$step['id']], $childIds));
+
+        if (!empty($childIds)) {
+            $message .= "\n" . sprintf($this->getLanguage()->translate('pendingEntityActionsCanceled', 'messages', 'ActionExecutionLog'), count($childIds));
+        }
+
+        if (!empty($step['action_execution_id'])) {
+            $log = $this->createLog($step);
+            $log->set('type', 'error');
+            $log->set('message', $message);
+            $this->getEntityManager()->saveEntity($log);
+        }
+    }
+
+    /**
+     * Returns the log of the executed step, or null when the step has changed nothing or has no Action Execution.
+     */
+    protected function execute(array $step): ?Entity
+    {
         $previousUser = $this->container->get(UserContext::class)->getUser();
+        $previousStep = $this->executingStep;
 
-        $log = $this->getEntityManager()->getRepository('ActionExecutionLog')->get();
-        $log->set([
-            'actionExecutionId' => $this->getActionExecutionId($step['job_id']),
-            'entityName'        => $step['entity_name'],
-            'entityId'          => $step['entity_id'],
-        ]);
-
-        $previousJobId = $this->executingJobId;
-        $this->executingJobId = $step['job_id'];
+        $this->executingStep = $step;
         try {
             $this->setUser($this->getSystemUser($step['created_by_id']));
 
             $result = $this->executeAction($step);
-            if ($result === self::NOT_EXECUTED) {
-                return;
-            }
-
-            $log->set('type', $step['action'] === 'createEntity' ? 'create' : 'update');
-            if ($step['action'] === 'createEntity' && is_string($result)) {
-                $log->set('entityId', $result);
-            }
         } catch (NotModified $e) {
-            return;
-        } catch (\Throwable $e) {
-            $GLOBALS['log']->error("Pending entity action {$step['id']} failed: ({$e->getCode()}) {$e->getMessage()}");
-
-            $message = $e->getMessage();
-            if (!empty($canceled = $this->cancelChildSteps($step['id']))) {
-                $message .= "\n" . sprintf($this->getLanguage()->translate('pendingEntityActionsCanceled', 'messages', 'ActionExecutionLog'), $canceled);
-            }
-
-            $log->set('type', 'error');
-            $log->set('message', $message);
+            return null;
         } finally {
-            $this->executingJobId = $previousJobId;
+            $this->executingStep = $previousStep;
             if ($previousUser !== null) {
                 $this->setUser($previousUser);
             }
         }
 
-        if (!empty($log->get('actionExecutionId'))) {
-            $this->getEntityManager()->saveEntity($log);
+        if ($result === self::NOT_EXECUTED || empty($step['action_execution_id'])) {
+            return null;
         }
+
+        $log = $this->createLog($step);
+        $log->set('type', $step['action'] === 'createEntity' ? 'create' : 'update');
+        if ($step['action'] === 'createEntity' && is_string($result)) {
+            $log->set('entityId', $result);
+        }
+
+        return $log;
     }
 
     /**
@@ -435,25 +553,45 @@ class PendingEntityActionManager
         return $created ?: self::NOT_EXECUTED;
     }
 
-    /**
-     * Removes the descendant steps of the failed step: they are based on its result.
-     */
-    protected function cancelChildSteps(string $id): int
+    protected function createLog(array $step): Entity
     {
-        $ids = [];
-        $this->collectChildStepIds($id, $ids);
+        $log = $this->getEntityManager()->getRepository('ActionExecutionLog')->get();
+        $log->set([
+            'actionExecutionId' => $step['action_execution_id'],
+            'entityName'        => $step['entity_name'],
+            'entityId'          => $step['entity_id'],
+        ]);
 
-        if (empty($ids)) {
-            return 0;
+        return $log;
+    }
+
+    protected function finishExecutionIfDone(?string $actionExecutionId): void
+    {
+        if (empty($actionExecutionId)) {
+            return;
         }
 
+        $pendingStepId = $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from(self::TABLE)
+            ->where('action_execution_id = :actionExecutionId')
+            ->setFirstResult(0)
+            ->setMaxResults(1)
+            ->setParameter('actionExecutionId', $actionExecutionId)
+            ->fetchOne();
+
+        if ($pendingStepId === false) {
+            $this->getActionExecutionRepository()->finish($actionExecutionId);
+        }
+    }
+
+    protected function deleteSteps(array $ids): void
+    {
         $this->getConnection()->createQueryBuilder()
             ->delete(self::TABLE)
             ->where('id IN (:ids)')
             ->setParameter('ids', $ids, Mapper::getParameterType($ids))
             ->executeStatement();
-
-        return count($ids);
     }
 
     protected function collectChildStepIds(string $parentId, array &$ids): void
@@ -469,26 +607,6 @@ class PendingEntityActionManager
             $ids[] = $childId;
             $this->collectChildStepIds($childId, $ids);
         }
-    }
-
-    protected function getActionExecutionId(?string $jobId): ?string
-    {
-        if ($jobId === null) {
-            return null;
-        }
-
-        if (!array_key_exists($jobId, $this->actionExecutionIds)) {
-            $payload = $this->getConnection()->createQueryBuilder()
-                ->select('payload')
-                ->from($this->getConnection()->quoteIdentifier('job'))
-                ->where('id = :id')
-                ->setParameter('id', $jobId)
-                ->fetchOne();
-
-            $this->actionExecutionIds[$jobId] = @json_decode((string)$payload, true)['actionExecutionId'] ?? null;
-        }
-
-        return $this->actionExecutionIds[$jobId];
     }
 
     /**
@@ -529,6 +647,11 @@ class PendingEntityActionManager
         }
 
         return (string)$data;
+    }
+
+    protected function getActionExecutionRepository(): ActionExecutionRepository
+    {
+        return $this->getEntityManager()->getRepository('ActionExecution');
     }
 
     protected function getConnection(): Connection

@@ -17,6 +17,7 @@
     }
   },
   "messages": {
-    "pendingEntityActionsCanceled": "%s dependent pending entity actions are canceled."
+    "pendingEntityActionsCanceled": "%s dependent pending entity actions are canceled.",
+    "pendingEntityActionAttemptsExceeded": "The pending entity action is not executed: the process executing it was interrupted %s times."
   }
 }
