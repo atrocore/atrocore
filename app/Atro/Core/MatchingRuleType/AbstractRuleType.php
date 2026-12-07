@@ -25,6 +25,8 @@ abstract class AbstractRuleType
 {
     protected Entity $settings;
 
+    protected array $attributeColumns = [];
+
     public function __construct(private readonly Container $container)
     {
     }
@@ -61,15 +63,39 @@ abstract class AbstractRuleType
         return $this->container->get(AttributeFieldConverter::class)->getFieldType($type)->getValueColumn();
     }
 
-    protected function loadAttributeRawValue(string $entityName, string $entityId, string $attributeId): mixed
+    protected function getAttributeColumn(string $entityName, string $attributeId, ?string $field = null): ?string
     {
-        $attribute = $this->getEntityManager()->getEntity('Attribute', $attributeId);
-        if (!$attribute) {
+        $key = "{$entityName}_{$attributeId}_{$field}";
+        if (array_key_exists($key, $this->attributeColumns)) {
+            return $this->attributeColumns[$key];
+        }
+
+        $row = $this->getEntityManager()->getRepository('Attribute')->getAttributesByIds([$attributeId])[0] ?? null;
+        if (empty($row)) {
+            return $this->attributeColumns[$key] = null;
+        }
+
+        $fieldType = $this->container->get(AttributeFieldConverter::class)->getFieldType($row['type']);
+        $column = $fieldType->getValueColumn();
+
+        if (!empty($field)) {
+            $entity = $this->getEntityManager()->getRepository($entityName)->get();
+            $attributesDefs = [];
+            $fieldType->convert($entity, $row, $attributesDefs, true);
+            $column = $entity->fields[$field]['column'] ?? $entity->fields[$field . 'Id']['column'] ?? $column;
+        }
+
+        return $this->attributeColumns[$key] = $column;
+    }
+
+    protected function loadAttributeRawValue(string $entityName, string $entityId, string $attributeId, ?string $field = null): mixed
+    {
+        $col = $this->getAttributeColumn($entityName, $attributeId, $field);
+        if ($col === null) {
             return null;
         }
 
         $tableName = Util::toUnderScore(lcfirst($entityName));
-        $col       = $this->getAttributeValueColumn($attribute->get('type'));
 
         return $this->getConnection()->createQueryBuilder()
             ->select("av.{$col}")

@@ -40,8 +40,8 @@ class FieldContains extends AbstractMatchingRule
         if (!empty($this->settings->get('attributeId'))) {
             $attributeId = $this->settings->get('attributeId');
             $entityName  = $stageEntity->getEntityName();
-            $stageValue  = $this->loadAttributeRawValue($entityName, $stageEntity->id, $attributeId);
-            $masterValue = $this->loadAttributeRawValue($this->rule->getMatching()?->get('masterEntity') ?? $entityName, $masterEntityData['id'], $attributeId);
+            $stageValue  = $this->loadAttributeRawValue($entityName, $stageEntity->id, $attributeId, $this->settings->get('field'));
+            $masterValue = $this->loadAttributeRawValue($this->rule->getMatching()?->get('masterEntity') ?? $entityName, $masterEntityData['id'], $attributeId, $this->settings->get('field'));
 
             if ($stageValue === false || $masterValue === false) {
                 return 0.0;
@@ -71,12 +71,12 @@ class FieldContains extends AbstractMatchingRule
         $fieldType = $this->getMetadata()->get("entityDefs.{$stageEntity->getEntityName()}.fields.{$field}.type");
 
         $stageValue = $stageEntity->get($field);
-        $masterValue = $masterEntityData[$field] ?? null;
+        $masterValue = $this->getMasterValue($masterEntityData, $field);
 
         if (in_array($fieldType, ['array', 'linkMultiple', 'multiEnum'])) {
             if ($fieldType === 'linkMultiple') {
                 $stageValue  = $stageEntity->get($field . 'Ids') ?? [];
-                $masterValue = $masterEntityData[$field . 'Ids'] ?? $masterEntityData[$field] ?? [];
+                $masterValue = $this->getMasterValue($masterEntityData, $field . 'Ids') ?? $this->getMasterValue($masterEntityData, $field) ?? [];
             } elseif (is_string($masterValue)) {
                 $masterValue = json_decode($masterValue, true) ?? [];
             }
