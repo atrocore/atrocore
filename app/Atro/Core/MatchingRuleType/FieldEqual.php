@@ -74,11 +74,13 @@ class FieldEqual extends AbstractMatchingRule
             }
         }
 
-        if ($value === null && ($masterEntityData[$fieldName] ?? null) === null) {
+        $masterValue = $this->getMasterValue($masterEntityData, $fieldName);
+
+        if ($value === null && $masterValue === null) {
             return 0.0;
         }
 
-        if ($value === $masterEntityData[$fieldName]) {
+        if ($value === $masterValue) {
             return $this->getWeight();
         }
 

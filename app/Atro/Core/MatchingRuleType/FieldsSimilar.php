@@ -58,7 +58,7 @@ class FieldsSimilar extends AbstractMatchingRule
         foreach ($this->getFieldTypes() as $field => $type) {
             $key = in_array($type, ['link', 'file']) ? $field . 'Id' : $field;
             $stageValue = $stageEntity->get($key);
-            $masterValue = $masterEntityData[$key] ?? null;
+            $masterValue = $this->getMasterValue($masterEntityData, $key);
 
             switch (self::SIMILARITY_TYPES[$type] ?? null) {
                 case 'text':

@@ -71,7 +71,7 @@ class FieldSimilar extends AbstractMatchingRule
             $stageValue = $fieldType === 'linkMultiple'
                 ? ($stageEntity->get($field . 'Ids') ?? [])
                 : ($stageEntity->get($field) ?? []);
-            $masterValue = $masterEntityData[$field . 'Ids'] ?? $masterEntityData[$field] ?? [];
+            $masterValue = $this->getMasterValue($masterEntityData, $field . 'Ids') ?? $this->getMasterValue($masterEntityData, $field) ?? [];
 
             if (is_string($masterValue)) {
                 $masterValue = json_decode($masterValue, true) ?? [];
@@ -88,7 +88,7 @@ class FieldSimilar extends AbstractMatchingRule
         }
 
         $stageValue = str_replace(' ', '', mb_strtolower(trim((string)$stageEntity->get($field))));
-        $masterValue = str_replace(' ', '', mb_strtolower(trim((string)($masterEntityData[$field] ?? ''))));
+        $masterValue = str_replace(' ', '', mb_strtolower(trim((string)($this->getMasterValue($masterEntityData, $field) ?? ''))));
 
         if ($stageValue === '' || $masterValue === '') {
             return 0.0;

@@ -71,12 +71,12 @@ class FieldContains extends AbstractMatchingRule
         $fieldType = $this->getMetadata()->get("entityDefs.{$stageEntity->getEntityName()}.fields.{$field}.type");
 
         $stageValue = $stageEntity->get($field);
-        $masterValue = $masterEntityData[$field] ?? null;
+        $masterValue = $this->getMasterValue($masterEntityData, $field);
 
         if (in_array($fieldType, ['array', 'linkMultiple', 'multiEnum'])) {
             if ($fieldType === 'linkMultiple') {
                 $stageValue  = $stageEntity->get($field . 'Ids') ?? [];
-                $masterValue = $masterEntityData[$field . 'Ids'] ?? $masterEntityData[$field] ?? [];
+                $masterValue = $this->getMasterValue($masterEntityData, $field . 'Ids') ?? $this->getMasterValue($masterEntityData, $field) ?? [];
             } elseif (is_string($masterValue)) {
                 $masterValue = json_decode($masterValue, true) ?? [];
             }

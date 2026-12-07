@@ -12,6 +12,7 @@
 
 namespace Atro\Core\MatchingRuleType;
 
+use Atro\Core\Utils\Util;
 use Atro\Entities\MatchingRule as MatchingRuleEntity;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\ORM\Entity;
@@ -50,5 +51,10 @@ abstract class AbstractMatchingRule extends AbstractRuleType
     public function getWeight(): float
     {
         return (float)($this->rule->get('weight') ?? 0);
+    }
+
+    protected function getMasterValue(array $masterEntityData, string $attribute): mixed
+    {
+        return $masterEntityData[$attribute] ?? $masterEntityData[Util::toCamelCase(Util::toUnderScore($attribute))] ?? null;
     }
 }
