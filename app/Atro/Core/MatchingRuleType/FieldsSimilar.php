@@ -111,6 +111,7 @@ class FieldsSimilar extends AbstractMatchingRule
             $excludedFields = array_merge($excludedFields, $this->getMetadata()->get("scopes.{$entityName}.nonComparableFields") ?? []);
         }
 
+        $ruleFields = [];
         $collections = [$matching->get('matchingRules') ?? []];
         while (!empty($collections)) {
             $collection = array_pop($collections);
@@ -118,7 +119,7 @@ class FieldsSimilar extends AbstractMatchingRule
                 $rule = $collection[$i];
                 $settings = $rule->getSubtype() ?? $rule;
                 if ($rule->id !== $this->rule->id && empty($settings->get('attributeId')) && !empty($settings->get('field'))) {
-                    $excludedFields[] = $settings->get('field');
+                    $ruleFields[] = $settings->get('field');
                 }
                 $collections[] = $rule->getNestedRules();
             }
@@ -141,6 +142,7 @@ class FieldsSimilar extends AbstractMatchingRule
 
             if (
                 in_array($field, $excludedFields)
+                || in_array($field, $ruleFields)
                 || (!empty($mainField) && in_array($mainField, $excludedFields))
                 || in_array($type, ['linkMultiple', 'linkParent', 'jsonObject', 'password', 'autoincrement'])
                 || !empty($defs['notStorable'])
