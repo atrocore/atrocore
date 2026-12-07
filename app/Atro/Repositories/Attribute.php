@@ -420,44 +420,38 @@ class Attribute extends Base
     }
 
     /**
-     * Writes the value of the attribute field together with the other changed fields of the same attribute value
-     * (translations, unit...), so an attribute value is written with one statement.
+     * Writes the fields of one attribute value (value, translations, unit...) with one statement.
+     *
+     * @param array<string, mixed> $values field name => value
      */
-    public function upsertAttributeValue(IEntity $entity, string $fieldName, $value): void
+    public function upsertAttributeValue(IEntity $entity, string $attributeId, array $values): void
     {
-        $name      = Util::toUnderScore(lcfirst($entity->getEntityName()));
-        $valColumn = $entity->fields[$fieldName]['column'] ?? null;
+        $name = Util::toUnderScore(lcfirst($entity->getEntityName()));
 
-        if (empty($valColumn)) {
+        /** @var array<string, array{column: string, value: mixed}> $fields field name => column and value */
+        $fields = [];
+        foreach ($values as $field => $value) {
+            $column = $entity->fields[$field]['column'] ?? null;
+            if (empty($column)) {
+                continue;
+            }
+
+            if (is_array($value)) {
+                $value = json_encode($value);
+            }
+
+            if ($value === null && isset($entity->entityDefs['fields'][$field]['default'])) {
+                $value = $entity->entityDefs['fields'][$field]['default'];
+            }
+
+            $fields[$field] = ['column' => $column, 'value' => $value];
+        }
+
+        if (empty($fields)) {
             return;
         }
 
-        $attributeId = $entity->fields[$fieldName]['attributeId'];
-
-        /** @var array<string, array{column: string, value: mixed}> $fields field name => column and value */
-        $fields = [$fieldName => ['column' => $valColumn, 'value' => $value]];
-        foreach ($entity->fields as $field => $defs) {
-            if ($field !== $fieldName
-                && ($defs['attributeId'] ?? null) === $attributeId
-                && !empty($defs['column'])
-                && empty($defs['notStorable'])
-                && $entity->has($field)
-                && $entity->isAttributeChanged($field)
-            ) {
-                $fields[$field] = ['column' => $defs['column'], 'value' => $entity->get($field)];
-            }
-        }
-
-        foreach ($fields as $field => &$data) {
-            if (is_array($data['value'])) {
-                $data['value'] = json_encode($data['value']);
-            }
-
-            if ($data['value'] === null && isset($entity->entityDefs['fields'][$field]['default'])) {
-                $data['value'] = $entity->entityDefs['fields'][$field]['default'];
-            }
-        }
-        unset($data);
+        $fieldName = array_key_first($fields);
 
         if (!$this->getAcl()->check($entity->getEntityName(), 'createAttributeValue')) {
             $qb = $this->getDbal()->createQueryBuilder()->update("{$name}_attribute_value");
