@@ -178,9 +178,14 @@ class Set extends AbstractAction
             if (!empty($initialInput)) {
                 $this->executeAction($next, (object)$initialInput);
             } else {
-                $where = $this->searchValueByKey($data, 'where');
+                // without the initial input, the selection of the set is the "where" at the top of the payload; a
+                // "where" nested in the payload is not a selection, e.g. the filter of the feed of an export job
+                $input = new \stdClass();
+                if (!empty($data['where'])) {
+                    $input->where = $data['where'];
+                }
 
-                $this->executeAction($next, (object)['where' => $where]);
+                $this->executeAction($next, $input);
             }
         }
     }
