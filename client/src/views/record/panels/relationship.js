@@ -390,6 +390,10 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                     collection.where = this.defs.where;
                 }
 
+                if (this.defs.showArchivedRecords && this.getMetadata().get(['scopes', this.scope, 'hasArchive'])) {
+                    collection.where = [...(collection.where || []), {type: 'bool', value: ['withArchived']}];
+                }
+
                 collection.url = collection.urlRoot = url;
                 if (sortBy) {
                     collection.sortBy = sortBy;

@@ -11,6 +11,7 @@
         "isLarge": "Velká velikost písma",
         "cssStyle": "Styly CSS",
         "hiddenPerDefault": "Skryté ve výchozím nastavení",
+        "showArchivedRecords": "Zobrazit archivované záznamy",
         "label": "Popisek"
     },
     "options": {
