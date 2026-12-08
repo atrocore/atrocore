@@ -974,26 +974,13 @@ class Base
 
         $alias = $mapper->getQueryConverter()->getMainTableAlias();
 
-        if ($this->getEntityManager()->getRepository('ActionExecutionLog')->hasClickHouse()) {
-            $collection = $this->getEntityManager()->getRepository('ActionExecutionLog')
-                ->where([
-                    'actionExecutionId' => $this->actionExecutionFilter['actionExecutionId'],
-                    'type'              => $type
-                ])
-                ->find();
+        $qb->andWhere(
+            "$alias.id $operator (SELECT ael.entity_id FROM action_execution_log ael WHERE ael.deleted=:false AND ael.type=:actionType AND ael.action_execution_id=:actionExecutionId)"
+        );
 
-            $qb
-                ->andWhere("$alias.id $operator (:entityIds)")
-                ->setParameter("entityIds", array_column($collection->toArray(), 'entityId'), Connection::PARAM_STR_ARRAY);
-        } else {
-            $qb->andWhere(
-                "$alias.id $operator (SELECT ael.entity_id FROM action_execution_log ael WHERE ael.deleted=:false AND ael.type=:actionType AND ael.action_execution_id=:actionExecutionId)"
-            );
-
-            $qb->setParameter('false', false, ParameterType::BOOLEAN);
-            $qb->setParameter('actionType', $type);
-            $qb->setParameter('actionExecutionId', $this->actionExecutionFilter['actionExecutionId']);
-        }
+        $qb->setParameter('false', false, ParameterType::BOOLEAN);
+        $qb->setParameter('actionType', $type);
+        $qb->setParameter('actionExecutionId', $this->actionExecutionFilter['actionExecutionId']);
     }
 
     protected function prepareActionExecutionFilter(array &$params): void

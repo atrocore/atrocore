@@ -23,6 +23,9 @@
   "notifications": {
     "actionExecutionFinished": "%s is finished. To view the result, <a href=\"/#ActionExecution/view/%s\">click here</a>"
   },
+  "exceptions": {
+    "runningExecutionCannotBeDeleted": "A running Action Execution cannot be deleted."
+  },
   "options": {
     "type": {
       "manual": "Manual",
