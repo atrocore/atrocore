@@ -95,5 +95,18 @@
         "forEditModeOnly": "Die Aktion '%s' ist nur im Bearbeitungsmodus verfügbar und kann hier nicht verwendet werden.",
         "actionTypeDisabledForTargetEntity": "Der Aktionstyp \"%1$s\" kann nicht verwendet werden, da diese Aktion für die Entität \"%2$s\" deaktiviert ist.",
         "entityDoesNotContainPersonalData": "Die Entität '%s' enthält keine personenbezogenen Daten"
+    },
+    "subtypeGroups": {
+        "records": "Datensätze erstellen, aktualisieren und löschen",
+        "versions": "Versionen",
+        "masterDataManagement": "Stammdatenmanagement",
+        "dataExchange": "Datenaustausch",
+        "communication": "Kommunikation",
+        "userInteraction": "Benutzerinteraktion",
+        "dataProcessing": "Datenverarbeitung",
+        "personalData": "Personenbezogene Daten",
+        "storage": "Speicher",
+        "system": "System",
+        "advanced": "Erweitert"
     }
 }

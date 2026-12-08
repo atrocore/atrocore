@@ -23,6 +23,9 @@
   "notifications": {
     "actionExecutionFinished": "%s закінчено. Щоб переглянути результат, <a href=\"/#ActionExecution/view/%s\">перейдіть за посиланням</a>"
   },
+  "exceptions": {
+    "runningExecutionCannotBeDeleted": "Виконання дії, що триває, не можна видалити."
+  },
   "options": {
     "type": {
       "manual": "Вручну",

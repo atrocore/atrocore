@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Atro\Repositories;
 
 use Atro\Core\ActionExecutionContext;
+use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Templates\Repositories\Base;
 use Atro\Core\Utils\Util;
@@ -68,6 +69,15 @@ class ActionExecution extends Base
                 }
             }
         }
+    }
+
+    protected function beforeRemove(Entity $entity, array $options = [])
+    {
+        if ($entity->get('status') === 'running') {
+            throw new BadRequest($this->translateException('runningExecutionCannotBeDeleted'));
+        }
+
+        parent::beforeRemove($entity, $options);
     }
 
     protected function createNotification(Entity $entity, string $userId): void

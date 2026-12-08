@@ -1,5 +1,18 @@
 {
   "entity": true,
+  "subtypeGroups": [
+    "records",
+    "versions",
+    "masterDataManagement",
+    "dataExchange",
+    "communication",
+    "userInteraction",
+    "dataProcessing",
+    "personalData",
+    "storage",
+    "system",
+    "advanced"
+  ],
   "importable": true,
   "layouts": false,
   "tab": true,

@@ -232,6 +232,27 @@ Action executions move through different states during their lifecycle and have 
 For editing, access is limited to the Name field only, both through the user interface.This restriction applies uniformly to ensure that execution data remains accurate.
 Action Execution is a [Base](../11.entity-management/01.entity-types/index.md) type entity, meaning records are not auto-deleted. Users with appropriate permissions can delete execution records, allowing you to manage your execution history according to your organization's data retention policies.
 
+A running execution cannot be deleted. A deleted execution keeps its [logs](#action-execution-logs), so restoring it restores its full history. When the execution is deleted permanently, its logs are removed from the database together with it.
+
+### Cleaning Up Action Executions
+
+Every action run creates an execution with its logs, so the executions accumulate. To remove the outdated ones regularly, create an action of the type [`Delete`](#delete) and execute it by a [Scheduled Job](../05.system-jobs/01.scheduled-jobs/).
+
+1. Create an action:
+   - **Name**: `Delete outdated action executions`
+   - **Type**: `Delete`
+   - **Target Entity**: `Action Execution`
+   - **Apply to pre-selected records**: unchecked
+   - **Filter Result**: `Created At` – `Older Than X Days` – `30`
+   - **Delete Permanently**: checked
+2. Create a scheduled job:
+   - **Name**: `Delete outdated action executions`
+   - **Action**: `Delete outdated action executions`
+   - **Scheduling**: `0 3 * * *`
+   - **Active**: checked
+
+The scheduled job deletes every night at 3:00 AM all executions created more than 30 days ago, together with their logs. Running executions are skipped. To keep the executions of some actions longer, add the condition `Action` to the filter, e.g. `Action` – `Is Not` – `Import products`.
+
 ### Action Execution Logs
 
 For actions that perform data operations such as [`Create`](#create), [`Update`](../06.actions/index.md#update), [`Delete`](#delete), or [`Create or Update`](#create-or-update), the system maintains detailed logs showing individual record-level operations. These logs are essential for understanding exactly what happened during an execution and troubleshooting any issues at the record level.
