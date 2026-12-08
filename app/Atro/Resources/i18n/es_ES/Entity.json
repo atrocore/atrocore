@@ -24,7 +24,6 @@
         "deleteWithoutConfirmation": "Borrar sin confirmación",
         "autoDeleteAfterDays": "Periodo de borrado automático, en días",
         "clearDeletedAfterDays": "Periodo de borrado permanente, días",
-        "modifiedExtendedRelations": "Relaciones que efectúan la fecha/hora de modificación",
         "duplicatableRelations": "Relaciones duplicables",
         "hasAssignedUser": "Habilitar usuario asignado",
         "hasTeam": "Habilitar equipos",
@@ -86,7 +85,6 @@
         "disabled": "Compruebe si no necesita esta entidad en su sistema.",
         "statusField": "Las actualizaciones de este campo se registran en Actividades.",
         "deleteWithoutConfirmation": "Si está marcada, el registro individual se borra sin confirmación del usuario. La eliminación de varios registros está pendiente de confirmación.",
-        "modifiedExtendedRelations": "Los cambios en estas relaciones provocarán la actualización de la fecha y hora de \"Modificado en\".",
         "dragAndDrop": "Esta opción activa la ordenación jerárquica. Esto significa que no es posible ninguna otra ordenación en la navegación jerárquica.",
         "unInheritedFields": "Los valores de estos campos no se heredarán del artículo padre.",
         "unInheritedRelations": "Las relaciones con estas entidades no se heredarán del elemento padre.",
@@ -103,7 +101,6 @@
     },
     "exceptions": {
         "customEntityCannotBeReset": "La entidad \"%s\" es personalizada y no tiene una configuración predeterminada.",
-        "parentsAndChildrenShouldNotBeInModifiedExtendedRelations": "{parents} y {children} no deben estar ambos en Relaciones que afectan a la fecha/hora de modificación.",
         "entityAlreadyHasAttributesInUse": "No se puede desactivar el parámetro Atributo. Por favor, elimine primero todos los atributos relacionados.",
         "entityHasDirectlyLinkedAttributes": "Ya existen atributos vinculados directamente. Por favor, elimínelos de los registros.",
         "entityTypeIsNotSuitableForAssociates": "Este tipo de entidad no puede contener el parámetro \"Tiene asociados\". Sólo \"Base\" y \"Jerarquía\" pueden tenerlo.",

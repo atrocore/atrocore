@@ -24,7 +24,6 @@
         "deleteWithoutConfirmation": "Odstranit bez potvrzení",
         "autoDeleteAfterDays": "Doba automatického mazání, ve dnech",
         "clearDeletedAfterDays": "Doba trvalého vymazání, dny",
-        "modifiedExtendedRelations": "Vztahy ovlivňující datum/čas změny",
         "duplicatableRelations": "Duplikovatelné vztahy",
         "hasAssignedUser": "Povolit přiřazeného uživatele",
         "hasTeam": "Umožnit týmům",
@@ -86,7 +85,6 @@
         "disabled": "Zkontrolujte, zda tuto entitu v systému nepotřebujete.",
         "statusField": "Aktualizace tohoto pole se zaznamenávají v části Aktivity.",
         "deleteWithoutConfirmation": "Pokud je zaškrtnuto, je jednotlivý záznam smazán bez potvrzení uživatele. Smazání více záznamů je třeba ještě potvrdit.",
-        "modifiedExtendedRelations": "Změny v těchto vztazích způsobí aktualizaci data a času \"Modified At\".",
         "dragAndDrop": "Tato možnost aktivuje hierarchické řazení. To znamená, že v hierarchické navigaci není možné žádné jiné řazení.",
         "unInheritedFields": "Hodnoty těchto polí nebudou zděděny z nadřazené položky.",
         "unInheritedRelations": "Vztahy s těmito entitami nebudou zděděny z nadřazené položky.",
@@ -103,7 +101,6 @@
     },
     "exceptions": {
         "customEntityCannotBeReset": "Entita „%s“ je vlastní a nemá výchozí konfiguraci.",
-        "parentsAndChildrenShouldNotBeInModifiedExtendedRelations": "{parents} a {children} by neměly být oba v vztazích ovlivňujících datum/čas úpravy.",
         "entityAlreadyHasAttributesInUse": "Param Has Attribute nelze deaktivovat. Nejprve odstraňte všechny související atributy.",
         "entityHasDirectlyLinkedAttributes": "Existují již přímo propojené atributy. Odstraňte je prosím ze záznamů.",
         "entityTypeIsNotSuitableForAssociates": "Tento typ entity nemůže obsahovat parametr \"Has Associates\". Mohou ho mít pouze \"Base\" a \"Hierarchy\".",

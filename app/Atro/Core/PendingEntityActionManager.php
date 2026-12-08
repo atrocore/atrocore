@@ -67,11 +67,6 @@ class PendingEntityActionManager
         return $this->push($entityName, $entityId, 'updateEntity', $data, $parentId);
     }
 
-    public function pushMassUpdate(string $entityName, mixed $data, array $params, ?string $parentId = null): string
-    {
-        return $this->push($entityName, null, 'massUpdate', ['data' => $data, 'params' => $params], $parentId);
-    }
-
     public function pushDeleteEntity(string $entityName, string $entityId, ?string $parentId = null): string
     {
         return $this->push($entityName, $entityId, 'deleteEntity', null, $parentId);
@@ -453,6 +448,7 @@ class PendingEntityActionManager
             return match ($step['action']) {
                 'createEntity' => $service->createEntity($payload),
                 'updateEntity' => $service->updateEntity($step['entity_id'], $payload),
+                // only the steps moved from the pseudo transactions are mass updates
                 'massUpdate'   => $service->massUpdate($payload->data, json_decode(json_encode($payload->params), true)),
                 'deleteEntity' => $service->deleteEntity($step['entity_id']),
                 'linkEntity'   => empty($payload->duplicateForeign)

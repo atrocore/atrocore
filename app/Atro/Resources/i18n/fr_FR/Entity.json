@@ -25,7 +25,6 @@
         "deleteWithoutConfirmation": "Suppression sans confirmation",
         "autoDeleteAfterDays": "Période de suppression automatique, en jours",
         "clearDeletedAfterDays": "Période de suppression permanente, en jours",
-        "modifiedExtendedRelations": "Relations affectant la modification date/heure",
         "duplicatableRelations": "Relations duplicables",
         "hasAssignedUser": "Activer la fonction d'utilisateur assigné",
         "hasTeam": "Activer les équipes",
@@ -86,7 +85,6 @@
         "disabled": "Vérifiez si vous n'avez pas besoin de cette entité dans votre système.",
         "statusField": "Les mises à jour de ce champ sont repertoriées dans Activités.",
         "deleteWithoutConfirmation": "Si cette case est cochée, l'enregistrement individuel est supprimé sans confirmation de l'utilisateur. La suppression de plusieurs enregistrements doit encore être confirmée.",
-        "modifiedExtendedRelations": "Les changements dans ces relations entraîneront la mise à jour de la date et de l'heure \"Modifié le\".",
         "dragAndDrop": "Cette option active l'ordre de tri de la hiérarchie. Cela signifie qu'aucun autre tri n'est possible dans la navigation hiérarchique.",
         "unInheritedFields": "Les valeurs de ces champs ne sont pas héritées de l'élément parent.",
         "unInheritedRelations": "Les relations avec ces entités ne seront pas héritées de l'élément parent.",
@@ -103,7 +101,6 @@
     },
     "exceptions": {
         "customEntityCannotBeReset": "L’entité « %s » est personnalisée et n’a pas de configuration par défaut.",
-        "parentsAndChildrenShouldNotBeInModifiedExtendedRelations": "{parents} et {children} ne doivent pas figurer tous les deux dans les relations affectant la date/l'heure de modification.",
         "entityAlreadyHasAttributesInUse": "\"A des attributs\" ne peut pas être désactivé. Veuillez d'abord supprimer tous les attributs associés.",
         "entityHasDirectlyLinkedAttributes": "Il existe déjà des attributs directement liés. Veuillez les supprimer des enregistrements.",
         "entityTypeIsNotSuitableForAssociates": "Ce type d’entité ne peut pas inclure le paramètre « A des associés ». Seuls les types « Base » et « Hiérarchie » sont autorisés.",

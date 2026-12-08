@@ -453,22 +453,6 @@ class Base extends RDB
 
         $this->unlinkAllStagings($entity);
 
-        // update modifiedAt for related entities
-        foreach ($this->getMetadata()->get(['entityDefs', $this->entityName, 'links'], []) as $link => $defs) {
-            if (empty($defs['entity']) || empty($defs['relationName']) || empty($defs['foreign'])) {
-                continue;
-            }
-            if (in_array($defs['foreign'], $this->getMetadata()->get(['scopes', $defs['entity'], 'modifiedExtendedRelations'], []))) {
-                $entity->loadLinkMultipleField($link);
-                foreach ($entity->get($link . 'Ids') ?? [] as $id) {
-                    $this->getPendingEntityActionManager()->pushUpdateEntity($defs['entity'], $id, [
-                        'modifiedAt'   => (new \DateTime())->format('Y-m-d H:i') . ':00',
-                        'modifiedById' => $this->getEntityManager()->getUser()->get('id')
-                    ]);
-                }
-            }
-        }
-
         $this->getEntityManager()->getRepository('MatchedRecord')->afterRemoveRecord($entity->getEntityName(), $entity->get('id'));
 
         $this->getEntityManager()->getRepository('ClusterItem')->afterRemoveRecord($entity->getEntityName(), $entity->get('id'));

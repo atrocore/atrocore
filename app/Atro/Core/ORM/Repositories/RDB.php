@@ -75,19 +75,8 @@ class RDB extends \Espo\ORM\Repositories\RDB
         parent::afterRemove($entity, $options);
 
         if ($entity->shouldApplyUpdatedFields()) {
-            foreach ($this->getMetadata()->get(['scopes', $this->entityType, 'modifiedExtendedIntermediateRelations'], []) as $relation) {
-                $defs = $this->getMetadata()->get(['entityDefs', $this->entityType, 'links', $relation], []);
-
-                if (($defs['type'] ?? null) !== 'belongsTo' || empty($defs['entity']) || empty($entity->get($relation . 'Id'))) {
-                    continue;
-                }
-
-                $data                       = new \stdClass();
-                $data->modifiedAt           = (new \DateTime())->format('Y-m-d H:i') . ':00';
-                $data->_skipIsEntityUpdated = true;
-
-                $this->getPendingEntityActionManager()
-                    ->pushUpdateEntity($defs['entity'], $entity->get($relation . 'Id'), $data);
+            foreach ($this->getModifiedExtendedLinks() as $link => $onRelatedChange) {
+                $this->updateModifiedAtOfRelated($entity, $link);
             }
         }
 
@@ -659,42 +648,55 @@ class RDB extends \Espo\ORM\Repositories\RDB
         $this->dispatch('afterSave', $entity, $options);
     }
 
-    protected function updateModifiedAtForIntermediateEntities(Entity $entity)
+    /**
+     * The records related by a link with "Record change as modification" get the date and the user of the modification
+     * when the relation is changed: the entity is created, deleted or moved to another record. With "Record change of
+     * related record data as modification" any change of the entity updates them.
+     */
+    protected function updateModifiedAtForIntermediateEntities(Entity $entity): void
     {
         if (!$entity->shouldApplyUpdatedFields()) {
             return;
         }
 
-        foreach ($this->getMetadata()->get(['scopes', $this->entityType, 'modifiedExtendedIntermediateRelations'], []) as $relation) {
-            $defs = $this->getMetadata()->get(['entityDefs', $this->entityType, 'links', $relation], []);
-
-            if (!is_array($defs) || empty($defs['entity']) || empty($defs['foreign'])) {
+        foreach ($this->getModifiedExtendedLinks() as $link => $onRelatedChange) {
+            if ($entity->getRelationType($link) !== Entity::BELONGS_TO) {
+                if ($onRelatedChange) {
+                    $this->updateModifiedAtOfRelated($entity, $link);
+                }
                 continue;
             }
 
-            $data                       = new \stdClass();
-            $data->modifiedAt           = $entity->get('modifiedAt');
-            $data->_skipIsEntityUpdated = true;
-
-            if (($defs['type'] ?? null) === 'belongsTo'
-                && $entity->isAttributeChanged($relation . 'Id')
-                && !empty($previousId = $entity->getFetched($relation . 'Id'))) {
-                $this->getPendingEntityActionManager()
-                    ->pushUpdateEntity($defs['entity'], $previousId, $data);
+            $isMoved = !$entity->isNew() && $entity->isAttributeChanged($link . 'Id');
+            if ($onRelatedChange || $isMoved || $entity->isNew()) {
+                $this->updateModifiedAtOfRelated($entity, $link);
             }
 
-            $params = [
-                'where' => [
-                    [
-                        'type'      => 'linkedWith',
-                        'attribute' => $defs['foreign'],
-                        'value'     => [$entity->id]
-                    ]
-                ]
-            ];
-
-            $this->getPendingEntityActionManager()->pushMassUpdate($defs['entity'], $data, $params);
+            if ($isMoved) {
+                $this->updateModifiedAtOfRecord((string)$entity->getRelationParam($link, 'entity'), $entity->getFetched($link . 'Id'));
+            }
         }
+    }
+
+    /**
+     * The links of the entity to the records whose field of the relation has "Record change as modification": the link
+     * => whether the field has "Record change of related record data as modification" too.
+     */
+    protected function getModifiedExtendedLinks(): array
+    {
+        $result = [];
+        foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'links'], []) as $link => $defs) {
+            if (empty($defs['entity']) || empty($defs['foreign'])) {
+                continue;
+            }
+
+            $fieldDefs = $this->getMetadata()->get(['entityDefs', $defs['entity'], 'fields', $defs['foreign']], []);
+            if (($fieldDefs['type'] ?? null) === 'linkMultiple' && !empty($fieldDefs['modifiedExtendedEnabled'])) {
+                $result[$link] = !empty($fieldDefs['modifiedExtendedOnRelatedChange']);
+            }
+        }
+
+        return $result;
     }
 
     public function save(Entity $entity, array $options = [])
@@ -1056,6 +1058,83 @@ class RDB extends \Espo\ORM\Repositories\RDB
     protected function getPendingEntityActionManager(): PendingEntityActionManager
     {
         return $this->container->get(PendingEntityActionManager::class);
+    }
+
+    /**
+     * The record whose relation is changed gets the date and the user of the modification. Only the columns are
+     * updated: the record is not validated and no events of an update are dispatched. The entity has to have the
+     * field "modifiedAt".
+     */
+    public function updateModifiedAt(string $id): void
+    {
+        $this->updateModifiedAtWhere('id = :id', ['id' => $id]);
+        $this->getMemoryStorage()->delete($this->getCacheKey($id));
+    }
+
+    /**
+     * The records related to the entity by the link get the date and the user of the modification by one query.
+     */
+    protected function updateModifiedAtOfRelated(Entity $entity, string $link): void
+    {
+        $entityName = (string)$entity->getRelationParam($link, 'entity');
+        if (!$this->hasModifiedAt($entityName)) {
+            return;
+        }
+
+        $repository = $this->getEntityManager()->getRepository($entityName);
+        $mapper = $this->getMapper();
+        $keys = $mapper->getKeys($entity, $link);
+
+        switch ($entity->getRelationType($link)) {
+            case Entity::BELONGS_TO:
+                if (!empty($id = $entity->get($keys['key']))) {
+                    $repository->updateModifiedAt($id);
+                }
+                break;
+            case Entity::HAS_MANY:
+            case Entity::HAS_ONE:
+                $repository->updateModifiedAtWhere($mapper->toDb($keys['foreignKey']) . ' = :id', ['id' => $entity->get('id')]);
+                break;
+            case Entity::MANY_MANY:
+                $relationTable = $this->getDbal()->quoteIdentifier($mapper->toDb($entity->getRelationParam($link, 'relationName')));
+                $repository->updateModifiedAtWhere(
+                    "id IN (SELECT {$mapper->toDb($keys['distantKey'])} FROM $relationTable WHERE {$mapper->toDb($keys['nearKey'])} = :id AND deleted = :false)",
+                    ['id' => $entity->get('id'), 'false' => false]
+                );
+                break;
+        }
+    }
+
+    protected function updateModifiedAtOfRecord(string $entityName, ?string $id): void
+    {
+        if (!empty($id) && $this->hasModifiedAt($entityName)) {
+            $this->getEntityManager()->getRepository($entityName)->updateModifiedAt($id);
+        }
+    }
+
+    protected function hasModifiedAt(string $entityName): bool
+    {
+        return !empty($this->getMetadata()->get(['entityDefs', $entityName, 'fields', 'modifiedAt']));
+    }
+
+    protected function updateModifiedAtWhere(string $where, array $parameters): void
+    {
+        $qb = $this->getDbal()->createQueryBuilder()
+            ->update($this->getDbal()->quoteIdentifier($this->getMapper()->toDb($this->entityType)))
+            ->set('modified_at', ':modifiedAt')
+            ->where($where)
+            ->setParameter('modifiedAt', date('Y-m-d H:i:s'));
+
+        $user = $this->getEntityManager()->getUser();
+        if (!empty($user) && !empty($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', 'modifiedBy']))) {
+            $qb->set('modified_by_id', ':modifiedById')->setParameter('modifiedById', $user->get('id'));
+        }
+
+        foreach ($parameters as $name => $value) {
+            $qb->setParameter($name, $value, is_bool($value) ? ParameterType::BOOLEAN : ParameterType::STRING);
+        }
+
+        $qb->executeStatement();
     }
 
     public function calculateScriptFields(Entity $entity, $save = true): bool

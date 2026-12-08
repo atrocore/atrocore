@@ -50,7 +50,9 @@
     },
     "selectionItems": {
       "type": "linkMultiple",
-      "isAuditableRelation": true
+      "isAuditableRelation": true,
+      "modifiedExtendedEnabled": true,
+      "modifiedExtendedOnRelatedChange": true
     },
     "type": {
       "type": "enum",

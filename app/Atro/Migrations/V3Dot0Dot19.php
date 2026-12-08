@@ -106,6 +106,8 @@ class V3Dot0Dot19 extends Base
         if ($toSchema->hasTable('action') && $toSchema->hasTable('scheduled_job')) {
             $this->createScheduledAction($toSchema);
         }
+
+        $this->moveModifiedExtendedRelations();
     }
 
     /**
@@ -356,5 +358,114 @@ class V3Dot0Dot19 extends Base
                 ->setParameter('id', $row['id'])
                 ->executeStatement();
         }
+    }
+
+    /**
+     * The relations effecting the modification date/time of an entity are the parameters of the fields now. The change
+     * of the data of the related records keeps updating the date/time for the one-to-many relations only: for a
+     * many-to-many relation, the change of e.g. the name of a category updated all its products.
+     */
+    protected function moveModifiedExtendedRelations(): void
+    {
+        $dir = 'data/metadata/scopes';
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        $metadataDirs = null;
+        foreach (scandir($dir) as $item) {
+            if (!str_ends_with($item, '.json')) {
+                continue;
+            }
+
+            $scopeDefs = @json_decode((string)file_get_contents("$dir/$item"), true);
+            if (!is_array($scopeDefs) || !array_key_exists('modifiedExtendedRelations', $scopeDefs)) {
+                continue;
+            }
+
+            $entityName = substr($item, 0, -5);
+            $relations = is_array($scopeDefs['modifiedExtendedRelations']) ? $scopeDefs['modifiedExtendedRelations'] : [];
+            unset($scopeDefs['modifiedExtendedRelations']);
+
+            $entityDefsFile = "data/metadata/entityDefs/$entityName.json";
+            $entityDefs = file_exists($entityDefsFile) ? @json_decode((string)file_get_contents($entityDefsFile), true) : [];
+            if (!is_array($entityDefs)) {
+                $entityDefs = [];
+            }
+
+            $metadataDirs ??= $this->getMetadataDirs();
+            foreach ($relations as $field) {
+                // the links of a hierarchy are not in the files, they are many-to-many
+                $isHierarchyLink = in_array($field, ['parents', 'children'], true);
+
+                $linkDefs = $this->getLinkDefs($metadataDirs, $entityName, $field);
+                if (empty($linkDefs) && !$isHierarchyLink) {
+                    continue;
+                }
+
+                $entityDefs['fields'][$field]['modifiedExtendedEnabled'] = true;
+                $entityDefs['fields'][$field]['modifiedExtendedOnRelatedChange'] = !$isHierarchyLink && empty($linkDefs['relationName']);
+            }
+
+            if (!empty($entityDefs)) {
+                if (!is_dir('data/metadata/entityDefs')) {
+                    mkdir('data/metadata/entityDefs', 0777, true);
+                }
+                file_put_contents($entityDefsFile, json_encode($entityDefs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            }
+
+            if (empty($scopeDefs)) {
+                unlink("$dir/$item");
+            } else {
+                file_put_contents("$dir/$item", json_encode($scopeDefs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            }
+        }
+    }
+
+    /**
+     * The directories of the metadata of the core, of the installed modules and of the customization, in the order of
+     * their merging.
+     */
+    protected function getMetadataDirs(): array
+    {
+        $result = [CORE_PATH . '/Atro/Resources/metadata'];
+
+        $modules = @json_decode((string)@file_get_contents('data/modules.json'), true);
+        foreach (is_array($modules) ? $modules : [] as $module) {
+            $className = "\\$module\\Module";
+            if (!class_exists($className)) {
+                continue;
+            }
+
+            // the module is in the directory of its "composer.json"
+            $path = dirname((new \ReflectionClass($className))->getFileName());
+            while (!file_exists("$path/composer.json") && $path !== dirname($path)) {
+                $path = dirname($path);
+            }
+
+            $result[] = "$path/app/Resources/metadata";
+        }
+
+        $result[] = 'data/metadata';
+
+        return $result;
+    }
+
+    protected function getLinkDefs(array $metadataDirs, string $entityName, string $link): array
+    {
+        $result = [];
+        foreach ($metadataDirs as $dir) {
+            $file = "$dir/entityDefs/$entityName.json";
+            if (!file_exists($file)) {
+                continue;
+            }
+
+            $defs = @json_decode((string)file_get_contents($file), true);
+            if (is_array($defs['links'][$link] ?? null)) {
+                $result = array_merge($result, $defs['links'][$link]);
+            }
+        }
+
+        return $result;
     }
 }

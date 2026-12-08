@@ -24,7 +24,6 @@
         "deleteWithoutConfirmation": "Usuń bez potwierdzenia",
         "autoDeleteAfterDays": "Okres automatycznego usuwania, w dniach",
         "clearDeletedAfterDays": "Okres trwałego usunięcia, dni",
-        "modifiedExtendedRelations": "Relacje wpływające na datę/godzinę modyfikacji",
         "duplicatableRelations": "Duplikujące się relacje",
         "hasAssignedUser": "Włącz przypisanego użytkownika",
         "hasTeam": "Proszę włączyć zespoły",
@@ -86,7 +85,6 @@
         "disabled": "Proszę sprawdzić, czy ta jednostka nie jest potrzebna w Państwa systemie.",
         "statusField": "Aktualizacje tego pola są rejestrowane w Aktywnościach.",
         "deleteWithoutConfirmation": "Jeśli zaznaczone, pojedynczy rekord zostanie usunięty bez potwierdzenia użytkownika. Usunięcie wielu rekordów wymaga jeszcze potwierdzenia.",
-        "modifiedExtendedRelations": "Zmiany w tych relacjach spowodują aktualizację daty i godziny \"Modified At\".",
         "dragAndDrop": "Ta opcja aktywuje hierarchiczną kolejność sortowania. Oznacza to, że w nawigacji hierarchicznej nie jest możliwe żadne inne sortowanie.",
         "unInheritedFields": "Wartości dla tych pól nie będą dziedziczone z elementu nadrzędnego.",
         "unInheritedRelations": "Relacje z tymi podmiotami nie będą dziedziczone z elementu nadrzędnego.",
@@ -103,7 +101,6 @@
     },
     "exceptions": {
         "customEntityCannotBeReset": "Encja „%s” jest niestandardowa i nie ma konfiguracji domyślnej.",
-        "parentsAndChildrenShouldNotBeInModifiedExtendedRelations": "{parents} i {children} nie powinny znajdować się jednocześnie w relacjach wpływających na datę/czas modyfikacji.",
         "entityAlreadyHasAttributesInUse": "Nie można dezaktywować parametru Has Attribute. Proszę najpierw usunąć wszystkie powiązane atrybuty.",
         "entityHasDirectlyLinkedAttributes": "Istnieją już bezpośrednio powiązane atrybuty. Proszę usunąć je z rekordów.",
         "entityTypeIsNotSuitableForAssociates": "Ten typ encji nie może zawierać parametru \"Has Associates\". Tylko \"Base\" i \"Hierarchy\" mogą go posiadać.",
