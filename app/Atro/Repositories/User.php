@@ -247,7 +247,7 @@ class User extends RDB
         return true;
     }
 
-    public function deleteAvatar(UserEntity $user): bool
+    public function deleteAvatar(Entity $user): bool
     {
         try {
             Util::removeDir($this->getAvatarDir($user));
@@ -258,7 +258,7 @@ class User extends RDB
         return true;
     }
 
-    public function getAvatarName(UserEntity $user): ?string
+    public function getAvatarName(Entity $user): ?string
     {
         if (!empty($path = $this->getAvatarFilePath($user))) {
             return basename($path);
@@ -267,7 +267,7 @@ class User extends RDB
         return null;
     }
 
-    public function getAvatarContent(UserEntity $user): ?string
+    public function getAvatarContent(Entity $user): ?string
     {
         if (!empty($path = $this->getAvatarFilePath($user))) {
             return file_get_contents($path);
@@ -276,7 +276,7 @@ class User extends RDB
         return null;
     }
 
-    public function getAvatarMimeType(UserEntity $user): ?string
+    public function getAvatarMimeType(Entity $user): ?string
     {
         if (!empty($path = $this->getAvatarFilePath($user))) {
             return mime_content_type($path);
@@ -285,12 +285,12 @@ class User extends RDB
         return null;
     }
 
-    protected function getAvatarDir(UserEntity $user): string
+    protected function getAvatarDir(Entity $user): string
     {
         return self::AVATAR_DIR . '/' . $user->id;
     }
 
-    protected function getAvatarFilePath(UserEntity $user): ?string
+    protected function getAvatarFilePath(Entity $user): ?string
     {
         $dir = $this->getAvatarDir($user);
 
