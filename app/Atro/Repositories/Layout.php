@@ -166,11 +166,12 @@ class Layout extends Base
                         }
 
                         $relationshipItemEntity->set([
-                            'layoutId'         => $entity->get('id'),
-                            'name'             => $item['name'],
-                            'style'            => $item['style'] ?? '',
-                            'hiddenPerDefault' => $item['hiddenPerDefault'] ?? false,
-                            'sortOrder'        => $index,
+                            'layoutId'            => $entity->get('id'),
+                            'name'                => $item['name'],
+                            'style'               => $item['style'] ?? '',
+                            'hiddenPerDefault'    => $item['hiddenPerDefault'] ?? false,
+                            'showArchivedRecords' => !empty($item['showArchivedRecords']) && $this->isArchiveAvailable((string)$entity->get('entity'), (string)$item['name']),
+                            'sortOrder'           => $index,
                         ]);
 
                         $this->getEntityManager()->saveEntity($relationshipItemEntity);
@@ -219,6 +220,13 @@ class Layout extends Base
                     ->removeCollection();
                 break;
         }
+    }
+
+    protected function isArchiveAvailable(string $entityName, string $link): bool
+    {
+        $foreignEntity = $this->getMetadata()->get(['entityDefs', $entityName, 'links', $link, 'entity']);
+
+        return !empty($foreignEntity) && !empty($this->getMetadata()->get(['scopes', $foreignEntity, 'hasArchive']));
     }
 
     public static function generateHash(Entity $entity, $forUser = false): string

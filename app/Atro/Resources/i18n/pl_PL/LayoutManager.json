@@ -11,6 +11,7 @@
         "isLarge": "Duża wielkość czcionki",
         "cssStyle": "Style CSS",
         "hiddenPerDefault": "Domyślnie ukryte",
+        "showArchivedRecords": "Pokaż zarchiwizowane rekordy",
         "label": "Etykieta"
     },
     "options": {

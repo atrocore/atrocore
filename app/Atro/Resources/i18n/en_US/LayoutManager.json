@@ -11,6 +11,7 @@
     "isLarge": "Large font size",
     "cssStyle": "CSS Styles",
     "hiddenPerDefault": "Hidden per default",
+    "showArchivedRecords": "Show archived records",
     "label": "Label"
   },
   "options": {

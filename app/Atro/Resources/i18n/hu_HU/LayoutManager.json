@@ -11,6 +11,7 @@
         "isLarge": "Nagy betűméret",
         "cssStyle": "CSS-stílusok",
         "hiddenPerDefault": "Alapértelmezés szerint rejtett",
+        "showArchivedRecords": "Archivált rekordok megjelenítése",
         "label": "Címke"
     },
     "options": {

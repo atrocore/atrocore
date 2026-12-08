@@ -11,6 +11,7 @@
     "isLarge": "Великий розмір шрифту",
     "cssStyle": "Стилі CSS",
     "hiddenPerDefault": "Приховано за замовчуванням",
+    "showArchivedRecords": "Показувати архівні записи",
     "label": "Назва"
   },
   "options": {
