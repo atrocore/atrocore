@@ -80,8 +80,6 @@ class Metadata extends AbstractMetadataListener
 
         $this->prepareScriptField($data);
 
-        $this->prepareModifiedIntermediateEntities($data);
-
         $this->prepareDropdownField($data);
 
         $this->prepareAclActionLevelListMap($data);
@@ -797,25 +795,6 @@ class Metadata extends AbstractMetadataListener
             foreach (['name', 'description'] as $field) {
                 if (isset($fieldDefs[$field]) && empty($fieldDefs[$field]['notStorable']) && empty($fieldDefs[$field]['filterDisabled'])) {
                     $data['scopes'][$scope]['textFilterFields'][] = $field;
-                }
-            }
-        }
-    }
-
-    protected function prepareModifiedIntermediateEntities(array &$data): void
-    {
-        foreach ($data['scopes'] as $scope => $defs) {
-            if (array_key_exists('modifiedExtendedRelations', $defs) && is_array($defs['modifiedExtendedRelations'])) {
-                foreach ($defs['modifiedExtendedRelations'] as $relation) {
-                    $relationDefs = $data['entityDefs'][$scope]['links'][$relation] ?? [];
-
-                    if (is_array($relationDefs) && !empty($relationDefs['entity']) && !empty($relationDefs['foreign'])) {
-                        if (!isset($data['scopes'][$relationDefs['entity']]['modifiedExtendedIntermediateRelations'])) {
-                            $data['scopes'][$relationDefs['entity']]['modifiedExtendedIntermediateRelations'] = [];
-                        }
-
-                        $data['scopes'][$relationDefs['entity']]['modifiedExtendedIntermediateRelations'][] = $relationDefs['foreign'];
-                    }
                 }
             }
         }

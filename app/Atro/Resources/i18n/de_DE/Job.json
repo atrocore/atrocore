@@ -1,6 +1,7 @@
 {
   "labels": {
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "pendingEntityActions": "Ausstehende Aktionen mit Datensätzen"
   },
   "tooltips": {
     "priority": "Höhere Zahl bedeutet höhere Priorität"
@@ -20,6 +21,7 @@
     "status": "Status",
     "priority": "Priorität",
     "payload": "Nutzdaten",
+    "actionExecution": "Aktionsausführung",
     "message": "Nachricht",
     "executeTime": "Ausführen um",
     "pid": "PID",

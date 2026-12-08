@@ -97,11 +97,11 @@ class Attribute extends Base
         }
     }
 
-    public function createAttributeValue(array $pseudoTransactionData): bool
+    public function createAttributeValue(array $input): bool
     {
-        $entityName = $pseudoTransactionData['entityName'] ?? null;
-        $entityId   = $pseudoTransactionData['entityId'] ?? null;
-        $data       = $pseudoTransactionData['data'] ?? [];
+        $entityName = $input['entityName'] ?? null;
+        $entityId   = $input['entityId'] ?? null;
+        $data       = $input['data'] ?? [];
 
         if (empty($entityName) || empty($entityId) || empty($data)) {
             return false;
@@ -156,7 +156,7 @@ class Attribute extends Base
             $attributeRepo->upsertAttributeValue($entity, $row['id'], $values);
         }
 
-        if (empty($pseudoTransactionData['skipAfterCreate'])) {
+        if (empty($input['skipAfterCreate'])) {
             $this->afterCreateDeleteAttributeValue($entityName, $entityId);
         }
 

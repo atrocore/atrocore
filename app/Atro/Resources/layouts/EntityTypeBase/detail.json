@@ -94,12 +94,6 @@
       ],
       [
         {
-          "name": "modifiedExtendedRelations"
-        },
-        false
-      ],
-      [
-        {
           "name": "duplicatableRelations"
         },
         {

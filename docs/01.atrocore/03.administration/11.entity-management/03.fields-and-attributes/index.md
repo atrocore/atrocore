@@ -113,7 +113,11 @@ The `Relation management` panel is available for [Link](../02.data-types/index.m
 
 -   **Entity selection**: Choose which entity to link to
 -   **Relationship configuration**: Set up how the relationship behaves
+-   **Record change as modification** (Multiple Link only): linking, unlinking and deleting a related record updates the `Modified at` timestamp of the record.
+-   **Record change of related record data as modification** (Multiple Link only, shown when "Record change as modification" is enabled): any change of the data of a related record, e.g. of its name, updates the `Modified at` timestamp of the record.
 -   **Display options**: Configure how related records appear in the interface
+
+Only the `Modified at` timestamp (and `Modified by`) is updated by the "Record change ..." options: the record itself is not changed, so it is not validated, no events are triggered (e.g. no workflow "on update") and nothing is logged in the Action Execution. For an entity with a hierarchy, only one of "Parents" and "Children" can record the change as modification.
 
 For detailed information about configuring relationships and using the Relation management panel, see [Fields and Relations](../07.fields-and-relations/).
 

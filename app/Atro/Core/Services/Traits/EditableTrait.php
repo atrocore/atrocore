@@ -835,6 +835,8 @@ trait EditableTrait
             $this->afterCreateEntity($entity, $attachment);
             $this->afterCreateProcessDuplicating($entity, $attachment);
 
+            $this->logActionExecution('create', $entity->get('id'));
+
             $this->dispatchEvent('afterCreateEntity', new Event(['attachment' => $attachment, 'entity' => $entity, 'service' => $this]));
 
             return $entity->get('id');
@@ -868,6 +870,9 @@ trait EditableTrait
         if (!empty($this->getMetadata()->get(['scopes', $this->getEntityType(), 'disabled']))) {
             throw new Forbidden();
         }
+
+        // otherwise a pending step would overwrite the change later
+        $this->runPendingEntityActions($id);
 
         $entity = $this->getRepository()->get($id);
         if (empty($entity)) {
@@ -966,6 +971,8 @@ trait EditableTrait
             $entity = $entity->_freshEntity ?? $entity;
 
             $this->afterUpdateEntity($entity, $data);
+
+            $this->logActionExecution('update', $entity->get('id'));
 
             $this->dispatchEvent('afterUpdateEntity', new Event(['id' => $id, 'data' => $data, 'entity' => $entity, 'beforeUpdateEvent' => $event, 'service' => $this]));
 
@@ -1655,7 +1662,7 @@ trait EditableTrait
      */
     protected function getFieldsThatConflict(Entity $entity, \stdClass $data): array
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return [];
         }
 
@@ -1768,11 +1775,14 @@ trait EditableTrait
         return $isNull;
     }
 
+    /**
+     * The option "pendingEntityActionId" is passed only by the services: the repositories push the changes of the related
+     * records for the changes made via the services, not executing a pending step.
+     */
     protected function getDefaultRepositoryOptions(): array
     {
         return [
-            'pseudoTransactionId'      => $this->getPseudoTransactionId(),
-            'pseudoTransactionManager' => $this->getPseudoTransactionManager()
+            'pendingEntityActionId' => $this->getPendingEntityActionId()
         ];
     }
 

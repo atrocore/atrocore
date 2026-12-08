@@ -197,6 +197,9 @@ class ActionManager
         $execution->set('payload', $this->preparePayload(clone $input));
         $this->getEntityManager()->saveEntity($execution);
 
+        // the changes made by the action are logged in its execution
+        $context = $this->container->get(ActionExecutionContext::class);
+        $context->enter($execution->get('id'));
         try {
             // action types that cannot report a rich result only return a bool
             $result = method_exists($actionType, 'executeWithResult')
@@ -204,10 +207,9 @@ class ActionManager
                 : ActionResultDTO::fromLegacy($actionType->execute($execution, $input));
 
             // an action type that reports that it finished without background jobs does not have to take care of
-            // the status of the execution; otherwise (jobs, unknown) the type decides, the execution can stay "running"
+            // the status of the execution: it is done when its jobs and its pending entity actions are done
             if ($result->inBackground === false && $execution->get('status') === 'running') {
-                $execution->set('status', 'done');
-                $this->getEntityManager()->saveEntity($execution);
+                $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($execution->get('id'));
             }
         } catch (\Throwable $e) {
             $result = ActionResultDTO::failed($e->getMessage());
@@ -217,6 +219,8 @@ class ActionManager
                 $execution->set('statusMessage', $e->getMessage());
                 $this->getEntityManager()->saveEntity($execution);
             }
+        } finally {
+            $context->leave();
         }
 
         if ($userChanged) {

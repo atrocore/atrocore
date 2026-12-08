@@ -96,10 +96,9 @@ trait LinkableTrait
 
         $this->validateArchivedRelation($entity, $foreignEntity);
 
-        $this->getRepository()->relate($entity, $link, $foreignEntity, null, [
-            "pseudoTransactionId"      => $this->getPseudoTransactionId(),
-            'pseudoTransactionManager' => $this->getPseudoTransactionManager()
-        ]);
+        $this->getRepository()->relate($entity, $link, $foreignEntity, null, $this->getDefaultRepositoryOptions());
+
+        $this->logActionExecution('update', $entity->get('id'));
 
         return $this
             ->dispatchEvent('afterLinkEntity', new Event(['id' => $id, 'service' => $this, 'entity' => $entity, 'link' => $link, 'foreignEntity' => $foreignEntity, 'result' => true]))
@@ -189,10 +188,11 @@ trait LinkableTrait
 
         $this->validateArchivedRelation($entity, $foreignEntity);
 
-        $result = $this->getRepository()->unrelate($entity, $link, $foreignEntity, [
-            "pseudoTransactionId"      => $this->getPseudoTransactionId(),
-            'pseudoTransactionManager' => $this->getPseudoTransactionManager()
-        ]);
+        $result = $this->getRepository()->unrelate($entity, $link, $foreignEntity, $this->getDefaultRepositoryOptions());
+
+        if ($result) {
+            $this->logActionExecution('update', $entity->get('id'));
+        }
 
         return $this
             ->dispatchEvent('afterUnlinkEntity', new Event(['id' => $id, 'service' => $this, 'link' => $link, 'foreignEntity' => $foreignEntity, 'result' => $result]))
@@ -234,7 +234,7 @@ trait LinkableTrait
                         $errorData['unableToCreateIds'][]  = $foreignId;
                     }
                 } else {
-                    $this->getPseudoTransactionManager()->pushLinkEntityJob($this->entityType, $id, $link, $foreignId, null);
+                    $this->getPendingEntityActionManager()->pushLinkEntity($this->entityType, $id, $link, $foreignId);
                 }
             }
 
@@ -253,7 +253,7 @@ trait LinkableTrait
                 if ($k < $maxMassLinkCount) {
                     $this->duplicateAndLinkEntity($id, $link, $foreignId);
                 } else {
-                    $this->getPseudoTransactionManager()->pushLinkEntityJob($this->entityType, $id, $link, $foreignId, null, true);
+                    $this->getPendingEntityActionManager()->pushLinkEntity($this->entityType, $id, $link, $foreignId, null, true);
                 }
             }
         };
@@ -304,7 +304,7 @@ trait LinkableTrait
             if ($k < $maxMassUnlinkCount) {
                 $this->unlinkEntity($id, $link, $foreignId);
             } else {
-                $this->getPseudoTransactionManager()->pushUnLinkEntityJob($this->entityType, $id, $link, $foreignId);
+                $this->getPendingEntityActionManager()->pushUnlinkEntity($this->entityType, $id, $link, $foreignId);
             }
         }
 

@@ -98,7 +98,15 @@ class UpdateHandler extends AbstractHandler
         $withRelationships = $request->getQueryParams()['withRelationships'] ?? null;
         $service           = $this->getRecordService($entityName);
 
-        $service->updateEntity($id, $data);
+        $context = $this->startActionExecution('updateRecord', $entityName);
+        try {
+            $service->updateEntity($id, $data);
+        } catch (\Throwable $e) {
+            $context->fail($e);
+            throw $e;
+        } finally {
+            $context->finish();
+        }
 
         $entity = $service->prepareEntityById($id, withRelationships: $withRelationships);
         if (empty($entity)) {

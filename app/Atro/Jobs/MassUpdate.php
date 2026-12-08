@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Atro\Jobs;
 
 use Atro\ActionTypes\Update;
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Entities\ActionExecution;
@@ -27,7 +28,9 @@ class MassUpdate extends AbstractJob implements JobInterface
     {
         $data = $job->getPayload();
 
-        if (!empty($data['actionExecutionId'])) {
+        // the job of the action "update" has no input: the values are taken from the action. The job of a mass update
+        // of the API belongs to the execution of the request as well.
+        if (!empty($data['actionExecutionId']) && !isset($data['input'])) {
             $this->runForAction($job);
             return;
         }
@@ -47,6 +50,7 @@ class MassUpdate extends AbstractJob implements JobInterface
             } catch (\Throwable $e) {
                 $message = "Update {$data['entityType']} '$id' failed: {$e->getMessage()}";
                 $GLOBALS['log']->error($message);
+                $this->getContainer()->get(ActionExecutionContext::class)->log('error', $data['entityType'], $id, $e->getMessage());
                 $this->createNotification($job, $message);
             }
         }

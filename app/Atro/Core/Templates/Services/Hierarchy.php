@@ -955,7 +955,7 @@ class Hierarchy extends Base
                     } catch (Forbidden $e) {
                     }
                 } else {
-                    $this->getPseudoTransactionManager()->pushCreateEntityJob($relationEntityName, $input);
+                    $this->getPendingEntityActionManager()->pushCreateEntity($relationEntityName, $input);
                 }
             }
         }
@@ -1215,6 +1215,9 @@ class Hierarchy extends Base
             return parent::updateEntity($id, $data);
         }
 
+        // the values compared with the children are the values after the pending steps of the record
+        $this->runPendingEntityActions((string)$id);
+
         $fetchedEntity = $this->getRepository()->get($id);
 
         if (!empty($fetchedEntity)) {
@@ -1231,7 +1234,7 @@ class Hierarchy extends Base
 
         if (!empty($hasChildren)){
             $this->getRepository()->pushLinkMultipleFields($entityData);
-            $this->createPseudoTransactionJobs($entityData, clone $data);
+            $this->pushInheritedValues($entityData, clone $data);
         }
 
         return true;
@@ -1269,12 +1272,12 @@ class Hierarchy extends Base
             return parent::linkEntity($id, $link, $foreignId);
         }
 
-        if ($this->isPseudoTransaction()) {
+        if ($this->isPendingEntityAction()) {
             return parent::linkEntity($id, $link, $foreignId);
         }
 
         $result = parent::linkEntity($id, $link, $foreignId);
-        $this->createPseudoTransactionLinkJobs($id, $link, $foreignId);
+        $this->pushInheritedLinks($id, $link, $foreignId);
 
         $foreignEntity = $this->getMetadata()->get(['entityDefs', $this->entityName, 'links', $link, 'entity']);
         $foreignLink = $this->getMetadata()->get(['entityDefs', $this->entityName, 'links', $link, 'foreign']);
@@ -1282,8 +1285,8 @@ class Hierarchy extends Base
         if (!empty($foreignEntity) && !empty($foreignLink)) {
             $service = $this->getServiceFactory()
                 ->create($foreignEntity);
-            if (method_exists($service, 'createPseudoTransactionLinkJobs')) {
-                $service->createPseudoTransactionLinkJobs($foreignId, $foreignLink, $id);
+            if (method_exists($service, 'pushInheritedLinks')) {
+                $service->pushInheritedLinks($foreignId, $foreignLink, $id);
             }
         }
 
@@ -1330,12 +1333,12 @@ class Hierarchy extends Base
             return parent::unlinkEntity($id, $link, $foreignId);
         }
 
-        if ($this->isPseudoTransaction()) {
+        if ($this->isPendingEntityAction()) {
             return parent::unlinkEntity($id, $link, $foreignId);
         }
 
         $result = parent::unlinkEntity($id, $link, $foreignId);
-        $this->createPseudoTransactionUnlinkJobs($id, $link, $foreignId);
+        $this->pushInheritedUnlinks($id, $link, $foreignId);
 
         return $result;
     }
@@ -1620,7 +1623,7 @@ class Hierarchy extends Base
         // ignore duplicating for link 'children'
     }
 
-    public function createPseudoTransactionJobs(array $parent, \stdClass $data, ?string $parentTransactionId = null): void
+    public function pushInheritedValues(array $parent, \stdClass $data, ?string $parentStepId = null): void
     {
         $children = $this->getRepository()->getChildrenArray($parent['id']);
         foreach ($children as $childArray) {
@@ -1629,18 +1632,18 @@ class Hierarchy extends Base
             $this->getAttributeFieldConverter()->putAttributesToEntity($child);
             $childData = Util::arrayKeysToUnderScore($child->toArray());
             $this->getRepository()->pushLinkMultipleFields($childData);
-            $inputData = $this->createInputDataForPseudoTransactionJob($child, $parent, $childData, clone $data);
+            $inputData = $this->createInputDataForInheritedValues($child, $parent, $childData, clone $data);
             if (!empty((array)$inputData)) {
                 $inputData->_fieldValueInheritance = true;
-                $transactionId = $this->getPseudoTransactionManager()->pushUpdateEntityJob($this->entityType, $childData['id'], $inputData, $parentTransactionId);
+                $stepId = $this->getPendingEntityActionManager()->pushUpdateEntity($this->entityType, $childData['id'], $inputData, $parentStepId);
                 if ($childArray['childrenCount'] > 0) {
-                    $this->createPseudoTransactionJobs($childData, clone $inputData, $transactionId);
+                    $this->pushInheritedValues($childData, clone $inputData, $stepId);
                 }
             }
         }
     }
 
-    public function createPseudoTransactionLinkJobs(string $id, string $link, string $foreignId, string $parentTransactionId = null): void
+    public function pushInheritedLinks(string $id, string $link, string $foreignId, ?string $parentStepId = null): void
     {
         if ($this->getMetadata()->get(['scopes', $this->entityType, 'type']) !== 'Hierarchy') {
             return;
@@ -1660,14 +1663,14 @@ class Hierarchy extends Base
 
         $children = $this->getRepository()->getChildrenArray($id);
         foreach ($children as $child) {
-            $transactionId = $this->getPseudoTransactionManager()->pushLinkEntityJob($this->entityType, $child['id'], $link, $foreignId, $parentTransactionId);
+            $stepId = $this->getPendingEntityActionManager()->pushLinkEntity($this->entityType, $child['id'], $link, $foreignId, $parentStepId);
             if ($child['childrenCount'] > 0) {
-                $this->createPseudoTransactionLinkJobs($child['id'], $link, $foreignId, $transactionId);
+                $this->pushInheritedLinks($child['id'], $link, $foreignId, $stepId);
             }
         }
     }
 
-    public function createPseudoTransactionUnlinkJobs(string $id, string $link, string $foreignId, string $parentTransactionId = null): void
+    public function pushInheritedUnlinks(string $id, string $link, string $foreignId, ?string $parentStepId = null): void
     {
         if (in_array($link, $this->getRepository()->getUnInheritableFields())) {
             return;
@@ -1679,14 +1682,14 @@ class Hierarchy extends Base
 
         $children = $this->getRepository()->getChildrenArray($id);
         foreach ($children as $child) {
-            $transactionId = $this->getPseudoTransactionManager()->pushUnLinkEntityJob($this->entityType, $child['id'], $link, $foreignId, $parentTransactionId);
+            $stepId = $this->getPendingEntityActionManager()->pushUnlinkEntity($this->entityType, $child['id'], $link, $foreignId, $parentStepId);
             if ($child['childrenCount'] > 0) {
-                $this->createPseudoTransactionUnlinkJobs($child['id'], $link, $foreignId, $transactionId);
+                $this->pushInheritedUnlinks($child['id'], $link, $foreignId, $stepId);
             }
         }
     }
 
-    protected function createInputDataForPseudoTransactionJob(Entity $entity, array $parent, array $child, \stdClass $data): \stdClass
+    protected function createInputDataForInheritedValues(Entity $entity, array $parent, array $child, \stdClass $data): \stdClass
     {
         $unInheritedFields = [];
         foreach ($this->getRepository()->getUnInheritedFields() as $field) {

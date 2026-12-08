@@ -51,7 +51,6 @@ class EntityField extends ReferenceData
         'withoutForeignField',
         'isNonComparable',
         'isDuplicatableRelation',
-        'modifiedExtendedEnabled',
         'conditionalRequired',
         'conditionalRequiredForReadiness',
         'conditionalReadOnly',
@@ -409,6 +408,7 @@ class EntityField extends ReferenceData
         parent::beforeSave($entity, $options);
 
         $this->validateDefaultValue($entity);
+        $this->validateModifiedExtended($entity);
 
         if (!empty($entity->get('pattern')) && ($entity->isNew() || $entity->isAttributeChanged('pattern'))) {
             if (!RegexUtil::validate($entity->get('pattern'))) {
@@ -1515,13 +1515,40 @@ class EntityField extends ReferenceData
         return $this->entitiesHasDerivatives[$entityName];
     }
 
+    /**
+     * The change of a record of a hierarchy updates "Modified At" of its parents or of its children, not of both: the
+     * update of the parents would update their children and so on.
+     */
+    protected function validateModifiedExtended(OrmEntity $entity): void
+    {
+        $entityName = $entity->get('entityId');
+        if (
+            empty($entity->get('modifiedExtendedEnabled'))
+            || !in_array($entity->get('code'), ['parents', 'children'], true)
+            || $this->getMetadata()->get(['scopes', $entityName, 'type']) !== 'Hierarchy'
+        ) {
+            return;
+        }
+
+        $other = $entity->get('code') === 'parents' ? 'children' : 'parents';
+        if (!empty($this->getMetadata()->get(['entityDefs', $entityName, 'fields', $other, 'modifiedExtendedEnabled']))) {
+            throw new BadRequest(str_replace(
+                ['{parents}', '{children}'],
+                [
+                    $this->getLanguage()->translate('parents', 'fields', $entityName),
+                    $this->getLanguage()->translate('children', 'fields', $entityName)
+                ],
+                $this->getLanguage()->translate('parentsAndChildrenShouldNotBothBeModifiedExtended', 'exceptions', 'EntityField')
+            ));
+        }
+    }
+
     protected function updateEntityFromVirtualFields(OrmEntity $entity): void
     {
         $entityEntity          = $this->getEntityManager()->getEntity('Entity', $entity->get('entityId'));
         $virtualToEntityFields = [
             "isNonComparable"         => "nonComparableFields",
             "isDuplicatableRelation"  => "duplicatableRelations",
-            "modifiedExtendedEnabled" => "modifiedExtendedRelations"
         ];
 
         $needToUpdate = false;
@@ -1560,7 +1587,6 @@ class EntityField extends ReferenceData
         $virtualToEntityFields = [
             "isNonComparable"         => "nonComparableFields",
             "isDuplicatableRelation"  => "duplicatableRelations",
-            "modifiedExtendedEnabled" => "modifiedExtendedRelations"
         ];
 
         foreach ($virtualToEntityFields as $field => $entityField) {

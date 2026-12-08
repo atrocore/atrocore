@@ -66,6 +66,7 @@
         "auditableDisabled": "Keine Datensatz-Aktivität erstellen",
         "modifiedExtendedDisabled": "Keine Aufzeichnung als Änderung",
         "modifiedExtendedEnabled": "Änderung als Modifikation erfassen",
+        "modifiedExtendedOnRelatedChange": "Änderung der Daten verknüpfter Datensätze als Modifikation erfassen",
         "duplicateIgnore": "Nicht entlastbar",
         "recordRelatedChangesInStream": "Änderungen an zugehörigen Datensätzen für die aktuelle Entität aufzeichnen.",
         "conditionalRequired": "Erforderlich",
@@ -108,7 +109,8 @@
         "seeMoreDisabled": "Ist diese Option nicht aktiviert, werden lange Texte, die angezeigt werden sollen, gekürzt.",
         "lengthOfCut": "Überzählige Zeichen werden im Ansichtsmodus ausgeblendet.",
         "linkMultipleField": "Das Feld Mehrfach verknüpfen bietet eine praktische Möglichkeit, Beziehungen zu bearbeiten. Verwenden Sie es nicht, wenn Sie eine große Anzahl von Bezugsdatensätzen haben können.",
-        "modifiedExtendedEnabled": "Änderungen in dieser Beziehung führen zur Aktualisierung des Datums und der Uhrzeit \"Geändert am\".",
+        "modifiedExtendedEnabled": "Änderungen in dieser Beziehung (Verknüpfen, Entknüpfen, Löschen des verknüpften Datensatzes) aktualisieren Datum und Uhrzeit \"Geändert am\". Nur Datum und Uhrzeit werden aktualisiert: Es ist keine Änderung des Datensatzes, daher werden keine Ereignisse ausgelöst, z. B. kein Workflow \"bei Aktualisierung\".",
+        "modifiedExtendedOnRelatedChange": "Änderungen der Daten der verknüpften Datensätze (z. B. ihrer Namen) aktualisieren Datum und Uhrzeit \"Geändert am\". Nur Datum und Uhrzeit werden aktualisiert: Es ist keine Änderung des Datensatzes, daher werden keine Ereignisse ausgelöst, z. B. kein Workflow \"bei Aktualisierung\".",
         "inheritanceDisabled": "Die Werte für dieses Feld werden nicht vom übergeordneten Element geerbt.",
         "modifiedExtendedDisabled": "Wenn aktiviert, wird bei Änderungen in diesem Feld der Zeitstempel „Geändert am“ nicht aktualisiert.",
         "isAuditableRelation": "Änderungen in dieser Verknüpfung werden als Aktivität angezeigt.",
@@ -205,6 +207,7 @@
         "personalData": "Personenbezogene Daten"
     },
     "exceptions": {
+        "parentsAndChildrenShouldNotBothBeModifiedExtended": "{parents} und {children} sollten die Änderung nicht beide als Modifikation erfassen.",
         "customFieldCannotBeReset": "Das Feld \"%s\" ist benutzerdefiniert und hat keine Standardkonfiguration.",
         "defaultEnumValueCannotBeEmpty": "Für ein Pflicht-Listenfeld muss ein Standardwert ausgewählt werden.",
         "defaultValueIsNotOption": "Der Standardwert \"%s\" ist keine Option des Feldes.",

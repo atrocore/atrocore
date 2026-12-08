@@ -17,7 +17,6 @@ use Atro\Core\AttributeFieldConverter;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\ORM\Repositories\RDB;
-use Atro\Core\PseudoTransactionManager;
 use Atro\Core\Utils\IdGenerator;
 use Atro\Core\Utils\Util;
 use Atro\ORM\DB\RDB\Mapper;
@@ -454,22 +453,6 @@ class Base extends RDB
 
         $this->unlinkAllStagings($entity);
 
-        // update modifiedAt for related entities
-        foreach ($this->getMetadata()->get(['entityDefs', $this->entityName, 'links'], []) as $link => $defs) {
-            if (empty($defs['entity']) || empty($defs['relationName']) || empty($defs['foreign'])) {
-                continue;
-            }
-            if (in_array($defs['foreign'], $this->getMetadata()->get(['scopes', $defs['entity'], 'modifiedExtendedRelations'], []))) {
-                $entity->loadLinkMultipleField($link);
-                foreach ($entity->get($link . 'Ids') ?? [] as $id) {
-                    $this->getPseudoTransactionManager()->pushUpdateEntityJob($defs['entity'], $id, [
-                        'modifiedAt'   => (new \DateTime())->format('Y-m-d H:i') . ':00',
-                        'modifiedById' => $this->getEntityManager()->getUser()->get('id')
-                    ]);
-                }
-            }
-        }
-
         $this->getEntityManager()->getRepository('MatchedRecord')->afterRemoveRecord($entity->getEntityName(), $entity->get('id'));
 
         $this->getEntityManager()->getRepository('ClusterItem')->afterRemoveRecord($entity->getEntityName(), $entity->get('id'));
@@ -696,11 +679,6 @@ class Base extends RDB
     protected function getAttributeFieldConverter(): AttributeFieldConverter
     {
         return $this->container->get(AttributeFieldConverter::class);
-    }
-
-    protected function getPseudoTransactionManager(): PseudoTransactionManager
-    {
-        return $this->container->get('pseudoTransactionManager');
     }
 
     protected function translateException(string $key): string

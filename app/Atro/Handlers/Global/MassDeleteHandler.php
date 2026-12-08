@@ -125,7 +125,15 @@ class MassDeleteHandler extends AbstractHandler
             $params['permanently'] = $data->permanently;
         }
 
-        $result = $this->getRecordServiceWith($entityName, MassActionsInterface::class)->massRemove($params);
+        $context = $this->startActionExecution('massDeleteRecords', $entityName);
+        try {
+            $result = $this->getRecordServiceWith($entityName, MassActionsInterface::class)->massRemove($params);
+        } catch (\Throwable $e) {
+            $context->fail($e);
+            throw $e;
+        } finally {
+            $context->finish();
+        }
 
         return new JsonResponse(['deleted' => $result['count'], 'errors' => $result['errors']]);
     }

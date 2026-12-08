@@ -12,6 +12,7 @@
 namespace Atro\Repositories;
 
 use Atro\ActionTypes\Set;
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\JobManager;
@@ -32,6 +33,19 @@ class Job extends Base
 
         if (empty($entity->get('ownerUserId'))) {
             $entity->set('ownerUserId', $this->getEntityManager()->getUser()->get('id'));
+        }
+
+        // the job is a part of the execution that has created it: the execution is done when the job is done; the
+        // job reads the execution from its payload
+        if ($entity->isNew() && empty($entity->get('actionExecutionId'))) {
+            $payload = $entity->getPayload();
+            if (array_key_exists('actionExecutionId', $payload)) {
+                $entity->set('actionExecutionId', $payload['actionExecutionId']);
+            } elseif (($actionExecutionId = $this->container->get(ActionExecutionContext::class)->getId()) !== null) {
+                $entity->set('actionExecutionId', $actionExecutionId);
+                $payload['actionExecutionId'] = $actionExecutionId;
+                $entity->set('payload', $payload);
+            }
         }
 
         if (!$entity->isNew() && $entity->isAttributeChanged('status')) {
@@ -120,31 +134,17 @@ class Job extends Base
 
     public function checkActionExecution(JobEntity $job): void
     {
-        $actionExecutionId = $job->getPayload()['actionExecutionId'] ?? null;
+        if (in_array($job->get('status'), ['Failed', 'Canceled'], true)) {
+            $message = $job->get('message') ?: "The Job '{$job->get('id')}' was " . strtolower($job->get('status')) . '.';
+            $this->getEntityManager()->getRepository('ActionExecution')->finishExecutionsOfJob($job->get('id'), $message);
+        }
+
+        $actionExecutionId = $job->get('actionExecutionId');
         if (empty($actionExecutionId)) {
             return;
         }
 
-        $res = $this->getConnection()->createQueryBuilder()
-            ->select('id')
-            ->from($this->getConnection()->quoteIdentifier('job'))
-            ->where('payload LIKE :payload')
-            ->andWhere('status IN (:statuses)')
-            ->andWhere('deleted = :false')
-            ->setParameter('payload', '%"actionExecutionId":"' . $actionExecutionId . '"%')
-            ->setParameter('statuses', ['Pending', 'Running'], \Doctrine\DBAL\Connection::PARAM_STR_ARRAY)
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchAssociative();
-
-        if (!empty($res)) {
-            return;
-        }
-
-        $execution = $this->getEntityManager()->getRepository('ActionExecution')->get($actionExecutionId);
-        if (!empty($execution)) {
-            $execution->set('status', 'done');
-            $this->getEntityManager()->saveEntity($execution);
-        }
+        $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($actionExecutionId);
     }
 
     public function cancelMatchingJobs(string $matchingId): void

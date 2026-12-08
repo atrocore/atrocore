@@ -267,6 +267,20 @@
       "type": "bool",
       "tooltip": true
     },
+    "modifiedExtendedOnRelatedChange": {
+      "type": "bool",
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isTrue",
+              "attribute": "modifiedExtendedEnabled"
+            }
+          ]
+        }
+      }
+    },
     "isAuditableRelation": {
       "type": "bool",
       "tooltip": true

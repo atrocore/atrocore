@@ -552,18 +552,6 @@ class Entity extends ReferenceData
 
     public function beforeSave(OrmEntity $entity, array $options = [])
     {
-        if ($entity->get('type') === 'Hierarchy' && !empty($modifiedExtendedRelations = $entity->get('modifiedExtendedRelations'))) {
-            if (!is_array($modifiedExtendedRelations)) {
-                $modifiedExtendedRelations = [];
-            }
-
-            if (in_array('parents', $modifiedExtendedRelations) && in_array('children', $modifiedExtendedRelations)) {
-                throw new BadRequest(str_replace(['{parents}', '{children}'],
-                    [$this->getLanguage()->translate('parents', 'fields', $entity->get('code')), $this->getLanguage()->translate('children', 'fields', $entity->get('code'))],
-                    $this->getLanguage()->translate('parentsAndChildrenShouldNotBeInModifiedExtendedRelations', 'exceptions', 'Entity')));
-            }
-        }
-
         if ($entity->isAttributeChanged('hasAttribute') && empty($entity->get('hasAttribute'))) {
             $attribute = $this->getEntityManager()->getRepository('Attribute')
                 ->where(['entityId' => $entity->id])

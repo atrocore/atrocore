@@ -16,7 +16,6 @@ namespace Atro\Core\Templates\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
-use Atro\Core\PseudoTransactionManager;
 use Atro\Core\Utils\IdGenerator;
 use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\ParameterType;
@@ -491,13 +490,11 @@ class Relation extends Base
                 continue;
             }
 
-            $modifiedExtendedRelations = $this->getMetadata()->get(['scopes', $defs['entity'], 'modifiedExtendedRelations'], []);
-            if (empty($modifiedExtendedRelations)) {
-                continue;
-            }
+            foreach ($this->getMetadata()->get(['entityDefs', $defs['entity'], 'links'], []) as $relation => $relDefs) {
+                if (empty($this->getMetadata()->get(['entityDefs', $defs['entity'], 'fields', $relation, 'modifiedExtendedEnabled']))) {
+                    continue;
+                }
 
-            foreach ($modifiedExtendedRelations as $relation) {
-                $relDefs = $this->getMetadata()->get(['entityDefs', $defs['entity'], 'links', $relation]);
                 if (!empty($relDefs['relationName']) && ucfirst($relDefs['relationName']) == $this->entityType) {
                     if ($isHierarchyEntity) {
                         if (empty($relDefs['midKeys']) || !is_array($relDefs['midKeys']) || count($relDefs['midKeys']) < 2) {
@@ -508,10 +505,7 @@ class Relation extends Base
                         }
                     }
 
-                    $this->getPseudoTransactionManager()->pushUpdateEntityJob($defs['entity'], $entity->get($link . 'Id'), [
-                        'modifiedAt'   => (new \DateTime())->format('Y-m-d H:i') . ':00',
-                        'modifiedById' => $this->getEntityManager()->getUser()->get('id')
-                    ]);
+                    $this->updateModifiedAtOfRecord($defs['entity'], $entity->get($link . 'Id'));
                 }
             }
         }
@@ -580,11 +574,6 @@ class Relation extends Base
         }
 
         return $result;
-    }
-
-    protected function getPseudoTransactionManager(): PseudoTransactionManager
-    {
-        return $this->container->get('pseudoTransactionManager');
     }
 
     public function getRelatedLink(string $entityName): ?string

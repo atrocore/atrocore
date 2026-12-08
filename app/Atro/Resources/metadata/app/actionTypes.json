@@ -64,6 +64,13 @@
     "workflowExecutionDisabled": true,
     "uniqueKey": "sendReports"
   },
+  "executePendingEntityActions": {
+    "className": "\\Atro\\ActionTypes\\ExecutePendingEntityActions",
+    "workflowExecutionDisabled": true,
+    "incomingWebhookExecutionDisabled": true,
+    "actionSetExecutionDisabled": true,
+    "uniqueKey": "executePendingEntityActions"
+  },
   "scanStorage": {
     "className": "\\Atro\\ActionTypes\\ScanStorage",
     "workflowExecutionDisabled": true

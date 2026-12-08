@@ -15,5 +15,9 @@
       "delete": "Видалити",
       "error": "Помилка"
     }
+  },
+  "messages": {
+    "pendingEntityActionsCanceled": "Скасовано залежних відкладених дій із записами: %s.",
+    "pendingEntityActionAttemptsExceeded": "Відкладену дію із записом не виконано: процес, що її виконував, переривався %s разів."
   }
 }

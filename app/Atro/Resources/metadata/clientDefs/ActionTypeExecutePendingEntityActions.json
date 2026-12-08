@@ -1,0 +1,6 @@
+{
+  "iconClass": "queue",
+  "recordViews": {
+    "detail": "views/action/record/detail"
+  }
+}

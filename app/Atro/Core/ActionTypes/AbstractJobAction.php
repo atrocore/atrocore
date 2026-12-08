@@ -35,6 +35,9 @@ abstract class AbstractJobAction extends AbstractAction
             $payload['actionSetLinkerId'] = $input->actionSetLinkerId;
         }
 
+        // the execution is done when the job is done
+        $payload['actionExecutionId'] = $execution->get('id');
+
         $job = $this->getEntityManager()->getEntity('Job');
         $job->set([
             'name'    => $action->get('name'),
@@ -42,9 +45,6 @@ abstract class AbstractJobAction extends AbstractAction
             'payload' => $payload,
         ]);
         $this->getEntityManager()->saveEntity($job);
-
-        // the job is not linked to the execution, the execution is finished once the job is created
-        $this->markExecutionDone($execution);
 
         return ActionResultDTO::queued();
     }

@@ -15,5 +15,9 @@
       "delete": "Löschen",
       "error": "Fehler"
     }
+  },
+  "messages": {
+    "pendingEntityActionsCanceled": "%s abhängige ausstehende Aktionen mit Datensätzen wurden abgebrochen.",
+    "pendingEntityActionAttemptsExceeded": "Die ausstehende Aktion mit dem Datensatz wurde nicht ausgeführt: der ausführende Prozess wurde %s Mal unterbrochen."
   }
 }

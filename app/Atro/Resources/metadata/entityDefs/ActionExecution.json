@@ -38,6 +38,20 @@
         }
       }
     },
+    "job": {
+      "type": "link",
+      "protected": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "jobId"
+            }
+          ]
+        }
+      }
+    },
     "status": {
       "type": "enum",
       "view": "views/action-execution/fields/status",
@@ -83,7 +97,7 @@
     },
     "listScope": {
       "type": "varchar",
-      "notStorable": true,
+      "len": 100,
       "readOnly": true,
       "layoutListDisabled": true,
       "layoutDetailDisabled": true,
@@ -120,6 +134,23 @@
             {
               "type": "isNotEmpty",
               "attribute": "updatedCount"
+            }
+          ]
+        }
+      }
+    },
+    "deletedCount": {
+      "type": "int",
+      "logType": "delete",
+      "view": "views/action-execution/fields/counter-link-to-logs",
+      "massUpdateDisabled": true,
+      "protected": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "deletedCount"
             }
           ]
         }
@@ -190,6 +221,10 @@
     "scheduledJob": {
       "type": "belongsTo",
       "entity": "ScheduledJob"
+    },
+    "job": {
+      "type": "belongsTo",
+      "entity": "Job"
     }
   },
   "collection": {

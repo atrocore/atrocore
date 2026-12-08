@@ -26,7 +26,6 @@
         "deleteWithoutConfirmation": "Cancellare senza conferma",
         "autoDeleteAfterDays": "Periodo di autocancellazione, in giorni",
         "clearDeletedAfterDays": "Periodo di cancellazione permanente, giorni",
-        "modifiedExtendedRelations": "Relazioni che effettuano la data/ora di modifica",
         "duplicatableRelations": "Relazioni duplicabili",
         "hasAssignedUser": "Abilita l'utente assegnato",
         "hasTeam": "Abilitare i team",
@@ -86,7 +85,6 @@
         "disabled": "Verifichi se non ha bisogno di questa entità nel suo sistema.",
         "statusField": "Gli aggiornamenti di questo campo vengono registrati nelle Attività.",
         "deleteWithoutConfirmation": "Se è selezionata, il singolo record viene eliminato senza la conferma dell'utente. L'eliminazione di più record deve essere confermata.",
-        "modifiedExtendedRelations": "Le modifiche di queste relazioni causeranno l'aggiornamento della data e dell'ora di \"Modified At\".",
         "dragAndDrop": "Questa opzione attiva l'ordinamento gerarchico. Ciò significa che non è possibile alcun altro ordinamento nella navigazione gerarchica.",
         "unInheritedFields": "I valori di questi campi non saranno ereditati dall'elemento padre.",
         "unInheritedRelations": "Le relazioni con queste entità non saranno ereditate dall'elemento genitore.",
@@ -103,7 +101,6 @@
     },
     "exceptions": {
         "customEntityCannotBeReset": "L'entità \"%s\" è personalizzata e non ha una configurazione predefinita.",
-        "parentsAndChildrenShouldNotBeInModifiedExtendedRelations": "{parents} e {children} non dovrebbero essere entrambi nelle relazioni che influenzano la data/ora di modifica.",
         "entityAlreadyHasAttributesInUse": "Il parametro Has Attribute non può essere disattivato. Per favore, rimuova prima tutti gli attributi correlati.",
         "entityHasDirectlyLinkedAttributes": "Ci sono già degli attributi collegati direttamente. La preghiamo di rimuoverli dai record.",
         "entityTypeIsNotSuitableForAssociates": "Questo tipo di entità non può contenere il parametro \"Ha associati\". Solo \"Base\" e \"Gerarchia\" possono averlo.",

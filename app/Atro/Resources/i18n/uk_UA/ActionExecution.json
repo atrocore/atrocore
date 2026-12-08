@@ -2,14 +2,23 @@
   "fields": {
     "incomingWebhook": "Вхідний веб-хук",
     "scheduledJob": "Заплановане завдання",
+    "job": "Завдання",
     "workflow": "Робочий процес",
     "statusMessage": "Повідомлення про стан",
     "startedAt": "Розпочато о",
     "finishedAt": "Завершено о",
     "createdCount": "Створено",
     "updatedCount": "Оновлено",
+    "deletedCount": "Видалено",
     "failedCount": "Не виконано",
     "logs": "Журнали"
+  },
+  "labels": {
+    "createRecord": "Створення: %s",
+    "updateRecord": "Оновлення: %s",
+    "deleteRecord": "Видалення: %s",
+    "massUpdateRecords": "Масове оновлення: %s",
+    "massDeleteRecords": "Масове видалення: %s"
   },
   "notifications": {
     "actionExecutionFinished": "%s закінчено. Щоб переглянути результат, <a href=\"/#ActionExecution/view/%s\">перейдіть за посиланням</a>"

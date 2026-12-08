@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Handlers;
 
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\NotFound;
@@ -69,6 +70,23 @@ abstract class AbstractHandler implements MiddlewareInterface
     protected function getLanguage(): Language
     {
         return $this->container->get('language');
+    }
+
+    /**
+     * The changes made by the request are logged in the manual Action Execution, e.g. "Update Product". The handler
+     * calls fail() of the context on an error and finish() at the end.
+     */
+    protected function startActionExecution(string $label, string $entityName): ActionExecutionContext
+    {
+        $name = sprintf(
+            $this->getLanguage()->translate($label, 'labels', 'ActionExecution'),
+            $this->getLanguage()->translate($entityName, 'scopeNames')
+        );
+
+        $context = $this->container->get(ActionExecutionContext::class);
+        $context->start($name, $entityName);
+
+        return $context;
     }
 
     protected function getEntityName(ServerRequestInterface $request): string

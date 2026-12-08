@@ -81,7 +81,7 @@ trait AssignmentTrait
 
     public function checkAssignment(Entity $entity)
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return true;
         }
 
