@@ -11,7 +11,7 @@
   "type": "Base",
   "object": true,
   "isActiveUnavailable": true,
-  "hasOwner": true,
-  "hasAssignedUser": true,
-  "hasTeam": true
+  "hasOwner": false,
+  "hasAssignedUser": false,
+  "hasTeam": false
 }
