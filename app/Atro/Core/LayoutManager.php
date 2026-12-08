@@ -961,10 +961,12 @@ class LayoutManager
                     break;
                 case 'summary':
                 case 'detail':
-                    for ($key = 0; $key < count($data[0]['rows']); $key++) {
-                        foreach ($data[0]['rows'][$key] as $fieldKey => $fieldData) {
-                            if (isset($fieldData['name']) && !in_array($fieldData['name'], $fields)) {
-                                $data[0]['rows'][$key][$fieldKey] = false;
+                    foreach ($data as $panelKey => $panel) {
+                        foreach ($panel['rows'] ?? [] as $key => $row) {
+                            foreach ($row as $fieldKey => $fieldData) {
+                                if (isset($fieldData['name']) && !in_array($fieldData['name'], $fields)) {
+                                    $data[$panelKey]['rows'][$key][$fieldKey] = false;
+                                }
                             }
                         }
                     }
