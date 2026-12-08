@@ -258,11 +258,15 @@ class AttributeFieldConverter
             'a.modified_extended_disabled as modified_extended_disabled'
         ];
 
+        $activeLanguages = $this->getActiveLanguages($entity);
+
         $locales = [];
         if (!empty($this->config->get('isMultilangActive'))) {
-            array_map(function ($code) use (&$locales) {
-                $locales[] = strtolower($code);
-            }, $this->config->get('inputLanguageList', []));
+            foreach ($this->config->get('inputLanguageList', []) as $code) {
+                if ($activeLanguages === null || in_array($code, $activeLanguages, true)) {
+                    $locales[] = strtolower($code);
+                }
+            }
         }
 
         if (class_exists("\\Pim\\Module")) {
@@ -461,6 +465,10 @@ class AttributeFieldConverter
                     unset($row['conditional_required']);
                 }
             }
+            if ($activeLanguages !== null) {
+                $row['active_languages'] = $activeLanguages;
+            }
+
             $this->convert($entity, $row, $attributesDefs);
         }
 
@@ -481,6 +489,22 @@ class AttributeFieldConverter
         $entity->hasAllEntityAttributes = true;
     }
 
+
+    /**
+     * The languages in which a record of a scope with active languages has multilingual attribute values. Null means
+     * all input languages: the scope has no active languages, the record is new, or it has no active languages yet.
+     * The fields of the other languages are not built, because the record neither shows nor accepts values in them.
+     */
+    protected function getActiveLanguages(IEntity $entity): ?array
+    {
+        if ($entity->isNew() || empty($this->metadata->get("scopes.{$entity->getEntityType()}.hasActiveLanguages"))) {
+            return null;
+        }
+
+        $activeLanguages = $entity->get('activeLanguages');
+
+        return is_array($activeLanguages) && !empty($activeLanguages) ? array_values($activeLanguages) : null;
+    }
 
     protected function getDuplicatingEntityAttributesIds(IEntity $entity): array
     {
