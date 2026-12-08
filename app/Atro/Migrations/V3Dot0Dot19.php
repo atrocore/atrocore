@@ -108,25 +108,61 @@ class V3Dot0Dot19 extends Base
         }
     }
 
+    /**
+     * The action, its subtype record and its scheduled job are created when they are missing, e.g. the action was
+     * created by an earlier version of the migration.
+     */
     protected function createScheduledAction(Schema $schema): void
     {
         $connection = $this->getDbal();
+        $now = (new \DateTime())->format('Y-m-d H:i:s');
 
-        $exists = $connection->createQueryBuilder()
+        $actionId = $connection->createQueryBuilder()
             ->select('id')
             ->from($connection->quoteIdentifier('action'))
-            ->where('unique_key = :uniqueKey')
+            ->where('type = :type')
             ->andWhere('deleted = :false')
-            ->setParameter('uniqueKey', self::ACTION_TYPE)
+            ->setParameter('type', self::ACTION_TYPE)
             ->setParameter('false', false, ParameterType::BOOLEAN)
             ->fetchOne();
 
-        if ($exists !== false) {
-            return;
+        if ($actionId === false) {
+            $actionId = $this->createAction($now);
         }
 
+        $subtypeId = $connection->createQueryBuilder()
+            ->select('id')
+            ->from(self::ACTION_SUBTYPE_TABLE)
+            ->where('id = :id')
+            ->setParameter('id', $actionId)
+            ->fetchOne();
+
+        if ($subtypeId === false) {
+            $connection->createQueryBuilder()
+                ->insert(self::ACTION_SUBTYPE_TABLE)
+                ->setValue('id', ':id')
+                ->setParameter('id', $actionId)
+                ->executeStatement();
+        }
+
+        $scheduledJobId = $connection->createQueryBuilder()
+            ->select('id')
+            ->from('scheduled_job')
+            ->where('action_id = :actionId')
+            ->andWhere('deleted = :false')
+            ->setParameter('actionId', $actionId)
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchOne();
+
+        if ($scheduledJobId === false) {
+            $this->createScheduledJob($schema, $actionId, $now);
+        }
+    }
+
+    protected function createAction(string $now): string
+    {
+        $connection = $this->getDbal();
         $actionId = $this->generateId();
-        $now = (new \DateTime())->format('Y-m-d H:i:s');
 
         $connection->createQueryBuilder()
             ->insert($connection->quoteIdentifier('action'))
@@ -150,12 +186,11 @@ class V3Dot0Dot19 extends Base
             ->setParameter('now', $now)
             ->executeStatement();
 
-        $connection->createQueryBuilder()
-            ->insert(self::ACTION_SUBTYPE_TABLE)
-            ->setValue('id', ':id')
-            ->setParameter('id', $actionId)
-            ->executeStatement();
+        return $actionId;
+    }
 
+    protected function createScheduledJob(Schema $schema, string $actionId, string $now): void
+    {
         $values = [
             'id'          => ':id',
             'name'        => ':name',
@@ -167,19 +202,21 @@ class V3Dot0Dot19 extends Base
             'modified_at' => ':now',
         ];
 
+        $qb = $this->getDbal()->createQueryBuilder();
+
         // the column of the former types of the scheduled jobs may be still there
         if ($schema->getTable('scheduled_job')->hasColumn('type')) {
             $values['type'] = ':jobType';
+            $qb->setParameter('jobType', 'Action');
         }
 
-        $connection->createQueryBuilder()
+        $qb
             ->insert('scheduled_job')
             ->values($values)
             ->setParameter('id', $this->generateId())
             ->setParameter('name', self::NAME)
             ->setParameter('actionId', $actionId)
             ->setParameter('scheduling', '* * * * *')
-            ->setParameter('jobType', 'Action')
             ->setParameter('true', true, ParameterType::BOOLEAN)
             ->setParameter('false', false, ParameterType::BOOLEAN)
             ->setParameter('now', $now)
@@ -207,34 +244,51 @@ class V3Dot0Dot19 extends Base
         return sprintf('%s-%s-%s-%s-%s', substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12));
     }
 
+    /**
+     * The table created by an earlier version of the migration gets the missing columns and indexes.
+     */
     protected function createTable(Schema $schema): void
     {
-        if ($schema->hasTable(self::TABLE)) {
-            return;
+        $columns = [
+            'id'                  => ['string', ['length' => 36, 'notnull' => true]],
+            'job_id'              => ['string', ['length' => 36, 'notnull' => false]],
+            'action_execution_id' => ['string', ['length' => 36, 'notnull' => false]],
+            'parent_id'           => ['string', ['length' => 36, 'notnull' => false]],
+            'entity_name'         => ['string', ['length' => 100, 'notnull' => false]],
+            'entity_id'           => ['string', ['length' => 36, 'notnull' => false]],
+            'action'              => ['string', ['length' => 255, 'notnull' => false]],
+            'payload'             => ['jsonObject', ['notnull' => false]],
+            'hash'                => ['string', ['length' => 32, 'notnull' => false]],
+            'attempts'            => ['integer', ['notnull' => true, 'default' => 0]],
+            'created_at'          => ['datetime', ['notnull' => false]],
+            'created_by_id'       => ['string', ['length' => 36, 'notnull' => false]],
+        ];
+
+        $isNew = !$schema->hasTable(self::TABLE);
+        $table = $isNew ? $schema->createTable(self::TABLE) : $schema->getTable(self::TABLE);
+
+        foreach ($columns as $name => [$type, $options]) {
+            if (!$table->hasColumn($name)) {
+                $table->addColumn($name, $type, $options);
+            }
         }
 
-        $table = $schema->createTable(self::TABLE);
-        $table->addColumn('id', 'string', ['length' => 36, 'notnull' => true]);
-        $table->addColumn('job_id', 'string', ['length' => 36, 'notnull' => false]);
-        $table->addColumn('action_execution_id', 'string', ['length' => 36, 'notnull' => false]);
-        $table->addColumn('parent_id', 'string', ['length' => 36, 'notnull' => false]);
-        $table->addColumn('entity_name', 'string', ['length' => 100, 'notnull' => false]);
-        $table->addColumn('entity_id', 'string', ['length' => 36, 'notnull' => false]);
-        $table->addColumn('action', 'string', ['length' => 255, 'notnull' => false]);
-        $table->addColumn('payload', 'jsonObject', ['notnull' => false]);
-        $table->addColumn('hash', 'string', ['length' => 32, 'notnull' => false]);
-        $table->addColumn('attempts', 'integer', ['notnull' => true, 'default' => 0]);
-        $table->addColumn('created_at', 'datetime', ['notnull' => false]);
-        $table->addColumn('created_by_id', 'string', ['length' => 36, 'notnull' => false]);
-
-        $table->setPrimaryKey(['id']);
-        $table->addUniqueIndex(['hash']);
+        if ($isNew) {
+            $table->setPrimaryKey(['id']);
+            $table->addUniqueIndex(['hash']);
+        }
 
         foreach (['job_id', 'action_execution_id', 'parent_id', 'created_by_id'] as $column) {
-            $table->addIndex([$column], 'IDX_' . strtoupper(self::TABLE . '_' . $column));
+            $indexName = 'IDX_' . strtoupper(self::TABLE . '_' . $column);
+            if (!$table->hasIndex($indexName)) {
+                $table->addIndex([$column], $indexName);
+            }
         }
 
-        $table->addIndex(['entity_name', 'entity_id'], 'IDX_' . strtoupper(self::TABLE . '_entity'));
+        $indexName = 'IDX_' . strtoupper(self::TABLE . '_entity');
+        if (!$table->hasIndex($indexName)) {
+            $table->addIndex(['entity_name', 'entity_id'], $indexName);
+        }
     }
 
     protected function fillListScope(Schema $schema): void
