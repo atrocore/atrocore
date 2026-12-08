@@ -21,6 +21,7 @@
     "status": "Status",
     "priority": "Priorität",
     "payload": "Nutzdaten",
+    "actionExecution": "Aktionsausführung",
     "message": "Nachricht",
     "executeTime": "Ausführen um",
     "pid": "PID",

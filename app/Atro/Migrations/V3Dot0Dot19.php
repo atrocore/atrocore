@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Atro\Migrations;
 
 use Atro\Core\Migration\Base;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Schema;
 
@@ -84,12 +85,22 @@ class V3Dot0Dot19 extends Base
             $toSchema->getTable('action_execution')->addIndex(['job_id', 'deleted'], 'IDX_ACTION_EXECUTION_JOB_ID');
         }
 
+        $addJobActionExecution = $toSchema->hasTable('job') && !$toSchema->getTable('job')->hasColumn('action_execution_id');
+        if ($addJobActionExecution) {
+            $toSchema->getTable('job')->addColumn('action_execution_id', 'string', ['length' => 36, 'notnull' => false]);
+            $toSchema->getTable('job')->addIndex(['action_execution_id', 'status', 'deleted'], 'IDX_JOB_ACTION_EXECUTION');
+        }
+
         foreach ($this->schemasDiffToSql($fromSchema, $toSchema) as $sql) {
             $this->getDbal()->executeStatement($sql);
         }
 
         if ($toSchema->hasTable('action_execution') && $toSchema->hasTable('action')) {
             $this->fillListScope($toSchema);
+        }
+
+        if ($addJobActionExecution) {
+            $this->fillJobActionExecution();
         }
 
         if ($fromSchema->hasTable(self::OLD_TABLE)) {
@@ -360,6 +371,37 @@ class V3Dot0Dot19 extends Base
                 ->setParameter('entityName', $input['entityName'] ?? null)
                 ->setParameter('entityId', $input['entityId'] ?? null)
                 ->setParameter('payload', isset($input['data']) ? json_encode($input['data'], JSON_UNESCAPED_UNICODE) : null)
+                ->setParameter('id', $row['id'])
+                ->executeStatement();
+        }
+    }
+
+    /**
+     * The execution of a job was kept in its payload only. It is filled for the active jobs: an execution is finished
+     * when it has no active jobs.
+     */
+    protected function fillJobActionExecution(): void
+    {
+        $rows = $this->getDbal()->createQueryBuilder()
+            ->select('id', 'payload')
+            ->from($this->getDbal()->quoteIdentifier('job'))
+            ->where('status IN (:statuses)')
+            ->andWhere('payload LIKE :payload')
+            ->setParameter('statuses', ['Awaiting', 'Pending', 'Running'], Connection::PARAM_STR_ARRAY)
+            ->setParameter('payload', '%"actionExecutionId":"%')
+            ->fetchAllAssociative();
+
+        foreach ($rows as $row) {
+            $actionExecutionId = json_decode((string)$row['payload'], true)['actionExecutionId'] ?? null;
+            if (!is_string($actionExecutionId)) {
+                continue;
+            }
+
+            $this->getDbal()->createQueryBuilder()
+                ->update($this->getDbal()->quoteIdentifier('job'))
+                ->set('action_execution_id', ':actionExecutionId')
+                ->where('id = :id')
+                ->setParameter('actionExecutionId', $actionExecutionId)
                 ->setParameter('id', $row['id'])
                 ->executeStatement();
         }
