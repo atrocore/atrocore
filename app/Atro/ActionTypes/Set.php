@@ -147,11 +147,14 @@ class Set extends AbstractAction
             return;
         }
 
-        if (!preg_match("/\"actionSetLinkerId\":\"([a-z0-9]*)\"/", json_encode($entity->get('payload')), $matches)) {
+        // the step of the set is somewhere in the payload, e.g. in the feed data of an export job
+        $payload = json_decode(json_encode($entity->get('payload') ?? []), true);
+        $linkerId = $this->searchValueByKey($payload, 'actionSetLinkerId');
+        if (!is_string($linkerId) || $linkerId === '') {
             return;
         }
 
-        $current = $this->getEntityManager()->getEntity('ActionSetLinker', $matches[1]);
+        $current = $this->getEntityManager()->getEntity('ActionSetLinker', $linkerId);
         if (empty($current)) {
             return;
         }
