@@ -59,7 +59,9 @@
         {
           "name": "scheduledJob"
         },
-        false
+        {
+          "name": "job"
+        }
       ],
       [
         {

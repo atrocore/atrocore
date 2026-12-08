@@ -38,6 +38,20 @@
         }
       }
     },
+    "job": {
+      "type": "link",
+      "protected": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "jobId"
+            }
+          ]
+        }
+      }
+    },
     "status": {
       "type": "enum",
       "view": "views/action-execution/fields/status",
@@ -207,6 +221,10 @@
     "scheduledJob": {
       "type": "belongsTo",
       "entity": "ScheduledJob"
+    },
+    "job": {
+      "type": "belongsTo",
+      "entity": "Job"
     }
   },
   "collection": {

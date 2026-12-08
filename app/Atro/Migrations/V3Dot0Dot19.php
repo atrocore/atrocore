@@ -79,6 +79,11 @@ class V3Dot0Dot19 extends Base
             $toSchema->getTable('action_execution')->addColumn('deleted_count', 'integer', ['notnull' => false]);
         }
 
+        if ($toSchema->hasTable('action_execution') && !$toSchema->getTable('action_execution')->hasColumn('job_id')) {
+            $toSchema->getTable('action_execution')->addColumn('job_id', 'string', ['length' => 36, 'notnull' => false]);
+            $toSchema->getTable('action_execution')->addIndex(['job_id', 'deleted'], 'IDX_ACTION_EXECUTION_JOB_ID');
+        }
+
         foreach ($this->schemasDiffToSql($fromSchema, $toSchema) as $sql) {
             $this->getDbal()->executeStatement($sql);
         }

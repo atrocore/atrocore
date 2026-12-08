@@ -130,6 +130,11 @@ class Job extends Base
 
     public function checkActionExecution(JobEntity $job): void
     {
+        if (in_array($job->get('status'), ['Failed', 'Canceled'], true)) {
+            $message = $job->get('message') ?: "The Job '{$job->get('id')}' was " . strtolower($job->get('status')) . '.';
+            $this->getEntityManager()->getRepository('ActionExecution')->finishExecutionsOfJob($job->get('id'), $message);
+        }
+
         $actionExecutionId = $job->getPayload()['actionExecutionId'] ?? null;
         if (empty($actionExecutionId)) {
             return;

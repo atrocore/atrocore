@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
+use Atro\Core\ActionExecutionContext;
 use Atro\Core\PendingEntityActionManager;
 use Atro\Core\Templates\Repositories\Base;
 use Atro\Core\Utils\Util;
@@ -34,6 +35,10 @@ class ActionExecution extends Base
             $entity->set('listScope', $this->getListScope($action));
         }
 
+        if ($entity->isNew() && empty($entity->get('jobId'))) {
+            $entity->set('jobId', $this->getActionExecutionContext()->getJobId());
+        }
+
         if ($entity->get('status') === 'running') {
             $entity->set('startedAt', (new \DateTime())->format('Y-m-d H:i:s'));
         }
@@ -46,6 +51,10 @@ class ActionExecution extends Base
     protected function afterSave(Entity $entity, array $options = [])
     {
         parent::afterSave($entity, $options);
+
+        if ($entity->isNew()) {
+            $this->getActionExecutionContext()->registerExecution($entity->get('id'));
+        }
 
         if (in_array($entity->get('status'), ['done', 'failed']) && $entity->get('type') === 'manual') {
             $delegatorUserId = $entity->get('createdBy')->get('delegatorId');
@@ -162,8 +171,31 @@ class ActionExecution extends Base
     }
 
     /**
-     * The executions of the requests are finished when the request has finished. The execution of a request that has
-     * died is finished here, an hour after the start.
+     * The executions created while the job was executed are finished with the error when the job has failed or has
+     * been canceled, e.g. its process has died.
+     */
+    public function finishExecutionsOfJob(string $jobId, string $message): void
+    {
+        $ids = $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from('action_execution')
+            ->where('job_id = :jobId')
+            ->andWhere('status = :running')
+            ->andWhere('deleted = :false')
+            ->setParameter('jobId', $jobId)
+            ->setParameter('running', 'running')
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchFirstColumn();
+
+        foreach ($ids as $id) {
+            $this->getActionExecutionContext()->log('error', null, null, $message, $id);
+            $this->finishIfDone($id);
+        }
+    }
+
+    /**
+     * The executions created without a job are finished by their process, also on its fatal error. The execution of a
+     * process that has been killed is finished here, an hour after the start.
      */
     public function finishForgottenRequestExecutions(): void
     {
@@ -171,12 +203,10 @@ class ActionExecution extends Base
             ->select('id')
             ->from('action_execution')
             ->where('status = :running')
-            ->andWhere('type = :manual')
-            ->andWhere('action_id IS NULL')
+            ->andWhere('job_id IS NULL')
             ->andWhere('started_at < :startedBefore')
             ->andWhere('deleted = :false')
             ->setParameter('running', 'running')
-            ->setParameter('manual', 'manual')
             ->setParameter('startedBefore', (new \DateTime('-1 hour'))->format('Y-m-d H:i:s'))
             ->setParameter('false', false, ParameterType::BOOLEAN)
             ->fetchFirstColumn();
@@ -225,5 +255,10 @@ class ActionExecution extends Base
             ->fetchOne();
 
         return (int)$count >= $threshold;
+    }
+
+    protected function getActionExecutionContext(): ActionExecutionContext
+    {
+        return $this->container->get(ActionExecutionContext::class);
     }
 }

@@ -77,6 +77,8 @@ class JobManager
         // the changes made by the job belong to the execution that has created it
         $context = $this->container->get(ActionExecutionContext::class);
         $context->enter($job->getPayload()['actionExecutionId'] ?? null);
+        $previousJobId = $context->getJobId();
+        $context->setJobId($job->get('id'));
         try {
             $this->container->get($className)->run($job);
         } catch (\Throwable $e) {
@@ -85,6 +87,7 @@ class JobManager
             $this->getEntityManager()->saveEntity($job);
             return false;
         } finally {
+            $context->setJobId($previousJobId);
             $context->leave();
         }
 

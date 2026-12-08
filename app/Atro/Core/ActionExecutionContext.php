@@ -20,6 +20,10 @@ use Espo\ORM\EntityManager;
  * The Action Execution that the changes made now belong to: the execution of an action, of a job or of a pending
  * entity action. A handler of the API that changes a record starts the manual execution: it is created with the first
  * change.
+ *
+ * An execution created while a job is executed belongs to the job: it is finished when the job fails or is canceled,
+ * also when the process of the job has died. An execution created by a process without a job is finished on a fatal
+ * error of the process.
  */
 class ActionExecutionContext
 {
@@ -30,6 +34,12 @@ class ActionExecutionContext
     protected ?string $manualEntityName = null;
 
     protected ?string $manualExecutionId = null;
+
+    protected ?string $jobId = null;
+
+    protected array $createdIds = [];
+
+    protected bool $shutdownRegistered = false;
 
     public function __construct(private readonly Container $container)
     {
@@ -126,6 +136,79 @@ class ActionExecutionContext
             'message'           => $message,
         ]);
         $this->getEntityManager()->saveEntity($log);
+    }
+
+    /**
+     * The job being executed by the process.
+     */
+    public function setJobId(?string $jobId): void
+    {
+        $this->jobId = $jobId;
+    }
+
+    public function getJobId(): ?string
+    {
+        return $this->jobId;
+    }
+
+    /**
+     * The execution is created by the process: it is finished on a fatal error of the process.
+     */
+    public function registerExecution(string $id): void
+    {
+        $this->createdIds[$id] = true;
+
+        if (!$this->shutdownRegistered) {
+            $this->shutdownRegistered = true;
+            register_shutdown_function([$this, 'finishOnFatalError']);
+        }
+    }
+
+    /**
+     * The executions that the process has created and has not left are finished with the error, the changes of the
+     * transaction that was open are rolled back. The executions of a job are finished when the job is failed.
+     */
+    public function finishOnFatalError(): void
+    {
+        $error = error_get_last();
+        if (
+            $this->jobId !== null
+            || empty($error)
+            || !in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)
+        ) {
+            return;
+        }
+
+        $ids = [];
+        foreach (array_merge($this->stack, [$this->manualExecutionId]) as $id) {
+            if ($id !== null && isset($this->createdIds[$id])) {
+                $ids[$id] = $id;
+            }
+        }
+
+        if (empty($ids)) {
+            return;
+        }
+
+        try {
+            $connection = $this->container->get('connection');
+            while ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            $repository = $this->getEntityManager()->getRepository('ActionExecution');
+            foreach ($ids as $id) {
+                $execution = $repository->get($id);
+                if (empty($execution) || $execution->get('status') !== 'running') {
+                    continue;
+                }
+
+                $this->log('error', null, null, $error['message'], $id);
+                $repository->finishIfDone($id);
+            }
+        } catch (\Throwable $e) {
+            $GLOBALS['log']->error('The action executions are not finished on the fatal error: ' . $e->getMessage());
+        }
     }
 
     protected function createManualExecution(string $status, ?string $message): string

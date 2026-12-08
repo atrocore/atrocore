@@ -2,6 +2,7 @@
   "fields": {
     "incomingWebhook": "Incoming Webhook",
     "scheduledJob": "Scheduled Job",
+    "job": "Job",
     "workflow": "Workflow",
     "statusMessage": "Status Message",
     "startedAt": "Started At",

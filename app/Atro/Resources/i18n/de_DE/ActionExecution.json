@@ -2,6 +2,7 @@
   "fields": {
     "incomingWebhook": "Eingehender Webhook",
     "scheduledJob": "Geplanter Auftrag",
+    "job": "Auftrag",
     "workflow": "Workflow",
     "statusMessage": "Statusmeldung",
     "updatedCount": "Aktualisiert",
