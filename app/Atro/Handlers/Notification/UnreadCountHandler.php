@@ -28,6 +28,7 @@ use Psr\Http\Server\RequestHandlerInterface;
     summary: 'Returns the number of unread notifications',
     description: 'Returns the number of unread notifications of the currently authenticated user. The number is also stored in the public data, where the clients read it from.',
     tag: 'Notification',
+    operationId: 'getUnreadNotificationsCount',
     responses: [
         200 => [
             'description' => 'Number of unread notifications',
