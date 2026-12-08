@@ -95,5 +95,18 @@
         "forEditModeOnly": "Дія \"%s\" доступна лише в режимі редагування і не може бути використана тут.",
         "actionTypeDisabledForTargetEntity": "Тип дії \"%1$s\" не можна використати, оскільки ця дія вимкнена для сутності \"%2$s\".",
         "entityDoesNotContainPersonalData": "Сутність '%s' не містить персональних даних"
+    },
+    "subtypeGroups": {
+        "records": "Створення, оновлення та видалення записів",
+        "versions": "Версії",
+        "masterDataManagement": "Керування основними даними",
+        "dataExchange": "Обмін даними",
+        "communication": "Комунікація",
+        "userInteraction": "Взаємодія з користувачем",
+        "dataProcessing": "Обробка даних",
+        "personalData": "Персональні дані",
+        "storage": "Сховища",
+        "system": "Система",
+        "advanced": "Розширені"
     }
 }

@@ -2,6 +2,7 @@
   "entity": true,
   "type": "Subtype",
   "supertypeId": "Action",
+  "subtypeGroup": "advanced",
   "module": "Atro",
   "layouts": false,
   "customizable": false,
