@@ -2514,6 +2514,19 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
+    protected function getDerivativeForeignName(array &$usedForeigns, string $scope, string $targetEntity, string $fieldName): string
+    {
+        $foreign = lcfirst($scope) . 'sDerivatives';
+
+        if (isset($usedForeigns[$targetEntity][$foreign]) && $usedForeigns[$targetEntity][$foreign] !== $fieldName) {
+            $foreign .= ucfirst($fieldName);
+        }
+
+        $usedForeigns[$targetEntity][$foreign] = $fieldName;
+
+        return $foreign;
+    }
+
     protected function prepareDerivatives(array &$data): void
     {
         if (!$this->getConfig()->get('isInstalled', false)) {
@@ -2526,6 +2539,7 @@ class Metadata extends AbstractMetadataListener
             }
 
             $primaryEntity = $scopeDefs['primaryEntityId'];
+            $usedForeigns = [];
 
             // clone entity defs
             foreach ($data['entityDefs'][$primaryEntity]['fields'] ?? [] as $fieldName => $fieldDefs) {
@@ -2565,7 +2579,7 @@ class Metadata extends AbstractMetadataListener
                     if (!empty($linkDefs)) {
                         if (($linkDefs['entity'] ?? '') !== $primaryEntity) {
                             if (!empty($linkDefs['foreign'])) {
-                                $foreign = lcfirst($scope) . 'sDerivatives';
+                                $foreign = $this->getDerivativeForeignName($usedForeigns, $scope, $linkDefs['entity'], $fieldName);
 
                                 if (!empty($data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']])) {
                                     $data['entityDefs'][$linkDefs['entity']]['fields'][$foreign] = $data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']];
@@ -2661,7 +2675,7 @@ class Metadata extends AbstractMetadataListener
                                 ]);
 
                                 if (!empty($linkDefs['foreign'])) {
-                                    $foreign = lcfirst($scope) . 'sDerivatives';
+                                    $foreign = $this->getDerivativeForeignName($usedForeigns, $scope, $linkDefs['entity'], $fieldName);
                                     if (isset($data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']])) {
                                         $data['entityDefs'][$linkDefs['entity']]['fields'][$foreign] = $data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']];
                                     }
