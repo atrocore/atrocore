@@ -993,8 +993,40 @@ class Base
             return;
         }
 
+        if ($this->isRelationSortBy($sortBy)) {
+            return;
+        }
+
         $defaultSortBy = $this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'collection', 'sortBy'], 'id');
         $params['sortBy'] = !in_array($defaultSortBy, $forbiddenAttributeList) ? $defaultSortBy : 'id';
+    }
+
+    /**
+     * The linked records of a relation can be sorted by a field of the relation, e.g. the files of a product by
+     * "product_file_mm.sorting". The relation has to link this entity and the user has to be allowed to read the field.
+     */
+    protected function isRelationSortBy(string $sortBy): bool
+    {
+        if (!preg_match('/^([a-z][a-z0-9_]*)_mm\.([a-z][a-z0-9_]*)$/', $sortBy, $matches)) {
+            return false;
+        }
+
+        $relationEntity = Util::toCamelCase($matches[1], '_', true);
+        $field = Util::toCamelCase($matches[2]);
+
+        if (empty($this->getMetadata()->get(['entityDefs', $relationEntity, 'fields', $field]))) {
+            return false;
+        }
+
+        $linksEntity = false;
+        foreach ($this->getMetadata()->get(['entityDefs', $relationEntity, 'links'], []) as $link) {
+            if (($link['entity'] ?? null) === $this->getEntityType()) {
+                $linksEntity = true;
+                break;
+            }
+        }
+
+        return $linksEntity && !in_array($field, $this->getAcl()->getScopeForbiddenFieldList($relationEntity, 'read'), true);
     }
 
     public function getSelectParams(array $params, $withAcl = false, $checkWherePermission = false)
