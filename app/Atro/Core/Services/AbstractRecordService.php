@@ -796,12 +796,18 @@ abstract class AbstractRecordService extends AbstractService
             }
         }
 
+        // the order of a many-to-many relation is a column of the relation table, not a field of the foreign entity
+        $relationOrderBy = $this->getRepository()->getRelationSortOrderBy($entity, $link);
+        if (!empty($relationOrderBy) && ($params['sortBy'] ?? null) === $relationOrderBy) {
+            unset($params['sortBy']);
+        }
+
         $selectParams                   = $this->getSelectManager($foreignEntityName)->getSelectParams($params, true, true);
         $selectParams['collectionOnly'] = true;
 
         // the records of a sortable relation are shown in their order unless another order is requested
-        if (empty($params['sortBy']) && !empty($orderBy = $this->getRepository()->getRelationSortOrderBy($entity, $link))) {
-            $selectParams['orderBy'] = $orderBy;
+        if (empty($params['sortBy']) && !empty($relationOrderBy)) {
+            $selectParams['orderBy'] = $relationOrderBy;
             $selectParams['order']   = 'ASC';
         }
         if (!empty($params['allAttributes'])) {
