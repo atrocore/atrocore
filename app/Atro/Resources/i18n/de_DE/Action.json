@@ -30,7 +30,8 @@
         "searchEntity": "Suchentität",
         "executions": "Läufe",
         "deletePermanently": "Dauerhaft löschen",
-        "handler": "Handler"
+        "handler": "Handler",
+        "uniqueKey": "Eindeutiger Schlüssel"
     },
     "labels": {
         "execute": "Ausführen",
@@ -62,7 +63,16 @@
             "webhook": "Webhook",
             "customCode": "Benutzerdefinierter Code",
             "createOrUpdate": "Erstellen oder Aktualisieren",
-            "custom": "Benutzerdefinierter Code"
+            "custom": "Benutzerdefinierter Code",
+            "clearEntities": "Gelöschte Daten bereinigen",
+            "checkUpdates": "Systemaktualisierungen prüfen",
+            "composerAutoUpdate": "System aktualisieren",
+            "updateCurrencyExchangeViaEcb": "Wechselkurse über EZB aktualisieren",
+            "findMatches": "Übereinstimmungen finden",
+            "createClusters": "Cluster erstellen",
+            "calculateScriptFields": "Skriptfelder berechnen",
+            "sendReports": "Anonyme Fehlerberichte senden",
+            "scanStorage": "Speicher scannen"
         },
         "executeAs": {
             "system": "System",
@@ -94,7 +104,15 @@
         "expressionCannotBeEmpty": "Der Ausdruck darf nicht leer sein.",
         "forEditModeOnly": "Die Aktion '%s' ist nur im Bearbeitungsmodus verfügbar und kann hier nicht verwendet werden.",
         "actionTypeDisabledForTargetEntity": "Der Aktionstyp \"%1$s\" kann nicht verwendet werden, da diese Aktion für die Entität \"%2$s\" deaktiviert ist.",
-        "entityDoesNotContainPersonalData": "Die Entität '%s' enthält keine personenbezogenen Daten"
+        "entityDoesNotContainPersonalData": "Die Entität '%s' enthält keine personenbezogenen Daten",
+        "manualExecutionDisabled": "Die Aktion '%s' kann nicht manuell ausgeführt werden.",
+        "scheduledExecutionDisabled": "Die Aktion '%s' kann nicht durch einen geplanten Auftrag ausgeführt werden.",
+        "workflowExecutionDisabled": "Die Aktion '%s' kann nicht durch einen Workflow ausgeführt werden.",
+        "incomingWebhookExecutionDisabled": "Die Aktion '%s' kann nicht durch einen eingehenden Webhook ausgeführt werden.",
+        "actionSetExecutionDisabled": "Die Aktion '%s' kann nicht in einem Aktionsset ausgeführt werden.",
+        "uniqueActionTypeExists": "Es ist nur eine Aktion vom Typ '%s' erlaubt.",
+        "actionIsUsedByScheduledJobs": "Die Aktion '%s' kann nicht gelöscht werden, sie wird von den geplanten Aufträgen ausgeführt: %s.",
+        "actionIsNotActive": "Die Aktion '%s' ist nicht aktiv."
     },
     "subtypeGroups": {
         "records": "Datensätze erstellen, aktualisieren und löschen",

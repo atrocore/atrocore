@@ -178,7 +178,16 @@
         "BlockingRuleTypeSet": "Blocking-Regel: Set",
         "BlockingRuleTypeExpression": "Blocking-Regel: Ausdruck",
         "AttributeTypeEnum": "Attribut: Liste",
-        "AttributeTypeMultiEnum": "Attribut: Mehrfachauswahlliste"
+        "AttributeTypeMultiEnum": "Attribut: Mehrfachauswahlliste",
+        "ActionTypeClearEntities": "Aktion: Gelöschte Daten bereinigen",
+        "ActionTypeCheckUpdates": "Aktion: Systemaktualisierungen prüfen",
+        "ActionTypeComposerAutoUpdate": "Aktion: System aktualisieren",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktion: Wechselkurse über EZB aktualisieren",
+        "ActionTypeFindMatches": "Aktion: Übereinstimmungen finden",
+        "ActionTypeCreateClusters": "Aktion: Cluster erstellen",
+        "ActionTypeCalculateScriptFields": "Aktion: Skriptfelder berechnen",
+        "ActionTypeSendReports": "Aktion: Anonyme Fehlerberichte senden",
+        "ActionTypeScanStorage": "Aktion: Speicher scannen"
     },
     "scopeNamesPlural": {
         "SoftwarePackage": "Softwarepakete",
@@ -346,7 +355,16 @@
         "BlockingRuleTypeSet": "Blocking-Regel: Set",
         "BlockingRuleTypeExpression": "Blocking-Regel: Ausdruck",
         "AttributeTypeEnum": "Attribut: Liste",
-        "AttributeTypeMultiEnum": "Attribut: Mehrfachwerteliste"
+        "AttributeTypeMultiEnum": "Attribut: Mehrfachwerteliste",
+        "ActionTypeClearEntities": "Aktion: Gelöschte Daten bereinigen",
+        "ActionTypeCheckUpdates": "Aktion: Systemaktualisierungen prüfen",
+        "ActionTypeComposerAutoUpdate": "Aktion: System aktualisieren",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktion: Wechselkurse über EZB aktualisieren",
+        "ActionTypeFindMatches": "Aktion: Übereinstimmungen finden",
+        "ActionTypeCreateClusters": "Aktion: Cluster erstellen",
+        "ActionTypeCalculateScriptFields": "Aktion: Skriptfelder berechnen",
+        "ActionTypeSendReports": "Aktion: Anonyme Fehlerberichte senden",
+        "ActionTypeScanStorage": "Aktion: Speicher scannen"
     },
     "descriptions": {
         "previewTemplate": "Verwalten von HTML/CSS-Vorlagen für die automatische Datenvorschau"
@@ -1793,6 +1811,15 @@
         "BlockingRuleTypeFieldSimilar": "Wählt die Kandidaten, deren Feldwert ohne Berücksichtigung von Groß- und Kleinschreibung und Leerzeichen gleich ist.",
         "BlockingRuleTypeFieldContains": "Wählt die Kandidaten, deren Feldwert den Wert des Datensatzes enthält.",
         "BlockingRuleTypeSet": "Kombiniert mehrere Regeln mit AND oder OR.",
-        "BlockingRuleTypeExpression": "Wählt die Kandidaten mit einem ExpressionLanguage-Ausdruck."
+        "BlockingRuleTypeExpression": "Wählt die Kandidaten mit einem ExpressionLanguage-Ausdruck.",
+        "ActionTypeClearEntities": "Löscht die gelöschten Datensätze und die veralteten Systemdaten endgültig.",
+        "ActionTypeCheckUpdates": "Prüft, ob neue Versionen des Systems und der installierten Module verfügbar sind.",
+        "ActionTypeComposerAutoUpdate": "Aktualisiert das System und die installierten Module auf die neuesten verfügbaren Versionen.",
+        "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktualisiert die Wechselkurse mit den Kursen der Europäischen Zentralbank.",
+        "ActionTypeFindMatches": "Findet die übereinstimmenden Datensätze anhand der aktiven Abgleichsregeln.",
+        "ActionTypeCreateClusters": "Fasst die übereinstimmenden Datensätze zu Clustern zusammen.",
+        "ActionTypeCalculateScriptFields": "Berechnet die Werte der Skriptfelder aller Datensätze neu.",
+        "ActionTypeSendReports": "Sendet die anonymen Fehlerberichte an AtroCore. Die Berichte werden gesammelt, solange die Aktion aktiv ist.",
+        "ActionTypeScanStorage": "Scannt den Speicher und registriert die Dateien, die außerhalb des Systems hinzugefügt oder entfernt wurden."
     }
 }
