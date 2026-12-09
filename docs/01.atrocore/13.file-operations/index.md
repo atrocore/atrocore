@@ -126,6 +126,37 @@ The [ExportFeed](../../02.data-exchange/02.export-feeds/index.md), [ExportJob](.
 
 ! You can add and configure [custom fields](../03.administration/11.entity-management/03.fields-and-attributes) for Files just like for any other entity in the system. This allows you to tailor the File entity to your specific business needs by adding additional information or attributes as required.
 
+## Viewing Files
+
+### Gallery
+
+Click a file preview to open it in the gallery. If the field contains several files, you can switch between them with the arrows or the thumbnail strip on the left. If not all files fit into the strip, click **Load more** to load the next ones.
+
+![gallery-modal](./_assets/gallery-modal.png){.large}
+
+The gallery toolbar contains the following buttons:
+
+| **Button**                       | **Description**                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Download                         | Downloads the current file                                                                                       |
+| View Document / View Thumbnail   | Switches between the thumbnail and the full document. Available for PDF files only                               |
+| Zoom                             | Zooms the image in and out. You can also double-click the image                                                  |
+| Background                       | Switches between a checkerboard and a plain background. Available for images that support transparency, e.g. PNG |
+
+The file name in the gallery header opens the File record in a new browser tab.
+
+When you click **View Document**, the PDF file is displayed in the browser's built-in PDF viewer, where you can scroll through pages, search the text and print the document. The whole file is loaded when you open it, so large PDF files may take some time to appear.
+
+![gallery-pdf-document](./_assets/gallery-pdf-document.png){.large}
+
+> On mobile devices, the toolbar shows only icons, and the **Zoom** and **View Document** buttons are hidden.
+
+### Opening Files in a New Tab
+
+In the File detail view, the **Open** action in the **More** menu opens the file in a new browser tab. It is available for file types that browsers can display, e.g. PDF, JPEG, PNG, GIF, WebP and SVG.
+
+![file-open-action](./_assets/file-open-action.png){.medium}
+
 ## Downloading Files to an archive
 
 Files support all standard [mass actions](../12.mass-actions/), along with a unique Download option specific to the File entity. This Download action allows you to create an archive containing all selected files in its root folder, ensuring that duplicate files are included only once in the archive.
