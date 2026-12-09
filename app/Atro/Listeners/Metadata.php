@@ -80,8 +80,6 @@ class Metadata extends AbstractMetadataListener
 
         $this->prepareScriptField($data);
 
-        $this->prepareModifiedIntermediateEntities($data);
-
         $this->prepareDropdownField($data);
 
         $this->prepareAclActionLevelListMap($data);
@@ -802,25 +800,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    protected function prepareModifiedIntermediateEntities(array &$data): void
-    {
-        foreach ($data['scopes'] as $scope => $defs) {
-            if (array_key_exists('modifiedExtendedRelations', $defs) && is_array($defs['modifiedExtendedRelations'])) {
-                foreach ($defs['modifiedExtendedRelations'] as $relation) {
-                    $relationDefs = $data['entityDefs'][$scope]['links'][$relation] ?? [];
-
-                    if (is_array($relationDefs) && !empty($relationDefs['entity']) && !empty($relationDefs['foreign'])) {
-                        if (!isset($data['scopes'][$relationDefs['entity']]['modifiedExtendedIntermediateRelations'])) {
-                            $data['scopes'][$relationDefs['entity']]['modifiedExtendedIntermediateRelations'] = [];
-                        }
-
-                        $data['scopes'][$relationDefs['entity']]['modifiedExtendedIntermediateRelations'][] = $relationDefs['foreign'];
-                    }
-                }
-            }
-        }
-    }
-
     protected function prepareUnitsAndPrefixes(array &$data): void
     {
         foreach ($data['entityDefs'] as $entityType => $entityDefs) {
@@ -1393,6 +1372,10 @@ class Metadata extends AbstractMetadataListener
             $data['entityDefs'][$scope]['fields']['parents']['layoutDetailDisabled']      = false;
             $data['entityDefs'][$scope]['fields']['parents']['layoutNavigationDisabled']  = true;
             $data['entityDefs'][$scope]['fields']['children']['layoutNavigationDisabled'] = true;
+
+            if (isset($data['entityDefs'][$scope]['fields']['sortOrder'])) {
+                $data['entityDefs'][$scope]['fields']['sortOrder']['matchingIgnore'] = true;
+            }
 
             $data['entityDefs'][$scope]['fields']['routes'] = [
                 "type"               => "jsonObject",
@@ -2830,6 +2813,19 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
+    protected function getDerivativeForeignName(array &$usedForeigns, string $scope, string $targetEntity, string $fieldName): string
+    {
+        $foreign = lcfirst($scope) . 'sDerivatives';
+
+        if (isset($usedForeigns[$targetEntity][$foreign]) && $usedForeigns[$targetEntity][$foreign] !== $fieldName) {
+            $foreign .= ucfirst($fieldName);
+        }
+
+        $usedForeigns[$targetEntity][$foreign] = $fieldName;
+
+        return $foreign;
+    }
+
     protected function prepareDerivatives(array &$data): void
     {
         if (!$this->getConfig()->get('isInstalled', false)) {
@@ -2841,8 +2837,9 @@ class Metadata extends AbstractMetadataListener
                 continue;
             }
 
-            $primaryEntity = $scopeDefs['primaryEntityId'];
+            $primaryEntity  = $scopeDefs['primaryEntityId'];
             $excludedFields = [];
+            $usedForeigns   = [];
 
             // clone entity defs
             foreach ($data['entityDefs'][$primaryEntity]['fields'] ?? [] as $fieldName => $fieldDefs) {
@@ -2890,7 +2887,7 @@ class Metadata extends AbstractMetadataListener
                     if (!empty($linkDefs)) {
                         if (($linkDefs['entity'] ?? '') !== $primaryEntity) {
                             if (!empty($linkDefs['foreign'])) {
-                                $foreign = lcfirst($scope) . 'sDerivatives';
+                                $foreign = $this->getDerivativeForeignName($usedForeigns, $scope, $linkDefs['entity'], $fieldName);
 
                                 if (!empty($data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']])) {
                                     $data['entityDefs'][$linkDefs['entity']]['fields'][$foreign] = $data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']];
@@ -2986,7 +2983,7 @@ class Metadata extends AbstractMetadataListener
                                 ]);
 
                                 if (!empty($linkDefs['foreign'])) {
-                                    $foreign = lcfirst($scope) . 'sDerivatives';
+                                    $foreign = $this->getDerivativeForeignName($usedForeigns, $scope, $linkDefs['entity'], $fieldName);
                                     if (isset($data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']])) {
                                         $data['entityDefs'][$linkDefs['entity']]['fields'][$foreign] = $data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']];
                                     }

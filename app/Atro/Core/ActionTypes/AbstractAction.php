@@ -179,14 +179,18 @@ abstract class AbstractAction implements TypeInterface
         return ActionResultDTO::fromLegacy($this->execute($execution, $input));
     }
 
+    /**
+     * The execution is done when its jobs and its pending entity actions are done.
+     */
     protected function markExecutionDone(ActionExecution $execution): void
     {
-        $execution->set('status', 'done');
-
         // the fake execution (see createFakeExecution()) is never saved
-        if (!$execution->isNew()) {
-            $this->getEntityManager()->saveEntity($execution);
+        if ($execution->isNew()) {
+            $execution->set('status', 'done');
+            return;
         }
+
+        $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($execution->get('id'));
     }
 
     /**

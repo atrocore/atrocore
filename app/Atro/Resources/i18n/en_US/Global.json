@@ -187,6 +187,7 @@
     "ActionTypeCreateClusters": "Action: Create Clusters",
     "ActionTypeCalculateScriptFields": "Action: Calculate Script Fields",
     "ActionTypeSendReports": "Action: Send Anonymous Error Reports",
+    "ActionTypeExecutePendingEntityActions": "Action: Execute Pending Entity Actions",
     "ActionTypeScanStorage": "Action: Scan Storage"
   },
   "scopeNamesPlural": {
@@ -364,6 +365,7 @@
     "ActionTypeCreateClusters": "Action: Create Clusters",
     "ActionTypeCalculateScriptFields": "Action: Calculate Script Fields",
     "ActionTypeSendReports": "Action: Send Anonymous Error Reports",
+    "ActionTypeExecutePendingEntityActions": "Action: Execute Pending Entity Actions",
     "ActionTypeScanStorage": "Action: Scan Storage"
   },
   "descriptions": {
@@ -1824,6 +1826,7 @@
     "ActionTypeCreateClusters": "Groups the matched records into clusters.",
     "ActionTypeCalculateScriptFields": "Recalculates the values of the script fields of all records.",
     "ActionTypeSendReports": "Sends the anonymous error reports to AtroCore. The reports are collected while the action is active.",
+    "ActionTypeExecutePendingEntityActions": "Gives the pending actions with the related records, e.g. the inheritance of the values by the child records, to the jobs executing them in parallel.",
     "ActionTypeScanStorage": "Scans the storage and registers the files that were added or removed outside the system."
   }
 }

@@ -76,6 +76,12 @@ class CreateScheduledJobs implements AfterInstallInterface
                 'scheduling' => '0 */2 * * *',
             ],
             [
+                'name'       => 'Execute pending entity actions',
+                'subtype'    => 'ActionTypeExecutePendingEntityActions',
+                'isActive'   => true,
+                'scheduling' => '* * * * *',
+            ],
+            [
                 'name'       => 'Send anonymous error reports to AtroCore',
                 'subtype'    => 'ActionTypeSendReports',
                 'isActive'   => $reportingEnabled,

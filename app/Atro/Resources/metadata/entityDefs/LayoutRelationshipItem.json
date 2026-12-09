@@ -27,6 +27,10 @@
     "hiddenPerDefault": {
       "type": "bool"
     },
+    "showArchivedRecords": {
+      "type": "bool",
+      "default": false
+    },
     "createdAt": {
       "type": "datetime",
       "readOnly": true,

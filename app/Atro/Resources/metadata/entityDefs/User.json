@@ -197,6 +197,18 @@
       "previewSize": "small",
       "notStorable": true
     },
+    "hasAvatar": {
+      "type": "bool",
+      "notStorable": true,
+      "readOnly": true,
+      "layoutListDisabled": true,
+      "layoutDetailDisabled": true,
+      "massUpdateDisabled": true,
+      "filterDisabled": true,
+      "exportDisabled": true,
+      "importDisabled": true,
+      "emHidden": true
+    },
     "sendAccessInfo": {
       "type": "bool",
       "notStorable": true,

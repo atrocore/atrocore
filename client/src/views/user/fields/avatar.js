@@ -50,6 +50,24 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
             }
         },
 
+        hasAvatar: function () {
+            return !!this.model.get('hasAvatar');
+        },
+
+        getCacheTimestamp: function () {
+            return this.getCache() ? this.getCache().get('app', 'timestamp') : Date.now();
+        },
+
+        getAvatarUrl: function (size) {
+            return this.getBasePath() + '?entryPoint=avatar' + (size ? '&size=' + size : '') + '&id=' + this.model.id + '&time=' + this.getCacheTimestamp();
+        },
+
+        renewCacheTimestamp: function () {
+            if (this.getCache()) {
+                this.getCache().storeTimestamp();
+            }
+        },
+
         initAvatarActions: function () {
             var $cell = this.getCellElement();
             var $inlineActions = this.getInlineActionsContainer();
@@ -79,7 +97,9 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
                     return;
                 }
                 $uploadLink.removeClass('hidden');
-                $deleteLink.removeClass('hidden');
+                if (this.hasAvatar()) {
+                    $deleteLink.removeClass('hidden');
+                }
             }.bind(this)).on('mouseleave.avatarActions', function (e) {
                 e.stopPropagation();
                 $uploadLink.addClass('hidden');
@@ -139,6 +159,7 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
             }).done(function () {
                 this.model.fetch().done(function () {
                     this.notify(false);
+                    this.renewCacheTimestamp();
                     this.reRender();
                 }.bind(this));
             }.bind(this)).fail(function () {
@@ -147,6 +168,10 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
         },
 
         deleteAvatar: function () {
+            if (!this.hasAvatar()) {
+                return;
+            }
+
             this.notify('Loading...');
 
             $.ajax({
@@ -155,6 +180,7 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
             }).done(function () {
                 this.model.fetch().done(function () {
                     this.notify(false);
+                    this.renewCacheTimestamp();
                     this.reRender();
                 }.bind(this));
             }.bind(this)).fail(function () {
@@ -164,24 +190,21 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
 
         getValueForDisplay: function () {
             if (this.mode === 'detail' || this.mode === 'list') {
-                let userId = this.model.id,
-                    t = this.getCache() ? this.getCache().get('app', 'timestamp') : Date.now(),
-                    imgHtml = null;
+                let imgHtml = this.mode === 'detail'
+                    ? '<img style="width:100%;height:auto;" src="' + this.getAvatarUrl(this.previewSize) + '">'
+                    : '<img width="16" src="' + this.getAvatarUrl(this.previewSize) + '">';
 
-                if (this.mode === 'detail') {
-                    imgHtml = '<img style="width:100%;height:auto;" src="'+this.getBasePath()+'?entryPoint=avatar&size=' + this.previewSize + '&id=' + userId + '&time=' + t + '">';
-                } else {
-                    imgHtml = '<img width="16" src="'+this.getBasePath()+'?entryPoint=avatar&size=' + this.previewSize + '&id=' + userId + '&time=' + t + '">';
+                if (!this.hasAvatar()) {
+                    return imgHtml;
                 }
 
-                return '<a data-action="showImagePreview" data-id="' + userId + '" style="display:block;width:100%;" href="' + this.getBasePath() + '?entryPoint=avatar&id=' + userId + '">' + imgHtml + '</a>';
+                return '<a data-action="showImagePreview" data-id="' + this.model.id + '" style="display:block;width:100%;" href="' + this.getAvatarUrl() + '">' + imgHtml + '</a>';
             }
         },
 
         prepareMediaFromModel: function (model) {
             let userId = model.id,
-                t = this.getCache() ? this.getCache().get('app', 'timestamp') : Date.now(),
-                baseUrl = this.getBasePath() + '?entryPoint=avatar&id=' + userId + '&time=' + t;
+                baseUrl = this.getBasePath() + '?entryPoint=avatar&id=' + userId + '&time=' + this.getCacheTimestamp();
 
             return {
                 id: userId,

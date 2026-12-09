@@ -78,11 +78,6 @@ class Cron extends AbstractConsole
             return;
         }
 
-        // open daemon for pseudo transaction manager
-        if (empty(strpos($processes, "console.php daemon pt $id"))) {
-            exec("$php console.php daemon pt $id >/dev/null 2>&1 &");
-        }
-
         // open daemon for job manager
         if (empty(strpos($processes, "console.php daemon job-manager $id"))) {
             exec("$php console.php daemon job-manager $id >/dev/null 2>&1 &");

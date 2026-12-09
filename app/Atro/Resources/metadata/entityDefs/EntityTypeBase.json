@@ -151,29 +151,6 @@
         }
       }
     },
-    "modifiedExtendedRelations": {
-      "type": "array",
-      "view": "views/admin/entity-manager/fields/modified-extended-relations",
-      "tooltip": true,
-      "conditionalProperties": {
-        "visible": {
-          "conditionGroup": [
-            {
-              "type": "isNotEmpty",
-              "attribute": "id"
-            },
-            {
-              "type": "isTrue",
-              "attribute": "customizable"
-            },
-            {
-              "type": "isEmpty",
-              "attribute": "primaryEntityId"
-            }
-          ]
-        }
-      }
-    },
     "duplicatableRelations": {
       "type": "array",
       "view": "views/admin/entity-manager/fields/duplicatable-relations",

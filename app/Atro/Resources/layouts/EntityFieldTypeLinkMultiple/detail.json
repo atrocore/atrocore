@@ -98,14 +98,16 @@
         {
           "name": "isDuplicatableRelation"
         },
-        false
+        {
+          "name": "recordRelatedChangesInStream"
+        }
       ],
       [
         {
           "name": "modifiedExtendedEnabled"
         },
         {
-          "name": "recordRelatedChangesInStream"
+          "name": "modifiedExtendedOnRelatedChange"
         }
       ],
       [

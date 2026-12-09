@@ -11,6 +11,7 @@
     "isLarge": "Grande taille de police",
     "cssStyle": "Styles CSS",
     "hiddenPerDefault": "Caché par défaut",
+    "showArchivedRecords": "Afficher les enregistrements archivés",
     "label": "Libellé"
   },
   "options": {

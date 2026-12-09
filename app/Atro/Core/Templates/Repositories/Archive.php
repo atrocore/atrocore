@@ -15,38 +15,21 @@ declare(strict_types=1);
 namespace Atro\Core\Templates\Repositories;
 
 use Atro\Core\Utils\Util;
-use Atro\ORM\DB\MapperInterface;
 
 class Archive extends Base
 {
-    protected const MAPPER_CLASS = '\ClickHouse\ORM\DB\ClickHouse\Mapper';
-
-    public function hasClickHouse(): bool
-    {
-        return class_exists(self::MAPPER_CLASS) && !empty($this->getConfig()->get('clickhouse')['active']);
-    }
-
     public function hasDeletedRecordsToClear(): bool
     {
         if (empty($this->seed)) {
             return false;
         }
 
-        return !empty($this->getMetadata()->get(['scopes', $this->entityName, 'autoDeleteAfterDays'])) || $this->hasClickHouse();
+        return !empty($this->getMetadata()->get(['scopes', $this->entityName, 'autoDeleteAfterDays']));
     }
 
     public function clearDeletedRecords(): void
     {
         if (empty($this->seed)) {
-            return;
-        }
-
-        if ($this->hasClickHouse()) {
-            $this
-                ->container
-                ->get('\ClickHouse\Console\ClearEntity')
-                ->clearData($this->entityName);
-
             return;
         }
 
@@ -60,18 +43,5 @@ class Archive extends Base
             ->where('created_at < :date')
             ->setParameter('date', (new \DateTime())->modify("-$autoDeleteAfterDays days")->format('Y-m-d H:i:s'))
             ->executeQuery();
-    }
-
-    public function getMapper(): MapperInterface
-    {
-        if (!$this->hasClickHouse()) {
-            return parent::getMapper();
-        }
-
-        if (empty($this->mapper)) {
-            $this->mapper = $this->getEntityManager()->getMapper(self::MAPPER_CLASS);
-        }
-
-        return $this->mapper;
     }
 }

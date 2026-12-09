@@ -31,7 +31,6 @@ class ServiceManagerConfig
         'consoleManager'           => \Atro\Core\ConsoleManager::class,
         'migration'                => \Atro\Core\Migration\Migration::class,
         'twig'                     => \Atro\Core\Twig\Twig::class,
-        'pseudoTransactionManager' => \Atro\Core\PseudoTransactionManager::class,
         'connectionFactory'        => \Atro\Core\ConnectionFactory::class,
         'eventManager'             => \Atro\Core\Factories\EventManager::class,
         'dbal'                     => \Atro\Core\Factories\DbalConnection::class,

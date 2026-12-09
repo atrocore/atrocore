@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Atro\Core\MatchingRuleType;
 
+use Atro\Core\Utils\Util;
 use Espo\ORM\Entity;
 
 class FieldsSimilar extends AbstractMatchingRule
@@ -58,7 +59,7 @@ class FieldsSimilar extends AbstractMatchingRule
         foreach ($this->getFieldTypes() as $field => $type) {
             $key = in_array($type, ['link', 'file']) ? $field . 'Id' : $field;
             $stageValue = $stageEntity->get($key);
-            $masterValue = $masterEntityData[$key] ?? null;
+            $masterValue = $this->getMasterValue($masterEntityData, $key);
 
             switch (self::SIMILARITY_TYPES[$type] ?? null) {
                 case 'text':
@@ -110,6 +111,7 @@ class FieldsSimilar extends AbstractMatchingRule
             $excludedFields = array_merge($excludedFields, $this->getMetadata()->get("scopes.{$entityName}.nonComparableFields") ?? []);
         }
 
+        $ruleFields = [];
         $collections = [$matching->get('matchingRules') ?? []];
         while (!empty($collections)) {
             $collection = array_pop($collections);
@@ -117,22 +119,38 @@ class FieldsSimilar extends AbstractMatchingRule
                 $rule = $collection[$i];
                 $settings = $rule->getSubtype() ?? $rule;
                 if ($rule->id !== $this->rule->id && empty($settings->get('attributeId')) && !empty($settings->get('field'))) {
-                    $excludedFields[] = $settings->get('field');
+                    $ruleFields[] = $settings->get('field');
                 }
                 $collections[] = $rule->getNestedRules();
             }
         }
 
         $fieldTypes = [];
-        foreach ($this->getMetadata()->get("entityDefs.{$matching->get('masterEntity')}.fields") ?? [] as $field => $defs) {
+        $fields = $this->getMetadata()->get("entityDefs.{$matching->get('masterEntity')}.fields") ?? [];
+
+        $mainFields = [];
+        foreach ($fields as $field => $defs) {
+            foreach (array_keys($this->getMetadata()->get("fields.{$defs['type']}.fields") ?? []) as $subField) {
+                $mainFields[Util::getNaming($field, $subField, 'postfix')] = $field;
+            }
+        }
+
+        foreach ($fields as $field => $defs) {
             $type = $defs['type'] ?? null;
+            $mainField = $defs['mainField'] ?? $mainFields[$field] ?? null;
+            $visibilityDefs = empty($mainField) ? $defs : ($fields[$mainField] ?? []);
 
             if (
                 in_array($field, $excludedFields)
-                || in_array($type, ['linkMultiple', 'linkParent', 'jsonObject', 'password'])
+                || in_array($field, $ruleFields)
+                || (!empty($mainField) && in_array($mainField, $excludedFields))
+                || in_array($type, ['linkMultiple', 'linkParent', 'jsonObject', 'password', 'autoincrement'])
                 || !empty($defs['notStorable'])
                 || !empty($defs['disabled'])
-                || !empty($defs['emHidden'])
+                || !empty($visibilityDefs['disabled'])
+                || !empty($visibilityDefs['emHidden'])
+                || !empty($defs['matchingIgnore'])
+                || !empty($visibilityDefs['matchingIgnore'])
                 || !empty($defs['autoincrement'])
                 || !empty($defs['dataLineage'])
                 || $this->getMetadata()->get("entityDefs.{$matching->get('entity')}.fields.{$field}.type") !== $type

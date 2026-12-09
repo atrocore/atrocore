@@ -10,9 +10,6 @@
   "duplicatableRelations": [
     "clusterItems"
   ],
-  "modifiedExtendedRelations": [
-    "clusterItems"
-  ],
   "selectionDisabled": true,
   "nameField": "number",
   "valueLockDisabled": true,

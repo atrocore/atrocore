@@ -26,6 +26,10 @@
         "ffd9b3"
       ]
     },
+    "actionExecution": {
+      "type": "link",
+      "readOnly": true
+    },
     "message": {
       "type": "text",
       "readOnly": true
@@ -71,7 +75,12 @@
       "readOnly": true
     }
   },
-  "links": {},
+  "links": {
+    "actionExecution": {
+      "type": "belongsTo",
+      "entity": "ActionExecution"
+    }
+  },
   "collection": {
     "sortBy": "executeTime",
     "asc": false
@@ -85,6 +94,13 @@
     },
     "status": {
       "columns": [
+        "status",
+        "deleted"
+      ]
+    },
+    "actionExecution": {
+      "columns": [
+        "actionExecutionId",
         "status",
         "deleted"
       ]

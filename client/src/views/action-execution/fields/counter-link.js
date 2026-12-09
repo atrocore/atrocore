@@ -27,16 +27,14 @@ Espo.define('views/action-execution/fields/counter-link', 'views/fields/int',
 
             this.listenTo(this, 'after:render', () => {
                 if (this.model.get(this.name) && this.model.get(this.name) > 0) {
-                    if (!(this.getConfig().get('clickhouse')?.active && this.model.get(this.name) > 65000)) {
-                        let $el = null;
-                        if (this.mode === 'list') {
-                            $el = this.$el.children('span');
-                        } else if (this.mode === 'detail') {
-                            $el = this.$el.find('.value-container');
-                        }
-                        if ($el) {
-                            $el.html(`<a href="javascript:" data-action="showList" data-name="${this.name}">${this.model.get(this.name)}</a>`);
-                        }
+                    let $el = null;
+                    if (this.mode === 'list') {
+                        $el = this.$el.children('span');
+                    } else if (this.mode === 'detail') {
+                        $el = this.$el.find('.value-container');
+                    }
+                    if ($el) {
+                        $el.html(`<a href="javascript:" data-action="showList" data-name="${this.name}">${this.model.get(this.name)}</a>`);
                     }
                 }
             });

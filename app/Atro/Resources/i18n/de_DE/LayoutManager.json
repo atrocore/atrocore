@@ -11,6 +11,7 @@
     "isLarge": "Große Schriftgröße",
     "cssStyle": "CSS-Stile",
     "hiddenPerDefault": "Standardmäßig ausgeblendet",
+    "showArchivedRecords": "Archivierte Datensätze anzeigen",
     "label": "Bezeichnung"
   },
   "options": {

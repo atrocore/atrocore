@@ -124,7 +124,15 @@ class MassUpdateHandler extends AbstractHandler
         }
 
         $params = ['ids' => $ids, 'maxCountWithoutJob' => PHP_INT_MAX];
-        $result = $this->getRecordServiceWith($entityName, MassActionsInterface::class)->massUpdate($data->values, $params);
+        $context = $this->startActionExecution('massUpdateRecords', $entityName);
+        try {
+            $result = $this->getRecordServiceWith($entityName, MassActionsInterface::class)->massUpdate($data->values, $params);
+        } catch (\Throwable $e) {
+            $context->fail($e);
+            throw $e;
+        } finally {
+            $context->finish();
+        }
 
         return new JsonResponse(['updated' => $result['count'], 'errors' => $result['errors']]);
     }

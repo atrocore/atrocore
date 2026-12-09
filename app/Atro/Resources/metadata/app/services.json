@@ -68,5 +68,6 @@
   "ActionTypeCreateClusters": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeCalculateScriptFields": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeSendReports": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeExecutePendingEntityActions": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeScanStorage": "\\Atro\\Services\\ActionSubtype"
 }

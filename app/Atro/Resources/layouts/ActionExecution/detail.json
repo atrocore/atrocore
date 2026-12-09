@@ -43,9 +43,11 @@
       ],
       [
         {
-          "name": "failedCount"
+          "name": "deletedCount"
         },
-        false
+        {
+          "name": "failedCount"
+        }
       ],
       [
         {
@@ -57,7 +59,9 @@
         {
           "name": "scheduledJob"
         },
-        false
+        {
+          "name": "job"
+        }
       ],
       [
         {

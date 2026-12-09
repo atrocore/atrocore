@@ -68,6 +68,7 @@
     "auditableDisabled": "Create no record activity",
     "modifiedExtendedDisabled": "No recording as modification",
     "modifiedExtendedEnabled": "Record change as modification",
+    "modifiedExtendedOnRelatedChange": "Record change of related record data as modification",
     "duplicateIgnore": "Non Duplicatable",
     "recordRelatedChangesInStream": "Record changes to related records for the current entity.",
     "conditionalRequired": "Required",
@@ -109,7 +110,8 @@
     "seeMoreDisabled": "If not checked, long texts to be displayed will be shortened.",
     "lengthOfCut": "Excessive characters will be hidden in the view mode.",
     "linkMultipleField": "This option enables a handy way to edit relations. Don't use it if you can have a large number of related records.",
-    "modifiedExtendedEnabled": "Changes in this relation will cause the update of \"Modified At\" date and time.",
+    "modifiedExtendedEnabled": "Changes in this relation (link, unlink, deletion of the related record) will update the \"Modified At\" date and time. Only the date and time is updated: it is not a change of the record, so no events are triggered, e.g. no workflow \"on update\".",
+    "modifiedExtendedOnRelatedChange": "Changes of the data of the related records (e.g. their names) will update the \"Modified At\" date and time. Only the date and time is updated: it is not a change of the record, so no events are triggered, e.g. no workflow \"on update\".",
     "inheritanceDisabled": "Values for this field will not be inherited from the parent item.",
     "modifiedExtendedDisabled": "If set the changes in this field will not update the \"Modified At\" timestamp.",
     "isAuditableRelation": "Changes in this relation are displayed as Activity.",
@@ -205,6 +207,7 @@
     "personalData": "Personal Data"
   },
   "exceptions": {
+    "parentsAndChildrenShouldNotBothBeModifiedExtended": "{parents} and {children} should not both record the change as modification.",
     "customFieldCannotBeReset": "The field \"%s\" is custom and has no default configuration.",
     "defaultEnumValueCannotBeEmpty": "The default value has to be selected for a required list field.",
     "defaultValueIsNotOption": "The default value \"%s\" is not an option of the field.",

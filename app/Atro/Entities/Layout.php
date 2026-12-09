@@ -112,7 +112,7 @@ class Layout extends Base
                 $data = [];
                 foreach ($relationshipItems as $item) {
                     $newItem = [];
-                    foreach ($this->getKeyList(['name', 'style', 'hiddenPerDefault'], $withIds) as $key) {
+                    foreach ($this->getKeyList(['name', 'style', 'hiddenPerDefault', 'showArchivedRecords'], $withIds) as $key) {
                         if (!empty($item[$key])) {
                             $newItem[$key] = $item[$key];
                         }

@@ -6,12 +6,14 @@
     "priority": "Пріоритет",
     "handler": "Оброблювач",
     "payload": "Корисне навантаження",
+    "actionExecution": "Виконання дії",
     "message": "Повідомлення",
     "startedAt": "Розпочато о",
     "endedAt": "Завершено о"
   },
   "labels": {
-    "cancel": "Скасувати"
+    "cancel": "Скасувати",
+    "pendingEntityActions": "Відкладені дії із записами"
   },
   "options": {
     "status": {

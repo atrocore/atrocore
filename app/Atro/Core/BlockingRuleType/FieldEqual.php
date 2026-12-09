@@ -92,8 +92,8 @@ class FieldEqual extends AbstractBlockingRule
             return '1=0';
         }
 
-        $col   = $this->getAttributeValueColumn($attribute->get('type'));
-        $value = $this->loadAttributeRawValue($entityName, $stageEntity->id, $attributeId);
+        $col   = $this->getAttributeColumn($entityName, $attributeId, $this->settings->get('field'));
+        $value = $this->loadAttributeRawValue($entityName, $stageEntity->id, $attributeId, $this->settings->get('field'));
 
         if ($value === false) {
             return '1=0';

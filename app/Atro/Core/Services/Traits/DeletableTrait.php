@@ -43,6 +43,8 @@ trait DeletableTrait
             throw new Forbidden();
         }
 
+        $this->runPendingEntityActions($id);
+
         $entity = $this->getRepository()->get($id);
 
         if (!$entity) {
@@ -58,6 +60,7 @@ trait DeletableTrait
         $result = $this->getRepository()->remove($entity, $this->getDefaultRepositoryOptions());
         if ($result) {
             $this->afterDeleteEntity($entity);
+            $this->logActionExecution('delete', $id);
             $result = $this->dispatchEvent('afterDeleteEntity', new Event(['id' => $id, 'result' => $result, 'service' => $this]))->getArgument('result');
         }
 

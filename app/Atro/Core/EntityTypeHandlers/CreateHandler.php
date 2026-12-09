@@ -89,7 +89,15 @@ class CreateHandler extends AbstractHandler
         $withRelationships = $request->getQueryParams()['withRelationships'] ?? null;
         $service           = $this->getRecordService($entityName);
 
-        $id = $service->createEntity($data);
+        $context = $this->startActionExecution('createRecord', $entityName);
+        try {
+            $id = $service->createEntity($data);
+        } catch (\Throwable $e) {
+            $context->fail($e);
+            throw $e;
+        } finally {
+            $context->finish();
+        }
 
         $entity = $service->prepareEntityById($id, withRelationships: $withRelationships);
         if (empty($entity)) {

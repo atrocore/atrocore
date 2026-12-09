@@ -419,51 +419,64 @@ class Attribute extends Base
         }
     }
 
-    public function upsertAttributeValue(IEntity $entity, string $fieldName, $value, bool $insertOnly = false): void
+    /**
+     * Writes the fields of one attribute value (value, translations, unit...) with one statement.
+     *
+     * @param array<string, mixed> $values field name => value
+     */
+    public function upsertAttributeValue(IEntity $entity, string $attributeId, array $values): void
     {
-        $name      = Util::toUnderScore(lcfirst($entity->getEntityName()));
-        $valColumn = $entity->fields[$fieldName]['column'] ?? null;
+        $name = Util::toUnderScore(lcfirst($entity->getEntityName()));
 
-        if (empty($valColumn)) {
+        /** @var array<string, array{column: string, value: mixed}> $fields field name => column and value */
+        $fields = [];
+        foreach ($values as $field => $value) {
+            $column = $entity->fields[$field]['column'] ?? null;
+            if (empty($column)) {
+                continue;
+            }
+
+            if (is_array($value)) {
+                $value = json_encode($value);
+            }
+
+            if ($value === null && isset($entity->entityDefs['fields'][$field]['default'])) {
+                $value = $entity->entityDefs['fields'][$field]['default'];
+            }
+
+            $fields[$field] = ['column' => $column, 'value' => $value];
+        }
+
+        if (empty($fields)) {
             return;
         }
 
-        if (is_array($value)) {
-            $value = json_encode($value);
-        }
-
-        if ($value === null && isset($entity->entityDefs['fields'][$fieldName]['default'])) {
-            $value = $entity->entityDefs['fields'][$fieldName]['default'];
-        }
+        $fieldName = array_key_first($fields);
 
         if (!$this->getAcl()->check($entity->getEntityName(), 'createAttributeValue')) {
-            if ($insertOnly) {
-                return;
+            $qb = $this->getDbal()->createQueryBuilder()->update("{$name}_attribute_value");
+            $i  = 0;
+            foreach ($fields as $data) {
+                $qb->set($data['column'], ":value$i")->setParameter("value$i", $data['value'], Mapper::getParameterType($data['value']));
+                $i++;
             }
-
-            $this->getDbal()->createQueryBuilder()
-                ->update("{$name}_attribute_value")
-                ->set($valColumn, ":value")
+            $qb
                 ->where("{$name}_id=:entityId")
                 ->andWhere("attribute_id=:attributeId")
-                ->setParameter('value', $value, Mapper::getParameterType($value))
                 ->setParameter('entityId', $entity->id)
-                ->setParameter('attributeId', $entity->fields[$fieldName]['attributeId'])
+                ->setParameter('attributeId', $attributeId)
                 ->executeQuery();
         } else {
-            $sql = "INSERT INTO {$name}_attribute_value (id, {$name}_id, attribute_id, $valColumn) VALUES (:id, :entityId, :attributeId, :value)";
-            if (!$insertOnly) {
-                if (Converter::isPgSQL($this->getDbal())) {
-                    $sql .= " ON CONFLICT ({$name}_id, attribute_id) DO UPDATE SET $valColumn = EXCLUDED.$valColumn RETURNING xmax";
-                } else {
-                    $sql .= " ON DUPLICATE KEY UPDATE $valColumn = VALUES($valColumn)";
-                }
+            $isPgSQL      = Converter::isPgSQL($this->getDbal());
+            $columns      = array_column($fields, 'column');
+            $placeholders = implode(', ', array_map(fn($i) => ":value$i", array_keys($columns)));
+
+            $sql = "INSERT INTO {$name}_attribute_value (id, {$name}_id, attribute_id, " . implode(', ', $columns) . ") VALUES (:id, :entityId, :attributeId, $placeholders)";
+            $set = array_map(fn($column) => $isPgSQL ? "$column = EXCLUDED.$column" : "$column = VALUES($column)", $columns);
+            if ($isPgSQL) {
+                $sql .= " ON CONFLICT ({$name}_id, attribute_id) DO UPDATE SET " . implode(', ', $set) . " RETURNING xmax";
             } else {
-                if (Converter::isPgSQL($this->getDbal())) {
-                    $sql .= ' ON CONFLICT DO NOTHING';
-                } else {
-                    $sql = str_replace('INSERT INTO', 'INSERT IGNORE INTO', $sql);
-                }
+                $sql .= " ON DUPLICATE KEY UPDATE " . implode(', ', $set);
             }
 
             $stmt             = $this->getEntityManager()->getPDO()->prepare($sql);
@@ -471,12 +484,16 @@ class Attribute extends Base
 
             $stmt->bindValue(':id', $attributeValueId);
             $stmt->bindValue(':entityId', $entity->id);
-            $stmt->bindValue(':attributeId', $entity->fields[$fieldName]['attributeId']);
+            $stmt->bindValue(':attributeId', $attributeId);
 
-            if ($entity->fields[$fieldName]['type'] === 'bool') {
-                $stmt->bindValue(':value', $value, \PDO::PARAM_BOOL);
-            } else {
-                $stmt->bindValue(':value', $value);
+            $i = 0;
+            foreach ($fields as $field => $data) {
+                if ($entity->fields[$field]['type'] === 'bool') {
+                    $stmt->bindValue(":value$i", $data['value'], \PDO::PARAM_BOOL);
+                } else {
+                    $stmt->bindValue(":value$i", $data['value']);
+                }
+                $i++;
             }
 
             try {
@@ -488,7 +505,7 @@ class Attribute extends Base
                 }
                 if (empty($attributesDefs[$fieldName]['attributeValueId'])) {
                     foreach ($attributesDefs as $key => $attributeDef) {
-                        if ($attributeDef['attributeId'] === $entity->fields[$fieldName]['attributeId']) {
+                        if ($attributeDef['attributeId'] === $attributeId) {
                             $attributesDefs[$key]['attributeValueId']                     = $attributeValueId;
                             $entity->entityDefs['fields'][$fieldName]['attributeValueId'] = $attributeValueId;
                         }
@@ -496,7 +513,7 @@ class Attribute extends Base
                     $entity->set('attributesDefs', $attributesDefs);
                 }
 
-                if (Converter::isPgSQL($this->getDbal())) {
+                if ($isPgSQL) {
                     $result      = $stmt->fetch(\PDO::FETCH_ASSOC);
                     $wasInserted = $result['xmax'] == 0;
                 } else {
@@ -505,21 +522,24 @@ class Attribute extends Base
 
                 if ($wasInserted) {
                     if ($this->shouldLinkAddedAttributeToClassification($entity->getEntityName())) {
-                        $this->addAttributeToClassification($entity, $entity->fields[$fieldName]['attributeId']);
+                        $this->addAttributeToClassification($entity, $attributeId);
                     }
 
-                    $note = $this->getEntityManager()->getEntity('Note');
-                    $note->set([
-                        'type'       => 'Relate',
-                        'parentType' => $entity->getEntityName(),
-                        'parentId'   => $entity->id,
-                        'data'       => [
-                            'relatedType' => 'Attribute',
-                            'relatedId'   => $entity->fields[$fieldName]['attributeId'],
-                            'link'        => lcfirst($entity->getEntityName()) . "AttributeValues"
-                        ],
-                    ]);
-                    $this->getEntityManager()->saveEntity($note);
+                    // the attributes of a new record are not reported as related
+                    if (!$entity->isNew()) {
+                        $note = $this->getEntityManager()->getEntity('Note');
+                        $note->set([
+                            'type'       => 'Relate',
+                            'parentType' => $entity->getEntityName(),
+                            'parentId'   => $entity->id,
+                            'data'       => [
+                                'relatedType' => 'Attribute',
+                                'relatedId'   => $attributeId,
+                                'link'        => lcfirst($entity->getEntityName()) . "AttributeValues"
+                            ],
+                        ]);
+                        $this->getEntityManager()->saveEntity($note);
+                    }
                 }
 
             } catch (\PDOException $e) {

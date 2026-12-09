@@ -176,13 +176,10 @@ class Create extends AbstractAction
                 if ($action->get('type') === 'createOrUpdate') {
                     try {
                         $this->getService($targetEntityName)->updateEntity($existed->id, $inputData);
-
-                        $log->set('type', 'update');
-                        $log->set('entityId', $existed->id);
-                        $this->getEntityManager()->saveEntity($log);
                     } catch (Forbidden|NotModified $e) {
                     } catch (\Throwable $e) {
                         $log->set('type', 'error');
+                        $log->set('entityId', $existed->id);
                         $log->set('message', $e->getMessage());
                         $this->getEntityManager()->saveEntity($log);
                     }
@@ -192,11 +189,7 @@ class Create extends AbstractAction
         }
 
         try {
-            $id = $this->getService($targetEntityName)->createEntity($inputData);
-
-            $log->set('type', 'create');
-            $log->set('entityId', $id);
-            $this->getEntityManager()->saveEntity($log);
+            $this->getService($targetEntityName)->createEntity($inputData);
         } catch (Forbidden|NotUnique $e) {
         } catch (\Throwable $e) {
             $log->set('type', 'error');

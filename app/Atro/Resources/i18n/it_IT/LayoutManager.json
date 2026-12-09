@@ -11,6 +11,7 @@
         "isLarge": "Dimensione del carattere grande",
         "cssStyle": "Stili CSS",
         "hiddenPerDefault": "Nascosto per impostazione predefinita",
+        "showArchivedRecords": "Mostra record archiviati",
         "label": "Etichetta"
     },
     "options": {
