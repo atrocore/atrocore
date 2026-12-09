@@ -8,63 +8,58 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-Espo.define('views/modals/gallery', 'views/modal', function (Dep) {
+Espo.define('views/modals/gallery', 'view', Dep => Dep.extend({
 
-    return Dep.extend({
+    _template: '',
 
-        className: 'full-page-modal',
+    svelteComponent: null,
 
-        header: null,
+    setup() {
+        Dep.prototype.setup.call(this);
 
-        template: 'modals/gallery',
+        this.once('remove', () => {
+            if (this.svelteComponent) {
+                this.svelteComponent.$destroy();
+                this.svelteComponent = null;
+            }
+        });
 
-        size: '',
+        this.listenTo(this, 'gallery:load-more:success', data => {
+            this.options.mediaList = data.mediaList;
+            this.options.canLoadMore = data.canLoadMore;
 
-        backdrop: true,
-
-        name: null,
-
-        fullHeight: true,
-
-        galleryComponent: null,
-
-        events: {
-            'click [data-action="close-modal"]': function () {
-                this.actionClose();
-            },
-        },
-
-        setup: function () {
-            Dep.prototype.setup.call(this);
-
-            if (this.options.canLoadMore) {
-                this.listenTo(this, 'gallery:load-more:success', (data) => {
-                    this.options.mediaList = data.mediaList;
-                    this.options.canLoadMore = data.canLoadMore;
-
-                    window.dispatchEvent(new CustomEvent('gallery:load-more:success', {
-                        detail: {
-                            mediaList: data.mediaList,
-                            canLoadMore: data.canLoadMore
-                        }
-                    }));
+            if (this.svelteComponent) {
+                this.svelteComponent.$set({
+                    mediaList: data.mediaList,
+                    canLoadMore: data.canLoadMore
                 });
             }
-        },
+        });
 
-        afterRender: function () {
-            if (this.galleryComponent) return;
-            this.galleryComponent = new Svelte.Gallery({
-                target: document.querySelector('.modal .gallery-container'),
-                props: {
-                    mediaList: this.options.mediaList ?? [],
-                    currentMediaId: this.options.id ?? null,
-                    canLoadMore: this.options.canLoadMore ?? false,
-                    onLoadMore: () => {
-                        this.trigger('gallery:load-more');
-                    }
-                }
-            });
-        },
-    });
-});
+        this.listenToOnce(this.getRouter(), 'routed', () => this.close());
+    },
+
+    afterRender() {
+        Dep.prototype.afterRender.call(this);
+
+        if (this.svelteComponent) {
+            return;
+        }
+
+        this.svelteComponent = new Svelte.GalleryModal({
+            target: document.body,
+            props: {
+                mediaList: this.options.mediaList ?? [],
+                currentMediaId: this.options.id ?? null,
+                canLoadMore: this.options.canLoadMore ?? false,
+                onLoadMore: () => this.trigger('gallery:load-more'),
+                onClose: () => this.close()
+            }
+        });
+    },
+
+    close() {
+        this.remove();
+    },
+
+}));

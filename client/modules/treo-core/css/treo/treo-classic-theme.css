@@ -15232,16 +15232,11 @@ td[data-name="draggableIcon"] {
     background-color: #f2f2f2
 }
 
-.full-page-modal .html-preview,
-.full-page-modal .gallery-container {
+.full-page-modal .html-preview {
     display: flex;
     flex-direction: column;
     height: 100%;
     max-height: 100%;
-}
-
-.full-page-modal .gallery-container {
-    padding-bottom: 10px !important;
 }
 
 .full-page-modal .html-preview .body-container {
