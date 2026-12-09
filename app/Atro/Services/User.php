@@ -48,6 +48,8 @@ class User extends Record
     {
         parent::prepareEntityForOutput($entity);
 
+        $entity->set('hasAvatar', !empty($this->getRepository()->getAvatarName($entity)));
+
         if (!empty($entity->get('localeId'))) {
             $locale = $this->getEntityManager()->getRepository('Locale')->get($entity->get('localeId'));
             if (!empty($locale)) {
