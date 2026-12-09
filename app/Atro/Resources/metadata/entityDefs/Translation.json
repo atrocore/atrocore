@@ -347,6 +347,10 @@
       "type": "text",
       "isValue": true
     },
+    "loLa": {
+      "type": "text",
+      "isValue": true
+    },
     "lvLv": {
       "type": "text",
       "isValue": true
