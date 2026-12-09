@@ -148,11 +148,14 @@ class Set extends AbstractAction
             return;
         }
 
-        if (!preg_match("/\"actionSetLinkerId\":\"([a-z0-9]*)\"/", json_encode($entity->get('payload')), $matches)) {
+        // the step of the set is somewhere in the payload, e.g. in the feed data of an export job
+        $payload = json_decode(json_encode($entity->get('payload') ?? []), true);
+        $linkerId = $this->searchValueByKey($payload, 'actionSetLinkerId');
+        if (!is_string($linkerId) || $linkerId === '') {
             return;
         }
 
-        $current = $this->getEntityManager()->getEntity('ActionSetLinker', $matches[1]);
+        $current = $this->getEntityManager()->getEntity('ActionSetLinker', $linkerId);
         if (empty($current)) {
             return;
         }
@@ -175,9 +178,14 @@ class Set extends AbstractAction
             if (!empty($initialInput)) {
                 $this->executeAction($next, (object)$initialInput);
             } else {
-                $where = $this->searchValueByKey($data, 'where');
+                // without the initial input, the selection of the set is the "where" at the top of the payload; a
+                // "where" nested in the payload is not a selection, e.g. the filter of the feed of an export job
+                $input = new \stdClass();
+                if (!empty($data['where'])) {
+                    $input->where = $data['where'];
+                }
 
-                $this->executeAction($next, (object)['where' => $where]);
+                $this->executeAction($next, $input);
             }
         }
     }
