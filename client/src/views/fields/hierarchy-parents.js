@@ -83,11 +83,20 @@ Espo.define('views/fields/hierarchy-parents', 'views/fields/link-multiple',
                 });
                 $.each((this.getMetadata().get(`entityDefs.${scope}.fields`) || {}), (field, fieldDefs) => {
                     if (fieldDefs.inheritanceDisabled) {
-                        unInheritedRelations.push(field);
+                        this.pushFieldViaType(scope, field, nonInheritedFields);
                     }
                 });
 
                 this.ajaxGetRequest(`entityDuplicateValues`, {id: parentsIds.shift(), entityName: scope}).then(data => {
+                    // the attributes with the disabled inheritance keep their own value, the parent value is not taken
+                    const attributesDefs = data.attributesDefs || {};
+                    $.each(attributesDefs, (field, defs) => {
+                        const mainDefs = attributesDefs[defs.mainField || defs.multilangField] || {};
+                        if (defs.inheritanceDisabled || mainDefs.inheritanceDisabled) {
+                            ['', 'Id', 'Name', 'Ids', 'Names'].forEach(suffix => nonInheritedFields.push(field + suffix));
+                        }
+                    });
+
                     $.each(data, (field, value) => {
                         if (!nonInheritedFields.includes(field) && !this.model.get(field)) {
                             this.model.set(field, value);

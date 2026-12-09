@@ -1149,8 +1149,13 @@ class Hierarchy extends Base
         if (property_exists($attachment, 'parentsIds') && !empty($attachment->parentsIds[0])) {
             $duplicatingEntityId = $attachment->_duplicatingEntityId ?? null;
 
+            $nonInheritedKeys = array_merge(
+                $this->getNonInheritedFieldsKeys(),
+                $this->getInheritanceDisabledAttributesKeys((string)$attachment->parentsIds[0])
+            );
+
             foreach ($this->getDuplicateAttributes($attachment->parentsIds[0]) as $field => $value) {
-                if (property_exists($attachment, $field) || in_array($field, $this->getNonInheritedFieldsKeys())) {
+                if (property_exists($attachment, $field) || in_array($field, $nonInheritedKeys)) {
                     continue 1;
                 }
                 $attachment->$field = $value;
@@ -1792,6 +1797,51 @@ class Hierarchy extends Base
         }
 
         return $inheritedFields;
+    }
+
+    /**
+     * The keys of the attributes with the disabled inheritance, a new child record does not get their values.
+     */
+    protected function getInheritanceDisabledAttributesKeys(string $parentId): array
+    {
+        if (!$this->getMetadata()->get(['scopes', $this->entityType, 'hasAttribute'])) {
+            return [];
+        }
+
+        $parent = $this->getRepository()->get($parentId);
+        if (empty($parent)) {
+            return [];
+        }
+
+        $this->getAttributeFieldConverter()->putAttributesToEntity($parent);
+
+        $fieldsDefs = $parent->entityDefs['fields'] ?? [];
+
+        $disabled = [];
+        foreach ($fieldsDefs as $field => $defs) {
+            if (!empty($defs['attributeId']) && !empty($defs['inheritanceDisabled'])) {
+                $disabled[] = $field;
+            }
+        }
+
+        // the parts of such an attribute, e.g. the unit or the range limits, are not inherited as well
+        foreach ($fieldsDefs as $field => $defs) {
+            if (!empty($defs['attributeId']) && in_array($defs['mainField'] ?? $defs['multilangField'] ?? null, $disabled, true)) {
+                $disabled[] = $field;
+            }
+        }
+
+        // the keys of a field: the field itself or its Id/Name (link) and Ids/Names (linkMultiple)
+        $result = [];
+        foreach ($disabled as $field) {
+            $result = array_merge(
+                $result,
+                $this->getFieldManagerUtil()->getActualAttributeList($this->entityName, $field, $parent),
+                $this->getFieldManagerUtil()->getNotActualAttributeList($this->entityName, $field, $parent)
+            );
+        }
+
+        return $result;
     }
 
     protected function getNonInheritedFieldsKeys(): array
