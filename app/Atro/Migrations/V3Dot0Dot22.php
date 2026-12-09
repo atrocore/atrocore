@@ -24,7 +24,33 @@ class V3Dot0Dot22 extends Base
 
     public function up(): void
     {
+        if (!$this->hasDerivatives()) {
+            return;
+        }
+
         // the one-to-one links of the derivatives, that were overwritten by another link to the same entity, need their columns
         $this->rebuild();
+    }
+
+    protected function hasDerivatives(): bool
+    {
+        $dir = 'data/metadata/scopes';
+
+        if (!is_dir($dir)) {
+            return false;
+        }
+
+        foreach (scandir($dir) as $item) {
+            if (!str_ends_with($item, '.json')) {
+                continue;
+            }
+
+            $content = @json_decode(file_get_contents($dir . '/' . $item), true);
+            if (!empty($content['primaryEntityId'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
