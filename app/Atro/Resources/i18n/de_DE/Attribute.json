@@ -41,6 +41,7 @@
         "conditionalProtected": "Geschützt",
         "modifiedExtendedDisabled": "Keine Aufzeichnung als Änderung",
         "duplicateIgnore": "Nicht entlastbar",
+        "disableInheritance": "Vererbung deaktivieren",
         "entityType": "Verknüpfte Entität",
         "entityField": "Entitätsfeld",
         "selectPageSize": "Datensätze pro Seite (Auswahldialog)",
@@ -91,7 +92,8 @@
         "pattern": "Um nur Großbuchstaben mit einer Länge von 10 Zeichen zu ermöglichen, verwenden Sie \"^[A-Z]{1,10}$\"",
         "defaultDate": "Attributwertmodifikator (z. B. +5 Tage, -3 Monate)",
         "dropdown": "Verwenden Sie die Auswahlliste nicht, wenn mehr als 300 Optionen in der Liste enthalten sind.",
-        "selectPageSize": "Anzahl der pro Seite im Auswahldialog angezeigten Datensätze. Vermeiden Sie zu hohe Werte, da dies den Browser des Benutzers verlangsamen oder einfrieren kann."
+        "selectPageSize": "Anzahl der pro Seite im Auswahldialog angezeigten Datensätze. Vermeiden Sie zu hohe Werte, da dies den Browser des Benutzers verlangsamen oder einfrieren kann.",
+        "disableInheritance": "Wenn aktiviert, werden die Werte dieses Attributs nicht von übergeordneten auf untergeordnete Datensätze vererbt. Jeder untergeordnete Datensatz behält und verwaltet seinen eigenen Wert, und eine Änderung des Werts im übergeordneten Datensatz wird nicht auf die untergeordneten Datensätze übertragen."
     },
     "exceptions": {
         "fileTypeCannotBeDeleted": "Der Datensatz kann nicht gelöscht werden, da er in dem Attribut \"%s\" verwendet wird.",
