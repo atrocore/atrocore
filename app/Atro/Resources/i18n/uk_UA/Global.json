@@ -646,6 +646,8 @@
         "Cancel Edit": "Скасувати",
         "galleryZoom": "Масштаб",
         "galleryBackground": "Фон",
+        "galleryViewDocument": "Переглянути документ",
+        "galleryViewThumbnail": "Переглянути мініатюру",
         "doubleClickZoom": "Натисніть кнопку або двічі клацніть зображення, щоб змінити масштаб",
         "openSearchFilter": "Відкрити фільтр пошуку",
         "applySearch": "Застосувати пошук",

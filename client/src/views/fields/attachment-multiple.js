@@ -134,12 +134,20 @@ Espo.define('views/fields/attachment-multiple', 'views/fields/base', function (D
                     });
                 }, this);
 
-                this.createView('gallery', 'views/modals/gallery', {
-                    id: id,
-                    mediaList: imageList,
-                }, function (view) {
-                    view.render();
+                const router = this.getRouter();
+                const component = new Svelte.GalleryModal({
+                    target: document.body,
+                    props: {
+                        mediaList: imageList,
+                        currentMediaId: id,
+                        onClose: () => close()
+                    }
                 });
+                const close = () => {
+                    router.off('routed', close);
+                    component.$destroy();
+                };
+                router.once('routed', close);
             },
         },
 

@@ -679,6 +679,8 @@
         "doubleClickZoom": "Drücken Sie die Taste oder doppelklicken Sie auf das Bild, um einen Zoom zu aktivieren",
         "galleryZoom": "Zoom",
         "galleryBackground": "Hintergrund",
+        "galleryViewDocument": "Dokument anzeigen",
+        "galleryViewThumbnail": "Vorschaubild anzeigen",
         "selectAll": "Alle auswählen",
         "unselectAll": "Alle abwählen",
         "contentLanguages": "Content-Sprachen",

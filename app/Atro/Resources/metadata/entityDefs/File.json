@@ -44,6 +44,17 @@
       "importDisabled": true,
       "exportDisabled": true
     },
+    "previewUrl": {
+      "type": "varchar",
+      "notStorable": true,
+      "readOnly": true,
+      "layoutDetailDisabled": true,
+      "layoutListDisabled": true,
+      "layoutMassUpdateDisabled": true,
+      "filterDisabled": true,
+      "importDisabled": true,
+      "exportDisabled": true
+    },
     "extension": {
       "type": "varchar",
       "notStorable": true,
