@@ -111,7 +111,9 @@
     "workflowExecutionDisabled": "The action '%s' cannot be executed by a workflow.",
     "incomingWebhookExecutionDisabled": "The action '%s' cannot be executed by an incoming webhook.",
     "actionSetExecutionDisabled": "The action '%s' cannot be executed in an action set.",
-    "uniqueActionTypeExists": "Only one action of the type '%s' is allowed."
+    "uniqueActionTypeExists": "Only one action of the type '%s' is allowed.",
+    "actionIsUsedByScheduledJobs": "The action '%s' cannot be deleted, it is executed by the scheduled jobs: %s.",
+    "actionIsNotActive": "The action '%s' is not active."
   },
   "subtypeGroups": {
     "records": "Create, Update and Delete Records",

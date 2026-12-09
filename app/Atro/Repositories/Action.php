@@ -104,11 +104,25 @@ class Action extends Base
 
         if ($entity->isAttributeChanged('isActive')) {
             $this->syncReportingEnabled($entity, (bool)$entity->get('isActive'));
+
+            if (!$entity->isNew() && empty($entity->get('isActive'))) {
+                $scheduledJobIds = $this->getEntityManager()->getRepository('ScheduledJob')->getIdsByAction($entity->get('id'));
+                $this->getEntityManager()->getRepository('Job')->cancelPendingJobsOfScheduledJobs($scheduledJobIds);
+            }
         }
     }
 
     protected function beforeRemove(Entity $entity, array $options = [])
     {
+        $scheduledJobNames = $this->getEntityManager()->getRepository('ScheduledJob')->getNamesByAction($entity->get('id'));
+        if (!empty($scheduledJobNames)) {
+            throw new BadRequest(sprintf(
+                $this->container->get('language')->translate('actionIsUsedByScheduledJobs', 'exceptions', 'Action'),
+                $entity->get('name'),
+                implode(', ', $scheduledJobNames)
+            ));
+        }
+
         parent::beforeRemove($entity, $options);
 
         $entity->set('uniqueKey', null);

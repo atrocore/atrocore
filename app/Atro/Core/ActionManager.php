@@ -83,6 +83,19 @@ class ActionManager
             $this->checkTrigger($action, self::TRIGGER_ACTION_SET);
         }
 
+        // a step of an action set or a webhook goes on without an inactive action, a manual execution is rejected
+        if (empty($action->get('isActive'))) {
+            $message = sprintf(
+                $this->container->get('language')->translate('actionIsNotActive', 'exceptions', 'Action'),
+                $action->get('name')
+            );
+            if ($trigger === self::TRIGGER_MANUAL) {
+                throw new BadRequest($message);
+            }
+
+            return ActionResultDTO::skipped($message);
+        }
+
         $actionType = $this->getActionHandler($action);
 
         if (property_exists($input, 'where') && $actionType->useMassActions($action, $input)) {

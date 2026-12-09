@@ -38,4 +38,40 @@ class ScheduledJob extends Base
 
         parent::beforeSave($entity, $options);
     }
+
+    /**
+     * A pending job is created for the next run: it is not executed once the scheduled job is deactivated or its
+     * schedule is changed.
+     */
+    protected function afterSave(Entity $entity, array $options = [])
+    {
+        parent::afterSave($entity, $options);
+
+        if (
+            !$entity->isNew()
+            && (
+                ($entity->isAttributeChanged('isActive') && empty($entity->get('isActive')))
+                || $entity->isAttributeChanged('scheduling')
+            )
+        ) {
+            $this->getEntityManager()->getRepository('Job')->cancelPendingJobsOfScheduledJobs([$entity->get('id')]);
+        }
+    }
+
+    protected function afterRemove(Entity $entity, array $options = [])
+    {
+        parent::afterRemove($entity, $options);
+
+        $this->getEntityManager()->getRepository('Job')->cancelPendingJobsOfScheduledJobs([$entity->get('id')]);
+    }
+
+    public function getIdsByAction(string $actionId): array
+    {
+        return array_column($this->select(['id'])->where(['actionId' => $actionId])->find()->toArray(), 'id');
+    }
+
+    public function getNamesByAction(string $actionId): array
+    {
+        return array_column($this->select(['name'])->where(['actionId' => $actionId])->find()->toArray(), 'name');
+    }
 }

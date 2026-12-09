@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Atro\Jobs;
 
 use Atro\Core\ActionManager;
+use Atro\Core\Exceptions\Error;
 use Atro\Entities\Job;
 
 class Action extends AbstractJob implements JobInterface
@@ -26,8 +27,17 @@ class Action extends AbstractJob implements JobInterface
         }
 
         $scheduledJob = $this->getEntityManager()->getEntity('ScheduledJob', $scheduledJobId);
-        if (empty($scheduledJob) || empty($scheduledJob->get('actionId'))) {
-            return;
+        if (empty($scheduledJob)) {
+            throw new Error("Scheduled job '$scheduledJobId' not found.");
+        }
+
+        $action = $scheduledJob->get('action');
+        if (empty($action)) {
+            throw new Error("The action of the scheduled job '{$scheduledJob->get('name')}' not found.");
+        }
+
+        if (empty($action->get('isActive'))) {
+            throw new Error("The action '{$action->get('name')}' of the scheduled job '{$scheduledJob->get('name')}' is not active.");
         }
 
         $input = new \stdClass();
@@ -35,6 +45,6 @@ class Action extends AbstractJob implements JobInterface
         $input->scheduledJobId = $scheduledJob->get('id');
         $input->job = $job;
 
-        $this->getServiceFactory()->create('Action')->executeNow($scheduledJob->get('actionId'), $input);
+        $this->getServiceFactory()->create('Action')->executeNow($action->get('id'), $input);
     }
 }

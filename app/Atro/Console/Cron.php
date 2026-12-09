@@ -113,6 +113,11 @@ class Cron extends AbstractConsole
             ->find();
 
         foreach ($scheduledJobs as $scheduledJob) {
+            $action = $scheduledJob->get('action');
+            if (empty($action) || empty($action->get('isActive'))) {
+                continue;
+            }
+
             try {
                 $cronExpression = \Cron\CronExpression::factory($scheduledJob->get('scheduling'));
             } catch (\Exception $e) {

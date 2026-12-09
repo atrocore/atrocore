@@ -147,6 +147,25 @@ class Job extends Base
         $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($actionExecutionId);
     }
 
+    public function cancelPendingJobsOfScheduledJobs(array $scheduledJobIds): void
+    {
+        foreach ($scheduledJobIds as $scheduledJobId) {
+            $this->getConnection()->createQueryBuilder()
+                ->update($this->getConnection()->quoteIdentifier('job'))
+                ->set('status', ':canceled')
+                ->where('type = :type')
+                ->andWhere('status = :pending')
+                ->andWhere('payload LIKE :payload')
+                ->andWhere('deleted = :false')
+                ->setParameter('canceled', 'Canceled')
+                ->setParameter('type', 'Action')
+                ->setParameter('pending', 'Pending')
+                ->setParameter('payload', '%"scheduledJobId":"' . $scheduledJobId . '"%')
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->executeStatement();
+        }
+    }
+
     public function cancelMatchingJobs(string $matchingId): void
     {
         foreach (['FindMatchesForMatching', 'FindMatchesForRecords'] as $type) {
