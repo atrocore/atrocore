@@ -3678,8 +3678,11 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
         },
 
         shouldShowInsights: function () {
-            // ReferenceData entities have neither audit nor access management fields, so there is nothing to show
-            if (this.getMetadata().get(['scopes', this.scope, 'type']) === 'ReferenceData') {
+            if (
+                this.getMetadata().get(['scopes', this.scope, 'type']) === 'ReferenceData'
+                && !this.getMetadata().get(['entityDefs', this.scope, 'fields', 'createdAt'])
+                && !this.getMetadata().get(['entityDefs', this.scope, 'fields', 'modifiedAt'])
+            ) {
                 return false;
             }
 
