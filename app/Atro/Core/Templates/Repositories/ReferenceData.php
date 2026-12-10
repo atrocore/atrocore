@@ -597,6 +597,22 @@ class ReferenceData extends Repository
 
     public function countRelated(Entity $entity, string $relationName, array $params = []): int
     {
+        if ($entity->getRelationType($relationName) !== IEntity::HAS_MANY) {
+            return 0;
+        }
+
+        $repository = $this->getEntityManager()->getRepository($entity->getRelationParam($relationName, 'entity'));
+        $idsField = $relationName . 'Ids';
+
+        if ($entity->hasField($idsField) && !empty($entity->get($idsField))) {
+            return (int)$repository->where(['id' => $entity->get($idsField)])->count($params);
+        }
+
+        $foreign = $entity->getRelationParam($relationName, 'foreign');
+        if (!empty($foreign)) {
+            return (int)$repository->where(["{$foreign}Id" => $entity->get('id')])->count($params);
+        }
+
         return 0;
     }
 
