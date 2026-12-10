@@ -57,7 +57,11 @@ class ActionExecution extends Base
             $this->getActionExecutionContext()->registerExecution($entity->get('id'));
         }
 
-        if (in_array($entity->get('status'), ['done', 'failed']) && $entity->get('type') === 'manual') {
+        if (
+            in_array($entity->get('status'), ['done', 'failed'])
+            && $entity->get('type') === 'manual'
+            && !empty($entity->get('actionId'))
+        ) {
             $delegatorUserId = $entity->get('createdBy')->get('delegatorId');
 
             if (!empty($delegatorUserId)) {
