@@ -106,7 +106,7 @@ class Base
                 continue;
             }
 
-            if (in_array($fieldDefs['type'], ['varchar', 'text', 'markdown', 'email', 'url', 'wysiwyg', 'int', 'float', 'autoincrement'])) {
+            if (in_array($fieldDefs['type'], ['varchar', 'text', 'markdown', 'email', 'url', 'wysiwyg', 'int', 'float', 'autoincrement', 'enum', 'multiEnum', 'link'])) {
                 $result[] = $field;
             }
         }
@@ -1913,6 +1913,118 @@ class Base
         $result['distinct'] = $distinct;
     }
 
+    /**
+     * The conditions to search in the "textFilterFields" of the records linked by the link fields that are in the text
+     * filter field list. The linked entity is left joined, so the records without a linked record are still found by
+     * the other fields.
+     */
+    protected function getLinkedRecordTextFilterConditions(array $fieldList, string $textFilter, bool $skipWildcards, array &$result): array
+    {
+        $conditions = [];
+
+        $seed = $this->getSeed();
+        foreach ($fieldList as $link) {
+            $linkDefs = $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $link], []);
+            if (
+                ($linkDefs['type'] ?? null) !== 'link'
+                || empty($linkDefs['textFilterFields'])
+                || !empty($linkDefs['notStorable'])
+                || !$seed->hasRelation($link)
+                || $seed->getRelationType($link) !== IEntity::BELONGS_TO
+            ) {
+                continue;
+            }
+
+            $foreignEntity = $seed->getRelationParam($link, 'entity');
+            if (empty($foreignEntity) || !$this->getAcl()->check($foreignEntity, 'read')) {
+                continue;
+            }
+
+            $foreignSeed      = $this->getEntityManager()->getEntityFactory()->create($foreignEntity);
+            $foreignForbidden = $this->getAcl()->getScopeForbiddenFieldList($foreignEntity, 'read');
+
+            // the alias with "Filter" is used as is by the query converter
+            $alias = $link . 'TextFilter';
+
+            $linkConditions = [];
+            foreach ($linkDefs['textFilterFields'] as $foreignField) {
+                $foreignFieldDefs = $this->getMetadata()->get(['entityDefs', $foreignEntity, 'fields', $foreignField]);
+                if (empty($foreignFieldDefs['type']) || !empty($foreignFieldDefs['notStorable']) || in_array($foreignField, $foreignForbidden)) {
+                    continue;
+                }
+
+                $attribute = $foreignFieldDefs['type'] === 'link' ? $foreignField . 'Id' : $foreignField;
+                if (!$foreignSeed->hasAttribute($attribute) || !empty($foreignSeed->getAttributeParam($attribute, 'notStorable'))) {
+                    continue;
+                }
+
+                $attributeType = $foreignFieldDefs['type'] === 'link' ? 'varchar' : $foreignSeed->getAttributeType($attribute);
+                if (in_array($attributeType, ['int', 'float'])) {
+                    $value = $this->getTextFilterNumericValue($textFilter, $attributeType);
+                    if ($value !== null) {
+                        $linkConditions["$alias.$attribute"] = $value;
+                    }
+                    continue;
+                }
+
+                $linkConditions["$alias.$attribute*"] = $this->getTextFilterExpression($textFilter, $attributeType, $attribute, $skipWildcards, false);
+            }
+
+            if (!empty($linkConditions)) {
+                $this->addLeftJoin([$link, $alias], $result);
+                $conditions = array_merge($conditions, $linkConditions);
+            }
+        }
+
+        return $conditions;
+    }
+
+    protected function getTextFilterExpression(string $textFilter, ?string $attributeType, string $field, bool $skipWildcards, bool $isOwnField = true): string
+    {
+        if ($skipWildcards) {
+            return $textFilter;
+        }
+
+        $minLength = $this->getConfig()->get('textFilterContainsMinLength', self::MIN_LENGTH_FOR_CONTENT_SEARCH);
+        if (
+            mb_strlen($textFilter) >= $minLength
+            && (
+                $attributeType == 'text'
+                || ($isOwnField && in_array($field, $this->textFilterUseContainsAttributeList))
+                || $attributeType == 'varchar' && $this->getConfig()->get('textFilterUseContainsForVarchar')
+            )
+        ) {
+            return '%' . $textFilter . '%';
+        }
+
+        return $textFilter . '%';
+    }
+
+    protected function getTextFilterNumericValue(string $textFilter, string $attributeType): int|float|null
+    {
+        $thousandSeparator = $this->getConfig()->get('thousandSeparator', ',');
+        $decimalMark       = $this->getConfig()->get('decimalMark', '.');
+        if ($this->getUser() && !empty($locale = $this->getUser()->getLocale())) {
+            $thousandSeparator = $locale->get('thousandSeparator') ?? $thousandSeparator;
+            $decimalMark       = $locale->get('decimalMark') ?? $decimalMark;
+        }
+
+        if (!$this->isValidNumber($textFilter, $thousandSeparator, $decimalMark)) {
+            return null;
+        }
+
+        $value = str_replace($thousandSeparator, '', $textFilter);
+        $value = str_replace($decimalMark, '.', $value);
+        $value = $attributeType === 'int' ? intval($value) : floatval($value);
+
+        // avoid the range limit for INTEGER in database
+        if ($attributeType === 'int' && abs($value) > (2 ** 31) - 1) {
+            return null;
+        }
+
+        return $value;
+    }
+
     protected function isValidNumber(string $value, string $thousandSeparator = ',', string $decimalSeparator = '.'): bool
     {
         $escapedThousandSeparator = preg_quote($thousandSeparator, '/');
@@ -1946,8 +2058,6 @@ class Base
         }
         $group     = [];
 
-        $textFilterContainsMinLength = $this->getConfig()->get('textFilterContainsMinLength', self::MIN_LENGTH_FOR_CONTENT_SEARCH);
-
         if (str_starts_with($textFilter, 'ft:')) {
             $textFilter = mb_substr($textFilter, 3);
         }
@@ -1968,6 +2078,14 @@ class Base
         $fuzzyFields = [];
 
         foreach ($fieldList as $field) {
+            // a link is searched by the ID of the linked record
+            if ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $field, 'type']) === 'link') {
+                if (!empty($fieldDefs[$field . 'Id']) && empty($fieldDefs[$field . 'Id']['notStorable'])) {
+                    $group[$field . 'Id*'] = $this->getTextFilterExpression($textFilter, 'varchar', $field . 'Id', $skipWildcards);
+                }
+                continue;
+            }
+
             $attributeType = null;
             if (!empty($fieldDefs[$field]['type'])) {
                 $attributeType = $fieldDefs[$field]['type'];
@@ -1983,26 +2101,9 @@ class Base
             }
 
             if (in_array($attributeType, ['int', 'float'])) {
-                $thousandSeparator = $this->getConfig()->get('thousandSeparator', ',');
-                $decimalMark       = $this->getConfig()->get('decimalMark', '.');
-                if ($this->getUser() && !empty($locale = $this->getUser()->getLocale())) {
-                    $thousandSeparator = $locale->get('thousandSeparator') ?? $thousandSeparator;
-                    $decimalMark       = $locale->get('decimalMark') ?? $decimalMark;
-                }
-
-                if ($this->isValidNumber($textFilter, $thousandSeparator, $decimalMark)) {
-                    $value = str_replace($thousandSeparator, '', $textFilter);
-                    $value = str_replace($decimalMark, '.', $value);
-                    $value = $attributeType === 'int' ? intval($value) : floatval($value);
-
-                    $int32Max = (2 ** 31) - 1;
-
-                    // avoid the range limit for INTEGER in database
-                    if ($attributeType === 'int' && abs($value) > $int32Max) {
-                        continue;
-                    }
+                $value = $this->getTextFilterNumericValue($textFilter, $attributeType);
+                if ($value !== null) {
                     $group[$field] = $value;
-
                 }
                 continue;
             }
@@ -2012,22 +2113,7 @@ class Base
                 $field = "VARCHAR:$field";
             }
 
-            if (!$skipWildcards) {
-                if (
-                    mb_strlen($textFilter) >= $textFilterContainsMinLength
-                    && (
-                        $attributeType == 'text'
-                        || in_array($field, $this->textFilterUseContainsAttributeList)
-                        || $attributeType == 'varchar' && $this->getConfig()->get('textFilterUseContainsForVarchar')
-                    )
-                ) {
-                    $expression = '%' . $textFilter . '%';
-                } else {
-                    $expression = $textFilter . '%';
-                }
-            } else {
-                $expression = $textFilter;
-            }
+            $expression = $this->getTextFilterExpression($textFilter, $attributeType, $field, $skipWildcards);
 
             $group[$field . '*'] = $expression;
 
@@ -2042,6 +2128,10 @@ class Base
                     $qb->setParameter($parameter, $expression);
                 };
             }
+        }
+
+        foreach ($this->getLinkedRecordTextFilterConditions($fieldList, $textFilter, $skipWildcards, $result) as $key => $value) {
+            $group[$key] = $value;
         }
 
         if (!empty($fuzzyFields)) {

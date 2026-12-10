@@ -8,5 +8,6 @@
   "translatedOptions": false,
   "personalData": true,
   "view": "views/fields/colored-enum",
-  "uniqueIndexAllowed": true
+  "uniqueIndexAllowed": true,
+  "textFilter": true
 }

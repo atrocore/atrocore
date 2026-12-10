@@ -110,7 +110,9 @@
         {
           "name": "selectPageSize"
         },
-        false
+        {
+          "name": "textFilterFields"
+        }
       ]
     ]
   },
