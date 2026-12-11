@@ -23,5 +23,10 @@ interface ComparableInterface
      */
     public function getCompareData(array $records, array $links = []): array;
 
-    public function getCompareRecord(string $id, array $links = [], ?string $versionId = null, ?\ArrayObject $cache = null): array;
+    /**
+     * @param array $items the records of this entity by key: [key => ['entityName' => string, 'id' => string, 'versionId' => ?string], ...]
+     *
+     * @return array the data of each of the records, by the keys of the items
+     */
+    public function getCompareRecords(array $items, array $links = [], ?\ArrayObject $cache = null): array;
 }

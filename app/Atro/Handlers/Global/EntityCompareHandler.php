@@ -30,8 +30,8 @@ use Psr\Http\Server\RequestHandlerInterface;
     description: 'Returns the records to compare and, for each of them and each requested relation, the linked records and the records of the relation, so the comparison needs a single request.
 
 **How to use:**
-- `records` — the records to compare, each with its `entityName` and `id`, and a `versionId` to get the version of the record instead of its current state.
-- `links` — the relations to load, as defined in `entityDefs.{entityName}.links`. Only many-to-many relations are returned, the others and the ones the user cannot read are left out.
+- `records` — the records to compare, each with its `entityName` and `id`, and a `versionId` to get the version of the record instead of its current state. The records must belong to the same entity: the records of an entity and the ones of its derivatives (change requests, contributors) can be compared with each other.
+- `links` — the relations to load, as defined in `entityDefs.{entityName}.links`. Only many-to-many relations are returned, the others and the ones the user cannot read are left out. The records of a relation are limited to 500 per compared record, a relation over the limit is returned as `tooMany` for all the records of the entity.
 
 **Note:** The structure of the records depends on the entity type.',
     tag: 'Global',
@@ -129,15 +129,15 @@ use Psr\Http\Server\RequestHandlerInterface;
                                                         'properties' => [
                                                             'total'          => [
                                                                 'type'        => 'integer',
-                                                                'description' => 'Number of the linked records.',
+                                                                'description' => 'Number of the linked records, -1 when they are too many.',
                                                             ],
                                                             'tooMany'        => [
                                                                 'type'        => 'boolean',
-                                                                'description' => 'The linked records are too many to be compared, the lists are empty.',
+                                                                'description' => 'The relation of the compared records has too many records to be compared, the lists are empty.',
                                                             ],
                                                             'list'           => [
                                                                 'type'        => 'array',
-                                                                'description' => 'The records linked with the record, for a change request related to change requests the master records of the related change requests.',
+                                                                'description' => 'The records linked with the record, for a derivative related to derivatives the master records of the related derivatives.',
                                                                 'items'       => [
                                                                     'type' => 'object',
                                                                 ],
@@ -151,17 +151,17 @@ use Psr\Http\Server\RequestHandlerInterface;
                                                             ],
                                                             'relatedRecords' => [
                                                                 'type'        => 'array',
-                                                                'description' => 'The change requests related to a change request, only for a change request related to change requests.',
+                                                                'description' => 'The derivatives (change requests, contributors) related to a derivative, only for a derivative related to derivatives.',
                                                                 'items'       => [
                                                                     'type'       => 'object',
                                                                     'properties' => [
                                                                         'id'             => [
                                                                             'type'        => 'string',
-                                                                            'description' => 'ID of the related change request.',
+                                                                            'description' => 'ID of the related derivative.',
                                                                         ],
                                                                         'masterRecordId' => [
                                                                             'type'        => 'string',
-                                                                            'description' => 'ID of the master record of the related change request.',
+                                                                            'description' => 'ID of the master record of the related derivative.',
                                                                             'nullable'    => true,
                                                                         ],
                                                                     ],
@@ -181,7 +181,7 @@ use Psr\Http\Server\RequestHandlerInterface;
             ],
         ],
         400 => [
-            'description' => 'The records are missing, there are too many of them or they cannot be compared',
+            'description' => 'The records are missing, there are too many of them, they do not belong to the same entity or they cannot be compared',
         ],
         403 => [
             'description' => 'Access denied',
