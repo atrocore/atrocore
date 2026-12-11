@@ -290,7 +290,7 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
 
                         const promises = compareData ? [
                             Promise.resolve(this.getCompareLinkedRecords(compareData)),
-                            Promise.resolve({ list: compareData.reduce((list, item) => list.concat(item.relationList), []) })
+                            Promise.resolve({ list: compareData.filter(item => !stagingEntities.includes(item.entityName)).reduce((list, item) => list.concat(item.relationList), []) })
                         ] : [
                             this.ajaxGetRequest(this.relationship.scope, data),
 
@@ -308,6 +308,14 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
 
                         if (stagingEntities.length) {
                             stagingEntities.forEach(stagingEntity => {
+                                // the relation records of the staging records come with the data of the comparison
+                                if (compareData) {
+                                    promises.push(Promise.resolve({
+                                        list: compareData.filter(item => item.entityName === stagingEntity).reduce((list, item) => list.concat(item.relationList), [])
+                                    }));
+                                    return;
+                                }
+
                                 let stagingRelation = this.getMetadata().get(['entityDefs', stagingEntity, 'links', this.relationship.link, 'relationName'])
                                 if (!stagingRelation) {
                                     promises.push(new Promise(resolve => {

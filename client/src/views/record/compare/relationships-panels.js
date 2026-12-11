@@ -73,6 +73,12 @@ Espo.define('views/record/compare/relationships-panels', 'view', function (Dep) 
                             ?? this.getMetadata().get(['clientDefs', this.scope, 'relationshipPanels', panelData.name, 'compareInstanceRecordsView'])
                             ?? this.relationshipView;
 
+                    } else if (this.options.derivativeComparison) {
+                        relationshipView = panelData.defs.compareDerivativeRecordsView
+                            ?? this.getMetadata().get(['clientDefs', this.scope, 'relationshipPanels', panelData.name, 'compareDerivativeRecordsView'])
+                            ?? panelData.defs.compareRecordsView
+                            ?? this.getMetadata().get(['clientDefs', this.scope, 'relationshipPanels', panelData.name, 'compareRecordsView'])
+                            ?? this.relationshipView;
                     } else {
                         relationshipView = panelData.defs.compareRecordsView
                             ?? this.getMetadata().get(['clientDefs', this.scope, 'relationshipPanels', panelData.name, 'compareRecordsView'])
