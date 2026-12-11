@@ -84,6 +84,8 @@ class File extends Base
 
         if (!empty($downloadUrl = $entity->getDownloadUrl())) {
             $entity->set('downloadUrl', $downloadUrl);
+            $previewUrl = $this->getRepository()->getPreviewUrl($entity);
+            $entity->set('previewUrl', $previewUrl === null ? null : $this->getConfig()->getSiteUrl() . '/' . $previewUrl);
             if (in_array($entity->get('extension'), $this->getMetadata()->get(['app', 'extensionsWithThumbnail'], []))) {
                 $entity->set('hasOpen', true);
 

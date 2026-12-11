@@ -96,11 +96,22 @@ class Download extends AbstractEntryPoint
             ob_end_clean();
         }
 
+        $inline = !empty($_GET['inline'])
+            && in_array($file->get('mimeType'), $this->getMetadata()->get(['app', 'typesWithWebPreview'], []), true);
+
         header($_SERVER["SERVER_PROTOCOL"] . " 200 OK");
         header("Cache-Control: private");
-        header('Content-Type: application/octet-stream');
         header("Content-Length: {$fileSize}");
-        header("Content-Disposition: attachment; filename=\"{$file->get('name')}\"");
+        if ($inline) {
+            header('Content-Type: ' . $file->get('mimeType'));
+            header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode((string)$file->get('name')));
+            if ($file->get('mimeType') === 'image/svg+xml') {
+                header('Content-Security-Policy: sandbox');
+            }
+        } else {
+            header('Content-Type: application/octet-stream');
+            header("Content-Disposition: attachment; filename=\"{$file->get('name')}\"");
+        }
 
         set_time_limit(0);
 

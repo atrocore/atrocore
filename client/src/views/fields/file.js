@@ -58,46 +58,46 @@ Espo.define('views/fields/file', 'views/fields/link', function (Dep) {
 
                 let items;
                 let canLoadMore = false;
-                let modalContainer = this;
                 let collection = null;
                 if (this.model.collection && this.model.collection.models && this.model.collection.name === 'File') {
                     collection = this.model.collection;
                     items = collection.models
                         .filter(item => this.hasPreview(item.get(this.nameName)))
                         .map(item => this.prepareMediaFromModel(item));
-
-                    if (collection.length < collection.total) {
-                        canLoadMore = true;
-                        modalContainer = this.getParentView().getParentView();
-                    }
-
+                    canLoadMore = collection.length < collection.total;
                 } else {
                     items = [this.prepareMediaFromModel(this.model)];
                 }
 
-                modalContainer.createView('gallery', 'views/modals/gallery', {
-                    id: this.model.get(this.idName),
-                    model: this.model,
-                    mediaList: items,
-                    canLoadMore: canLoadMore
-                }, view => {
-                    view.render();
-
-                    view.on('gallery:load-more', () => {
-                        collection.fetch({
-                            more: true,
-                            remove: false,
-                            success: () => {
-                                view.trigger('gallery:load-more:success', {
-                                    mediaList: collection.models
-                                        .filter(item => this.hasPreview(item.get(this.nameName)))
-                                        .map(item => this.prepareMediaFromModel(item)),
-                                    canLoadMore: collection.length < collection.total,
-                                });
-                            }
-                        });
-                    });
+                const router = this.getRouter();
+                const component = new Svelte.GalleryModal({
+                    target: document.body,
+                    props: {
+                        mediaList: items,
+                        currentMediaId: this.model.get(this.idName),
+                        canLoadMore: canLoadMore,
+                        onLoadMore: () => {
+                            collection.fetch({
+                                more: true,
+                                remove: false,
+                                success: () => {
+                                    component.$set({
+                                        mediaList: collection.models
+                                            .filter(item => this.hasPreview(item.get(this.nameName)))
+                                            .map(item => this.prepareMediaFromModel(item)),
+                                        canLoadMore: collection.length < collection.total
+                                    });
+                                }
+                            });
+                        },
+                        onClose: () => close()
+                    }
                 });
+                const close = () => {
+                    router.off('routed', close);
+                    component.$destroy();
+                };
+                router.once('routed', close);
             },
 
             'click a[data-action="showVideoPreview"]': function (e) {
@@ -386,6 +386,7 @@ Espo.define('views/fields/file', 'views/fields/link', function (Dep) {
                 url: this.getFilePathsData(model).download,
                 smallThumbnail: this.getFilePathsData(model).thumbnails.small,
                 largeThumbnail: this.getFilePathsData(model).thumbnails.large,
+                previewUrl: this.getFilePathsData(model).preview ?? null,
                 isImage: (this.getMetadata().get(['app', 'file', 'image', 'extensions']) || []).includes(model.get('extension'))
             };
         }

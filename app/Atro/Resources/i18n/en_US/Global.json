@@ -715,6 +715,8 @@
     "doubleClickZoom": "Press the button or double click the image to toggle a zoom",
     "galleryZoom": "Zoom",
     "galleryBackground": "Background",
+    "galleryViewDocument": "View Document",
+    "galleryViewThumbnail": "View Thumbnail",
     "selectAll": "Select All",
     "unselectAll": "Unselect All",
     "contentLanguages": "Content Languages",

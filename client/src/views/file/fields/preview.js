@@ -34,6 +34,7 @@ Espo.define('views/file/fields/preview', 'views/fields/file',
 
             return {
                 download: model.get('downloadUrl'),
+                preview: model.get('previewUrl'),
                 thumbnails: {
                     small: model.get('smallThumbnailUrl'),
                     medium: model.get('mediumThumbnailUrl'),

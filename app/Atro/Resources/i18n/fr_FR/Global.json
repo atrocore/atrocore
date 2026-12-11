@@ -567,6 +567,8 @@
         "doubleClickZoom": "Appuyez sur le bouton ou double-cliquez sur l'image pour activer le zoom",
         "galleryZoom": "Zoom",
         "galleryBackground": "Arrière Plan",
+        "galleryViewDocument": "Voir le document",
+        "galleryViewThumbnail": "Voir la miniature",
         "openSearchFilter": "Ouvrir le filtre de recherche",
         "applySearch": "Appliquer la recherche",
         "unsetSearch": "Désappliquer la recherche",

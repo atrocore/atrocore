@@ -486,6 +486,8 @@ class File extends Base
             'download'   => $this->getDownloadUrl($file),
             'thumbnails' => [],
         ];
+        $res['preview'] = $res['download'] !== null ? $this->getPreviewUrl($file) : null;
+
         try {
             if ($res['download'] !== null) {
                 foreach (array_keys($this->getMetadata()->get('app.thumbnailTypes') ?? []) as $type) {
@@ -635,6 +637,16 @@ class File extends Base
         }
 
         return $url;
+    }
+
+    public function getPreviewUrl(FileEntity $file): ?string
+    {
+        $mimeType = (string)$file->get('mimeType');
+        if (str_starts_with($mimeType, 'image/') || !in_array($mimeType, $this->getMetadata()->get(['app', 'typesWithWebPreview'], []), true)) {
+            return null;
+        }
+
+        return "downloads/{$file->get('id')}.{$file->get('extension')}?inline=1";
     }
 
     public function getSmallThumbnailUrl(FileEntity $file): ?string

@@ -60,7 +60,7 @@ Espo.define('views/file/record/detail', 'views/record/detail',
         },
 
         actionOpenInTab() {
-            window.open(this.model.get('downloadUrl'), "_blank");
+            window.open(this.model.get('previewUrl') || this.model.get('downloadUrl'), "_blank");
         },
 
         actionReupload() {
