@@ -10,5 +10,6 @@
   "auditable": true,
   "personalData": true,
   "group": "reference",
-  "uniqueIndexAllowed": true
+  "uniqueIndexAllowed": true,
+  "textFilter": true
 }

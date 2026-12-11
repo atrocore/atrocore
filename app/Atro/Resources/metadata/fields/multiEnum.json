@@ -7,5 +7,6 @@
   },
   "translatedOptions": false,
   "personalData": true,
-  "view": "views/fields/colored-multi-enum"
+  "view": "views/fields/colored-multi-enum",
+  "textFilter": true
 }
