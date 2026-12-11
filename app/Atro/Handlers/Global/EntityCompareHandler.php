@@ -31,7 +31,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 **How to use:**
 - `records` — the records to compare, each with its `entityName` and `id`, and a `versionId` to get the version of the record instead of its current state. The records must belong to the same entity: the records of an entity and the ones of its derivatives (change requests, contributors) can be compared with each other.
-- `links` — the relations to load, as defined in `entityDefs.{entityName}.links`. Only many-to-many relations are returned, the others and the ones the user cannot read are left out. The records of a relation are limited to 500 per compared record, a relation over the limit is returned as `tooMany` for all the records of the entity.
+- `links` — the relations to load, as defined in `entityDefs.{entityName}.links`. Only many-to-many relations are returned, the others and the ones the user cannot read are left out. A relation is limited to 500 relation records for all the compared records together, a relation over the limit is returned as `tooMany` for all the records of the entity.
 
 **Note:** The structure of the records depends on the entity type.',
     tag: 'Global',

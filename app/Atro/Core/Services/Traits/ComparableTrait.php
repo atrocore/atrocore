@@ -27,7 +27,7 @@ trait ComparableTrait
     public const COMPARE_MAX_RECORDS = 10;
 
     /**
-     * Number of relation records, per compared record, a relation can have to be compared.
+     * Number of relation records, for all the compared records together, a relation can have to be compared.
      */
     public const COMPARE_MAX_LINKED_RECORDS = 500;
 
@@ -192,7 +192,7 @@ trait ComparableTrait
 
         $relationByRecord = [];
         if (!empty($liveIds)) {
-            $found = $this->findCompareRecords($relationScope, [['type' => 'in', 'attribute' => $modelColumn, 'value' => array_values($liveIds)]], self::COMPARE_MAX_LINKED_RECORDS * count($liveIds));
+            $found = $this->findCompareRecords($relationScope, [['type' => 'in', 'attribute' => $modelColumn, 'value' => array_values($liveIds)]], self::COMPARE_MAX_LINKED_RECORDS);
 
             if ($found['exceeded']) {
                 $result = [];
