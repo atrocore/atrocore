@@ -2072,9 +2072,9 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 linkList.forEach(link => {
                     let defs = links[link];
 
-                    if (defs?.foreign && defs.entity && this.getAcl().check(defs.entity, 'edit') && !defs.readOnly) {
+                    if ((defs?.foreign || this.isManyToManyWithoutForeignLink(defs)) && defs.entity && this.getAcl().check(defs.entity, 'edit') && !defs.readOnly) {
                         let foreignType = this.getMetadata().get(['entityDefs', defs.entity, 'links', defs.foreign, 'type']);
-                        if (this.checkRelationshipType(defs.type, foreignType)
+                        if ((this.checkRelationshipType(defs.type, foreignType) || this.isManyToManyWithoutForeignLink(defs))
                             && (this.getMetadata().get(['scopes', defs.entity, 'entity']) || defs.addRelationCustomDefs)
                             && !this.getMetadata().get(['scopes', defs.entity, 'disableMassRelation'])
                             && !defs.disableMassRelation) {
@@ -2088,6 +2088,13 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 });
             }
             return foreignEntities;
+        },
+
+        isManyToManyWithoutForeignLink: function (defs) {
+            return defs?.type === 'hasMany'
+                && !defs.foreign
+                && !!defs.relationName
+                && this.getMetadata().get(['scopes', Espo.utils.upperCaseFirst(defs.relationName), 'type']) === 'Relation';
         },
 
         checkRelationshipType: function (type, foreignType) {
