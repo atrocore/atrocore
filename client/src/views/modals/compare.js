@@ -259,6 +259,12 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
         setupRecord() {
             this.notify('Loading...');
 
+            // the record view renders its own loader only when its data is loaded, until then the loader of the comparison is shown
+            this.clearView('modalRecord');
+            this.$el.find('.modal-record').html(
+                '<div class="compare-records"><div class="overlay shimmer-container"><div class="overlay-logo"><img src="' + (this.getFavicon() || '') + '" alt=""></div></div></div>'
+            );
+
             // they are enabled again when all panels of the new record view are rendered
             ['merge', 'createSelection'].forEach(action => {
                 this.$el.find(`.modal-footer [data-name="${action}"]`).addClass('disabled').attr('disabled', true);
