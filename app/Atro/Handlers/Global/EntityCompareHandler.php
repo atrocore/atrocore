@@ -35,7 +35,6 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 **Note:** The structure of the records depends on the entity type.',
     tag: 'Global',
-    operationId: 'getEntityCompareData',
     requestBody: [
         'required' => true,
         'content'  => [
