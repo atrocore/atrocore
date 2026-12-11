@@ -1214,6 +1214,34 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             this.notify(this.translate('Loading'));
 
+            let view = this.getMetadata().get(['clientDefs', this.entityType, 'modalViews', 'compare']) || 'views/modals/compare'
+
+            // the records are loaded by the comparison with all their relations in a single request
+            const scopeDefs = this.getMetadata().get(['scopes', this.entityType]) || {};
+            const compareDataSupported = ['Base', 'Hierarchy'].includes(scopeDefs.type)
+                && !scopeDefs.primaryEntityId
+                && !this.getMetadata().get(['clientDefs', this.entityType, 'modalViews', 'compare']);
+
+            if (compareDataSupported) {
+                Promise.all(this.checkedList.map(id => new Promise(resolve => {
+                    this.getModelFactory().create(this.entityType, model => {
+                        model.id = id;
+                        resolve(model);
+                    });
+                }))).then(models => {
+                    this.createView('dialog', view, {
+                        models: models,
+                        scope: this.entityType,
+                        merging: merging,
+                        modelsLoaded: false
+                    }, function (dialog) {
+                        this.listenTo(dialog, 'merge-success', () => this.collection.fetch());
+                        dialog.render();
+                    });
+                });
+                return;
+            }
+
             this.getCollectionFactory().create(this.entityType, collection => {
                 collection.where = [{
                     attribute: 'id',
@@ -1239,7 +1267,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                     }
 
                     collection.fetch().then(() => {
-                        let view = this.getMetadata().get(['clientDefs', this.entityType, 'modalViews', 'compare']) || 'views/modals/compare'
                         this.createView('dialog', view, {
                             models: collection.models,
                             scope: this.entityType,

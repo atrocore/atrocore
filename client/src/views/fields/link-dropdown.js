@@ -60,11 +60,52 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
 
             this.fieldsToPassInParams = this.model.getFieldParam(this.originalName, 'fieldsToPassInParams') || []
 
-            this.prepareOptionsList();
+            // the list of the options is needed to select a value, to show the value of the record its own data and its
+            // meta are enough
+            if (this.isOptionsListRequired()) {
+                this.prepareOptionsList();
+            } else {
+                this.prepareCurrentOption();
+            }
 
             Dep.prototype.setup.call(this);
 
             this.reloadListener();
+        },
+
+        isOptionsListRequired() {
+            return !['detail', 'list'].includes(this.mode);
+        },
+
+        // the option of the value of the record, with its color of the meta of the record
+        prepareCurrentOption() {
+            this.params.options = [];
+            this.translatedOptions = {};
+            this.params.optionColors = {};
+
+            const id = this.model.get(this.idName);
+            if (!id) {
+                return;
+            }
+
+            const option = this.model.getMeta('linkOptions', this.originalName) || {};
+
+            this.params.options.push(id);
+            this.translatedOptions[id] = option.name || this.model.get(this.nameName) || id;
+            this.params.optionColors[id] = option.color || null;
+        },
+
+        setMode(mode) {
+            Dep.prototype.setMode.call(this, mode);
+
+            // the options are loaded when the value can be changed
+            if (this.isOptionsListRequired() && !this.optionsListPrepared) {
+                this.prepareOptionsList();
+
+                if (this.getBackgroundColor) {
+                    this.hasColors = (this.params.options || []).some(item => !!this.getBackgroundColor(item));
+                }
+            }
         },
 
         reloadListener() {
@@ -95,6 +136,7 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
         },
 
         prepareOptionsList: function (clearCache = false) {
+            this.optionsListPrepared = true;
             this.params.options = [];
             this.translatedOptions = {};
             this.params.optionColors = {};

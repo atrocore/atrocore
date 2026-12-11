@@ -13,11 +13,15 @@ declare(strict_types=1);
 
 namespace Atro\Core\Templates\Services;
 
+use Atro\Core\Services\Interfaces\ComparableInterface;
+use Atro\Core\Services\Traits\ComparableTrait;
 use Atro\Services\Record;
 use Espo\ORM\Entity;
 
-class Base extends Record
+class Base extends Record implements ComparableInterface
 {
+    use ComparableTrait;
+
     public function putAclMeta(Entity $entity): void
     {
         parent::putAclMeta($entity);

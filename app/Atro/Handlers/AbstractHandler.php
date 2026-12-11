@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Handlers;
 
+use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\UnsupportedMediaType;
 use Atro\Core\Utils\Config;
@@ -95,6 +96,19 @@ abstract class AbstractHandler implements MiddlewareInterface
 
         $service = $this->getServiceFactory()->create('Record');
         $service->setEntityType($entityName);
+
+        return $service;
+    }
+
+    /**
+     * The service of the entity when it supports the capability (Atro\Core\Services\Interfaces) or extends the template of the entity type.
+     */
+    protected function getRecordServiceWith(string $entityName, string $capability): AbstractService
+    {
+        $service = $this->getRecordService($entityName);
+        if (!$service instanceof $capability) {
+            throw new BadRequest("The operation is not available for the entity '$entityName'.");
+        }
 
         return $service;
     }
