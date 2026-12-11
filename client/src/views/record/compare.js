@@ -196,8 +196,9 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
             const modelsLoaded = this.options.modelsLoaded !== false;
 
             const done = () => {
-                if (!modelsLoaded) {
-                    this.options.onCompareModelsLoaded?.();
+                // without the permission to merge the records, they are only compared
+                if (!modelsLoaded && this.options.onCompareModelsLoaded?.() === false) {
+                    this.merging = false;
                 }
                 callback();
             };

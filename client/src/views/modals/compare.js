@@ -231,19 +231,20 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             return true
         },
 
+        /**
+         * Called by the record view when the records are loaded: returns whether the user can merge them.
+         */
         onCompareModelsLoaded() {
             this.modelsReady = true;
 
             if (this.canMerge()) {
-                return;
+                return true;
             }
 
+            this.merging = false;
             this.$el.find('.modal-footer [data-name="switchToCompare"], .modal-footer [data-name="switchToMerge"], .modal-footer [data-name="merge"]').addClass('hidden');
 
-            if (this.merging) {
-                this.merging = false;
-                this.getView('modalRecord')?.trigger('switchToCompare', this);
-            }
+            return false;
         },
 
         getComparisonScope: function () {
