@@ -36,6 +36,9 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
 
         disableModelFetch: true,
 
+        // the comparison cannot be done without the data loaded by the entityCompare request, nothing is requested instead
+        compareDataRequired: false,
+
         showOverlay: true,
 
         models: null,
@@ -194,7 +197,7 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
 
             const done = () => {
                 if (!modelsLoaded) {
-                    this.getParentView()?.onCompareModelsLoaded?.();
+                    this.options.onCompareModelsLoaded?.();
                 }
                 callback();
             };
@@ -220,6 +223,12 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                     }
                     done();
                 }).fail(xhr => {
+                    if (this.compareDataRequired) {
+                        // the error is shown, there is nothing to compare
+                        this.options.closeModal?.();
+                        return;
+                    }
+
                     // the records and the relations are requested one by one
                     xhr.errorIsHandled = true;
                     loadModels();

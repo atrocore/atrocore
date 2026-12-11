@@ -275,6 +275,8 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 mergeCallback: this.options.mergeCallback,
                 compareDataEnabled: !this.instanceComparison,
                 modelsLoaded: this.options.modelsLoaded,
+                onCompareModelsLoaded: () => this.onCompareModelsLoaded(),
+                closeModal: () => this.close(),
                 hideLoaderOnFieldsLoaded: true
             };
 
