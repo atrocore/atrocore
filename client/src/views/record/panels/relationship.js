@@ -924,23 +924,40 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             this.createView('quickCreate', viewName, {
                 scope: scope,
                 fullFormDisabled: this.getMetadata().get('clientDefs.' + scope + '.modalFullFormDisabled') || false,
-                relate: {
+                // a link without the link in the foreign entity cannot be set on the new record, it is related after saving
+                relate: foreignLink ? {
                     model: this.model,
                     link: foreignLink,
                     panelName: this.panelName
-                },
+                } : null,
                 layoutRelatedScope: this.getLayoutRelatedScope(),
                 attributes: attributes,
             }, view => {
                 view.render();
                 view.notify(false);
-                this.listenToOnce(view, 'after:save', () => {
-                    this.model.trigger('updateRelationshipPanel', link);
-                    if (this.mode !== 'edit') {
-                        this.model.trigger('after:relate', link);
+                this.listenToOnce(view, 'after:save', model => {
+                    if (foreignLink) {
+                        this.afterCreateRelated(link);
+                        return;
                     }
+
+                    this.ajaxPostRequest('entityRelation', {
+                        entityName: this.model.name,
+                        id: this.model.get('id'),
+                        link: link,
+                        ids: [model.id]
+                    }).success(() => {
+                        this.afterCreateRelated(link);
+                    });
                 });
             });
+        },
+
+        afterCreateRelated: function (link) {
+            this.model.trigger('updateRelationshipPanel', link);
+            if (this.mode !== 'edit') {
+                this.model.trigger('after:relate', link);
+            }
         },
 
         actionEditRelated: function (data, evt) {
