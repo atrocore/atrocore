@@ -281,101 +281,103 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
 
                         data.where = where
 
-                        data.totalOnly = true;
-                        this.ajaxGetRequest(this.relationship.scope, data).success((res) => {
+                        // the list of the linked records returns its total, so there is no extra request for the count: the
+                        // list and the relation records are requested at the same time
+                        data.maxSize = 500 * this.models.length;
 
-                            data.maxSize = 500 * this.models.length;
+                        // the records come with the data of the comparison, the attributes of the layout are not part of it
+                        const compareData = data.attributes ? null : this.options.compareData;
 
-                            if (res.total > data.maxSize) {
+                        const promises = compareData ? [
+                            Promise.resolve(this.getCompareLinkedRecords(compareData)),
+                            Promise.resolve({ list: compareData.reduce((list, item) => list.concat(item.relationList), []) })
+                        ] : [
+                            this.ajaxGetRequest(this.relationship.scope, data),
+
+                            this.ajaxGetRequest(this.relationName, {
+                                maxSize: 500 * this.models.length,
+                                collectionOnly: true,
+                                where: [
+                                    {
+                                        type: 'in',
+                                        attribute: modelRelationColumnId,
+                                        value: this.models.filter(m => !stagingEntities.includes(m.name)).map(m => m.id)
+                                    }
+                                ]
+                            })];
+
+                        if (stagingEntities.length) {
+                            stagingEntities.forEach(stagingEntity => {
+                                let stagingRelation = this.getMetadata().get(['entityDefs', stagingEntity, 'links', this.relationship.link, 'relationName'])
+                                if (!stagingRelation) {
+                                    promises.push(new Promise(resolve => {
+                                        resolve({});
+                                    }));
+                                    return;
+                                }
+                                stagingRelation = stagingRelation.charAt(0).toUpperCase() + stagingRelation.slice(1);
+                                promises.push(this.ajaxGetRequest(stagingRelation, {
+                                    collectionOnly: true,
+                                    maxSize: 500 * this.models.length,
+                                    where: [
+                                        {
+                                            type: 'in',
+                                            attribute: this.getModelRelationColumnId(stagingEntity),
+                                            value: this.models.filter(m => m.name === stagingEntity).map(m => m.id)
+                                        }
+                                    ]
+                                }));
+                            })
+
+                        }
+
+                        Promise.all(
+                            promises
+                        ).then(results => {
+                            if (results[0].total > data.maxSize) {
                                 this.hasToManyRecords = true;
                                 callback();
                                 return;
                             }
 
-                            data.totalOnly = false;
-                            data.collectionOnly = true;
-                            const promises = [
-                                this.ajaxGetRequest(this.relationship.scope, data),
+                            let relationList = results[1].list;
 
-                                this.ajaxGetRequest(this.relationName, {
-                                    maxSize: 500 * this.models.length,
-                                    collectionOnly: true,
-                                    where: [
-                                        {
-                                            type: 'in',
-                                            attribute: modelRelationColumnId,
-                                            value: this.models.filter(m => !stagingEntities.includes(m.name)).map(m => m.id)
-                                        }
-                                    ]
-                                })];
-
-                            if (stagingEntities.length) {
-                                stagingEntities.forEach(stagingEntity => {
-                                    let stagingRelation = this.getMetadata().get(['entityDefs', stagingEntity, 'links', this.relationship.link, 'relationName'])
-                                    if (!stagingRelation) {
-                                        promises.push(new Promise(resolve => {
-                                            resolve({});
-                                        }));
-                                        return;
-                                    }
-                                    stagingRelation = stagingRelation.charAt(0).toUpperCase() + stagingRelation.slice(1);
-                                    promises.push(this.ajaxGetRequest(stagingRelation, {
-                                        collectionOnly: true,
-                                        maxSize: 500 * this.models.length,
-                                        where: [
-                                            {
-                                                type: 'in',
-                                                attribute: this.getModelRelationColumnId(stagingEntity),
-                                                value: this.models.filter(m => m.name === stagingEntity).map(m => m.id)
-                                            }
-                                        ]
-                                    }));
-                                })
-
-                            }
-
-                            Promise.all(
-                                promises
-                            ).then(results => {
-                                let relationList = results[1].list;
-
-                                let uniqueList = {};
-                                results[0].list.forEach(v => uniqueList[v.id] = v);
-                                this.linkedEntities = Object.values(uniqueList).map(attr => {
-                                    let m = foreignModel.clone();
-                                    m.set(attr);
-                                    return m;
-                                });
-                                this.linkedEntities.forEach(item => {
-                                    this.relationModels[item.id] = [];
-                                    this.models.forEach((model, key) => {
-                                        let m = relationModel.clone()
-                                        m.set(this.isLinkedColumns, false);
-                                        relationList.forEach(relationItem => {
-                                            if (item.id === relationItem[relationshipRelationColumnId] && model.id === relationItem[modelRelationColumnId]) {
-                                                m.set(relationItem);
-                                                m.set(this.isLinkedColumns, true);
-                                            }
-                                        });
-
-                                        if (stagingEntities.length) {
-                                            stagingEntities.forEach((stagingEntity, key) => {
-                                                let stagingRelationList = results[2 + key]?.list || [];
-                                                stagingRelationList.forEach(relationItem => {
-                                                    if (item.id === relationItem[this.getRelationshipRelationColumnId(stagingEntity)] && model.id === relationItem[this.getModelRelationColumnId(stagingEntity)]) {
-                                                        m.set(relationItem);
-                                                        m.set(this.isLinkedColumns, true);
-                                                    }
-                                                });
-                                            })
-                                        }
-
-                                        this.relationModels[item.id].push(m);
-                                    })
-                                });
-
-                                callback();
+                            let uniqueList = {};
+                            results[0].list.forEach(v => uniqueList[v.id] = v);
+                            this.linkedEntities = Object.values(uniqueList).map(attr => {
+                                let m = foreignModel.clone();
+                                m.set(attr);
+                                return m;
                             });
+                            this.linkedEntities.forEach(item => {
+                                this.relationModels[item.id] = [];
+                                this.models.forEach((model, key) => {
+                                    let m = relationModel.clone()
+                                    m.set(this.isLinkedColumns, false);
+                                    relationList.forEach(relationItem => {
+                                        if (item.id === relationItem[relationshipRelationColumnId] && model.id === relationItem[modelRelationColumnId]) {
+                                            m.set(relationItem);
+                                            m.set(this.isLinkedColumns, true);
+                                        }
+                                    });
+
+                                    if (stagingEntities.length) {
+                                        stagingEntities.forEach((stagingEntity, key) => {
+                                            let stagingRelationList = results[2 + key]?.list || [];
+                                            stagingRelationList.forEach(relationItem => {
+                                                if (item.id === relationItem[this.getRelationshipRelationColumnId(stagingEntity)] && model.id === relationItem[this.getModelRelationColumnId(stagingEntity)]) {
+                                                    m.set(relationItem);
+                                                    m.set(this.isLinkedColumns, true);
+                                                }
+                                            });
+                                        })
+                                    }
+
+                                    this.relationModels[item.id].push(m);
+                                })
+                            });
+
+                            callback();
                         });
                     });
                 })
@@ -481,6 +483,17 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
         },
 
         updateBaseUrl() {
+        },
+
+        // the records linked with at least one of the compared records, from the data loaded with the comparison
+        getCompareLinkedRecords(compareData) {
+            const records = {};
+            compareData.forEach(item => item.list.forEach(record => records[record.id] = record));
+
+            return {
+                total: compareData.some(item => item.tooMany) ? Infinity : Object.keys(records).length,
+                list: Object.values(records)
+            };
         },
 
         getModelRelationColumnId(stagingEntity = null) {

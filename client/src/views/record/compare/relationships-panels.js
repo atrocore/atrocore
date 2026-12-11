@@ -64,7 +64,8 @@ Espo.define('views/record/compare/relationships-panels', 'view', function (Dep) 
                         columns: this.columns,
                         defs: panelData.defs,
                         merging: this.options.merging,
-                        selectedFilters: this.options.selectedFilters
+                        selectedFilters: this.options.selectedFilters,
+                        compareData: this.getCompareData(panelData.link)
                     }
                     let relationshipView = '';
                     if (this.instanceComparison) {
@@ -96,6 +97,20 @@ Espo.define('views/record/compare/relationships-panels', 'view', function (Dep) 
                     }, false);
                 })
             })
+        },
+
+        /**
+         * The data of the relation of each compared record that was loaded with the comparison, null when it is
+         * not available for all of them and the relation is requested by its panel.
+         */
+        getCompareData(link) {
+            const result = (this.options.compareData || []).map(item => {
+                const data = item.meta?.relationships?.[link];
+
+                return data ? { entityName: item.entityName, id: item.id, versionId: item.versionId, ...data } : null;
+            });
+
+            return result.length && result.every(data => !!data) ? result : null;
         },
 
         data() {
