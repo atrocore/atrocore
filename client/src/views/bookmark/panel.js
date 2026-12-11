@@ -212,6 +212,31 @@ Espo.define('views/bookmark/panel', 'view', function (Dep) {
             let entityType = group.key;
             let entityIds = this.getView('bookmark' + entityType).collection.models.map(v => v.id);
 
+            // the records are loaded by the comparison with all their relations in a single request
+            const scopeDefs = this.getMetadata().get(['scopes', entityType]) || {};
+            const compareDataSupported = ['Base', 'Hierarchy'].includes(scopeDefs.type)
+                && !scopeDefs.primaryEntityId
+                && !this.getMetadata().get(['clientDefs', entityType, 'modalViews', 'compare']);
+
+            if (compareDataSupported) {
+                Promise.all(entityIds.map(id => new Promise(resolve => {
+                    this.getModelFactory().create(entityType, model => {
+                        model.id = id;
+                        resolve(model);
+                    });
+                }))).then(models => {
+                    this.createView('dialog', 'views/modals/compare', {
+                        models: models,
+                        scope: entityType,
+                        merging: merging,
+                        modelsLoaded: false
+                    }, function (dialog) {
+                        dialog.render();
+                    });
+                });
+                return;
+            }
+
             this.getCollectionFactory().create(entityType, collection => {
                 collection.where = [{
                     attribute: 'id',

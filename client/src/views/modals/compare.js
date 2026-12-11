@@ -43,6 +43,9 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             this.className = this.options.className ?? this.className;
             this.mode = this.options.mode ?? 'detail'
 
+            // the current mode of the comparison: the record view is created again when the version changes, it has to keep the mode
+            this.merging = !!this.options.merging;
+
             this.instances = this.getMetadata().get(['app', 'comparableInstances']);
             this.instanceComparison = this.options.instanceComparison ?? this.instanceComparison;
 
@@ -51,6 +54,9 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             this.currentVersion = this.options.initialVersionId ?? this.versions[0]?.id
 
             this.derivativeComparison = this.options.derivativeComparison ?? false;
+
+            // the data of the compared records is not loaded yet when the opener provides only their ids
+            this.modelsReady = this.options.modelsLoaded !== false;
 
             this.collection = this.options.collection ?? this.collection;
             this.models = this.options.models || this.models;
@@ -85,6 +91,29 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 }
 
                 this.setupRecord();
+            });
+
+            // the record view can be created again (e.g. another version), so the events are passed to the current one
+            this.listenTo(this, 'merge', (dialog) => {
+                this.getView('modalRecord')?.trigger('merge', dialog);
+            });
+
+            this.listenTo(this, 'switchToMerge', (dialog) => {
+                this.getView('modalRecord')?.trigger('switchToMerge', dialog);
+                if (!this.versionComparison && !this.options.disableSelection) {
+                    this.ajaxPostRequest('Selection/createWithItems', {
+                        entityName: this.scope,
+                        entityIds: this.getModels().map(m => String(m.id))
+                    });
+                }
+            });
+
+            this.listenTo(this, 'cancel', (dialog) => {
+                const view = this.getView('modalRecord');
+                view?.trigger('cancel', dialog);
+                if (view) {
+                    this.merging = !!view.merging;
+                }
             });
 
             this.buttonList = [];
@@ -145,6 +174,7 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                     style: this.options.merging ? '' : 'primary',
                     label: '<i class="ph ph-arrows-left-right"></i>',
                     onClick: (dialog) => {
+                        this.merging = false;
                         this.getView('modalRecord').trigger('switchToCompare', dialog)
                         $('#compare-button-container').find('[data-name="switchToCompare"]').addClass('btn-primary').siblings().removeClass('btn-primary');
                         this.$el.find('.modal-footer [data-name="merge"]').addClass('hidden')
@@ -156,6 +186,7 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                     style: this.options.merging ? 'primary' : '',
                     label: '<i class="ph ph-arrows-merge"></i>',
                     onClick: (dialog) => {
+                        this.merging = true;
                         $('#compare-button-container').find('[data-name="switchToMerge"]').addClass('btn-primary').siblings().removeClass('btn-primary');
                         this.$el.find('.modal-footer [data-name="merge"]').removeClass('hidden').addClass('disabled').attr('disabled', true);
                         this.trigger('switchToMerge', dialog)
@@ -168,6 +199,11 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
         canMerge: function () {
             if (!!this.getMetadata().get(`scopes.${this.scope}.mergeDisabled`)) {
                 return false
+            }
+
+            // the permissions on the records are checked when their data is loaded
+            if (!this.modelsReady) {
+                return this.getAcl().check(this.scope, 'create') || this.versionComparison || this.derivativeComparison;
             }
 
             if (this.versionComparison || this.derivativeComparison) {
@@ -195,6 +231,22 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             return true
         },
 
+        /**
+         * Called by the record view when the records are loaded: returns whether the user can merge them.
+         */
+        onCompareModelsLoaded() {
+            this.modelsReady = true;
+
+            if (this.canMerge()) {
+                return true;
+            }
+
+            this.merging = false;
+            this.$el.find('.modal-footer [data-name="switchToCompare"], .modal-footer [data-name="switchToMerge"], .modal-footer [data-name="merge"]').addClass('hidden');
+
+            return false;
+        },
+
         getComparisonScope: function () {
             const scopeDefs = this.getMetadata().get(['scopes', this.scope]) || {};
             if (scopeDefs.primaryEntityId && scopeDefs.role === 'contributor') {
@@ -206,6 +258,18 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
 
         setupRecord() {
             this.notify('Loading...');
+
+            // the record view renders its own loader only when its data is loaded, until then the loader of the comparison is shown
+            this.clearView('modalRecord');
+            this.$el.find('.modal-record').html(
+                '<div class="compare-records"><div class="overlay shimmer-container"><div class="overlay-logo"><img src="' + (this.getFavicon() || '') + '" alt=""></div></div></div>'
+            );
+
+            // they are enabled again when all panels of the new record view are rendered
+            ['merge', 'createSelection'].forEach(action => {
+                this.$el.find(`.modal-footer [data-name="${action}"]`).addClass('disabled').attr('disabled', true);
+            });
+
             let options = {
                 el: this.options.el + ' .modal-record',
                 model: this.model,
@@ -214,8 +278,12 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 models: this.options.models,
                 selectionModel: this.options.selectionModel,
                 scope: this.getComparisonScope(),
-                merging: this.options.merging,
+                merging: this.merging,
                 mergeCallback: this.options.mergeCallback,
+                compareDataEnabled: !this.instanceComparison,
+                modelsLoaded: this.options.modelsLoaded,
+                onCompareModelsLoaded: () => this.onCompareModelsLoaded(),
+                closeModal: () => this.close(),
                 hideLoaderOnFieldsLoaded: true
             };
 
@@ -270,21 +338,16 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             } else if (this.versionComparison) {
                 options.scope = this.scope;
                 this.getModelFactory().create(this.scope, scopeModel => {
-                    this.ajaxGetRequest(`version`, {
-                        entityName: this.scope,
-                        entityId: this.model.id,
-                        versionId: this.currentVersion,
-                    }).success(res => {
-                        let versionModel = scopeModel.clone();
-                        res['id'] = this.currentVersion;
-                        versionModel.set(res);
-                        options.versionModel = versionModel;
-                        options.versions = this.versions;
-                        this.collection.reset();
-                        this.collection.push(this.model);
-                        this.collection.push(versionModel);
-                        this.createModalView(options);
-                    });
+                    // the version is loaded with the data of the comparison
+                    let versionModel = scopeModel.clone();
+                    versionModel.set({ id: this.currentVersion });
+                    options.versionModel = versionModel;
+                    options.versions = this.versions;
+                    options.modelsLoaded = false;
+                    this.collection.reset();
+                    this.collection.push(this.model);
+                    this.collection.push(versionModel);
+                    this.createModalView(options);
                 });
             } else {
                 if (this.getModels().length < 2) {
@@ -328,24 +391,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 })
 
                 view.render();
-
-                this.listenTo(this, 'merge', (dialog) => {
-                    view.trigger('merge', dialog);
-                });
-
-                this.listenTo(this, 'switchToMerge', (dialog) => {
-                    view.trigger('switchToMerge', dialog);
-                    if (!this.versionComparison && !this.options.disableSelection) {
-                        this.ajaxPostRequest('Selection/createWithItems', {
-                            entityName: this.scope,
-                            entityIds: this.getModels().map(m => String(m.id))
-                        });
-                    }
-                });
-
-                this.listenTo(this, 'cancel', (dialog) => {
-                    view.trigger('cancel', dialog);
-                });
             });
         },
 
