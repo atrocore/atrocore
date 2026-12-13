@@ -28,7 +28,7 @@ use Psr\Http\Server\RequestHandlerInterface;
         'POST',
     ],
     summary: 'Issue an OAuth access token',
-    description: 'The token endpoint of the OAuth 2.0 authorization server (RFC 6749). The client authenticates by HTTP Basic authentication or by client_id and client_secret in the request body.',
+    description: 'The token endpoint of the OAuth 2.0 authorization server (RFC 6749). The client authenticates by HTTP Basic authentication or by client_id and client_secret in the request body. The request body is form-encoded; a JSON body with the same parameters is also accepted.',
     tag: 'Global',
     operationId: 'issueOauthToken',
     auth: false,
@@ -36,43 +36,10 @@ use Psr\Http\Server\RequestHandlerInterface;
         'required' => true,
         'content'  => [
             'application/x-www-form-urlencoded' => [
-                'schema' => [
-                    'type'       => 'object',
-                    'required'   => [
-                        'grant_type',
-                    ],
-                    'properties' => [
-                        'grant_type'    => [
-                            'type' => 'string',
-                            'enum' => [
-                                'authorization_code',
-                                'client_credentials',
-                                'refresh_token',
-                            ],
-                        ],
-                        'client_id'     => [
-                            'type' => 'string',
-                        ],
-                        'client_secret' => [
-                            'type' => 'string',
-                        ],
-                        'refresh_token' => [
-                            'type' => 'string',
-                        ],
-                        'code'          => [
-                            'type' => 'string',
-                        ],
-                        'redirect_uri'  => [
-                            'type' => 'string',
-                        ],
-                        'code_verifier' => [
-                            'type' => 'string',
-                        ],
-                        'scope'         => [
-                            'type' => 'string',
-                        ],
-                    ],
-                ],
+                'schema' => OauthTokenHandler::REQUEST_SCHEMA,
+            ],
+            'application/json'                  => [
+                'schema' => OauthTokenHandler::REQUEST_SCHEMA,
             ],
         ],
     ],
@@ -132,12 +99,66 @@ use Psr\Http\Server\RequestHandlerInterface;
 )]
 class OauthTokenHandler extends AbstractHandler
 {
+    public const REQUEST_SCHEMA = [
+        'type'       => 'object',
+        'required'   => [
+            'grant_type',
+        ],
+        'properties' => [
+            'grant_type'    => [
+                'type' => 'string',
+                'enum' => [
+                    'authorization_code',
+                    'client_credentials',
+                    'refresh_token',
+                ],
+            ],
+            'client_id'     => [
+                'type' => 'string',
+            ],
+            'client_secret' => [
+                'type' => 'string',
+            ],
+            'refresh_token' => [
+                'type' => 'string',
+            ],
+            'code'          => [
+                'type' => 'string',
+            ],
+            'redirect_uri'  => [
+                'type' => 'string',
+            ],
+            'code_verifier' => [
+                'type' => 'string',
+            ],
+            'scope'         => [
+                'type' => 'string',
+            ],
+        ],
+    ];
+
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         try {
-            return $this->container->get(AuthorizationServer::class)->respondToAccessTokenRequest($request, new Response());
+            return $this->container->get(AuthorizationServer::class)
+                ->respondToAccessTokenRequest($this->withJsonBodyParsed($request), new Response());
         } catch (OAuthServerException $e) {
             return $e->generateHttpResponse(new Response());
         }
+    }
+
+    /**
+     * The authorization server reads the parameters only from the parsed body, which PHP fills for form-encoded
+     * requests only; a JSON body is accepted too because AtroCore before 3.0.9 sends the token request as JSON.
+     */
+    private function withJsonBodyParsed(ServerRequestInterface $request): ServerRequestInterface
+    {
+        if (!str_contains(strtolower($request->getHeaderLine('Content-Type')), 'application/json')) {
+            return $request;
+        }
+
+        $body = json_decode((string)$request->getBody(), true);
+
+        return is_array($body) ? $request->withParsedBody($body) : $request;
     }
 }

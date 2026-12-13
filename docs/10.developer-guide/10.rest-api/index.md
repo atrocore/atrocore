@@ -37,7 +37,7 @@ Every application that calls the API is registered as an [OAuth client](../../01
 | `POST /api/oauth/token` | Token endpoint: issues access tokens and refresh tokens. |
 | `POST /api/oauth/revoke` | Revokes an access token or a refresh token ([RFC 7009](https://datatracker.ietf.org/doc/html/rfc7009)). |
 
-The token and revocation endpoints take the parameters form-encoded (`Content-Type: application/x-www-form-urlencoded`). A confidential client authenticates with its client ID and secret, either in the request body (`client_id`, `client_secret`) or by HTTP Basic authentication.
+The token and revocation endpoints take the parameters form-encoded (`Content-Type: application/x-www-form-urlencoded`). The token endpoint also accepts the same parameters as a JSON body (`Content-Type: application/json`), as sent by the OAuth 2.0 connection type of AtroCore before 3.0.9. A confidential client authenticates with its client ID and secret, either in the request body (`client_id`, `client_secret`) or by HTTP Basic authentication.
 
 | Token | Lifetime |
 | --- | --- |
