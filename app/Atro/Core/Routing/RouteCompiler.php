@@ -64,6 +64,25 @@ class RouteCompiler
         return $routes;
     }
 
+    public function findOperationIdCollision(string $entityName): ?string
+    {
+        $existing = [];
+        foreach ($this->getCompiledRoutes() as $route) {
+            if (!empty($route['openapi']['operationId'])) {
+                $existing[$route['openapi']['operationId']] = true;
+            }
+        }
+
+        foreach ($this->collectEntityTypeHandlerEntries() as $entry) {
+            $operationId = $entry['route']->getOperationId($entityName);
+            if (isset($existing[$operationId])) {
+                return $operationId;
+            }
+        }
+
+        return null;
+    }
+
     private function compile(): array
     {
         $routes = array_merge(

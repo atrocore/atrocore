@@ -17,6 +17,7 @@ use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Conflict;
 use Atro\Core\Exceptions\Forbidden;
+use Atro\Core\Routing\RouteCompiler;
 use Atro\Core\Templates\Repositories\ReferenceData;
 use Atro\Core\Utils\Util;
 use Atro\Core\DataManager;
@@ -353,6 +354,15 @@ class Entity extends ReferenceData
 
         if (in_array(strtolower($entity->get('code')), self::RESERVED_WORDS)) {
             throw new Conflict("Entity name '{$entity->get('code')}' is not allowed.");
+        }
+
+        $operationId = $this->container->get(RouteCompiler::class)->findOperationIdCollision($entity->get('code'));
+        if ($operationId !== null) {
+            throw new Conflict(sprintf(
+                $this->getLanguage()->translate('operationIdCollision', 'exceptions', 'Entity'),
+                $entity->get('code'),
+                $operationId
+            ));
         }
 
         // create derived entity

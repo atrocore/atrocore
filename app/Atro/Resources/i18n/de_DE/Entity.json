@@ -105,6 +105,7 @@
         "entityHasDirectlyLinkedAttributes": "Es gibt bereits direkt verknüpfte Attribute. Bitte entfernen Sie diese aus den Datensätzen.",
         "entityTypeIsNotSuitableForAssociates": "Dieser Entitätstyp kann den Parameter \"Hat assoziierte Datensätze\" nicht enthalten. Nur \"Basis\" und \"Hierarchie\" dürfen ihn haben.",
         "derivativeWithSuchRoleExists": "Es gibt bereits eine abgeleitete Entität mit dieser Rolle.",
+        "operationIdCollision": "Der Entitätsname \"%s\" ist nicht zulässig: seine API-Operation \"%s\" würde eine bestehende duplizieren. Bitte wählen Sie einen anderen Namen.",
         "derivativeFromDerivativeNotSupporting": "Eine abgeleitete Entität kann nicht aus einer anderen abgeleiteten Entität erstellt werden.",
         "cannotRemoveDerivativeDirectly": "Abgeleitete Entitäten können nicht direkt gelöscht werden.",
         "derivativeCannotBeDuplicated": "Eine abgeleitete Entität kann nicht dupliziert werden. Erstellen Sie eine neue abgeleitete Entität aus ihrer primären Entität.",

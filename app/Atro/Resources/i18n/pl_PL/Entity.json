@@ -105,6 +105,7 @@
         "entityHasDirectlyLinkedAttributes": "Istnieją już bezpośrednio powiązane atrybuty. Proszę usunąć je z rekordów.",
         "entityTypeIsNotSuitableForAssociates": "Ten typ encji nie może zawierać parametru \"Has Associates\". Tylko \"Base\" i \"Hierarchy\" mogą go posiadać.",
         "derivativeWithSuchRoleExists": "Istnieje już podmiot pochodny pełniący tę rolę.",
+        "operationIdCollision": "Nazwa encji „%s” jest niedozwolona: jej operacja API „%s” powielałaby istniejącą. Wybierz inną nazwę.",
         "derivativeFromDerivativeNotSupporting": "Jednostka pochodna nie może być utworzona na podstawie innej jednostki pochodnej.",
         "cannotRemoveDerivativeDirectly": "Podmioty pochodne nie mogą być usuwane bezpośrednio.",
         "derivativeCannotBeDuplicated": "Nie można duplikować encji pochodnej. Utwórz nową encję pochodną na podstawie encji podstawowej.",

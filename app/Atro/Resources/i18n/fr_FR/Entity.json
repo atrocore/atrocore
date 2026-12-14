@@ -105,6 +105,7 @@
         "entityHasDirectlyLinkedAttributes": "Il existe déjà des attributs directement liés. Veuillez les supprimer des enregistrements.",
         "entityTypeIsNotSuitableForAssociates": "Ce type d’entité ne peut pas inclure le paramètre « A des associés ». Seuls les types « Base » et « Hiérarchie » sont autorisés.",
         "derivativeWithSuchRoleExists": "Il existe déjà une entité dérivée qui remplit cette fonction.",
+        "operationIdCollision": "Le nom d'entité « %s » n'est pas autorisé : son opération d'API « %s » dupliquerait une opération existante. Veuillez choisir un autre nom.",
         "derivativeFromDerivativeNotSupporting": "Une entité dérivée ne peut pas être créée à partir d'une autre entité dérivée.",
         "cannotRemoveDerivativeDirectly": "Les entités dérivées ne peuvent pas être supprimées directement.",
         "derivativeCannotBeDuplicated": "Une entité dérivée ne peut pas être dupliquée. Créez une nouvelle entité dérivée à partir de son entité principale.",
