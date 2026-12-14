@@ -85,7 +85,11 @@ Espo.define('views/export/fields/field-list', 'views/fields/multi-enum',
             }
 
             if (this.getMetadata().get(`scopes.${entity}.hasSubtypeFields`)) {
-                this.addActions['_addSubtypeField'] = { label: this.translate('addSubtypeField'), view: 'views/modals/select-subtype-field' };
+                this.addActions['_addSubtypeField'] = {
+                    label: this.translate('addSubtypeField'),
+                    view: 'views/modals/select-subtype-field',
+                    options: { boolFilterList: ['exportable'] }
+                };
                 this.optionGroups['_addSubtypeField'] = this.translate('Subtype Fields');
             }
 
@@ -116,7 +120,8 @@ Espo.define('views/export/fields/field-list', 'views/fields/multi-enum',
             this.notify('Loading...');
             this.createView('dialog', this.addActions[option].view, {
                 entityName: this.options.scope,
-                multiple: false
+                multiple: false,
+                ...(this.addActions[option].options || {})
             }, dialog => {
                 dialog.render();
                 this.notify(false);
