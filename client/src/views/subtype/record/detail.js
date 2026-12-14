@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * A subtype record has no stream and history of its own: they belong to the supertype record.
- */
 Espo.define('views/subtype/record/detail', 'views/record/detail', Dep => Dep.extend({
 
     bottomView: 'views/subtype/record/detail-bottom',

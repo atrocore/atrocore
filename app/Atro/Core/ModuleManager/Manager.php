@@ -141,10 +141,6 @@ class Manager
         }
     }
 
-    /**
-     * Modules are loaded during bootstrap, before $GLOBALS['log'] is set up,
-     * so the logger is not guaranteed to exist at this point.
-     */
     private function logError(string $message): void
     {
         if (isset($GLOBALS['log'])) {

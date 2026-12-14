@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Templates\Repositories\Subtype;
 use Espo\ORM\Entity;
 
-/**
- * The maximum of a numeric attribute cannot be less than its minimum.
- */
 class AttributeTypeFloat extends Subtype
 {
     protected function beforeSave(Entity $entity, array $options = [])

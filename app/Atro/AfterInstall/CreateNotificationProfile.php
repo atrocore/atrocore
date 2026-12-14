@@ -20,10 +20,6 @@ use Atro\Core\Utils\Config;
 use Atro\Core\Utils\IdGenerator;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the default notification profile with its rules and templates, and the email templates of the
- * password change.
- */
 class CreateNotificationProfile implements AfterInstallInterface
 {
     private const DEFAULT_PROFILE_ID = '019c3209-6531-70bb-87b5-91597ba9c80b';
@@ -89,11 +85,6 @@ class CreateNotificationProfile implements AfterInstallInterface
         $this->entityManager->saveEntity($entity);
     }
 
-    /**
-     * The templates contain the translations for the languages that are not active yet. An entity drops the
-     * values of the fields that do not exist, so the templates are written to the file of the reference data
-     * directly: the translations are there when the language is activated.
-     */
     private function createEmailTemplates(array $templates): void
     {
         $file = ReferenceData::DIR_PATH . DIRECTORY_SEPARATOR . 'EmailTemplate.json';

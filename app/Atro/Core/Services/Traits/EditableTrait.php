@@ -32,16 +32,12 @@ use Atro\Core\Services\AbstractRecordService;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityCollection;
 
-/**
- * Creating and updating the records: the input, its validation, storing and the duplication of the records.
- */
 trait EditableTrait
 {
     protected $readOnlyAttributeList = [];
 
     protected function storeEntity(Entity $entity)
     {
-        // the repository resets the "new" flag while saving, so it has to be remembered here
         $isNew = $entity->isNew();
 
         $this->proceedOneToOneRelationshipBeforeStoreEntity($entity);
@@ -65,17 +61,6 @@ trait EditableTrait
         return $result;
     }
 
-    /**
-     * Handles the processing of one-to-one relationships before storing the given entity.
-     *
-     * This method ensures that the appropriate updates are made to related one-to-one entities
-     * by leveraging the metadata definitions. Depending on the existence of the related one-to-one
-     * entity, it updates or clears the relationship for correct data consistency and integrity.
-     *
-     * @param Entity $entity
-     *
-     * @return void
-     */
     protected function proceedOneToOneRelationshipBeforeStoreEntity(Entity $entity): void
     {
         $attachment = $entity->_originalInput ?? null;
@@ -95,7 +80,6 @@ trait EditableTrait
                 if (empty($attachment->{"{$link}Id"})) {
                     $fetchedId = $entity->getFetched("{$link}Id");
                     if (empty($fetchedId)) {
-                        // nothing was related before, so there is nothing to unrelate
                         continue;
                     }
 
@@ -131,8 +115,6 @@ trait EditableTrait
                     }
 
                     if (empty($entity->get('id'))) {
-                        // on create the id is generated while saving, so relating is done in
-                        // proceedOneToOneRelationshipAfterStoreEntity
                         continue;
                     }
 
@@ -151,7 +133,6 @@ trait EditableTrait
                 continue;
             }
 
-            // proceed storing OneToOne from virtual field
             if (empty($attachment->_ignoreProceedOneToOneRelationship) && !empty($this->getOneToOneRelationData($link))) {
                 /** @var AbstractRecordService $service */
                 $service = $this->getServiceFactory()->create($linkData['entity']);
@@ -175,8 +156,6 @@ trait EditableTrait
                         }
                     }
                 } elseif (!empty($entity->get('id'))) {
-                    // on create the id is generated while saving, so relating is done in
-                    // proceedOneToOneRelationshipAfterStoreEntity
                     $data = new \stdClass();
                     $data->{"{$linkData['foreign']}Id"} = $entity->get('id');
                     try {
@@ -190,15 +169,6 @@ trait EditableTrait
         }
     }
 
-    /**
-     * Handles the processing of one-to-one relationships after storing a new entity. The id of a new entity is
-     * generated while saving, therefore such relationships can only be stored once the entity has been saved.
-     * Has to be called for new entities only.
-     *
-     * @param Entity $entity The entity that has been stored and is potentially involved in one-to-one relationships.
-     *
-     * @return void
-     */
     protected function proceedOneToOneRelationshipAfterStoreEntity(Entity $entity): void
     {
         $attachment = $entity->_originalInput ?? null;
@@ -217,7 +187,6 @@ trait EditableTrait
             if (($linkData['relationType'] ?? null) === 'oneToOne') {
                 $data->_ignoreProceedOneToOneRelationship = true;
             } elseif (empty($this->getOneToOneRelationData($link))) {
-                // neither an one-to-one relation nor a virtual field of it
                 continue;
             }
 
@@ -249,20 +218,6 @@ trait EditableTrait
         return null;
     }
 
-    /**
-     * A one-to-one relation is physically stored on the related record, not on the current one. Because of that,
-     * relating or unrelating it here always means an update of the record(s) on the other side of the relation.
-     * If the user has no edit access to them, the current record cannot be saved either - what looks like a
-     * permission problem on the current record is in fact a permission problem on the related one, so the message
-     * has to name it explicitly.
-     *
-     * @param string $messageKey
-     * @param string $link
-     * @param array  $linkData
-     *
-     * @return void
-     * @throws Forbidden
-     */
     protected function throwOneToOneForbidden(string $messageKey, string $link, array $linkData): void
     {
         $language = $this->container->get('language');
@@ -455,20 +410,17 @@ trait EditableTrait
 
             if (!empty($required) || $this->isRequiredFieldViaConditions($fieldName, $entity)) {
                 if (!empty($fieldData['attributeId']) && !empty($entity->_originalInput ?? null)) {
-                    // skip the attribute if it is being added to the record (For only adding attributes)
                     if (property_exists($entity->_originalInput, '__attributes') &&
                         count(get_object_vars($entity->_originalInput)) == 1 &&
                         !$entity->hasAttributeValue($fieldName)) {
                         continue;
                     }
 
-                    // skip the attribute if it is being removed from the record
                     if (property_exists($entity->_originalInput, '__attributesToRemove') &&
                         in_array($fieldData['attributeId'], $entity->_originalInput->__attributesToRemove ?? [])) {
                         continue;
                     }
 
-                    // skip the attribute if its classification is being unlinked
                     $classificationId = $entity->entityDefs['fields'][$fieldName]['classificationId'] ?? null;
                     if (!empty($classificationId) &&
                         property_exists($entity->_originalInput, 'classificationsIds') &&
@@ -530,14 +482,12 @@ trait EditableTrait
         foreach ($this->getAcl()->getScopeForbiddenAttributeList($this->entityType, 'edit') as $attribute) {
             unset($data->$attribute);
             if (!empty($attributeId = $entity->fields[$attribute]['attributeId'] ?? null)) {
-                // if this attribute is forbidden for editing, remove it from the removal list too
                 if (!empty($entity->_originalInput->__attributesToRemove)) {
                     $entity->_originalInput->__attributesToRemove = array_values(
                         array_filter($entity->_originalInput->__attributesToRemove, fn($id) => $id !== $attributeId)
                     );
                 }
 
-                // if we try to add forbidden attribute, we should remove it from entityDefs
                 foreach ($entity->entityDefs['fields'] as $field => $fieldDefs) {
                     if (!empty($fieldDefs['attributeId']) && $fieldDefs['attributeId'] === $attributeId && empty($fieldDefs['attributeValueId'])) {
                         unset($entity->entityDefs['fields'][$field]);
@@ -587,12 +537,10 @@ trait EditableTrait
             }
         }
 
-        // the subtype of a record is set by the subtype on creation and cannot be changed
         if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'hasSubtypes']))) {
             unset($data->type);
         }
 
-        // the read-only fields of the record are not changed
         if (!empty($entity)) {
             foreach ($this->getReadOnlyFields($entity) as $field) {
                 unset($data->$field, $data->{$field . 'Id'}, $data->{$field . 'Ids'});
@@ -659,7 +607,6 @@ trait EditableTrait
                 continue;
             }
 
-            // clearing input
             unset($data->$field);
 
             $fieldName      = mb_substr($field, 0, -11);
@@ -713,9 +660,6 @@ trait EditableTrait
                 continue;
             }
 
-            /**
-             * Convert unit to unitId for backward compatibility
-             */
             if (!empty($fieldDefs['unitIdField']) && !property_exists($data, $field . 'Id')) {
                 $units = $this->getMeasureUnits($fieldDefs['measureId']);
                 foreach ($units as $unit) {
@@ -751,12 +695,10 @@ trait EditableTrait
 
     public function createEntity(\stdClass $attachment): string
     {
-        // the records of such an entity cannot be created at all, also not as duplicates
         if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'createDisabled']))) {
             throw new NotFound($this->container->get('language')->translate('recordCannotBeCreated', 'exceptions'));
         }
 
-        // each record of an entity with subtypes belongs to one of them, so it is created via the subtype
         if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'hasSubtypes']))) {
             throw new BadRequest($this->container->get('language')->translate('recordCanBeCreatedViaSubtypeOnly', 'exceptions'));
         }
@@ -775,7 +717,6 @@ trait EditableTrait
 
         $entity = $this->getRepository()->get();
 
-        // set input data to entity property
         $entity->_originalInput = $entity->_input = $attachment;
 
         $attributeFieldConverter = $this->container->get(AttributeFieldConverter::class);
@@ -805,13 +746,10 @@ trait EditableTrait
 
         $this->beforeCreateEntity($entity, $attachment);
 
-        // Are all required fields filled ?
         $this->checkRequiredFields($entity, $attachment);
 
-        // validate enum options
         $this->validateDisabledOptions($entity);
 
-        // validate field with pattern
         $this->checkFieldsWithPattern($entity);
 
         $this->validateEntityBeforeStore($entity, $attachment);
@@ -821,11 +759,9 @@ trait EditableTrait
                 try {
                     $this->updateRelationEntity($entity, $attachment);
                 } catch (Forbidden $e) {
-                    // ignore 403
                 }
             }
 
-            // A stored entity has no original values: mark it as fetched so the relates below do not see every attribute as changed.
             if (!isset($entity->_freshEntity)) {
                 $entity->setAsFetched();
             }
@@ -847,7 +783,6 @@ trait EditableTrait
 
     public function updateEntity(string $id, \stdClass $data): bool
     {
-        // the records of such an entity cannot be edited at all
         if (!empty($this->getMetadata()->get(['scopes', $this->getEntityType(), 'editDisabled']))) {
             throw new Forbidden($this->container->get('language')->translate('recordCannotBeEdited', 'exceptions'));
         }
@@ -871,7 +806,6 @@ trait EditableTrait
             throw new Forbidden();
         }
 
-        // otherwise a pending step would overwrite the change later
         $this->runPendingEntityActions($id);
 
         $entity = $this->getRepository()->get($id);
@@ -892,14 +826,12 @@ trait EditableTrait
         $this->filterInput($data, $entity);
         $this->handleInput($data, $id);
 
-        // remove system fields
         foreach (['modifiedById', 'modifiedByName', 'createdById', 'createdByName', 'createdAt', 'deleted'] as $field) {
             if (property_exists($data, $field)) {
                 unset($data->$field);
             }
         }
 
-        //remove script fields, it cannot be set by the api
         foreach ($this->getMetadata()->get(['entityDefs', $this->entityName, 'fields'], []) as $field => $defs) {
             if (!empty($defs['type']) && $defs['type'] === 'script') {
                 unset($data->$field);
@@ -909,7 +841,6 @@ trait EditableTrait
         $this->validateArchivedLinks($entity, $data);
         $this->validateEntityInput($entity, $data);
 
-        // set input data to entity property
         $entity->_input = $data;
 
         $this->dispatchEvent('onEntityUpdatePrepared', new Event(['entity' => $entity]));
@@ -920,7 +851,6 @@ trait EditableTrait
 
         $this->checkProtectedFields($entity, $data);
 
-        // check if record has been changed by someone else
         $skipCheckForConflicts = property_exists($data, '_skipCheckForConflicts') && !empty($data->_skipCheckForConflicts);
         if (empty($this->getMemoryStorage()->get('importJobId')) && !$skipCheckForConflicts && $this->getConfig()->get('checkForConflicts', true)) {
             $conflicts = $this->getFieldsThatConflict($entity, $data);
@@ -931,7 +861,6 @@ trait EditableTrait
         }
 
         if (empty($data->_skipIsEntityUpdated) && !$this->isEntityUpdated($entity, $data)) {
-            // if original input contains forbidden fields
             foreach ($this->getAcl()->getScopeForbiddenAttributeList($this->entityType, 'edit') as $attribute) {
                 if (property_exists($entity->_originalInput, $attribute)) {
                     throw new Forbidden();
@@ -952,13 +881,10 @@ trait EditableTrait
 
         $this->beforeUpdateEntity($entity, $data);
 
-        // Are all required fields filled ?
         $this->checkRequiredFields($entity, $data);
 
-        // validate enum options
         $this->validateDisabledOptions($entity);
 
-        // validate field with pattern
         $this->checkFieldsWithPattern($entity);
 
         $this->validateEntityBeforeStore($entity, $data);
@@ -1012,7 +938,6 @@ trait EditableTrait
 
         $relId = property_exists($input, '_relationId') ? $input->_relationId : null;
 
-        // find relation ID
         if (empty($relId)) {
             $where = [];
             foreach ($this->getMetadata()->get(['entityDefs', $relEntityType, 'fields']) as $f => $d) {
@@ -1209,7 +1134,6 @@ trait EditableTrait
             $where        = $entity->entityDefs['fields'][$originalName]['where'] ?? [];
 
             if (!empty($where)) {
-                // there is no form when a record is saved: uiRecord is null, the record that is saved is entity
                 $where = (new LinkWhereRenderer($this->container->get('twig')))->render($where, $entity);
             }
 
@@ -1279,9 +1203,6 @@ trait EditableTrait
         return !empty($archived);
     }
 
-    /**
-     * A relation with an archived record cannot be created or removed via link fields of the input.
-     */
     protected function validateArchivedLinks(Entity $entity, \stdClass $data): void
     {
         foreach ($this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links'], []) as $link => $linkDefs) {
@@ -1394,12 +1315,10 @@ trait EditableTrait
      */
     protected function duplicateLinks(Entity $entity, Entity $duplicatingEntity)
     {
-        // get all links
         $allLinks = $this->getEntityLinks($entity);
 
         $nonDuplicatableRelations = $this->getMetadata()->get(['app', 'nonDuplicatableRelations'], []);
 
-        // prepare links
         foreach ($allLinks as $field => $row) {
             if (!empty($row['type']) && $row['type'] == 'hasMany' && !in_array($field, $nonDuplicatableRelations)) {
                 $links[] = $field;
@@ -1414,7 +1333,6 @@ trait EditableTrait
                     continue;
                 }
 
-                // prepare method name
                 $methodName = 'duplicate' . ucfirst($link);
 
                 /** @var AbstractRecordService $handler */
@@ -1433,7 +1351,6 @@ trait EditableTrait
                     )
                     ->getArgument('handler');
 
-                // call custom method
                 if (method_exists($handler, $methodName)) {
                     try {
                         $handler->{$methodName}($entity, $duplicatingEntity);
@@ -1473,7 +1390,6 @@ trait EditableTrait
                                         continue;
                                     }
 
-                                    // remove unique fields
                                     if (!empty($record->fields[$field]['unique'])) {
                                         unset($data[$field]);
                                     }
@@ -1523,7 +1439,6 @@ trait EditableTrait
         $entity = $event->getArgument('entity');
         $data   = $event->getArgument('data');
 
-        // return true if relation virtual file has been changed
         if (property_exists($data, '_relationData') && !empty($data->_relationData)) {
             return true;
         }
@@ -1579,7 +1494,6 @@ trait EditableTrait
                 continue 1;
             }
 
-            // it needs for giving ability to create attributes
             if (!$entity->hasFetched($field) && !empty($params['attributeId']) && !$entity->hasAttributeValue($field) && empty($params['notStorable'])) {
                 return true;
             }
@@ -1621,7 +1535,6 @@ trait EditableTrait
                 $value = $entity->get($field);
             }
 
-            // strict type for NULL
             if (($data->$field === null && $value !== null) || ($data->$field !== null && $value === null)) {
                 return true;
             }
@@ -1683,14 +1596,12 @@ trait EditableTrait
                 continue 1;
             }
 
-            // for link multiple
             if (str_ends_with($field, 'Ids') && !empty($collection = $entity->get(substr($field, 0, -3))) && $collection instanceof EntityCollection) {
                 $entity->set($field, array_column($collection->toArray(), 'id'));
             }
 
             $fieldDefs = $this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'fields', $field], []);
 
-            // skip if field is part of field
             if (!empty($fieldDefs['mainField'])) {
                 continue 1;
             }
@@ -1775,10 +1686,6 @@ trait EditableTrait
         return $isNull;
     }
 
-    /**
-     * The option "pendingEntityActionId" is passed only by the services: the repositories push the changes of the related
-     * records for the changes made via the services, not executing a pending step.
-     */
     protected function getDefaultRepositoryOptions(): array
     {
         return [
@@ -1791,39 +1698,24 @@ trait EditableTrait
         return $this->container->get(UniqueIndexDescriber::class);
     }
 
-    /**
-     * The fields that cannot be changed in the record, while the other records of the entity can have them changed.
-     */
     protected function getReadOnlyFields(Entity $entity): array
     {
         return [];
     }
 
-    /**
-     * The attributes of the duplicate of the record, prepared by the entity type.
-     */
     protected function prepareDuplicateAttributes(string $id, \stdClass $attributes): \stdClass
     {
         return $attributes;
     }
 
-    /**
-     * Checks the input of the record before it is applied to the record.
-     */
     protected function validateEntityInput(Entity $entity, \stdClass $data): void
     {
     }
 
-    /**
-     * Prepares the record created or updated by the input before it is validated and stored.
-     */
     protected function prepareEntityToStore(Entity $entity, \stdClass $data): void
     {
     }
 
-    /**
-     * Checks the record before it is stored.
-     */
     protected function validateEntityBeforeStore(Entity $entity, \stdClass $data): void
     {
     }

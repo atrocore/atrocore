@@ -16,7 +16,6 @@ Espo.define('views/action/fields/target-search-entity', 'views/fields/entity-typ
             setup() {
                 Dep.prototype.setup.call(this);
 
-                // the records are searched for in the target entity
                 this.listenTo(this.model, 'change:targetEntity', () => {
                     this.model.set(this.name, this.model.get('targetEntity'));
                 });

@@ -13,15 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\DTOs;
 
-/**
- * Result of the execution of an action.
- *
- * - executed:     the action was allowed and really ran (false: conditions not met, feed is inactive, nothing to do)
- * - inBackground: true  = the work was handed over to background job(s), the caller has to wait for them
- *                 false = the work is finished
- *                 null  = unknown, the action type only reports a bool (legacy action type)
- * - success:      the action finished without an error (for background work: the jobs were created)
- */
 final readonly class ActionResultDTO
 {
     public function __construct(
@@ -32,25 +23,16 @@ final readonly class ActionResultDTO
     ) {
     }
 
-    /**
-     * The action ran and is finished.
-     */
     public static function done(bool $success = true, ?string $message = null): self
     {
         return new self(true, false, $success, $message);
     }
 
-    /**
-     * The action ran and handed its work over to background job(s).
-     */
     public static function queued(?string $message = null): self
     {
         return new self(true, true, true, $message);
     }
 
-    /**
-     * The action did not run (conditions not met, feed is inactive, nothing to do).
-     */
     public static function skipped(?string $message = null): self
     {
         return new self(false, false, false, $message);
@@ -61,17 +43,11 @@ final readonly class ActionResultDTO
         return new self($executed, false, false, $message);
     }
 
-    /**
-     * Wraps the bool returned by an action type that does not report a rich result.
-     */
     public static function fromLegacy(bool $result): self
     {
         return new self($result, null, $result);
     }
 
-    /**
-     * The meaning of the bool the actions returned before the result object existed.
-     */
     public function toBool(): bool
     {
         return $this->executed && $this->success;

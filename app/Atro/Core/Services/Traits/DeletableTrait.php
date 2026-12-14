@@ -19,14 +19,10 @@ use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
 use Espo\ORM\Entity;
 
-/**
- * Deleting the records.
- */
 trait DeletableTrait
 {
     public function deleteEntity(string $id): bool
     {
-        // the records of such an entity cannot be deleted at all
         if (!empty($this->getMetadata()->get(['scopes', $this->getEntityType(), 'deleteDisabled']))) {
             throw new Forbidden($this->container->get('language')->translate('recordCannotBeDeleted', 'exceptions'));
         }

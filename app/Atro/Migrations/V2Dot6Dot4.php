@@ -26,7 +26,6 @@ class V2Dot6Dot4 extends Base
     {
         $this->exec("ALTER TABLE product ADD gtin VARCHAR(255) DEFAULT NULL");
 
-        // the column already exists where the PIM module is installed
         $this->exec("ALTER TABLE product ADD ean VARCHAR(255) DEFAULT NULL");
         $this->exec("CREATE INDEX IDX_PRODUCT_EAN ON product (ean, deleted)");
     }

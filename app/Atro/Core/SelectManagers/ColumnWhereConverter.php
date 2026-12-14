@@ -16,10 +16,6 @@ use Atro\Core\Utils\IdGenerator;
 use Atro\Core\Utils\Util;
 use Atro\ORM\DB\RDB\Query\QueryConverter;
 
-/**
- * Converts a where item on a single column into an ORM where part. Knows nothing about entities, so it serves
- * both entity fields and tables that are not entities.
- */
 class ColumnWhereConverter
 {
     public const DATETIME_FORMAT = 'Y-m-d H:i:s';
@@ -376,10 +372,6 @@ class ColumnWhereConverter
         return $part;
     }
 
-    /**
-     * Turns a datetime where item given in the user time zone into an item with UTC values and absolute types,
-     * which then is converted as a regular where item.
-     */
     public function prepareDateTimeItem(array $item): ?array
     {
         $value    = null;

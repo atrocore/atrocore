@@ -37,16 +37,10 @@ class PendingEntityActionManager
 
     public const int JOB_PRIORITY = 200;
 
-    /**
-     * A step is failed when the process executing it has died this number of times.
-     */
     public const int MAX_ATTEMPTS = 3;
 
     protected const string NOT_EXECUTED = 'notExecuted';
 
-    /**
-     * The step being executed: the steps pushed by its execution belong to its executor.
-     */
     protected ?array $executingStep = null;
 
     protected array $executingRecords = [];
@@ -82,18 +76,11 @@ class PendingEntityActionManager
         return $this->push($entityName, $entityId, 'unlinkEntity', ['link' => $link, 'foreignId' => $foreignId], $parentId);
     }
 
-    /**
-     * The attribute value is created only if the record has no value of the attribute.
-     */
     public function pushCreateAttributeValue(string $entityName, string $entityId, array|\stdClass $data, ?string $parentId = null): string
     {
         return $this->push($entityName, $entityId, 'createAttributeValue', $data, $parentId);
     }
 
-    /**
-     * The pending steps of the record are executed before the record is read or changed. A step being executed by an
-     * executor is waited for.
-     */
     public function runForEntity(string $entityName, string $entityId): void
     {
         $key = "{$entityName}_{$entityId}";
@@ -125,13 +112,10 @@ class PendingEntityActionManager
         $id = IdGenerator::uuid();
         $connection = $this->getConnection();
 
-        // the steps pushed by the execution of a step belong to its executor: it executes the whole tree
         $jobId = $this->executingStep['job_id'] ?? null;
 
-        // the step is a consequence of the change: it belongs to the execution of the change
         $actionExecutionId = $this->getActionExecutionContext()->getId();
 
-        // the step is pushed within the transaction of the change: a duplicate must not abort it
         $connection->beginTransaction();
         try {
             $connection->createQueryBuilder()
@@ -181,9 +165,6 @@ class PendingEntityActionManager
         return $id;
     }
 
-    /**
-     * The first step matching the criteria that is not skipped yet.
-     */
     protected function fetchFirstStep(array $criteria, array $skippedIds): ?array
     {
         $qb = $this->getConnection()->createQueryBuilder()
@@ -204,11 +185,6 @@ class PendingEntityActionManager
         return $qb->fetchAssociative() ?: null;
     }
 
-    /**
-     * Executes the step that the given step waits for, the step itself if it waits for nothing: its parent step or an
-     * older step of the same record. The executed step is added to the skipped ones. Returns false when the step is
-     * left in the queue for a retry: the steps waiting for it must not be executed before it.
-     */
     public function executeWithPredecessors(array $step, array &$skippedIds): bool
     {
         while (($predecessor = $this->fetchPredecessor($step, $skippedIds)) !== null) {
@@ -263,9 +239,6 @@ class PendingEntityActionManager
         return $qb->fetchAssociative() ?: null;
     }
 
-    /**
-     * Returns false when the step is not executed by this process: it is executed by another one or is failed.
-     */
     protected function claimStep(string $id): bool
     {
         $connection = $this->getConnection();
@@ -286,10 +259,6 @@ class PendingEntityActionManager
         return $claimed;
     }
 
-    /**
-     * The attempt is counted before the execution of the step, in a transaction of its own: it is kept when the
-     * process executing the step dies. A step whose attempts are exhausted is failed.
-     */
     protected function registerAttempt(array $step): bool
     {
         if ((int)$step['attempts'] >= self::MAX_ATTEMPTS) {
@@ -318,12 +287,6 @@ class PendingEntityActionManager
         return $this->getConnection()->fetchAssociative("$sql FOR UPDATE", ['id' => $id]) ?: null;
     }
 
-    /**
-     * The step is executed in a transaction holding the lock of its row: another process waits for it or skips it.
-     * When the process dies, the changes of the step are rolled back and the step stays in the queue.
-     *
-     * Returns false when the step is left in the queue for a retry.
-     */
     protected function executeStep(string $id): bool
     {
         $connection = $this->getConnection();
@@ -345,7 +308,6 @@ class PendingEntityActionManager
                 throw $e;
             }
 
-            // a deadlock or a lock timeout is not an error of the step: it is executed again later
             $this->getConnection()->createQueryBuilder()
                 ->update(self::TABLE)
                 ->set('attempts', 'attempts - 1')
@@ -377,9 +339,6 @@ class PendingEntityActionManager
         return true;
     }
 
-    /**
-     * The descendant steps of the failed step are canceled: they are based on its result.
-     */
     protected function failStep(array $step, string $message): void
     {
         $childIds = [];
@@ -396,9 +355,6 @@ class PendingEntityActionManager
         }
     }
 
-    /**
-     * The changes made by the step are logged by the services in the Action Execution of the step.
-     */
     protected function execute(array $step): void
     {
         $previousUser = $this->container->get(UserContext::class)->getUser();
@@ -420,9 +376,6 @@ class PendingEntityActionManager
         }
     }
 
-    /**
-     * A step without data changes nothing: it only makes an access to its record wait for its parent step.
-     */
     protected function executeAction(array $step): mixed
     {
         $payload = $step['payload'] === null ? null : json_decode($step['payload']);
@@ -437,7 +390,6 @@ class PendingEntityActionManager
 
         $service = $this->container->get('serviceFactory')->create($step['entity_name']);
 
-        // the services are shared: the mark of the step is restored for the step executed before it
         $previousPendingEntityActionId = null;
         if ($service instanceof AbstractRecordService) {
             $previousPendingEntityActionId = $service->getPendingEntityActionId();
@@ -448,7 +400,6 @@ class PendingEntityActionManager
             return match ($step['action']) {
                 'createEntity' => $service->createEntity($payload),
                 'updateEntity' => $service->updateEntity($step['entity_id'], $payload),
-                // only the steps moved from the pseudo transactions are mass updates
                 'massUpdate'   => $service->massUpdate($payload->data, json_decode(json_encode($payload->params), true)),
                 'deleteEntity' => $service->deleteEntity($step['entity_id']),
                 'linkEntity'   => empty($payload->duplicateForeign)
@@ -476,7 +427,6 @@ class PendingEntityActionManager
             return self::NOT_EXECUTED;
         }
 
-        // the attribute value is created not by an update of the record, so the change is logged here
         $this->getActionExecutionContext()->log('update', $step['entity_name'], $step['entity_id']);
 
         return true;
@@ -513,10 +463,6 @@ class PendingEntityActionManager
         }
     }
 
-    /**
-     * The system user acting on behalf of the user is an administrator: the access rights are not checked for the
-     * records changed by the steps.
-     */
     protected function getSystemUser(?string $userId): User
     {
         $userId = $userId ?? $this->container->get('config')->get('systemUserId');

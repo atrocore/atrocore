@@ -264,7 +264,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                     const entityId = this.model.get('id');
                     let attributeIds = (Array.isArray(selectObj) ? selectObj : (selectObj.list || [])).map(o => (o.id))
                     if (selectObj.massRelate) {
-                        // fetch all ids
                         this.ajaxGetRequest('Attribute', {
                             select: 'id',
                             collectionOnly: true,
@@ -525,9 +524,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             }
         },
 
-        /**
-         * The execution routes of an action belong to the subtype of its type.
-         */
         getActionSubtype(type) {
             const scopes = this.getMetadata().get('scopes') || {};
 
@@ -535,9 +531,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 && this.getMetadata().get(['entityDefs', scope, 'fields', 'type', 'default']) === type);
         },
 
-        /**
-         * The name of the execution route of an action: a custom action is executed by the route of its handler.
-         */
         getActionRouteName(actionId, type) {
             if (type !== 'custom') {
                 return type;
@@ -1181,9 +1174,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             return (this.openInlineFields || []).length > 0;
         },
 
-        /**
-         * The additional buttons act on the saved record, so the toolbar hides them while a field is open for inline editing.
-         */
         updateInlineEditingButtons: function () {
             const inlineEditing = this.isInlineEditing();
             if (!!this._inlineEditingButtons === inlineEditing) {
@@ -1747,7 +1737,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             this.setupBeforeFinal();
 
             this.onModelReady(() => {
-                // the buttons are built anew, so the access rights hide them again: a user who cannot edit or delete the record does not get the buttons
                 this.setupActionItems();
                 this.manageAccess();
                 window.dispatchEvent(new CustomEvent('record:buttons-update', { detail: this.getRecordButtons() }));
@@ -1914,8 +1903,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             });
         },
 
-        // highlights the fields, the attributes and the panels that are required for the readiness of the record, the way the
-        // required fields are highlighted; a second click removes the highlight
         highlightReadiness() {
             if ($('.highlighted-readiness').length > 0) {
                 $('.highlighted-readiness').removeClass('highlighted-readiness');
@@ -1924,18 +1911,15 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             }
 
             $('.readiness-sign').each((k, el) => {
-                // a sign that is hidden belongs to a field that is not required for readiness at the moment
                 if ($(el).css('display') === 'none') {
                     return;
                 }
 
                 let $cell = $(el).parents('.cell');
-                // for product attribute value panel
                 if ($cell.attr('data-name') === 'attribute') {
                     $cell = $cell.parents('tr');
                 }
 
-                // the sign of a panel of a link is at the heading of the panel
                 if (!$cell.length) {
                     $cell = $(el).parents('.panel-heading');
                 }
@@ -2106,7 +2090,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 const $panel = $(el);
                 const $cells = $panel.find('> .panel-body > .row > .cell');
 
-                // the header of an attribute group is shown only while a cell of its group is shown
                 const cells = $cells.toArray().map(cell => {
                     const $cell = $(cell);
                     return {
@@ -2137,10 +2120,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
         },
 
         /**
-         * The indexes of the headers of the attribute groups that have no shown cell: a group ends at the next header,
-         * and the cells of the headers are not counted.
-         *
-         * @param {{isHeader: boolean, hidden: boolean}[]} cells the cells of a panel in the order they are shown
+         * @param {{isHeader: boolean, hidden: boolean}[]} cells
          * @returns {number[]}
          */
         findEmptyGroupHeaders(cells) {
@@ -2167,9 +2147,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             return result;
         },
 
-        /**
-         * A header that the overview filters hide is left as it is: only the header that is hidden here is shown again.
-         */
         toggleGroupHeader($cell, shown) {
             if (shown) {
                 if ($cell.data('groupEmpty')) {
@@ -2226,7 +2203,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             const fieldFilter = this.getStorage().get('fieldFilter', this.scope) || ['allValues'];
             const fieldHideMap = {};
 
-            // the option "Required for readiness" is only meant for the entities that have a readiness
             const readinessFilter = !!this.getMetadata().get(['scopes', this.scope, 'hasReadiness']) && fieldFilter.includes('requiredForReadiness');
             const readinessMissing = readinessFilter ? this.getReadinessMissingNames() : null;
 
@@ -2236,12 +2212,10 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                     return;
                 }
 
-                // attribute group headers have no real values; handle them after the main loop
                 if (fieldView.isAttributeGroupLayoutItem) {
                     return;
                 }
 
-                // composite attributes
                 if ((fieldView.childrenFields || []).length > 0) {
                     let allHidden = true
                     fieldView.childrenFields.forEach(child => {
@@ -2280,7 +2254,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 let hide = false;
 
                 if (!fieldFilter.includes('allValues')) {
-                    // with the option "Required for readiness" a value is empty when the readiness of the record misses it
                     const readiness = readinessFilter ? this.getFieldReadinessState(fieldView, name, fieldDef, fieldValues, readinessMissing) : null;
                     const isEmpty = readiness ? readiness.missing : fieldValues.every(value => this.isEmptyValue(value));
 
@@ -2294,7 +2267,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                         hide = !isEmpty;
                     }
 
-                    // hide the values that are not required for readiness
                     if (!hide && readiness) {
                         hide = !readiness.required;
                     }
@@ -2322,7 +2294,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 processField(name, fieldView);
             });
 
-            // Show attribute group headers only when at least one field in the group is visible
             const attributesDefs = this.model.get('attributesDefs') || {};
             $.each(this.getFieldViews(), (key, groupHeaderView) => {
                 if (!groupHeaderView.isAttributeGroupLayoutItem) {
@@ -2342,12 +2313,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             this.applyReadinessFilterToPanels(fieldFilter, readinessFilter, readinessMissing);
         },
 
-        /**
-         * The names of the fields that the readiness of the record misses, from the meta group `readiness`: the unit of a
-         * value that has a unit counts for the value. Null when the record has no such meta group.
-         *
-         * @returns {Set<string>|null}
-         */
+        /** @returns {Set<string>|null} */
         getReadinessMissingNames() {
             const missing = this.model.get('_meta')?.readiness?.missing;
             if (!Array.isArray(missing)) {
@@ -2365,10 +2331,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             return names;
         },
 
-        /**
-         * Whether a field or an attribute is required for the readiness of the record, and whether the readiness misses it.
-         * A field of several languages is judged per language: a language is missed when the field is missed and its value is empty.
-         */
         getFieldReadinessState(fieldView, name, fieldDef, fieldValues, missingNames) {
             const fieldName = fieldView.originalName || name;
             const defs = fieldView.getAttributeDefs?.(fieldName) ?? fieldDef ?? {};
@@ -2390,10 +2352,6 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             };
         },
 
-        /**
-         * The panels of the links follow the option "Required for readiness" like the fields: only the panels of the links that
-         * are required for readiness are shown, and with the options Filled and Empty the ones that are not missed or are missed.
-         */
         applyReadinessFilterToPanels(fieldFilter, readinessFilter, missingNames) {
             const bottomView = this.getView('bottom');
             if (!bottomView || !Array.isArray(bottomView.panelList) || !bottomView.$el) {

@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
-/**
- * The default value of a datetime field is a date with time.
- */
 class EntityFieldTypeDatetime extends EntityFieldTypeDate
 {
     protected const DEFAULT_VALUE_FORMAT = 'Y-m-d H:i:s';

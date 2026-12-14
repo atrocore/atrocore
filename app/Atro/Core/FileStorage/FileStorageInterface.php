@@ -20,11 +20,6 @@ interface FileStorageInterface
 {
     public function scan(Storage $storage): void;
 
-    /**
-     * @param string $localPath Absolute path to an already-materialized, existing local file
-     *                          with the content to upload - resolved and owned by the caller
-     *                          (Atro\Repositories\File), which also deletes it afterward.
-     */
     public function createFile(File $file, string $localPath): bool;
 
     public function createFolder(Folder $folder): bool;
@@ -39,10 +34,6 @@ interface FileStorageInterface
      */
     public function createChunk(\stdClass $input, Storage $storage): array;
 
-    /**
-     * Local directory this storage buffers browser-uploaded chunks into (see createChunk()) -
-     * exposed so Atro\Repositories\File can assemble them into one file when resolving _input.
-     */
     public function getChunksDir(Storage $storage): string;
 
     public function deleteCache(Storage $storage): void;

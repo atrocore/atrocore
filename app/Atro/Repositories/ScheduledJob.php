@@ -39,10 +39,6 @@ class ScheduledJob extends Base
         parent::beforeSave($entity, $options);
     }
 
-    /**
-     * A pending job is created for the next run: it is not executed once the scheduled job is deactivated or its
-     * schedule is changed.
-     */
     protected function afterSave(Entity $entity, array $options = [])
     {
         parent::afterSave($entity, $options);

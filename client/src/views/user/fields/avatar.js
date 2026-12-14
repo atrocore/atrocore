@@ -140,7 +140,6 @@ Espo.define('views/user/fields/avatar', 'views/fields/file', function (Dep) {
             $input.trigger('click');
         },
 
-        // byte size of the base64-decoded payload, computed without actually decoding it
         getDataUrlSize: function (dataUrl) {
             var base64 = (dataUrl.split(',')[1] || '').replace(/\s/g, '');
             var padding = (base64.match(/=+$/) || [''])[0].length;

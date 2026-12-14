@@ -80,12 +80,7 @@ class Base extends RDB
         return $collection;
     }
 
-    /**
-     * The fields of the subtypes to join to the select of the records, grouped by subtype: the requested ones and the
-     * one the records are sorted by.
-     *
-     * @return array<string, string[]>
-     */
+    /** @return array<string, string[]> */
     protected function getSubtypeFieldsToSelect(array $params): array
     {
         if (!empty($params['aggregation'])) {
@@ -103,7 +98,6 @@ class Base extends RDB
             if ($subtypeField !== null) {
                 $pairs = [[$subtypeField['entityName'], $subtypeField['field']]];
             } else {
-                // a field without the prefix of a subtype stands for the field in each subtype that defines it
                 $pairs = array_map(fn($subtype) => [$subtype, (string)$name], $this->getMetadata()->getSubtypesWithField($this->entityType, (string)$name));
             }
 
@@ -117,12 +111,6 @@ class Base extends RDB
         return $result;
     }
 
-    /**
-     * A select callback for a list - the same way the attributes join their values: joins the table of every subtype,
-     * whose fields are requested, selecting the attributes of these fields under the names "<Subtype>_<attribute>",
-     * and sorts the list by such a field when asked. The table is joined as the select of the subtype itself, so the
-     * attributes of every type are selected as they are for the subtype.
-     */
     public function putSubtypeFieldsToSelect(QueryBuilder $qb, IEntity $entity, array $params, Mapper $mapper): void
     {
         $queryConverter = $mapper->getQueryConverter();
@@ -138,7 +126,6 @@ class Base extends RDB
             $subtypeQb = $subtypeRepository->getMapper()->createSelectQueryBuilder($subtypeRepository->get(), [
                 'select'               => array_merge(['id'], array_merge(...array_values($attributes))),
                 'maxTextColumnsLength' => $params['maxTextColumnsLength'] ?? null,
-                // the deleted records are left out by the select of the supertype
                 'withDeleted'          => true,
             ], true);
 
@@ -150,7 +137,6 @@ class Base extends RDB
                 $qb->setParameter($name, $value, $subtypeQb->getParameterType($name));
             }
 
-            // a record of another subtype has no row in the table
             $qb->addSelect("$alias.{$queryConverter->fieldToAlias('id')} AS " . $queryConverter->fieldToAlias("{$subtype}_id"));
 
             foreach ($attributes as $field => $fieldAttributes) {
@@ -158,7 +144,6 @@ class Base extends RDB
                     $qb->addSelect("$alias.{$queryConverter->fieldToAlias($attribute)} AS " . $queryConverter->fieldToAlias("{$subtype}_{$attribute}"));
                 }
 
-                // the field is not a field the query converter knows, so the list is sorted by it here
                 if ($orderBy !== null && $orderBy['entityName'] === $subtype && $orderBy['field'] === $field) {
                     $sortAttribute = in_array($orderBy['type'], ['link', 'file', 'image'], true) ? "{$field}Name" : $field;
                     if (in_array($sortAttribute, $fieldAttributes, true)) {
@@ -170,8 +155,6 @@ class Base extends RDB
     }
 
     /**
-     * The attributes of the fields of the subtype that are selected from its table, keyed by field.
-     *
      * @param string[] $fields
      *
      * @return array<string, string[]>
@@ -193,15 +176,11 @@ class Base extends RDB
     }
 
     /**
-     * Puts the values of the requested fields of the subtypes into the meta of the records of these subtypes, under
-     * the names "<Subtype>_<attribute>". A record of another subtype gets nothing.
-     *
      * @param array<string, string[]> $subtypeFields
      * @param string[]                $requested
      */
     protected function putSubtypeFieldsToMeta(EntityCollection $collection, array $subtypeFields, array $requested): void
     {
-        // the fields requested with the prefix of a subtype are put under such names, the ones requested without it under their own
         $prefixed = [];
         $bare = [];
         foreach ($requested as $name) {
@@ -229,7 +208,6 @@ class Base extends RDB
                     continue;
                 }
 
-                // the values are typed the same way as for a record of the subtype
                 $seed->reset();
                 $values = [];
                 foreach ($attributes as $attribute) {
@@ -305,18 +283,12 @@ class Base extends RDB
         return empty($position) ? null : (int) $position;
     }
 
-    /**
-     * Whether the records of the entity are organized in the tree via the generated "parent" relation.
-     */
     public function isTree(): bool
     {
         return !empty($this->getMetadata()->get(['scopes', $this->entityName, 'hasTree']))
             && $this->getMetadata()->get(['scopes', $this->entityName, 'type']) === 'Base';
     }
 
-    /**
-     * IDs of the ancestors of the record in the tree, from the root to the direct parent.
-     */
     public function getTreeAncestorsIds(string $id): array
     {
         $dbal   = $this->getDbal();
@@ -346,9 +318,6 @@ class Base extends RDB
         return array_reverse($ancestorsIds);
     }
 
-    /**
-     * Number of the children in the tree for each of the given records. Records without children are omitted.
-     */
     public function getTreeChildrenCounts(array $ids): array
     {
         if (empty($ids)) {
@@ -378,9 +347,6 @@ class Base extends RDB
         $this->validateTreeParent($entity);
     }
 
-    /**
-     * The parent of a record in the tree cannot be the record itself or one of its descendants.
-     */
     protected function validateTreeParent(Entity $entity): void
     {
         if (!$this->isTree() || !$entity->isAttributeChanged('parentId') || empty($entity->get('parentId'))) {
@@ -443,7 +409,6 @@ class Base extends RDB
         try {
             $this->container->get('serviceFactory')->create('Consolidation')->updateMasterForContributor($entity);
         } catch (Forbidden|BadRequest $e) {
-            // ignore
         }
     }
 
@@ -460,14 +425,6 @@ class Base extends RDB
         $this->getEntityManager()->getRepository('SelectionItem')->afterRemoveRecord($entity->getEntityName(), $entity->get('id'));
     }
 
-    /**
-     * Unlinks all staging records associated with the given entity by setting
-     * the `master_record` field to null where it matches the entity's ID.
-     *
-     * @param Entity $entity The entity whose associated staging records should be unlinked.
-     *
-     * @return void
-     */
     public function unlinkAllStagings(Entity $entity): void
     {
         foreach ($this->getMetadata()->get("scopes") ?? [] as $scope => $scopeData) {
@@ -527,10 +484,6 @@ class Base extends RDB
         return array_column($rows, 'foreign_id', 'id');
     }
 
-    /**
-     * The record of the subtype the record belongs to. Null when the entity has no subtypes or the record has no
-     * subtype data. It is kept in the memory storage for the request, like the records got by ID.
-     */
     public function getSubtypeRecord(Entity $entity): ?Entity
     {
         if (empty($entity->get('id')) || empty($entity->get('type'))) {
@@ -567,10 +520,6 @@ class Base extends RDB
         $this->validateSubtypeOfRestoredRecord((string)$id);
     }
 
-    /**
-     * When the entity has subtypes, each record must belong to one of them. A record without the subtype data
-     * cannot be restored.
-     */
     protected function validateSubtypeOfRestoredRecord(string $id): void
     {
         if (empty($this->getMetadata()->get(['scopes', $this->entityName, 'hasSubtypes']))) {

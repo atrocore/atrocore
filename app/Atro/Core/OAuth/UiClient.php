@@ -17,13 +17,6 @@ use Atro\Core\Utils\Config;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
-/**
- * The OAuth client of the user interface: an ordinary public client with PKCE, the config refers to it. The user
- * interface logs in by it, so it is created on the installation and can be restored from the console.
- *
- * The server is this client (backend for frontend): it requests and exchanges the authorization code itself, the code
- * never reaches the browser. The redirect URI is the user interface, the site URL.
- */
 class UiClient
 {
     public const CONFIG_KEY = 'oauthUiClientId';
@@ -44,9 +37,6 @@ class UiClient
         return rtrim($this->config->getSiteUrl(), '/') . self::REDIRECT_PATH;
     }
 
-    /**
-     * Creates the client when it does not exist, otherwise turns it on again with the settings the sign-in needs.
-     */
     public function restore(): Entity
     {
         $client = $this->getId() !== null ? $this->entityManager->getEntity('OauthClient', $this->getId()) : null;

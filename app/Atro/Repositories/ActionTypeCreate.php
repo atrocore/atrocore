@@ -15,9 +15,6 @@ namespace Atro\Repositories;
 
 use Espo\ORM\Entity;
 
-/**
- * The records created for the found records of the search entity are configured via script only.
- */
 class ActionTypeCreate extends AbstractActionType
 {
     protected const array DISABLED_TARGET_ACTION_FLAGS = ['createDisabled'];

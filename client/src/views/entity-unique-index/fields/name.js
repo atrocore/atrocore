@@ -12,10 +12,6 @@ Espo.define('views/entity-unique-index/fields/name', 'views/fields/varchar', Dep
 
     return Dep.extend({
 
-        /**
-         * The last automatically generated value. While the user has not changed the name manually,
-         * it is kept in sync with the selected fields.
-         */
         generatedValue: null,
 
         setup: function () {
@@ -33,7 +29,6 @@ Espo.define('views/entity-unique-index/fields/name', 'views/fields/varchar', Dep
         generateName: function () {
             const current = this.model.get(this.name);
 
-            // the user has typed his own name
             if (current && current !== this.generatedValue) {
                 return;
             }

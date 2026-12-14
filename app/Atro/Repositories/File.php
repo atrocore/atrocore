@@ -47,10 +47,8 @@ class File extends Base
         }
 
         try {
-            // validate via type
             $this->validateByType($entity);
 
-            //validate via allow types of relation
             $this->validateByTypeUsingAllowFileTypes($entity);
         } catch (\Throwable $e) {
             if (!empty($entity->_resolvedTmpFile)) {
@@ -60,7 +58,6 @@ class File extends Base
             throw $e;
         }
 
-        // reject names that could escape the storage root or steer the on-disk path
         $this->validateNameHasNoPathSeparators($entity);
 
         // validate file name
@@ -102,12 +99,10 @@ class File extends Base
 
                 $localPath = $this->resolveLocalTmpFile($entity);
                 try {
-                    // recreate origin file
                     if (!$this->getStorage($entity)->reupload($entity, $localPath)) {
                         throw new BadRequest($this->container->get('language')->translate('fileCreateFailed', 'exceptions', 'File'));
                     }
 
-                    // old thumbnails must be removed
                     $this->getThumbnailCreator()->deleteAllThumbnails($entity->_fetchedEntity ?? $entity);
 
                     $this->addDimensions($entity, $localPath);
@@ -129,7 +124,6 @@ class File extends Base
             if (empty($options['scanning'])) {
                 $localPath = $this->resolveLocalTmpFile($entity);
                 try {
-                    // create origin file
                     if (!$this->getStorage($entity)->createFile($entity, $localPath)) {
                         throw new BadRequest($this->container->get('language')->translate('fileCreateFailed', 'exceptions', 'File'));
                     }
@@ -143,27 +137,20 @@ class File extends Base
                     $this->cleanupLocalTmpFile($localPath);
                 }
             } else {
-                // scanning: the file already exists on the remote side, nothing was uploaded here
                 $this->addDimensions($entity);
             }
         }
     }
 
-    /**
-     * Resolves a File's pending upload (_input) to one local file, whatever shape it arrived in.
-     * Centralized here so createFile()/reupload() get a ready path instead of resolving it themselves.
-     */
     protected function resolveLocalTmpFile(FileEntity $file): string
     {
-        // already resolved while validating the incoming content: chunks and downloads are consumed once
         if (!empty($file->_resolvedTmpFile) && file_exists($file->_resolvedTmpFile)) {
             return $file->_resolvedTmpFile;
         }
 
         $input = $file->_input ?? new \stdClass();
 
-        // basename(): the name is user-supplied and only names the scratch copy here, so it must
-        // not be able to steer where that copy lands
+        // basename(): the name is user-supplied and must not steer where the copy lands
         $localPath = LocalStorage::TMP_DIR . DIRECTORY_SEPARATOR . IdGenerator::uuid() . DIRECTORY_SEPARATOR . basename((string)$file->get('name'));
         if (!is_dir(dirname($localPath))) {
             mkdir(dirname($localPath), 0777, true);
@@ -190,7 +177,6 @@ class File extends Base
             $allowedHosts = (array)$this->getConfig()->get('fetchAllowedHosts', []);
             $remoteUrl    = UrlGuard::assertFetchable((string)$input->remoteUrl, $allowedHosts);
 
-            // headers should be passed as key-value structure
             $headers = $input->urlHeaders ?? null;
             if (is_object($headers)) {
                 $headers = json_decode(json_encode($headers), true);
@@ -223,8 +209,6 @@ class File extends Base
             curl_close($ch);
             fclose($fp);
 
-            // the address the transfer actually reached, in case the name resolved differently
-            // between the check above and the request itself
             if ($primaryIp !== '' && !UrlGuard::isHostAllowlisted($remoteUrl, $allowedHosts)) {
                 try {
                     UrlGuard::assertIpAllowed($primaryIp);
@@ -239,8 +223,6 @@ class File extends Base
                 throw new Error(sprintf("Download for '%s' failed.", $remoteUrl));
             }
         } elseif (property_exists($input, 'localFileName')) {
-            // a server-side path: only ever set by internal callers (moveLocalFileToFileEntity),
-            // never something a request may name
             if (!empty($input->fromApi)) {
                 throw new Forbidden("'localFileName' cannot be used through the API.");
             }
@@ -259,10 +241,6 @@ class File extends Base
         return $localPath;
     }
 
-    /**
-     * Only deletes $localPath when it's under our own scratch dir - 'localFileName' inputs point
-     * at a caller-owned file elsewhere, which isn't ours to delete.
-     */
     protected function cleanupLocalTmpFile(string $localPath): void
     {
         if (str_starts_with($localPath, LocalStorage::TMP_DIR . DIRECTORY_SEPARATOR) && file_exists($localPath)) {
@@ -453,7 +431,6 @@ class File extends Base
     {
         $input = $file->_input ?? new \stdClass();
 
-        // a file that is being saved has the content of its input
         if ($file->isBeingSaved()) {
             if (property_exists($input, 'fileContents')) {
                 return LocalStorage::parseInputFileContent((string)$input->fileContents);

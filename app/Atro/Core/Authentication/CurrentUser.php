@@ -18,9 +18,6 @@ use Atro\Core\Utils\Config;
 use Atro\Entities\User;
 use Espo\ORM\EntityManager;
 
-/**
- * The user the request or the job acts as.
- */
 class CurrentUser
 {
     public function __construct(
@@ -39,10 +36,6 @@ class CurrentUser
         $this->entityManager->setUser($user);
     }
 
-    /**
-     * The system user, an administrator: the console commands, the jobs and the requests that need no authentication
-     * act as it.
-     */
     public function setSystemUser(): void
     {
         if (!$this->config->isInstalled()) {

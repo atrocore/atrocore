@@ -99,7 +99,6 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
                 });
             }
 
-            // a record is updated via its subtype, so the fields of the subtypes can be updated too
             if (this.getMetadata().get(`scopes.${this.scope}.hasSubtypeFields`)) {
                 this.buttonList.push({
                     name: 'selectSubtypeField',
@@ -247,7 +246,6 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
             dialog.render();
             this.notify(false);
             dialog.once('add', this.addSubtypeFields, this);
-            // the dialog stays a child of the modal until cleared
             dialog.once('add close', this.clearSubtypeFieldDialog, this);
         },
 
@@ -255,10 +253,6 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
             this.clearView('dialog');
         },
 
-        /**
-         * The dialog gives the fields named "<Subtype>_<field>", each one is applied only to the records of its
-         * subtype. A multilingual field comes with its fields of the languages.
-         */
         addSubtypeFields(items) {
             items.forEach(item => {
                 const pos = item.name.indexOf('_');
@@ -284,7 +278,6 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
                 return;
             }
 
-            // the own view and the conditions of the field refer to the other fields of the subtype
             delete defs.view;
             delete defs.conditionalProperties;
             delete defs.required;
@@ -298,7 +291,6 @@ Espo.define('views/modals/mass-update', 'views/modal', function (Dep) {
             if (['int', 'float', 'varchar'].includes(defs.type) && defs.measureId) {
                 defs.view = `views/fields/unit-${defs.type}`;
 
-                // the view of the value with the unit uses the unit field of the same name
                 const unitDefs = Espo.Utils.cloneDeep(this.getMetadata().get(['entityDefs', subtype, 'fields', field + 'Unit']) || {});
                 delete unitDefs.default;
                 delete unitDefs.required;

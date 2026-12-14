@@ -18,10 +18,6 @@ use Espo\ORM\EntityCollection;
 
 class AttributePanel extends ReferenceData
 {
-    /**
-     * The fields of this entity that the config exposes. Localized names are
-     * kept as well - the UI looks them up by a computed field name.
-     */
     public static function getConfigData(): array
     {
         $path = self::DIR_PATH . '/AttributePanel.json';

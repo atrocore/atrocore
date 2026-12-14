@@ -30,8 +30,7 @@
  * and "AtroCore" word.
  */
 
-// lib!Summernote is listed as a dependency to ensure the script is loaded before the Svelte
-// component mounts and accesses $.summernote. It is not used directly in this file.
+// lib!Summernote must be loaded before the Svelte component accesses $.summernote.
 Espo.define('views/fields/wysiwyg', ['views/fields/base', 'lib!Summernote'], function (Dep) {
 
     return Dep.extend({

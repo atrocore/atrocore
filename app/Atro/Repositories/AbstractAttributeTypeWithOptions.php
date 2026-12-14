@@ -19,10 +19,6 @@ use Atro\Core\Utils\Util;
 use Atro\ORM\DB\RDB\Mapper;
 use Espo\ORM\Entity;
 
-/**
- * An attribute with options: an option that is used by a value cannot be deleted, the translations of the options
- * are stored as the translations of the attribute.
- */
 abstract class AbstractAttributeTypeWithOptions extends Subtype
 {
     protected function beforeSave(Entity $entity, array $options = [])

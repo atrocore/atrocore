@@ -24,10 +24,6 @@ class V3Dot0Dot7 extends Base
 {
     protected const string COMPILED_DIR = 'data/custom-code/Compiled';
 
-    /**
-     * The columns of the subtype tables: the type of the rule => the columns of its settings. A type is migrated
-     * only when the matching rules have all its columns, otherwise the module of the type is not installed.
-     */
     protected const array SUBTYPES = [
         'fieldEqual'              => ['field', 'attribute_id'],
         'fieldSimilar'            => ['field', 'attribute_id'],
@@ -50,12 +46,6 @@ class V3Dot0Dot7 extends Base
         return new \DateTime('2026-11-12 09:00:00');
     }
 
-    /**
-     * The candidates of a matching are selected by its blocking rules. The matching rules of the existing matchings
-     * selected the candidates before, so they are copied as blocking rules, which keeps the selected candidates the same.
-     * The settings of every rule type are moved to the table of its subtype, for the matching rules and for the
-     * blocking rules.
-     */
     public function up(): void
     {
         $this->renameMatchedRecordColumns();
@@ -299,10 +289,6 @@ class V3Dot0Dot7 extends Base
         }
     }
 
-    /**
-     * The table of a subtype: the id of the supertype record, which links the subtype record to it and removes it
-     * together with it, the columns of the subtype fields. The table that exists without the link gets it.
-     */
     protected function createSubtypeTable(Schema $schema, string $supertypeTable, string $type, array $columns): void
     {
         $tableName = $this->getSubtypeTableName($supertypeTable, $type);
@@ -332,9 +318,6 @@ class V3Dot0Dot7 extends Base
         $table->addForeignKeyConstraint($supertypeTable, ['id'], ['id'], ['onDelete' => 'CASCADE'], $foreignKeyName);
     }
 
-    /**
-     * Every rule gets the record of its subtype with the settings stored in the columns of the rule before.
-     */
     protected function createSubtypeRecords(string $supertypeTable, array $subtypes): void
     {
         $legacyColumns = array_map(
@@ -432,10 +415,6 @@ class V3Dot0Dot7 extends Base
         }
     }
 
-    /**
-     * The copied sets combine their rules by OR as the sets of the matching rules did when they selected the
-     * candidates, so the selected candidates stay the same.
-     */
     protected function copyRule(array $rule, ?string $matchingId, ?string $ruleSetId, array $subtypes): void
     {
         $id = IdGenerator::sortableId();

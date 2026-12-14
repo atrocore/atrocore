@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The records of the entity can be compared with each other. Implemented by Atro\Core\Services\Traits\ComparableTrait.
- */
 interface ComparableInterface
 {
     /**

@@ -42,9 +42,6 @@ abstract class AbstractFieldType implements AttributeFieldTypeInterface
         $this->selectManagerFactory = $container->get('selectManagerFactory');
     }
 
-    /**
-     * A setting of the attribute type from the row of the attribute: it is a column of the table of the subtype.
-     */
     protected function getSetting(array $row, string $field): mixed
     {
         $value = $row[Util::toUnderScore($field)] ?? null;
@@ -155,7 +152,6 @@ abstract class AbstractFieldType implements AttributeFieldTypeInterface
 
     public function getSelectCost(array $row): int
     {
-        // 1 for the value column + 1 for attribute_value_id (always selected in prepareSelect)
         return 2;
     }
 

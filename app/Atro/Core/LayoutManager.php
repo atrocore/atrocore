@@ -79,8 +79,6 @@ class LayoutManager
         }
 
         if (!empty($primaryEntityId)) {
-            // Resolve preferences for the derivative scope first so the final profile
-            // is known before checking whether a custom layout exists.
             ['storedProfiles' => $storedProfiles, 'selectedProfileId' => $selectedProfileId] =
                 $this->getEntityManager()->getRepository('LayoutProfile')
                     ->getUserLayoutPreferences($scope, $viewType, $relatedEntity, $relatedLink, $this->getUser()->id);
@@ -89,7 +87,6 @@ class LayoutManager
 
             [$customLayout] = $this->getCustomLayout($scope, $viewType, $relatedEntity, $relatedLink, $layoutProfileId);
             if (empty($customLayout)) {
-                // No own custom layout — inherit from primary entity scope
                 $derivativeScope = $scope;
                 $scope           = $primaryEntityId;
                 $keepIds         = false;
@@ -163,7 +160,6 @@ class LayoutManager
         $layout = $this->getEventManager()->dispatch('Layout', 'afterGetLayoutContent', $event)
             ->getArgument('result');
 
-        // a subtype shows the fields and the relations of its supertype, the layout listeners of the supertype apply to it
         $supertype = $this->getMetadata()->get(['scopes', $scope, 'supertypeId']);
         if (!empty($supertype)) {
             $event->setArgument('result', $layout);
@@ -191,9 +187,6 @@ class LayoutManager
         ];
     }
 
-    /**
-     * The layout of the primary entity inherited by a derivative entity has no fields excluded from the derivatives.
-     */
     protected function removeFieldsExcludedFromDerivatives(string $primaryScope, array $layout): array
     {
         $excludedFields = [];
@@ -209,7 +202,6 @@ class LayoutManager
 
         $result = [];
         foreach ($layout as $key => $item) {
-            // a panel of the detail layout
             if (is_array($item) && isset($item['rows'])) {
                 foreach ($item['rows'] as $rowKey => $row) {
                     foreach ($row as $cellKey => $cell) {
@@ -246,7 +238,6 @@ class LayoutManager
             return $layout;
         }
 
-        // the master record is the origin of the record, so it goes first
         usort($fields, fn($a, $b) => (int)($b === 'masterRecord') <=> (int)($a === 'masterRecord'));
 
         $usedFields = [];
@@ -999,8 +990,6 @@ class LayoutManager
 
                     $this->prepareSubtypeFieldItems($scope, $data, $fields);
 
-                    // a module may keep and complete columns of its own, which are not fields of the entity - a column that
-                    // is not a field gets the defs of its field in fieldDefs
                     $event = $this->getEventManager()->dispatch('Layout', 'prepareListItems', new Event([
                         'scope'  => $scope,
                         'name'   => $name,
@@ -1025,11 +1014,6 @@ class LayoutManager
         return $data;
     }
 
-    /**
-     * A column of a list may be a field of a subtype, named "<Subtype>_<field>": it gets the defs of the field, and
-     * the list asks for the field along with the records. The column of a field that is no longer shown on the
-     * supertype is not kept, so it disappears from the layout.
-     */
     protected function prepareSubtypeFieldItems(string $scope, array &$data, array &$fields): void
     {
         if (empty($this->getMetadata()->get(['scopes', $scope, 'hasSubtypeFields']))) {
@@ -1055,7 +1039,6 @@ class LayoutManager
                 $this->getMetadata()->get(['entityDefs', $subtype, 'links', $field], [])
             );
             $fieldDefs['requestData'] = ['subtypeFields' => $row['name']];
-            // the header of the column shows the subtype by its icon
             $fieldDefs['subtype'] = $subtype;
             $fieldDefs['subtypeField'] = $field;
 

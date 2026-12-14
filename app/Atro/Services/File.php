@@ -28,11 +28,7 @@ use Espo\ORM\EntityCollection;
 
 class File extends Base
 {
-    /**
-     * Input keys that only internal callers may set: they name a server-side source for the
-     * file content, which a request has no business choosing. Stripped at the HTTP boundary
-     * so a payload cannot pass itself off as an internal call.
-     */
+    /** Stripped at the HTTP boundary: these keys name a server-side file source a request must not choose. */
     public const INTERNAL_INPUT_KEYS = ['localFileName', 'allChunks', '_generated'];
 
     protected $mandatorySelectAttributeList = ['storageId', 'path', 'hash', 'fileMtime', 'mimeType', 'typeId', 'typeName', 'folderId', 'data'];
@@ -230,7 +226,6 @@ class File extends Base
     public function createFileViaContents(\stdClass $attachment, string $contents): string
     {
         $attachment->fileContents = "data:application/unknown;base64," . base64_encode($contents);
-        // function used for file generation by system, so it's must set generated as default
         $attachment->_generated = true;
 
         return $this->createEntity($attachment);
@@ -238,9 +233,7 @@ class File extends Base
 
     public function createFileViaUrl(\stdClass $attachment, string $url): string
     {
-        // http/https only, and never at an address inside the server's own network:
-        // the URL is fetched by the server, so it must not be usable to reach what
-        // the caller cannot reach themselves
+        // SSRF: the server fetches the URL, so it must not reach its own internal network
         $url = UrlGuard::assertFetchable($url, (array)$this->getConfig()->get('fetchAllowedHosts', []));
 
         if (!property_exists($attachment, 'name')) {
@@ -259,7 +252,6 @@ class File extends Base
     public function moveLocalFileToFileEntity(\stdClass $attachment, string $fileName): string
     {
         $attachment->localFileName = $fileName;
-        // function used for file generation by system, so it's must set generated as default
         $attachment->_generated = true;
 
         return $this->createEntity($attachment);
@@ -299,7 +291,6 @@ class File extends Base
         }
         $entity = $this->getRepository()->get($attachment->id);
 
-        // cache entity so callers get it without extra DB hit
         $this->getRepository()->putToCache($entity->get('id'), $entity);
 
         return $entity->get('id');

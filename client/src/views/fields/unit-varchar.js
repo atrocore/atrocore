@@ -30,7 +30,6 @@
  * and "AtroCore" word.
  */
 
-// Backward-compatibility alias — use views/fields/combined-varchar instead.
 Espo.define('views/fields/unit-varchar', 'views/fields/combined-varchar', Dep => {
     return Dep.extend({});
 });

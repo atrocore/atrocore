@@ -18,11 +18,6 @@ use Atro\Core\Http\RequestHeaders;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityCollection;
 
-/**
- * Puts the full records of the link and linkMultiple fields and attributes listed by the Meta-Linked-Fields header to
- * the linkedRecords meta group of the records, keyed by the name of the field. The records of a collection are loaded
- * with one query per linked entity, and each linked record is prepared once, however many records refer to it.
- */
 class LinkedRecordsLoader
 {
     /** @var array<string, array<string, array{entity: string, multiple: bool}>> */
@@ -37,11 +32,7 @@ class LinkedRecordsLoader
         return RequestHeaders::isMetaGroupRequested('linkedRecords') && !empty(RequestHeaders::getRequestedLinkedFields());
     }
 
-    /**
-     * The attributes of the record that hold the ids of the requested linked records, so that they are selected.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
     public function getIdAttributes(Entity $seed): array
     {
         $result = [];
@@ -63,7 +54,6 @@ class LinkedRecordsLoader
             return;
         }
 
-        // [entity id => [field name => ['entity' => linked entity name, 'multiple' => bool]]]
         $fieldsMap = [];
         $ids       = [];
         foreach ($collection as $entity) {
@@ -119,7 +109,6 @@ class LinkedRecordsLoader
                 continue;
             }
 
-            // the linked records are prepared as a collection, the same way as the records of a list
             $service    = $this->container->get('serviceFactory')->create($entityName);
             $collection = $this->container->get('entityManager')->getRepository($entityName)->where(['id' => array_values($entityIds)])->find();
             $service->prepareCollectionForOutput($collection);
@@ -133,20 +122,13 @@ class LinkedRecordsLoader
         return $records;
     }
 
-    /**
-     * The link and linkMultiple fields and attributes of the record that are requested. The value * stands for the
-     * link fields and the link and linkMultiple attributes: a linkMultiple field has to be listed by its name, as the
-     * ids of its records are loaded with an additional query.
-     *
-     * @return array<string, array{entity: string, multiple: bool}>
-     */
+    /** @return array<string, array{entity: string, multiple: bool}> */
     protected function getFieldList(Entity $entity, array $requested): array
     {
         $all        = in_array('*', $requested, true);
         $entityType = $entity->getEntityName();
         $metadata   = $this->container->get('metadata');
 
-        // the fields of the entity type are resolved once
         if (!isset($this->fieldDefs[$entityType])) {
             $this->fieldDefs[$entityType] = [];
             foreach ($metadata->get(['entityDefs', $entityType, 'fields'], []) as $name => $defs) {
@@ -168,7 +150,6 @@ class LinkedRecordsLoader
             }
         }
 
-        // the attributes differ from record to record
         if ($metadata->get(['scopes', $entityType, 'hasAttribute'])) {
             foreach ($entity->entityDefs['fields'] ?? [] as $name => $defs) {
                 if (

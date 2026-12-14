@@ -108,7 +108,6 @@ Espo.define('views/cluster/record/compare', ['views/selection/record/detail/comp
         getSvelteSideViewProps(parentView) {
             const props = Dep.prototype.getSvelteSideViewProps.call(this, parentView);
 
-            // the panel owns the requests; this view only supplies input and renders the outcome
             props.showConsolidation = !this.merging
                 && !!this.selectionModel
                 && this.selectionModel.get('status') !== 'invalid';
@@ -153,7 +152,6 @@ Espo.define('views/cluster/record/compare', ['views/selection/record/detail/comp
                     this.listenToOnce(view, 'after:render', () => {
                         const fieldView = view.getFieldView('consolidationScript');
 
-                        // the model is only written on fetch(), so typing is tracked through the editor's own event
                         if (fieldView) {
                             this.listenTo(fieldView, 'script:change', script => {
                                 this.syncConsolidationSidebar({
@@ -189,7 +187,6 @@ Espo.define('views/cluster/record/compare', ['views/selection/record/detail/comp
             preview.set(response);
             preview.set('id', id);
 
-            // the preview column shows values that are not stored yet, so it must never be editable
             const getFieldParam = preview.getFieldParam.bind(preview);
             preview.getFieldParam = (field, param) => param === 'readOnly' ? true : getFieldParam(field, param);
 
@@ -197,10 +194,7 @@ Espo.define('views/cluster/record/compare', ['views/selection/record/detail/comp
         },
 
         reRenderWithPreviewColumn() {
-            // render() rebuilds the header from getModels(), but the cells come from fieldsArr,
-            // which only prepareFieldsData() refreshes - without it the new column renders empty
             this.prepareFieldsData(() => {
-                // reRender() takes a force flag, not a callback, so the restore has to hang off the event
                 this.listenToOnce(this, 'after:render', () => {
                     (this.checkedIds || []).forEach(id => {
                         this.$el.find(`input.compare-header-checkbox[data-id="${id}"]`).prop('checked', true);
@@ -213,10 +207,8 @@ Espo.define('views/cluster/record/compare', ['views/selection/record/detail/comp
         },
 
         showConsolidationPreview(masterRecord) {
-            // TODO: when the golden record is hidden, unhide it and show the preview over it instead of adding
-            //  a virtual column. Unhiding refreshes the detail page, and the right sidebar is rebuilt together
-            //  with it, which resets the preview and the unsaved consolidation script. Do this once the right
-            //  sidebar no longer depends on the detail page.
+            // TODO: show the preview over the unhidden golden record instead of a virtual column once unhiding
+            //  no longer rebuilds the right sidebar (it resets the preview and the unsaved consolidation script).
             const source = this.getVisibleGoldenRecord();
 
             const build = sourceModel => {

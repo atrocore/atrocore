@@ -73,17 +73,6 @@ abstract class AbstractModule
     {
     }
 
-    /**
-     * Config entries this module contributes, as 'key' => value. A key may be
-     * segmented - 'referenceData.Car' lands in $config['referenceData']['Car'].
-     *
-     * A module can only add: if the key already exists, whether it comes from
-     * the core or from another module, loading fails loudly instead of silently
-     * overwriting. Every key returned here becomes read-only in the config.
-     *
-     * Static on purpose - the config is built before the container can hand out
-     * module instances, so this must work without one.
-     */
     public static function getConfigAdditionalData(): array
     {
         return [];
@@ -243,26 +232,14 @@ abstract class AbstractModule
         }
     }
 
-    /**
-     * Returns FQCN list of PSR-15 middleware classes this module wants to add to the HTTP pipeline.
-     * Middlewares are piped after authentication, in the order returned.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
     public function getMiddlewares(): array
     {
         return [];
     }
 
     /**
-     * Returns additional entity exclusions for core EntityType handlers.
-     * Maps handler FQCN to entity names that should be excluded from route registration.
-     *
-     * Use this when a specific entity must not have a particular EntityType route registered
-     * (e.g. an operation is disabled for that entity), rather than creating a blocking handler
-     * that throws Forbidden.
-     *
-     * @return array<class-string, string[]>  e.g. [\Atro\Core\EntityTypeHandlers\MergeHandler::class => ['ImportConfiguratorItem']]
+     * @return array<class-string, string[]> handler FQCN => entity names excluded from its routes
      */
     public function getEntityTypeHandlerExcludes(): array
     {
@@ -270,13 +247,7 @@ abstract class AbstractModule
     }
 
     /**
-     * Registers this module's PSR-15 handler classes into the accumulated $classes list.
-     *
-     * The list already contains handlers from core and all previously loaded modules.
-     * Override this method to: add new handlers (append), remove a core handler (unset by value),
-     * or redirect a route to a different handler class (replace the FQCN in the array).
-     *
-     * @param string[] $classes Accumulated handler FQCN list, passed by reference.
+     * @param string[] $classes handlers of core and previously loaded modules; may be appended, removed or replaced
      */
     public function registerHandlerClasses(array &$classes): void
     {

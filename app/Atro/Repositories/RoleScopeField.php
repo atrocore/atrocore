@@ -50,16 +50,7 @@ class RoleScopeField extends Base
         parent::beforeSave($entity, $options);
     }
 
-    /**
-     * An one-to-one relation is stored in the field of the entity which owns it, the field on the other side is
-     * only a virtual one. Access rights for such a relation are therefore defined by the owning field and
-     * configuring them for the virtual field would have no effect on it.
-     *
-     * @param Entity $entity
-     *
-     * @return void
-     * @throws BadRequest
-     */
+    /** @throws BadRequest */
     protected function validateFieldIsConfigurable(Entity $entity): void
     {
         $roleScope = $this->getEntityManager()->getEntity('RoleScope', (string)$entity->get('roleScopeId'));

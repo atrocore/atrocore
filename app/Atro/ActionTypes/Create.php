@@ -86,7 +86,6 @@ class Create extends AbstractAction
                     $this->getEntityManager()->saveEntity($jobEntity);
                 }
 
-                // the records are created by jobs, the execution stays "running" until they are done
                 return ActionResultDTO::queued();
             } else {
                 foreach ($repository->find($selectParams) as $entity) {

@@ -122,8 +122,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
                 }
             }
 
-            // a new record that is created from a link with a filter gets the options that the filter allows as its
-            // original option list; the options that are disabled by conditions are taken off it as usual
             const presetOptions = this.model.isNew() ? this.model.get('_presetOptions')?.[this.name] : null;
             if (Array.isArray(presetOptions) && presetOptions.length && this.params.options) {
                 this.params.options = this.params.options.filter(option => presetOptions.includes(option));
@@ -275,7 +273,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
         },
 
         setupOptions: function () {
-            // the options can be the value of another field of the record, e.g. the default value of a list field
             const optionsField = this.model.getFieldParam(this.name, 'optionsField');
             if (optionsField) {
                 this.params.options = Espo.Utils.clone(this.model.get(optionsField) || []);
@@ -285,7 +282,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
                     this.listenTo(this.model, 'change:' + optionsField, () => {
                         this.setupOptions();
 
-                        // a value that is not one of the options anymore is cleared
                         const value = this.model.get(this.name);
                         if (value && !(this.params.options || []).includes(value)) {
                             this.model.set(this.name, null);
@@ -319,18 +315,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
             }
         },
 
-        /**
-         * The options can be loaded from the server in the edit mode. The field defs describe the request:
-         *
-         * "optionsRequest": {
-         *     "url": "Shipment/services",         // the route that returns a list of {id, name, ...properties}
-         *     "method": "POST",                   // POST (default) or GET
-         *     "params": {"carrier": "carrier"},   // request parameter => attribute of the record that holds its value
-         *     "reloadOn": ["carrier"]             // attributes of the record, the options are reloaded when they change
-         * }
-         *
-         * "optionsAttributes": {"supportsTracking": "supportsTracking"} // property of the selected option => attribute of the record
-         */
         setupOptionsRequest: function () {
             const request = this.model.getFieldParam(this.name, 'optionsRequest');
             if (!request || !request.url) {
@@ -340,7 +324,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
             this.optionsRequest = request;
             this.params.options = this.params.options || [];
 
-            // the field of a record in the detail view is switched to the edit mode without a new setup
             this.on('after:render', () => {
                 if (this.mode === 'edit' && !this.optionsRequestStarted) {
                     this.optionsRequestStarted = true;
@@ -394,7 +377,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
                     translatedOptions[item.id] = item.name || item.id;
                 });
 
-                // the current value stays selectable even if the list does not contain it
                 const current = this.model.get(this.name);
                 if (current && !options.includes(current)) {
                     options.unshift(current);
@@ -411,7 +393,6 @@ Espo.define('views/fields/enum', ['views/fields/base', 'lib!Selectize'], functio
                 this.reRender();
             });
 
-            // the message of the server is shown by the application; the list of a previous request is not kept, the attributes of the options are not changed
             xhr.fail(() => {
                 if (requestId !== this.optionsRequestId || this.isRemoved()) {
                     return;

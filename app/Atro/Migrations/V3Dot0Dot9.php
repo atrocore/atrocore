@@ -27,10 +27,6 @@ class V3Dot0Dot9 extends Base
         return new \DateTime('2026-11-16 20:00:00');
     }
 
-    /**
-     * The OAuth server: the table of the OauthClient entity, the tables of the issued tokens and of the sessions of the
-     * user interface, the keys and the OAuth client of the user interface.
-     */
     public function up(): void
     {
         $fromSchema = $this->getCurrentSchema();
@@ -56,9 +52,6 @@ class V3Dot0Dot9 extends Base
         $this->copyApiDocsPage();
     }
 
-    /**
-     * The page of the REST API documentation searches the operations by path, method, summary and description.
-     */
     protected function copyApiDocsPage(): void
     {
         if (!is_dir('public/apidocs')) {
@@ -68,9 +61,6 @@ class V3Dot0Dot9 extends Base
         copy('vendor/atrocore/core/copy/public/apidocs/index.html', 'public/apidocs/index.html');
     }
 
-    /**
-     * The users who sign in with a local password have the type "Password", it was "Token".
-     */
     protected function renameUserType(): void
     {
         $this->getDbal()->createQueryBuilder()
@@ -82,9 +72,6 @@ class V3Dot0Dot9 extends Base
             ->executeStatement();
     }
 
-    /**
-     * The settings of the auth tokens are the settings of the sessions of the user interface.
-     */
     protected function renameSessionSettings(): void
     {
         $names = [
@@ -173,9 +160,6 @@ class V3Dot0Dot9 extends Base
         $this->addIndex($table, $tableName, 'expires_at');
     }
 
-    /**
-     * The tokens are deleted together with the record they belong to.
-     */
     protected function addCascadeForeignKey(Table $table, string $tableName, string $column, string $foreignTableName): void
     {
         $name = $tableName . '_' . $column;
@@ -188,10 +172,6 @@ class V3Dot0Dot9 extends Base
         $table->addIndex([$column], $name);
     }
 
-    /**
-     * The auth tokens and the log of the sign-ins are removed: the history of the actions refers to the OAuth client,
-     * the last access is a column of the user.
-     */
     protected function removeLegacyAuthentication(Schema $schema): void
     {
         foreach (['auth_token', 'auth_log_record'] as $tableName) {
@@ -226,15 +206,11 @@ class V3Dot0Dot9 extends Base
             $userTable->addColumn('last_access', 'datetime', ['notnull' => false]);
         }
 
-        // the users who sign in with a local password have the type "Password", see renameUserType()
         if ($userTable->hasColumn('type')) {
             $userTable->getColumn('type')->setDefault('Password');
         }
     }
 
-    /**
-     * The sessions of the user interface: the browser has the session cookie, the tokens stay on the server.
-     */
     protected function createSessionTable(Schema $schema): void
     {
         if ($schema->hasTable('oauth_session')) {
@@ -260,9 +236,6 @@ class V3Dot0Dot9 extends Base
         $this->addCascadeForeignKey($table, 'oauth_session', 'user_id', 'user');
     }
 
-    /**
-     * The user interface signs in by OAuth as a public client with PKCE; the config refers to it.
-     */
     protected function createUiClient(): void
     {
         if (!empty($this->getConfig()->get('oauthUiClientId'))) {
@@ -315,9 +288,6 @@ class V3Dot0Dot9 extends Base
         return 'IDX_' . strtoupper($name);
     }
 
-    /**
-     * The key that encrypts the refresh tokens and the authorization codes.
-     */
     protected function createEncryptionKey(): void
     {
         if (!empty($this->getConfig()->get('oauthEncryptionKey'))) {
@@ -328,9 +298,6 @@ class V3Dot0Dot9 extends Base
         $this->getConfig()->save();
     }
 
-    /**
-     * The RSA key pair that signs the access tokens.
-     */
     protected function createKeyPair(): void
     {
         $dir = 'data/keys';

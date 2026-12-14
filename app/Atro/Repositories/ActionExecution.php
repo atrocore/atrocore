@@ -97,9 +97,6 @@ class ActionExecution extends Base
         $this->getEntityManager()->saveEntity($notification);
     }
 
-    /**
-     * The entity of the records created and updated by the action: the counters of the execution link to them.
-     */
     public function getListScope(Entity $action): ?string
     {
         $types = ['create', 'update', 'createOrUpdate', 'createRendition'];
@@ -142,9 +139,6 @@ class ActionExecution extends Base
         }
     }
 
-    /**
-     * The execution is done when everything it has started is done: its jobs and its pending entity actions.
-     */
     public function finishIfDone(string $id): void
     {
         $activeJobId = $this->getConnection()->createQueryBuilder()
@@ -184,10 +178,6 @@ class ActionExecution extends Base
         }
     }
 
-    /**
-     * The executions created while the job was executed are finished with the error when the job has failed or has
-     * been canceled, e.g. its process has died.
-     */
     public function finishExecutionsOfJob(string $jobId, string $message): void
     {
         $ids = $this->getConnection()->createQueryBuilder()
@@ -207,10 +197,6 @@ class ActionExecution extends Base
         }
     }
 
-    /**
-     * The executions created without a job are finished by their process, also on its fatal error. The execution of a
-     * process that has been killed is finished here, an hour after the start.
-     */
     public function finishForgottenRequestExecutions(): void
     {
         $ids = $this->getConnection()->createQueryBuilder()

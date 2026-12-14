@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The records of the entity can be deleted. Implemented by Atro\Core\Services\Traits\DeletableTrait.
- */
 interface DeletableInterface
 {
     public function deleteEntity(string $id): bool;

@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * The record of a storage type, the scan is executed for the storage record, it is the supertype record.
- */
 Espo.define('views/storage/record/detail', 'views/subtype/record/detail', Dep => {
 
     return Dep.extend({

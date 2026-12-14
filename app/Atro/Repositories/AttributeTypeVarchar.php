@@ -18,9 +18,6 @@ use Atro\Core\Templates\Repositories\Subtype;
 use Atro\Core\Utils\RegexUtil;
 use Espo\ORM\Entity;
 
-/**
- * The pattern of a string attribute has to be a valid regular expression.
- */
 class AttributeTypeVarchar extends Subtype
 {
     protected function beforeSave(Entity $entity, array $options = [])

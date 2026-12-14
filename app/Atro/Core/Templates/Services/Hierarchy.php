@@ -201,7 +201,6 @@ class Hierarchy extends Base
 
         $this->validateFillFromChildren();
 
-        // no sync threshold: the records are always filled by the mass action jobs, which call fillFromChildren() for each
         $result = $this->executeMassAction([
             'action'             => 'fillFromChildren',
             'where'              => json_decode(json_encode($where), true),
@@ -214,10 +213,6 @@ class Hierarchy extends Base
         return ['jobId' => $result[3]->get('id')];
     }
 
-    /**
-     * Fills the empty fields, attributes and relations of a record with the values shared by all its direct children.
-     * Existing values are never replaced. Returns false when the record has no children or nothing was filled.
-     */
     public function fillFromChildren(string $id): bool
     {
         $this->validateFillFromChildren();
@@ -238,7 +233,6 @@ class Hierarchy extends Base
 
         $filled = false;
 
-        // relations go first, so that a classification taken from the children brings its attributes to the parent
         if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'relationInheritance']))) {
             $filled = $this->fillRelationsFromChildren($parent, $children);
         }
@@ -270,10 +264,6 @@ class Hierarchy extends Base
         }
     }
 
-    /**
-     * A relation is filled when the parent has no record linked and all children are linked to the same records.
-     * Additional fields of the relation are copied when all children have the same values for them.
-     */
     protected function fillRelationsFromChildren(Entity $parent, EntityCollection $children): bool
     {
         $childrenIds = array_column($children->toArray(), 'id');
@@ -353,15 +343,10 @@ class Hierarchy extends Base
         return $filled;
     }
 
-    /**
-     * Fills the empty fields and attribute values of the parent with the values shared by all children. An attribute that
-     * is on every child is added to the parent, provided attributes can be linked to records and the user may add them.
-     */
     protected function fillFieldsFromChildren(string $parentId, EntityCollection $children): bool
     {
         $converter = $this->getAttributeFieldConverter();
 
-        // filling the relations can have added attributes to the parent
         $parent = $this->getRepository()->get($parentId);
         $parent->hasAllEntityAttributes = false;
         $converter->putAttributesToEntity($parent);
@@ -388,7 +373,6 @@ class Hierarchy extends Base
             $attributeIdsToAdd = array_values(array_diff($commonAttributeIds ?? [], $parentAttributeIds, $excludedAttributeIds));
         }
 
-        // the fields of the parent and the fields of the attributes to add, which only the children have
         $fieldsDefs = $parent->entityDefs['fields'] ?? [];
         foreach ($children[0]->entityDefs['fields'] ?? [] as $field => $defs) {
             if (!isset($fieldsDefs[$field]) && in_array($defs['attributeId'] ?? null, $attributeIdsToAdd, true)) {
@@ -396,7 +380,6 @@ class Hierarchy extends Base
             }
         }
 
-        // values of the fields and of the attributes the parent already has, values of the attributes to add
         $inputs = [];
         $newAttributeInputs = [];
         foreach ($this->getRepository()->getInheritableFields($fieldsDefs) as $field) {
@@ -407,12 +390,10 @@ class Hierarchy extends Base
                 continue;
             }
 
-            // system-managed fields such as the routes are never filled
             if (empty($attributeId) && (!empty($defs['readOnly']) || !empty($defs['protected']))) {
                 continue;
             }
 
-            // non-attribute linkMultiple fields are relations
             if ($defs['type'] === 'linkMultiple' && empty($attributeId)) {
                 continue;
             }
@@ -452,7 +433,6 @@ class Hierarchy extends Base
                 $sharedValue = $value;
             }
 
-            // all children are null, there is nothing to fill
             if ($this->arePartsNull($relevantChildren[0], $valueParts)) {
                 continue;
             }
@@ -470,7 +450,6 @@ class Hierarchy extends Base
 
         $filled = $this->updateEntityInParts($parentId, $inputs);
 
-        // an attribute is added together with its value, so that a required attribute is not added empty
         $attributeIdsWithoutValue = array_values(array_diff($attributeIdsToAdd, array_keys($newAttributeInputs)));
         if (!empty($newAttributeInputs)) {
             $input = $this->mergeInputs(array_merge(...array_values(array_map('array_values', $newAttributeInputs))));
@@ -490,8 +469,6 @@ class Hierarchy extends Base
             }
         }
 
-        // added last and on their own: the required check skips attributes that are only being added, but a required
-        // attribute left empty would make every following update of the record fail
         if (!empty($attributeIdsWithoutValue)) {
             $filled = $this->updateEntityForFillFromChildren($parentId, (object)['__attributes' => $attributeIdsWithoutValue]) || $filled;
         }
@@ -499,10 +476,6 @@ class Hierarchy extends Base
         return $filled;
     }
 
-    /**
-     * Updates the record with all inputs at once, or with each input on its own if something prevents the update as a
-     * whole (e.g. a field the user may not edit).
-     */
     protected function updateEntityInParts(string $id, array $inputs): bool
     {
         if (empty($inputs)) {
@@ -535,7 +508,6 @@ class Hierarchy extends Base
 
     protected function updateEntityForFillFromChildren(string $id, \stdClass $input): bool
     {
-        // the update gets the same cached entity, its attributes must be loaded again to take the added ones
         $entity = $this->getRepository()->get($id);
         if (!empty($entity)) {
             $entity->hasAllEntityAttributes = false;
@@ -553,10 +525,6 @@ class Hierarchy extends Base
         return true;
     }
 
-    /**
-     * Returns the entity attributes that hold the value of a field (all of them are compared, so a value and its unit are
-     * one value) and the ones that tell whether the field is empty.
-     */
     protected function getFieldPartsForFillFromChildren(Entity $entity, string $field, array $defs): array
     {
         switch ($defs['type']) {
@@ -585,9 +553,6 @@ class Hierarchy extends Base
         return [$parts, $valueParts];
     }
 
-    /**
-     * A blank value is not null, an empty list is.
-     */
     protected function arePartsNull(Entity $entity, array $parts): bool
     {
         foreach ($parts as $part) {
@@ -600,9 +565,6 @@ class Hierarchy extends Base
         return true;
     }
 
-    /**
-     * Null and blank are different values. Lists of ids are compared regardless of their order.
-     */
     protected function normalizeValueForComparison($value): string
     {
         if (is_array($value)) {
@@ -629,9 +591,6 @@ class Hierarchy extends Base
         return array_values($ids);
     }
 
-    /**
-     * Attributes that are never added or filled on the parent by "Fill from children".
-     */
     protected function getAttributeIdsExcludedFromFillFromChildren(Entity $parent): array
     {
         return [];
@@ -677,7 +636,7 @@ class Hierarchy extends Base
             $selectParams = $this->getSelectManager($this->entityType)->getSelectParams($params, true, true);
             $selectParams['distinct'] = true;
             $selectParams['select'] = ['id'];
-            // the tree is sorted after building, while ordering of DISTINCT ids by a column outside the select fails on PostgreSQL
+            // ordering DISTINCT ids by a column outside the select fails on PostgreSQL
             unset($selectParams['orderBy'], $selectParams['order']);
             $collection = $repository->find($selectParams);
 
@@ -986,7 +945,6 @@ class Hierarchy extends Base
 
         $this->getAttributeFieldConverter()->putAttributesToEntity($entity);
 
-        // an attribute with the disabled inheritance keeps its own value
         if (!empty($entity->entityDefs['fields'][$field]['inheritanceDisabled'])) {
             return false;
         }
@@ -1177,7 +1135,6 @@ class Hierarchy extends Base
             if (empty($this->getMetadata()->get(['scopes', $this->entityType, 'relationInheritance'])) && property_exists($attachment, '_duplicatingEntityId')) {
                 unset($attachment->_duplicatingEntityId);
 
-                // the child inherits from its parents instead of duplicating the record, but still gets its attributes
                 if (!empty($duplicatingEntityId)) {
                     $attachment->__duplicatingEntityId = $duplicatingEntityId;
                 }
@@ -1220,7 +1177,6 @@ class Hierarchy extends Base
             return parent::updateEntity($id, $data);
         }
 
-        // the values compared with the children are the values after the pending steps of the record
         $this->runPendingEntityActions((string)$id);
 
         $fetchedEntity = $this->getRepository()->get($id);
@@ -1704,7 +1660,6 @@ class Hierarchy extends Base
             $unInheritedFields[] = $field;
         }
 
-        // the attributes with the disabled inheritance are defined on the entity, not in the metadata
         foreach ($entity->entityDefs['fields'] ?? [] as $field => $defs) {
             if (!empty($defs['inheritanceDisabled'])) {
                 $unInheritedFields = array_merge($unInheritedFields, $this->getFieldManagerUtil()->getActualAttributeList($this->entityName, $field, $entity));
@@ -1810,9 +1765,6 @@ class Hierarchy extends Base
         return $inheritedFields;
     }
 
-    /**
-     * The keys of the attributes with the disabled inheritance, a new child record does not get their values.
-     */
     protected function getInheritanceDisabledAttributesKeys(string $parentId): array
     {
         if (!$this->getMetadata()->get(['scopes', $this->entityType, 'hasAttribute'])) {
@@ -1835,14 +1787,12 @@ class Hierarchy extends Base
             }
         }
 
-        // the parts of such an attribute, e.g. the unit or the range limits, are not inherited as well
         foreach ($fieldsDefs as $field => $defs) {
             if (!empty($defs['attributeId']) && in_array($defs['mainField'] ?? $defs['multilangField'] ?? null, $disabled, true)) {
                 $disabled[] = $field;
             }
         }
 
-        // the keys of a field: the field itself or its Id/Name (link) and Ids/Names (linkMultiple)
         $result = [];
         foreach ($disabled as $field) {
             $result = array_merge(

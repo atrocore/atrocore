@@ -156,7 +156,6 @@ class IntType extends AbstractFieldType
 
             if (empty($skipValueProcessing)) {
                 if (empty($row['av_id']) && !empty($row['default_unit'])) {
-                    // set default unit when we add attribute
                     $entity->set($name . 'UnitId', $row['default_unit']);
                 } else {
                     $entity->set($name . 'UnitId', $row[$entity->fields[$name . 'UnitId']['column']] ?? null);
@@ -268,9 +267,6 @@ class IntType extends AbstractFieldType
 
     public function getSelectCost(array $row): int
     {
-        // 1 value column + 1 attribute_value_id
-        // + 2 if measure_id: unit_id + unit_name
-        // + 2 if prefix_enabled: prefix_id + prefix_name
         return 2
             + (isset($row['measure_id']) ? 2 : 0)
             + (!empty($row['prefix_enabled']) ? 2 : 0);

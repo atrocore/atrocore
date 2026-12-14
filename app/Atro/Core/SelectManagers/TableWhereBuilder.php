@@ -17,10 +17,6 @@ use Atro\ORM\DB\RDB\Mapper;
 use Atro\ORM\DB\RDB\Query\QueryConverter;
 use Doctrine\DBAL\Query\QueryBuilder;
 
-/**
- * Builds an SQL condition from a where item for a table that is not an entity, e.g. a satellite table of an entity.
- * Columns are addressed by their camelCase names, operators are the same as for entity fields.
- */
 class TableWhereBuilder
 {
     protected ColumnWhereConverter $columnWhereConverter;
@@ -30,10 +26,6 @@ class TableWhereBuilder
         $this->columnWhereConverter = $columnWhereConverter;
     }
 
-    /**
-     * Returns the condition for the table under $alias, or null if the item gives no condition.
-     * Parameters of the condition are set to $qb.
-     */
     public function build(QueryBuilder $qb, string $alias, array $item): ?string
     {
         if (empty($item['type'])) {
@@ -80,9 +72,6 @@ class TableWhereBuilder
         return $this->render($qb, $alias, $where);
     }
 
-    /**
-     * Renders an ORM where part the same way as QueryConverter does for entity fields.
-     */
     protected function render(QueryBuilder $qb, string $alias, array $where, string $sqlOperator = 'AND'): ?string
     {
         $parts = [];

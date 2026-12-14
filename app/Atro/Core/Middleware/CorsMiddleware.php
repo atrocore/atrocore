@@ -21,10 +21,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-/**
- * Cross-origin resource sharing for the browser-based OAuth clients: the origins of their redirect URIs may call the
- * API with an access token. The requests carry no cookies, so credentials are not allowed.
- */
 class CorsMiddleware implements MiddlewareInterface
 {
     private const ALLOWED_METHODS = 'GET, POST, PUT, PATCH, DELETE';

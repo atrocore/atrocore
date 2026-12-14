@@ -14,10 +14,6 @@ namespace Atro\Core\Utils;
 use Atro\Core\Container;
 use Espo\ORM\Entity;
 
-/**
- * The field naming the records of an entity (`scopes.{Entity}.nameField`, `name` by default) and its value in the
- * language of the user.
- */
 class NameField
 {
     public function __construct(
@@ -36,9 +32,6 @@ class NameField
         return $nameField;
     }
 
-    /**
-     * The field holding the name in the language of the user, or null when the name is not translated.
-     */
     public function getLocalizedField(string $entityName): ?string
     {
         $nameField = $this->getField($entityName);
@@ -47,11 +40,7 @@ class NameField
         return $name !== $nameField ? $name : null;
     }
 
-    /**
-     * The name of the record in the language of the user, the name in the main language when it is not translated.
-     *
-     * @param Entity|array $record
-     */
+    /** @param Entity|array $record */
     public function getLocalizedValue($record, string $entityName): string
     {
         $nameField = $this->getField($entityName);

@@ -15,7 +15,6 @@ Espo.define('views/action/fields/erasure-target-entity', 'views/action/fields/ta
         checkAvailability(entityType) {
             const defs = this.scopesMetadataDefs[entityType] || {};
 
-            // personal data can be erased only in the entities that contain it
             if (!defs.containsPersonalData) {
                 return false;
             }

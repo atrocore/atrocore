@@ -195,7 +195,6 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
             let presetAttributeList = [];
             let presetOptions = {};
 
-            // prepare attributes by where filter
             (this.model?.defs?.fields?.[this.name]?.where || []).forEach(item => {
                 if (item.condition === 'AND' && item.rules?.[0]) {
                     item.rules.forEach(rule => {
@@ -238,12 +237,10 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
                                 }
                             });
                         } else if (['in', 'equal'].includes(rule.operator) && ['enum', 'varchar'].includes(type)) {
-                            // a filter that allows one value only gives the value to the new record
                             if (values.length === 1 && values[0] !== null && values[0] !== '') {
                                 attributes[rule.field] = values[0];
                                 presetAttributeList.push(rule.field);
                             } else if (type === 'enum' && values.length > 1) {
-                                // a filter that allows several values limits the options of the new record to them
                                 presetOptions[rule.field] = values.filter(value => value !== null && value !== '');
                             }
                         } else if (rule.operator === 'array_any_of' && type === 'multiEnum') {
@@ -256,12 +253,10 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
                 }
             });
 
-            // the attributes that the filter has set, for the conditional properties of the new record
             if (presetAttributeList.length) {
                 attributes._presetAttributeList = presetAttributeList;
             }
 
-            // the options that the filter allows, for the enum fields of the new record
             if (Object.keys(presetOptions).length) {
                 attributes._presetOptions = presetOptions;
             }
@@ -410,13 +405,7 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
             });
         },
 
-        /**
-         * A hasOne link is a virtual field of an one-to-one relation: the relation is stored in the foreign field of
-         * the related entity and the backend saves it by updating the related record. Editing it is therefore only
-         * possible if that foreign field can be edited, otherwise the backend would always answer with Forbidden.
-         *
-         * @return {boolean}
-         */
+        /** @return {boolean} */
         isForeignFieldEditForbidden: function () {
             if (this.model.getLinkParam(this.name, 'type') !== 'hasOne') {
                 return false;
@@ -600,7 +589,6 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
             return [];
         },
 
-        // the link to a record that is not ready gets the status icon flag, on the detail view
         markNotReadyLink: function () {
             if (this.mode !== 'detail') {
                 return;

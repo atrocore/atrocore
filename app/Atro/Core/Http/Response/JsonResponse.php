@@ -30,9 +30,6 @@ class JsonResponse extends Response
         parent::__construct($status, self::HEADERS, json_encode($data));
     }
 
-    /**
-     * For legacy controllers that return a pre-encoded JSON string.
-     */
     public static function raw(string $json, int $status = 200): ResponseInterface
     {
         return new Response($status, self::HEADERS, $json);

@@ -260,8 +260,6 @@ Espo.define('views/admin/dynamic-logic/conditions/group-base', 'view', function 
             });
         },
 
-        // the value of a quality check is compared like a number field named after the system name of the check, only
-        // where the conditions are checked on the server
         hasQualityChecks: function () {
             return !!this.options.qualityChecksEnabled
                 && !!this.getMetadata().get(['scopes', 'QualityCheck'])

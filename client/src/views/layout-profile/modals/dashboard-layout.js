@@ -105,7 +105,6 @@ Espo.define('views/layout-profile/modals/dashboard-layout', ['views/layout-profi
         },
 
         setElementInAdvance(el){
-            // disabled it for reRender to work correctly, we already set the element in modal render callback
         },
 
         selectTab: function (tab) {

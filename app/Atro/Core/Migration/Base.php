@@ -49,11 +49,6 @@ class Base
         throw new Error('Downgrade is prohibited.');
     }
 
-    /**
-     * Get DBAL connection
-     *
-     * @return Connection
-     */
     protected function getDbal(): Connection
     {
         return $this->dbal;

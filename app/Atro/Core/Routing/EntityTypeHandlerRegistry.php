@@ -20,10 +20,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-/**
- * Builds a secondary FastRoute router from core EntityTypeHandler classes and resolves
- * which handler class applies to a given request + entity type at runtime.
- */
 class EntityTypeHandlerRegistry
 {
     /** @var array<string, list<array{class: string, types: string[], excludeEntities: string[]}>> routeKey → candidates */
@@ -31,10 +27,6 @@ class EntityTypeHandlerRegistry
 
     private ?FastRouteRouter $router = null;
 
-    /**
-     * Returns FQCN of the first EntityTypeHandler that matches the request path/method
-     * AND accepts the given entity type. Returns null if no match.
-     */
     public function findHandlerClass(ServerRequestInterface $request, string $entityType, string $entityName = ''): ?string
     {
         $result = $this->getRouter()->match($request);
@@ -76,9 +68,7 @@ class EntityTypeHandlerRegistry
             }
         };
 
-        // Collect all route entries first, then sort by specificity before registering.
-        // FastRoute matches in registration order when multiple patterns could match the same path
-        // (e.g. /{a}/action/tree vs /{a}/{b}/{c}). More specific routes must be registered first.
+        // FastRoute matches in registration order, so more specific routes must be registered first.
         $entries = $this->collectRouteEntries();
 
         usort($entries, fn(array $a, array $b) => $this->pathSpecificity($b['path']) <=> $this->pathSpecificity($a['path']));
@@ -138,7 +128,6 @@ class EntityTypeHandlerRegistry
         return $entries;
     }
 
-    /** Returns number of static (non-placeholder) segments — higher means register first. */
     private function pathSpecificity(string $path): int
     {
         $score = 0;

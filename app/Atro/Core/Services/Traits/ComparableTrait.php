@@ -17,25 +17,12 @@ use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\NotFound;
 
-/**
- * The data the comparison of records needs, so it does not request them one by one: each compared record with, for every
- * requested relation, its linked records and its relation records. The relation of all the records of an entity is
- * read with a single query, and the linked records of all of them with another one.
- */
 trait ComparableTrait
 {
     public const COMPARE_MAX_RECORDS = 10;
 
-    /**
-     * Number of relation records, for all the compared records together, a relation can have to be compared.
-     */
     public const COMPARE_MAX_LINKED_RECORDS = 500;
 
-    /**
-     * Returns the data of each of the records, in the given order, see getCompareRecords().
-     * The records must belong to the same primary entity: the records of an entity and the ones of its derivatives
-     * (change requests, contributors) can be compared with each other.
-     */
     public function getCompareData(array $records, array $links = []): array
     {
         if (empty($records)) {
@@ -75,7 +62,6 @@ trait ComparableTrait
             $groups[$item['entityName']][$key] = $item;
         }
 
-        // the linked records that are already loaded for one of the records are not loaded again for the others
         $cache = new \ArrayObject();
 
         $list = [];
@@ -94,25 +80,12 @@ trait ComparableTrait
         return ['list' => array_values($list)];
     }
 
-    /**
-     * Returns the data of the records of this entity, by the keys of the given items ({entityName, id, versionId}):
-     * the record ("record") and the data of its relations ("meta.relationships.<link>"):
-     * - "list": the records linked with the record
-     * - "relationList": the records of the relation between the record and the linked records
-     * - "total": the number of the linked records, "tooMany" is true when the relation of the compared records has too many
-     *   records to be compared: the lists are empty then and the total is -1
-     * - "relatedRecords": for a derivative related to derivatives, their ids with their "masterRecordId"; "list" holds then
-     *   the master records of the related derivatives
-     * With a version id the record, the linked records and the relation records are the ones of the version.
-     * A relation that cannot be compared, that the user cannot read or that cannot be loaded is left out.
-     */
     public function getCompareRecords(array $items, array $links = [], ?\ArrayObject $cache = null): array
     {
         $cache ??= new \ArrayObject();
 
         $records = [];
         foreach ($items as $key => $item) {
-            // the record is read as the user does
             $entity = $this->readEntity($item['id']);
             if (empty($entity)) {
                 throw new NotFound();
@@ -138,7 +111,6 @@ trait ComparableTrait
             try {
                 $data = $this->getCompareLinkData((string)$link, $records, $cache);
             } catch (\Throwable $e) {
-                // a relation that cannot be loaded does not prevent the comparison of the others
                 $GLOBALS['log']->error("Loading the relation '$link' of {$this->entityType} for the comparison failed: " . $e->getMessage());
                 $data = null;
             }
@@ -151,15 +123,10 @@ trait ComparableTrait
         return array_map(fn(array $record) => ['record' => $record['record'], 'meta' => ['relationships' => $record['relationships']]], $records);
     }
 
-    /**
-     * The data of the relation for all the records: null when the relation cannot be compared, otherwise the data by the
-     * keys of the records.
-     */
     protected function getCompareLinkData(string $link, array $records, \ArrayObject $cache): ?array
     {
         $defs = $this->getMetadata()->get(['entityDefs', $this->entityType, 'links', $link]) ?? [];
 
-        // only the many-to-many relations are compared
         $isAssociate = !empty($defs['isAssociateRelation']) && count($defs['midKeys'] ?? []) === 2;
         if (($defs['type'] ?? null) !== 'hasMany' || empty($defs['relationName']) || empty($defs['entity']) || (empty($defs['foreign']) && !$isAssociate)) {
             return null;
@@ -181,8 +148,6 @@ trait ComparableTrait
         $modelColumn  = $this->getCompareModelRelationColumn($defs);
         $linkedColumn = $this->getCompareLinkedRelationColumn($defs, $foreignScope);
 
-        // the relation records of the current records are read with a single query: a relation without records costs one
-        // light query, whatever the number of records
         $liveIds = [];
         foreach ($records as $key => $record) {
             if ($record['version'] === null) {
@@ -221,7 +186,6 @@ trait ComparableTrait
             }
         }
 
-        // the linked records of all the records are read with a single query
         $linked = $this->getCompareLinkedRecords($foreignScope, array_merge(...array_values($linkedIds)), $cache);
 
         $result = [];
@@ -234,7 +198,6 @@ trait ComparableTrait
             ];
         }
 
-        // the derivatives related to derivatives stand for their master records
         $scopeDefs = $this->getMetadata()->get(['scopes', $this->entityType]) ?? [];
         if ($this->isCompareDerivative($scopeDefs) && $foreignScope === $this->entityType) {
             $masterIds = [];
@@ -256,9 +219,6 @@ trait ComparableTrait
         return $result;
     }
 
-    /**
-     * The records with the given ids, sorted by id, among the loaded ones.
-     */
     protected function pickCompareRecords(array $loaded, array $ids): array
     {
         $result = [];
@@ -272,10 +232,6 @@ trait ComparableTrait
         return $result;
     }
 
-    /**
-     * The records of the scope with the given ids that the user can read, by id. A record is read once for the whole
-     * comparison.
-     */
     protected function getCompareLinkedRecords(string $scope, array $ids, \ArrayObject $cache): array
     {
         $loaded = $cache[$scope] ?? [];
@@ -286,7 +242,6 @@ trait ComparableTrait
             foreach ($found['list'] as $record) {
                 $loaded[$record->id] = $record;
             }
-            // an id that cannot be read is not asked again
             foreach ($chunk as $missingId) {
                 $loaded[$missingId] ??= null;
             }
@@ -296,9 +251,6 @@ trait ComparableTrait
         return $loaded;
     }
 
-    /**
-     * At most $maxSize records of the scope that the user can read, without counting them: "exceeded" tells that there are more.
-     */
     protected function findCompareRecords(string $scope, array $where, int $maxSize): array
     {
         $result = $this->getServiceFactory()->create($scope)->findEntities([
@@ -312,9 +264,6 @@ trait ComparableTrait
         return ['exceeded' => ($result['total'] ?? 0) === -1, 'list' => $result['collection']->getValueMapList()];
     }
 
-    /**
-     * Name of the entity the records of the scope belong to: a derivative belongs to the entity it derives from.
-     */
     protected function getComparePrimaryEntityName(string $entityName): string
     {
         $scopeDefs = $this->getMetadata()->get(['scopes', $entityName]) ?? [];
@@ -327,9 +276,6 @@ trait ComparableTrait
         return !empty($scopeDefs['primaryEntityId']) && in_array($scopeDefs['role'] ?? null, ['changeRequest', 'contributor'], true);
     }
 
-    /**
-     * The column of the relation records that holds the id of the linked record.
-     */
     protected function getCompareLinkedRelationColumn(array $defs, string $foreignScope): string
     {
         $midKeys = $defs['midKeys'] ?? null;
@@ -345,9 +291,6 @@ trait ComparableTrait
         return lcfirst($foreignScope) . 'Id';
     }
 
-    /**
-     * The column of the relation records that holds the id of the compared record.
-     */
     protected function getCompareModelRelationColumn(array $defs): string
     {
         $midKeys = $defs['midKeys'] ?? null;

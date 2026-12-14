@@ -43,7 +43,6 @@ class GetConvertedImageUrl extends AbstractTwigFunction
             ];
         }
 
-        // the image is converted when the URL is requested, by a user or a client with access to the file
         return $this->config->getSiteUrl() . '/' . $this->custom->getUrl($file, $params);
     }
 }

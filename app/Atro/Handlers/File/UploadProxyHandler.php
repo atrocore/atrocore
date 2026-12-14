@@ -90,9 +90,7 @@ class UploadProxyHandler extends AbstractHandler
     }
 
     /**
-     * Downloads into a temp stream rather than handing the URL to fopen(): that way redirects
-     * stay off, and the address the transfer actually connected to is checked as well, which is
-     * what a name resolving differently for the check and for the request would rely on.
+     * Not fopen(): redirects must stay off and the actually connected address must be checked (DNS rebinding).
      *
      * @return resource
      *
@@ -113,7 +111,6 @@ class UploadProxyHandler extends AbstractHandler
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, self::TIMEOUT);
         curl_setopt($ch, CURLOPT_TIMEOUT, self::TIMEOUT);
 
-        // aborts as soon as the headers are in, if the connection landed somewhere it should not have
         curl_setopt($ch, CURLOPT_HEADERFUNCTION, function ($ch, string $header) use ($hostAllowlisted) {
             $ip = curl_getinfo($ch, CURLINFO_PRIMARY_IP);
             if (!$hostAllowlisted && !empty($ip)) {

@@ -17,11 +17,6 @@ use Atro\Core\Container;
 use Atro\Entities\User;
 use Psr\Http\Message\ServerRequestInterface;
 
-/**
- * Verifies the credentials of a user by the authentication methods registered in the metadata
- * ("app.authentication.types"), e.g. the local password or LDAP. Every attempt is logged; guessing is limited by the
- * rate limit of the sign-in route.
- */
 class UserAuthenticator
 {
     public function __construct(private readonly Container $container, private readonly SignInLog $signInLog)

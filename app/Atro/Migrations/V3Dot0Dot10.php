@@ -26,10 +26,6 @@ class V3Dot0Dot10 extends Base
         return new \DateTime('2026-11-17 12:00:00');
     }
 
-    /**
-     * The password change requests are kept in a service table that stores the hash of the token instead of the token.
-     * The pending requests are dropped: they live for minutes and their tokens are not stored in the new form.
-     */
     public function up(): void
     {
         $this->getDbal()->executeStatement('DROP TABLE IF EXISTS ' . self::TABLE);

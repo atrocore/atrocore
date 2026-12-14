@@ -15,9 +15,6 @@ namespace Atro\Core\OAuth\Grants;
 
 use League\OAuth2\Server\Grant\ClientCredentialsGrant as BaseClientCredentialsGrant;
 
-/**
- * The client credentials grant, issuing the tokens with the lifetimes of the client.
- */
 class ClientCredentialsGrant extends BaseClientCredentialsGrant
 {
     use ClientTokenLifetimesTrait;

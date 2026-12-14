@@ -24,10 +24,8 @@ class FolderPathGenerator
     ): string {
         $rootPath = rtrim($rootPath, DIRECTORY_SEPARATOR);
 
-        // Unique ID
         $id = bin2hex(random_bytes($idBytes));
 
-        // Build shard folders
         $shards = [];
         for ($i = 0; $i < $shardDepth; $i++) {
             $shards[] = substr($id, $i * $shardLength, $shardLength);

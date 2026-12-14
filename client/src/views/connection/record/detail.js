@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * The record of a connection type, the actions are executed for the connection record, it is the supertype record.
- */
 Espo.define('views/connection/record/detail', 'views/subtype/record/detail', function (Dep) {
 
     return Dep.extend({

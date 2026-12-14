@@ -20,16 +20,8 @@ final class Config
 {
     private const string CONFIG_PATH = 'data/config.php';
 
-    /**
-     * The system parameters: they override data/config.php and cannot be changed by
-     * set(), remove() or the Settings form.
-     */
     private const string SYSTEM_CONFIG_PATH = 'data/config.system.php';
 
-    /**
-     * Keys the core derives on every load - see applyComputedKeys(). They are
-     * never stored in data/config.php and never writable.
-     */
     private const COMPUTED_KEYS
         = [
             'locales',
@@ -40,13 +32,6 @@ final class Config
             'passwordChangeRequestAvailable',
         ];
 
-    /**
-     * What the core itself contributes to the config, as 'key' => provider.
-     * A key may be segmented: 'referenceData.Language' lands in
-     * $config['referenceData']['Language']. Each provider owns its storage and
-     * decides which of its fields it exposes, through its own getConfigData().
-     * Modules contribute theirs via AbstractModule::getConfigAdditionalData().
-     */
     private const ADDITIONAL_CONFIG_PROVIDERS
         = [
             'referenceData.Language'       => \Atro\Repositories\Language::class,
@@ -56,34 +41,19 @@ final class Config
             'referenceData.Background'     => \Atro\Repositories\Background::class,
         ];
 
-    /**
-     * System config defaults, merged under data/config.php on load
-     */
-
     private ?array $additionalConfigCache = null;
 
-    /**
-     * True while the contributed and computed keys in $data are up to date. They derive from data that only changes
-     * on a reload, a set()/remove() or clearCache(), so they are not rebuilt on every read.
-     */
     private bool $derivedKeysApplied = false;
     private array $data = [];
     private array $systemKeys = [];
     private array $changedData = [];
     private array $removeData = [];
 
-    /**
-     * Config data as stored on disk, with data/config.system.php laid over data/config.php.
-     */
     public static function load(): array
     {
         return self::applySystemConfig(self::loadStored(), self::loadSystem());
     }
 
-    /**
-     * Creates the config file from the defaults on a fresh installation.
-     * Returns false when the file is already there, or could not be written.
-     */
     public static function createIfMissing(): bool
     {
         if (file_exists(self::CONFIG_PATH)) {
@@ -98,10 +68,6 @@ final class Config
         return self::writeAtomically(self::CONFIG_PATH, self::exportPhp($data));
     }
 
-    /**
-     * Whether the parameter is defined in data/config.system.php. A segmented name
-     * is checked by its top-level key, as the whole top-level key is protected.
-     */
     public function isSystemKey(string $name): bool
     {
         $this->loadConfig();
@@ -109,10 +75,6 @@ final class Config
         return in_array(explode('.', $name)[0], $this->systemKeys, true);
     }
 
-    /**
-     * Whether the installation of the system is complete. The installer sets it as its very last step, so a failed
-     * installation leaves the system not installed: it then works with the files only.
-     */
     public function isInstalled(): bool
     {
         return !empty($this->get('isInstalled'));
@@ -123,10 +85,6 @@ final class Config
         return rtrim($this->get('siteUrl'), '/');
     }
 
-    /**
-     * Drops the in-memory cache of everything the config computes on load.
-     * Called by DataManager when the caches are cleared.
-     */
     public function clearCache(): void
     {
         $this->additionalConfigCache = null;
@@ -184,7 +142,6 @@ final class Config
 
     public function set(string $name, mixed $value = null): void
     {
-        // a bare set() must not leave $data holding only that one key
         $this->loadConfig();
 
         $this->assertWritable($name);
@@ -216,19 +173,16 @@ final class Config
             return false;
         }
 
-        // only data/config.php is written, data/config.system.php stays untouched
         $data = self::loadStored();
 
         if (empty($data)) {
             return false;
         }
 
-        // change config data
         foreach ($this->changedData as $key => $value) {
             $data[$key] = $value;
         }
 
-        // remove config data
         foreach ($this->removeData as $key) {
             if (array_key_exists($key, $data)) {
                 unset($data[$key]);
@@ -249,8 +203,6 @@ final class Config
     protected function loadConfig(bool $reload = false): array
     {
         if ($reload || empty($this->data)) {
-            // checked before it lands in $data: leaving a broken config in place
-            // would silence the check on every later call
             $system = self::loadSystem();
             $data = self::applySystemConfig(self::loadStored(), $system);
 
@@ -270,11 +222,6 @@ final class Config
         return $this->data;
     }
 
-    /**
-     * Lays the contributed entries over the config. Runs on every load, so it
-     * must stay idempotent - the conflict check lives in
-     * assertNoConflictsWithStoredConfig() and runs against the stored data only.
-     */
     private function applyAdditionalConfigData(): void
     {
         foreach ($this->getAdditionalConfigData() as $path => $value) {
@@ -282,11 +229,6 @@ final class Config
         }
     }
 
-    /**
-     * A provider may only add: a key that is already in data/config.php means
-     * the provider and the stored config disagree, and that is a bug worth
-     * failing on rather than resolving silently.
-     */
     private function assertNoConflictsWithStoredConfig(array $data): void
     {
         foreach (array_keys($this->getAdditionalConfigData()) as $path) {
@@ -298,20 +240,12 @@ final class Config
         }
     }
 
-    /**
-     * Entries contributed to the config, collected once. The core lists its own
-     * providers here; modules add theirs through getConfigAdditionalData(). The
-     * module list is read directly, without the container, because the config
-     * is built before module instances exist.
-     */
     private function getAdditionalConfigData(): array
     {
         if ($this->additionalConfigCache !== null) {
             return $this->additionalConfigCache;
         }
 
-        // collected locally: a half-filled cache after a failure would make the
-        // next call return silently broken data instead of failing again
         $collected = [];
         $providers = [];
 
@@ -354,9 +288,6 @@ final class Config
         }
     }
 
-    /**
-     * Keys the core derives from the contributed data.
-     */
     private function applyComputedKeys(): void
     {
         $this->data['locales'] = [];
@@ -432,10 +363,6 @@ final class Config
         $branch[$last] = $value;
     }
 
-    /**
-     * The defaults stand in for data/config.php before the installation has created
-     * the file - that is a normal state, unlike a file that exists but does not hold an array.
-     */
     private static function loadStored(): array
     {
         if (!file_exists(self::CONFIG_PATH)) {
@@ -445,9 +372,6 @@ final class Config
         return self::includeFile(self::CONFIG_PATH);
     }
 
-    /**
-     * data/config.system.php is optional: a missing file defines no system parameters.
-     */
     private static function loadSystem(): array
     {
         if (!file_exists(self::SYSTEM_CONFIG_PATH)) {
@@ -468,10 +392,6 @@ final class Config
         return $data;
     }
 
-    /**
-     * Lays the system parameters over the stored ones. Associative arrays are merged
-     * key by key, anything else - lists included - is replaced as a whole.
-     */
     private static function applySystemConfig(array $data, array $system): array
     {
         foreach ($system as $key => $value) {
@@ -505,11 +425,6 @@ final class Config
         }
     }
 
-    /**
-     * Keys that may not be written: the ones the core derives on load, plus
-     * everything contributed by the providers. A segmented contributed key
-     * protects its root, since set() only ever writes top-level keys.
-     */
     private function getReadOnlyKeys(): array
     {
         $keys = self::COMPUTED_KEYS;
@@ -521,10 +436,6 @@ final class Config
         return array_unique($keys);
     }
 
-    /**
-     * Renders config data as a loadable PHP file: short array syntax,
-     * 4-space indentation, stdClass as `(object) [...]`.
-     */
     private static function exportPhp(array $data): string
     {
         return "<?php\nreturn " . self::exportValue($data) . ";\n";
@@ -554,10 +465,6 @@ final class Config
         return "[\n" . implode(",\n", $rows) . "\n" . str_repeat('    ', $level) . ']';
     }
 
-    /**
-     * Writes through a temporary file and renames it into place, so a concurrent
-     * reader never includes a half-written config.
-     */
     private static function writeAtomically(string $path, string $content): bool
     {
         $tmp = $path . '.' . uniqid('', true) . '.tmp';
@@ -566,7 +473,6 @@ final class Config
             return false;
         }
 
-        // a fresh file gets umask permissions - keep whatever the config had
         if (file_exists($path) && ($perms = fileperms($path)) !== false) {
             chmod($tmp, $perms & 0777);
         }

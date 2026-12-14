@@ -145,7 +145,6 @@ class Cluster extends Base
             ->where(['clusterId' => $id])
             ->removeCollection(['skipActivity' => true]);
 
-        // Remove rejected cluster item records for this cluster
         $this->getEntityManager()->getRepository('RejectedClusterItem')
             ->where(['clusterId' => $id])
             ->removeCollection();

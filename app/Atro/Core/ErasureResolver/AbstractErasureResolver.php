@@ -27,16 +27,8 @@ abstract class AbstractErasureResolver
     {
     }
 
-    /**
-     * Checks whether the field can be erased by this resolver
-     */
     abstract public function supports(ErasureFieldDataDTO $data): bool;
 
-    /**
-     * Anonymize the value of the field in the record.
-     *
-     * @return bool whether the value of the field is erased
-     */
     abstract public function resolve(ErasureFieldDataDTO $data): bool;
 
     protected function getFieldDefs(Entity $entity, string $field): array
@@ -53,7 +45,6 @@ abstract class AbstractErasureResolver
             return $fields;
         }
 
-        // the field without actual fields is stored in the attribute with the same name
         foreach ($this->getMetadata()->get(['fields', $fieldDefs['type'], 'actualFields']) ?? [''] as $suffix) {
             $fields[] = $field . ucfirst($suffix);
         }

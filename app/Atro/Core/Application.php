@@ -70,7 +70,6 @@ final class Application
 
         $GLOBALS['track']['start'] = microtime(true);
 
-        // Bootstrap DI: Application → SM (primary) → Container (legacy adapter)
         $smConfig      = new ServiceManagerConfig();
         $container     = new Container($smConfig);
         $abstractFactory = new ContainerAbstractFactory($smConfig, $container);
@@ -129,7 +128,6 @@ final class Application
                 $this->runApi($query);
             }
 
-            // the authorization page of the OAuth server leads to the user interface, which shows the login form
             if ($query === 'oauth/authorize') {
                 $this->emit($this->getContainer()->get(Authorization::class)->handleAuthorizationPage(ServerRequest::fromGlobals()));
             }
@@ -223,9 +221,6 @@ final class Application
         exit;
     }
 
-    /**
-     * Api docs have own credentials, independent of AtroCore users. Without configured credentials access is denied.
-     */
     private function isApiDocsAuthorized(): bool
     {
         $username = (string)$this->getConfig()->get('apiDocsUsername', '');
@@ -351,7 +346,6 @@ final class Application
         header('HTTP/1.1 503 Service Unavailable');
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store');
-        // the installer checks via this header that the requests reach index.php (the URL rewriting works)
         header('X-AtroCore-Status: not-installed');
 
         echo '<!doctype html><html><head><title>AtroCore</title></head><body style="font-family: sans-serif; margin: 3em">'
@@ -429,10 +423,6 @@ final class Application
         return $query;
     }
 
-    /**
-     * The entry points, e.g. the images and the downloads, are authenticated the same way as the API:
-     * by an access token or by the session of the user interface.
-     */
     protected function authenticate(): bool
     {
         $request = ServerRequest::fromGlobals();
@@ -482,7 +472,6 @@ final class Application
         /** @var \Doctrine\DBAL\Connection $connection */
         $connection = $this->getContainer()->get('connection');
 
-        // the table is created by a migration, which runs later in the update
         if ($connection->createSchemaManager()->tablesExist([BrowserSession::TABLE])) {
             $connection->createQueryBuilder()
                 ->delete(BrowserSession::TABLE)

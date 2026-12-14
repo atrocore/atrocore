@@ -165,7 +165,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                     var data = $el.data();
 
                     if (data.parentScope && action === 'universalAction') {
-                        // Universal actions should be handled by relationship view
                         return
                     }
 
@@ -264,11 +263,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             }
         },
 
-        /**
-         * The rows can be dragged when the order of the records is kept in a field: in the "sortField" of the link
-         * for the records of a relation, in the "collection.sortField" of the entity for all records of the entity.
-         * A relationship panel disables the dragging with "dragDropDisabled".
-         */
         setupDraggableParams() {
             this.dragableListRows = this.dragableListRows || this.options.dragableListRows;
             const params = new URLSearchParams((this.collection.url || '').split('?')[1]);
@@ -282,7 +276,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 const dragDropDisabled = this.getMetadata().get(['clientDefs', mainScope, 'relationshipPanels', this.relationName, 'dragDropDisabled']);
                 if (sortField && !dragDropDisabled && (this.dragableListRows || typeof this.dragableListRows === 'undefined')) {
                     this.dragableListRows = true;
-                    // the sort field of a many-to-many relation is a field of the relation entity
                     const relationName = this.getMetadata().get(['entityDefs', mainScope, 'links', this.relationName, 'relationName']);
                     this.dragableSortBy = relationName
                         ? relationName.replace(/(?!^)[A-Z]/g, '_$&').toLowerCase() + '_mm.' + sortField
@@ -541,10 +534,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             return this.scope;
         },
 
-        /**
-         * Returns the value to use in a record URL: the entity's code field value if one is
-         * configured and set on the model, otherwise falls back to the given id.
-         */
         getUrlId: function (id, model, scope) {
             if (!model) {
                 return id;
@@ -1238,7 +1227,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             let view = this.getMetadata().get(['clientDefs', this.entityType, 'modalViews', 'compare']) || 'views/modals/compare'
 
-            // the records are loaded by the comparison with all their relations in a single request
             const scopeDefs = this.getMetadata().get(['scopes', this.entityType]) || {};
             const compareDataSupported = ['Base', 'Hierarchy'].includes(scopeDefs.type)
                 && !scopeDefs.primaryEntityId
@@ -1487,7 +1475,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 this.checkAllResultMassActionList.push(...dynamicActions);
             }
 
-            //remove disabled
             $.each(this.getMetadata().get(['clientDefs', this.scope, 'massActions']) || {}, (actionName, actionData) => {
                 if (actionData.disabled) {
                     const exclude = item => {
@@ -1782,7 +1769,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                     }
                 });
 
-                // the rows can be dragged only when the records are shown in their order
                 if ((this.collection.sortBy || null) !== this.dragableSortBy || !this.collection.asc) {
                     allowed = false;
                 }
@@ -2412,10 +2398,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             }
         },
 
-        /**
-         * A column may ask for the parameters of the list request it needs, giving them in fieldDefs.requestData, or in
-         * the requestData of its field. The values that columns give for the same parameter are joined by comma.
-         */
         putColumnsRequestDataToSelect() {
             for (const key of this.columnsRequestDataKeys || []) {
                 delete this.collection.data[key];
@@ -2562,7 +2544,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 } else if ('widthPx' in this.listLayout[i]) {
                     width = this.listLayout[i].widthPx;
                     if (!this.header) {
-                        // set in pixels for col groups
                         width = width + 'px';
                     }
                 }
@@ -2595,7 +2576,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                     item.label = this.listLayout[i].label;
                 }
 
-                // a column of a field of a subtype shows the subtype by its icon, the label is the one of the field
                 const subtype = this.listLayout[i].fieldDefs?.subtype;
                 if (subtype) {
                     item.subtypeIcon = this.getTabIcon(subtype) || this.getDefaultTabIcon(subtype);
@@ -2631,7 +2611,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             let model = this.collection.model.prototype;
             defs.forEach(item => {
-                // the records of a draggable list are shown in their order
                 if (this.dragableListRows || item.name && ['wysiwyg', 'wysiwygMultiLang'].includes(model.getFieldType(item.name))) {
                     item.sortable = false;
                 }
@@ -2894,7 +2873,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             this.rowList.push(key);
 
-            // the fields of the subtype of the record come in the meta, the columns of these fields read them from the model
             const subtypeFields = model.getMeta('subtypeFields');
             if (subtypeFields) {
                 model.set(subtypeFields, {silent: true});
@@ -3389,9 +3367,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             var props = Object.assign(this.getPaginationToolbarProps(), this.paginationToolbarPropsOverride, extraProps || {});
 
             if (!this.sveltePaginationToolbar) {
-                // A list view of a page the user has left is kept alive by the controller cache and still
-                // resolves its container against the live DOM, so the toolbar of the previous page has to be
-                // dropped before a new one is mounted into the same container.
                 if (container.sveltePaginationToolbar) {
                     try {
                         container.sveltePaginationToolbar.$destroy();
@@ -3590,7 +3565,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                         }, this);
 
                         this.listenToOnce(view, 'after:edit-cancel', function () {
-                            // the record of an entity with subtypes is shown via its subtype record
                             if (view.model.name !== scope) {
                                 this.actionQuickView(data);
                                 return;
@@ -3781,9 +3755,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             })
         },
 
-        /**
-         * The execution routes of an action belong to the subtype of its type.
-         */
         getActionSubtype: function (type) {
             const scopes = this.getMetadata().get('scopes') || {};
 
@@ -3791,9 +3762,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 && this.getMetadata().get(['entityDefs', scope, 'fields', 'type', 'default']) === type);
         },
 
-        /**
-         * The name of the execution route of an action: a custom action is executed by the route of its handler.
-         */
         getActionRouteName: function (actionId, type) {
             if (type !== 'custom') {
                 return type;

@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * On UI a subtype record is shown via its supertype record, so the breadcrumbs lead to the supertype.
- */
 Espo.define('views/subtype/breadcrumbs', [], () => ({
 
     prepare(view, items) {

@@ -19,10 +19,6 @@ use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
 
-/**
- * Issues the tokens with the lifetimes of the OAuth client (OauthClient: access and refresh token lifetime) instead of
- * one lifetime per grant type.
- */
 trait ClientTokenLifetimesTrait
 {
     protected function issueAccessToken(

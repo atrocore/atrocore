@@ -23,9 +23,6 @@ class OpenApiGenerator
 {
     public const ROUTE_PARAM_REGEX_PATTERN = '/\{(\w+):[^}]+\}/';
 
-    /**
-     * The security requirement of a route that requires authentication.
-     */
     public const AUTH_SECURITY = [['oauth2' => []]];
 
     private Container $container;
@@ -78,9 +75,6 @@ class OpenApiGenerator
     {
         $defaults = [
             '400' => ['description' => 'Bad Request'],
-//            '401' => ['description' => 'Unauthorized'],
-//            '403' => ['description' => 'Forbidden'],
-//            '404' => ['description' => 'Not Found'],
         ];
 
         foreach ($result['paths'] as &$pathItem) {
@@ -142,18 +136,12 @@ class OpenApiGenerator
             $this->getFieldSchema($result, $entityName, $fieldName, $fieldData);
         }
 
-        // Mark all non-required typed properties as nullable so the response validator
-        // accepts null values for optional fields (which the API commonly returns).
-        // Also mark protected and forRead fields as readOnly, then remove the internal
-        // forRead marker so it doesn't leak into the OpenAPI output.
         $required = $result['components']['schemas'][$entityName]['required'] ?? [];
         foreach ($result['components']['schemas'][$entityName]['properties'] as $prop => &$propSchema) {
             if (!in_array($prop, $required, true) && isset($propSchema['type'])) {
                 $propSchema['nullable'] = true;
             }
 
-            // forRead can be set either on the metadata field itself or on the property
-            // by getFieldSchema (e.g. {field}Name, {field}Names derived properties).
             $fieldData = $data['fields'][$prop] ?? [];
             if (!empty($fieldData['protected']) || !empty($fieldData['forRead']) || !empty($propSchema['forRead'])) {
                 $propSchema['readOnly'] = true;
@@ -364,7 +352,6 @@ class OpenApiGenerator
                 $result['components']['schemas'][$entityName]['properties'][$fieldName] = ['type' => 'boolean'];
                 break;
             case "jsonObject":
-                // a JSON value is an object or a list
                 if (empty($result['components']['schemas'][$entityName]['properties'][$fieldName])) {
                     $result['components']['schemas'][$entityName]['properties'][$fieldName] = [
                         'anyOf' => [

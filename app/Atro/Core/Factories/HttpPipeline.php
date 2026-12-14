@@ -75,10 +75,7 @@ class HttpPipeline implements FactoryInterface
     }
 
     /**
-     * Registers all compiled PSR-15 handler routes, sorted by specificity so that
-     * FastRoute never sees a variable route before a static one with the same regex.
-     * Direct handlers (no entityName) are registered before EntityType-expanded routes
-     * at equal specificity.
+     * Sorted by specificity so that FastRoute never sees a variable route before a static one with the same regex.
      */
     private function registerAllRoutes(FastRouteRouter $router, ContainerInterface $container): void
     {
@@ -137,10 +134,6 @@ class HttpPipeline implements FactoryInterface
         }
     }
 
-    /**
-     * Number of static (non-placeholder) segments in a full path including /api prefix.
-     * Higher score = register first.
-     */
     private function pathSpecificity(string $path): int
     {
         $score = 0;
@@ -152,9 +145,6 @@ class HttpPipeline implements FactoryInterface
         return $score;
     }
 
-    /**
-     * Direct handlers (priority 1) are registered before EntityType-expanded routes (priority 2).
-     */
     private function routePriority(array $entry): int
     {
         return empty($entry['entityName']) ? 1 : 2;

@@ -61,7 +61,6 @@ class Selection extends Base
                 $data->$key = $value;
             }
 
-            // Save parentName at creation time
             $data->parentName = $this->getEntityDisplayName($parentType, $parentId);
 
             $note = $this->getEntityManager()->getEntity('Note');
@@ -70,7 +69,6 @@ class Selection extends Base
             $note->set('parentType', $parentType);
             $note->set('data', $data);
             if ($relatedType !== '' && $relatedId !== '') {
-                // Save relatedName at creation time
                 $data->relatedName = $this->getEntityDisplayName($relatedType, $relatedId);
                 $note->set('data', $data);
                 $note->set('relatedType', $relatedType);

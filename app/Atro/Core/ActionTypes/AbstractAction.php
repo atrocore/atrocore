@@ -146,15 +146,9 @@ abstract class AbstractAction implements TypeInterface
         return true;
     }
 
-    /**
-     * Action types that do not override this method are executed through their executeNow().
-     *
-     * @deprecated executeNow() of an action type is deprecated, override executeWithResult() instead
-     *             (and execute() as "return $this->executeWithResult(...)->toBool();").
-     */
+    /** @deprecated */
     public function execute(ActionExecution $execution, \stdClass $input): bool
     {
-        // for backward compatibility
         if (method_exists($this, 'executeNow')) {
             $res = $this->executeNow($execution->get('action'), $input);
 
@@ -167,24 +161,13 @@ abstract class AbstractAction implements TypeInterface
         return true;
     }
 
-    /**
-     * Executes the action and reports what happened (executed or not, handed over to background jobs or not, success).
-     *
-     * An action type reports it by overriding this method (and implementing execute() as
-     * "return $this->executeWithResult(...)->toBool();"). Every other action type reports only a bool,
-     * it is wrapped and "in background" stays unknown (null).
-     */
     public function executeWithResult(ActionExecution $execution, \stdClass $input): ActionResultDTO
     {
         return ActionResultDTO::fromLegacy($this->execute($execution, $input));
     }
 
-    /**
-     * The execution is done when its jobs and its pending entity actions are done.
-     */
     protected function markExecutionDone(ActionExecution $execution): void
     {
-        // the fake execution (see createFakeExecution()) is never saved
         if ($execution->isNew()) {
             $execution->set('status', 'done');
             return;
@@ -193,9 +176,6 @@ abstract class AbstractAction implements TypeInterface
         $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($execution->get('id'));
     }
 
-    /**
-     * A not saved execution for the code that calls an action type directly (deprecated executeNow()).
-     */
     protected function createFakeExecution(Entity $action): ActionExecution
     {
         $execution = $this->getEntityManager()->getRepository('ActionExecution')->get();
@@ -258,16 +238,7 @@ abstract class AbstractAction implements TypeInterface
         return $this->container->get('actionManager');
     }
 
-    /**
-     * The records of the entity cannot be handled by the action if the relevant action is disabled for the entity, e.g. via "createDisabled"
-     *
-     * @param Entity $action
-     * @param string $entityType
-     * @param array  $flags e.g. ['createDisabled']
-     *
-     * @return void
-     * @throws BadRequest
-     */
+    /** @throws BadRequest */
     protected function validateEntityActionsEnabled(Entity $action, string $entityType, array $flags): void
     {
         foreach ($flags as $flag) {

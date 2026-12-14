@@ -147,7 +147,6 @@ class LastViewed extends AbstractService
                 if (!empty($foreignEntity)) {
                     $entity->set('targetName', $foreignEntity->get($nameField));
                 } else {
-                    // skip deleted entities
                     $entities->offsetUnset($i);
                     continue;
                 }

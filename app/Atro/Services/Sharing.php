@@ -24,7 +24,6 @@ class Sharing extends Base
     {
         parent::handleInput($data, $id);
 
-        // a restriction value sent without its flag switches the flag on
         $restrictions = ['limitUsage' => 'allowedUsage', 'expires' => 'validTill'];
         foreach ($restrictions as $flagField => $valueField) {
             if (!property_exists($data, $flagField) && !empty($data->$valueField)) {

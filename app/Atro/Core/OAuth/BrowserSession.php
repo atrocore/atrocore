@@ -24,26 +24,14 @@ use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\CryptTrait;
 use League\OAuth2\Server\Exception\OAuthServerException;
 
-/**
- * The sessions of the user interface (backend for frontend): the server is the OAuth client of the user interface,
- * keeps its tokens encrypted and gives the browser only the session cookie. The access token is refreshed when it
- * expires. The session ends with the lifetime from the settings and when it stays unused longer than the refresh token
- * lifetime of the client of the user interface: then its tokens cannot be refreshed anymore.
- */
 class BrowserSession
 {
     use CryptTrait;
 
     public const TABLE = 'oauth_session';
 
-    /**
-     * The access token is refreshed this many seconds before it expires.
-     */
     private const REFRESH_MARGIN = 30;
 
-    /**
-     * The last access of a session is stored at most once in this many seconds.
-     */
     private const LAST_ACCESS_INTERVAL = 60;
 
     public function __construct(
@@ -59,10 +47,6 @@ class BrowserSession
     }
 
     /**
-     * Logs the user in to the user interface: the server, the OAuth client of the user interface, runs the
-     * authorization code grant with PKCE for the user and opens the session. The authorization code does not leave
-     * the server. Returns the ID of the session record and the ID of the session for the session cookie.
-     *
      * @return array{id: string, sessionId: string}
      * @throws OAuthServerException When the client of the user interface is turned off.
      */
@@ -132,10 +116,6 @@ class BrowserSession
         ];
     }
 
-    /**
-     * The data of the access token of the session (see TokenReader::readAccessToken()), refreshed when it expires.
-     * Null when the session does not exist or has ended.
-     */
     public function authenticate(string $sessionId): ?array
     {
         $session = $this->connection->createQueryBuilder()
@@ -197,9 +177,6 @@ class BrowserSession
         }
     }
 
-    /**
-     * Ends the sessions that are over their lifetime or idle time.
-     */
     public function deleteExpired(): void
     {
         $lifetime = (float)$this->config->get('sessionLifetime', 0);
@@ -230,10 +207,7 @@ class BrowserSession
         }
     }
 
-    /**
-     * Refreshes the tokens of the session. The row is locked: the parallel requests of the user interface would
-     * otherwise refresh with the same refresh token, which the first refresh revokes.
-     */
+    /** Row lock: parallel requests would otherwise refresh with the same refresh token, which the first refresh revokes. */
     private function refresh(string $id): ?array
     {
         $this->connection->beginTransaction();
@@ -283,7 +257,6 @@ class BrowserSession
 
             return $session;
         } catch (OAuthServerException $e) {
-            // the refresh token is revoked or expired: the session is over
             $this->connection->rollBack();
             $this->deleteSession($id);
 
@@ -294,11 +267,6 @@ class BrowserSession
         }
     }
 
-    /**
-     * A session opened by an external sign-in lasts while the sign-in is valid: the module of the sign-in checks it in
-     * the listener of "OauthSession.beforeRefresh" (e.g. refreshes the tokens of the identity provider it keeps for the
-     * session) and sets "isValid" to false to end the session.
-     */
     private function isSignInValid(string $sessionId): bool
     {
         $event = $this->container->get('eventManager')->dispatch('OauthSession', 'beforeRefresh', new Event([
@@ -334,10 +302,6 @@ class BrowserSession
         return $idleSeconds > 0 && strtotime((string)$session['last_access_at']) + $idleSeconds < time();
     }
 
-    /**
-     * How long a session may stay unused: the refresh token lifetime of the client of the user interface, after which
-     * the tokens of the session cannot be refreshed. 0 when the client is missing.
-     */
     private function getMaxIdleSeconds(): int
     {
         $minutes = $this->connection->createQueryBuilder()
@@ -350,9 +314,6 @@ class BrowserSession
         return max(0, (int)$minutes) * 60;
     }
 
-    /**
-     * Ends all sessions of the user, e.g. when the user is deactivated.
-     */
     public function endUserSessions(string $userId): void
     {
         $sessions = $this->connection->createQueryBuilder()
@@ -367,9 +328,6 @@ class BrowserSession
         }
     }
 
-    /**
-     * The last access of the user is kept after the session ends.
-     */
     private function updateUserLastAccess(string $userId, string $now): void
     {
         $this->connection->createQueryBuilder()
@@ -381,9 +339,6 @@ class BrowserSession
             ->executeStatement();
     }
 
-    /**
-     * Revokes the tokens of the session and deletes it.
-     */
     private function endSession(array $session): void
     {
         $refreshToken = $this->tokenReader->readRefreshToken($this->decryptToken($session['refresh_token']));

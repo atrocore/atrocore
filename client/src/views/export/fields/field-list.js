@@ -30,7 +30,6 @@ Espo.define('views/export/fields/field-list', 'views/fields/multi-enum',
             this.applyOptionGroups();
         },
 
-        // the groups of the items adding fields (attributes, groups of modules) go first, the fields of the entity go last
         applyOptionGroups() {
             const selectize = this.selectizeEl;
             if (this.mode !== 'edit' || !selectize) {

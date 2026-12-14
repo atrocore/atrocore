@@ -15,11 +15,6 @@ namespace Atro\Migrations;
 
 use Atro\Core\Migration\Base;
 
-/**
- * Nothing is served from public/upload anymore: the thumbnails are stored outside the public directory and the
- * converted images are not stored at all. Their copies in the public directory are removed, as well as the directory
- * itself when nothing else is left in it, and the files no longer keep the path of their thumbnails.
- */
 class V3Dot0Dot14 extends Base
 {
     public function getMigrationDateTime(): ?\DateTime
@@ -43,7 +38,6 @@ class V3Dot0Dot14 extends Base
         $this->removePublicDir((string)$this->getConfig()->get('thumbnailsPath', 'upload/thumbnails'));
         $this->removePublicDir((string)$this->getConfig()->get('renditionPath', 'upload/rendition'));
 
-        // the directory protected by .htaccess is removed only when it holds nothing else
         if (is_dir('public/upload') && array_diff(scandir('public/upload') ?: [], ['.', '..', '.htaccess']) === []) {
             @unlink('public/upload/.htaccess');
             @rmdir('public/upload');

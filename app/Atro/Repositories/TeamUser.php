@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Templates\Repositories\Relation;
 use Espo\ORM\Entity;
 
-/**
- * The membership of a user in a team: changing it changes the access rights of the user.
- */
 class TeamUser extends Relation
 {
     protected function afterSave(Entity $entity, array $options = [])

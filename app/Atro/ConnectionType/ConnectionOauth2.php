@@ -25,8 +25,6 @@ class ConnectionOauth2 extends ConnectionHttp implements ConnectionInterface
         $dataManager = $this->getDataManager();
         $key = $this->getCacheKey();
 
-        // Identity hash: invalidates the cache when credentials actually change,
-        // independent of whether a given token was obtained via password or refresh_token grant.
         $hash = md5(implode('|', [
             $connectionEntity->get('oauthUrl'),
             $grantType,
@@ -46,7 +44,6 @@ class ConnectionOauth2 extends ConnectionHttp implements ConnectionInterface
                 if ($result !== null) {
                     return $result;
                 }
-                // null = refresh token specifically rejected (400/401) -> fall through to a fresh login
             }
         }
 
@@ -80,7 +77,6 @@ class ConnectionOauth2 extends ConnectionHttp implements ConnectionInterface
         ], true);
 
         if ($curlError !== '') {
-            // network-level failure, not a credential problem - surface it, don't discard the refresh token
             throw new BadRequest(sprintf($this->exception('connectionFailed'), 'Connection failed.'));
         }
         if (!empty($result['access_token'])) {
@@ -90,7 +86,6 @@ class ConnectionOauth2 extends ConnectionHttp implements ConnectionInterface
             return null; // caller falls back to a fresh password-grant login
         }
 
-        // unexpected status (5xx etc.) - a real error, not "refresh token invalid": don't silently fall back
         throw new BadRequest(sprintf($this->exception('connectionFailed'), 'Connection failed.'));
     }
 
@@ -100,7 +95,6 @@ class ConnectionOauth2 extends ConnectionHttp implements ConnectionInterface
         $headers = ['Content-Type: application/x-www-form-urlencoded'];
         $useClientAuth = $useBasicAuth && $connectionEntity->get('oauthClientId');
         if (!$useClientAuth) {
-            // the client credentials of the grant already use the Authorization header, otherwise the Basic protection is added
             $headers = $this->addBasicAuthorization($headers);
         }
 

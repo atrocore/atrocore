@@ -17,7 +17,6 @@ Espo.define('views/login', 'view', function (Dep) {
         afterRender: function () {
             Dep.prototype.afterRender.call(this);
 
-            // the session is opened by the sign-in, the application continues on the route it was opened with
             this.svelteComponent = new Svelte.Login({
                 target: this.el,
                 props: {

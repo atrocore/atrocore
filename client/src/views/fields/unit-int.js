@@ -30,7 +30,6 @@
  * and "AtroCore" word.
  */
 
-// Backward-compatibility alias — use views/fields/combined-int instead.
 Espo.define('views/fields/unit-int', 'views/fields/combined-int', Dep => {
     return Dep.extend({});
 });

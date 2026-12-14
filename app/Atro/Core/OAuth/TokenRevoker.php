@@ -19,26 +19,17 @@ use Atro\Core\OAuth\Repositories\RefreshTokenRepository;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 
-/**
- * Revokes the issued OAuth tokens and removes the expired ones.
- */
 class TokenRevoker
 {
     public function __construct(private readonly Connection $connection)
     {
     }
 
-    /**
-     * Revokes the access token together with its refresh tokens.
-     */
     public function revokeAccessToken(string $identifier): void
     {
         $this->revokeAccessTokens('identifier', $identifier);
     }
 
-    /**
-     * Revokes the refresh token together with its access token.
-     */
     public function revokeRefreshToken(string $identifier, string $accessTokenIdentifier): void
     {
         $this->revoke(RefreshTokenRepository::TABLE, 'identifier', $identifier);
@@ -57,9 +48,6 @@ class TokenRevoker
         $this->revoke(AuthCodeRepository::TABLE, 'client_id', $clientId);
     }
 
-    /**
-     * An expired access token is kept while a refresh token refers to it: deleting it would delete the refresh token.
-     */
     public function deleteExpired(): void
     {
         $now = date('Y-m-d H:i:s');
@@ -85,9 +73,6 @@ class TokenRevoker
             ->executeStatement();
     }
 
-    /**
-     * Revokes the access tokens matching the column value together with their refresh tokens.
-     */
     private function revokeAccessTokens(string $column, string $value): void
     {
         $accessTokens = $this->connection->createQueryBuilder()

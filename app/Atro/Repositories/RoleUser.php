@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Templates\Repositories\Relation;
 use Espo\ORM\Entity;
 
-/**
- * The role of a user: changing it changes the access rights of the user.
- */
 class RoleUser extends Relation
 {
     protected function afterSave(Entity $entity, array $options = [])

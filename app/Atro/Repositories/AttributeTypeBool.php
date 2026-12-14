@@ -18,14 +18,10 @@ use Atro\Core\Utils\Util;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
 
-/**
- * A boolean attribute allows the empty value unless it is not null: the values become "false" once it is not null.
- */
 class AttributeTypeBool extends Subtype
 {
     protected function beforeSave(Entity $entity, array $options = [])
     {
-        // "notNull" is set via "allowNullForBool" only when it is given, otherwise "notNull" is kept as it is
         if ($entity->get('allowNullForBool') !== null && ($entity->isNew() || $entity->isAttributeChanged('allowNullForBool'))) {
             $entity->set('notNull', empty($entity->get('allowNullForBool')));
         }

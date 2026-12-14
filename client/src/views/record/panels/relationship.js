@@ -63,9 +63,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             }
         },
 
-        // For a relationship panel shown on a File record, some linkMultiple fields on the
-        // related entity restrict which File types they accept - returns true when the current
-        // File's typeId isn't one of them, so Create/Select should be unavailable.
         isFileTypeRestricted() {
             if (this.model.urlRoot !== 'File') {
                 return false;
@@ -85,10 +82,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             return !fileTypes.includes(this.model.get('typeId'));
         },
 
-        // The panel heading (Create/Select/etc buttons) is rendered by the parent detail-bottom
-        // view from its own copy of this panel's action/button lists, not by this view's own
-        // template - refreshing this view alone leaves the heading showing stale actions, so the
-        // parent's copy has to be updated and its heading redrawn instead.
         refreshPanelHeading() {
             let parentView = this.getParentView();
             if (!parentView || typeof parentView.rebuildPanelHeading !== 'function' || !parentView.panelList) {
@@ -467,7 +460,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                         disableSorting: !!this.defs.disableSorting,
                         pagination: 'bottom'
                     }, (view) => {
-                        // the records of the link that are not ready are marked in the list
                         view.listenTo(view, 'after:render', () => this.markNotReadyRows());
 
                         view.getSelectAttributeList(function (selectAttributeList) {
@@ -679,7 +671,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             }
         },
 
-        // the records of the link that are not ready, named by the meta group readiness of the record: their names get the flag
         markNotReadyRows() {
             const missing = this.model.get('_meta')?.readiness?.missing;
             const item = Array.isArray(missing) ? missing.find(i => i.field === this.link && Array.isArray(i.ids)) : null;
@@ -710,7 +701,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             return !!conditions && !!new ConditionsChecker(this).checkConditionGroup(conditions);
         },
 
-        // the sign of a field that is required for the readiness of the record, shown at the title of the panel
         toggleReadinessMarker() {
             const $title = this.$el.parent().find('.panel-heading .panel-title-text').first();
             if (!$title.length) {
@@ -722,7 +712,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                 if (!$sign.length) {
                     $title.append(`<i class="ph ph-plus readiness-sign pressable-icon" style="margin-left: 6px" title="${this.translate('requiredForReadiness', 'labels', 'Global')}"></i>`);
                     $title.find('.readiness-sign').click(e => {
-                        // the title of the panel collapses it: the click only highlights
                         e.stopPropagation();
                         this.model.trigger('toggle-readiness-fields-highlight');
                     });
@@ -896,7 +885,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                 attributes.teamsNames = this.model.get('teamsNames') || null;
             }
 
-            // a new record starts with the values of the filter of the link, as for a link field
             _.extend(attributes, Link.prototype.getCreateAttributes.call({
                 model: this.model,
                 name: link,
@@ -924,7 +912,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             this.createView('quickCreate', viewName, {
                 scope: scope,
                 fullFormDisabled: this.getMetadata().get('clientDefs.' + scope + '.modalFullFormDisabled') || false,
-                // a link without the link in the foreign entity cannot be set on the new record, it is related after saving
                 relate: foreignLink ? {
                     model: this.model,
                     link: foreignLink,

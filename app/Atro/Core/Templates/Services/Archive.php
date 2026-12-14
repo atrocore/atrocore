@@ -16,9 +16,6 @@ namespace Atro\Core\Templates\Services;
 
 use Atro\Core\Services\AbstractRecordService;
 
-/**
- * The service of the entities of type Archive: the records are only read.
- */
 class Archive extends AbstractRecordService
 {
 }

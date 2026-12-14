@@ -16,9 +16,6 @@ namespace Atro\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the default HTML sanitizers.
- */
 class CreateHtmlSanitizers implements AfterInstallInterface
 {
     public function __construct(private readonly EntityManager $entityManager)

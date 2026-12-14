@@ -27,7 +27,6 @@ class ConnectionOracle extends AbstractConnection implements ConnectionInterface
         try {
             $port = !empty($connection->get('port')) ? $connection->get('port') : '1521';
             $dsn = 'oci:dbname=//' . $connection->get('host') . ':' . $port . '/' . $connection->get('dbName') . ';charset=AL32UTF8';
-            // an empty or undecryptable password is false, the login fails then with an error of Oracle
             $password = (string)$this->decryptPassword((string)$connection->get('password'));
             $result = new \PDO($dsn, $connection->get('user'), $password);
             $result->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);

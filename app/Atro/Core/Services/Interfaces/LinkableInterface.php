@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The records of the entity can be linked to and unlinked from other records. Implemented by Atro\Core\Services\Traits\LinkableTrait.
- */
 interface LinkableInterface
 {
     public function linkEntity($id, $link, $foreignId);

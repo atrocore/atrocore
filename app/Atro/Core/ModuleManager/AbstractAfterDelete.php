@@ -17,14 +17,7 @@ use Atro\Core\Utils\Config;
 use Doctrine\DBAL\Connection;
 
 /**
- * A step that is run once, after the module is removed from the system.
- *
- * A step is a class in the `AfterDelete` folder of the module (`{Module}\AfterDelete\*`), it is found without
- * any registration. When the step is run, the code of the module does not exist anymore: the folder is copied
- * to `data/module-manager-events/{Module}/AfterDelete/` on every update and the step is run from the copy.
- * That is why the step gets the database connection and the config only and must not use any class of its
- * module. The entities of the module are not in the metadata anymore, so their data is changed via the
- * connection.
+ * Runs from a copy in `data/module-manager-events/` after the module code is gone, so it must not use any module class.
  */
 abstract class AbstractAfterDelete
 {
@@ -34,9 +27,6 @@ abstract class AbstractAfterDelete
     ) {
     }
 
-    /**
-     * The order of the step among the steps of its module, the lower one runs first.
-     */
     abstract public static function getSortOrder(): int;
 
     abstract public function run(): void;

@@ -187,9 +187,6 @@ Espo.define('views/record/compare/fields-panels', 'view', function (Dep) {
             Dep.prototype.afterRender.call(this)
             if (this.merging) {
                 if (this.derivativeComparison) {
-                    // conflict-aware, per-field default selection (see getDefaultModelIdForField) -
-                    // the "select this whole column" header radio still lives outside this panel's
-                    // own tbody (in compare.tpl's thead), so it always uses the standard default
                     $('input[type="radio"][name="check-all"][data-id="' + this.options.defaultModelId + '"]').prop('checked', true);
 
                     this.fieldList.forEach(fieldListByGroup => {
@@ -206,11 +203,6 @@ Espo.define('views/record/compare/fields-panels', 'view', function (Dep) {
             }
         },
 
-        /**
-         * Resolves per-field via options.getDefaultModelIdForField when provided (returns null
-         * for "no default", e.g. an unresolved conflict - no column gets pre-selected), otherwise
-         * falls back to the single whole-panel default id every other caller still passes.
-         */
         getDefaultModelIdForField(field) {
             if (typeof this.options.getDefaultModelIdForField === 'function') {
                 return this.options.getDefaultModelIdForField(field);
@@ -300,7 +292,6 @@ Espo.define('views/record/compare/fields-panels', 'view', function (Dep) {
                 if (attributeId) {
                     const isLinkedOnModel = !!self.model.get('attributesDefs')[fieldName]
 
-                    // if value is empty
                     if (Object.values(data).every(value => value == null || (Array.isArray(value) && value.length === 0))) {
                         if (view.model === self.model) {
                             if (!isLinkedOnModel) {
@@ -352,12 +343,6 @@ Espo.define('views/record/compare/fields-panels', 'view', function (Dep) {
             return validate;
         },
 
-        /**
-         * Fields with no checked radio at all - i.e. unresolved merge conflicts (see
-         * getDefaultModelIdForField(), which returns null for those). Kept separate from
-         * validate() so the caller can show a distinct "resolve conflicts" message instead of
-         * the generic "fill required fields" one.
-         */
         getUnresolvedFields() {
             let unresolved = [];
 

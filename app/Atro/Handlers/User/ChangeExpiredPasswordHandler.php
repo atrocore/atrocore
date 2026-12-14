@@ -87,9 +87,6 @@ class ChangeExpiredPasswordHandler extends AbstractHandler
         return $this->renewSession($request, new BoolResponse(true), (string)$this->getUser()->id);
     }
 
-    /**
-     * Changing the password ends all sessions of the user: the browser that changed the own password gets a new one.
-     */
     private function renewSession(ServerRequestInterface $request, ResponseInterface $response, string $userId): ResponseInterface
     {
         if ($userId !== $this->getUser()->id || SessionCookie::getSessionId($request) === null) {

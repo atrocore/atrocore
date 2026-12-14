@@ -24,7 +24,6 @@ class V2Dot7Dot4 extends Base
 
     public function up(): void
     {
-        // the unique index of attribute values no longer contains the "deleted" column
         foreach ($this->getAttributeValueTables() as $tableName) {
             $entityColumn = substr($tableName, 0, -strlen('_attribute_value')) . '_id';
             if (!$this->hasColumns($tableName, [$entityColumn, 'attribute_id', 'deleted'])) {

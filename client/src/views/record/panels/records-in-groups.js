@@ -226,7 +226,6 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
                 }
             });
 
-            // Groups are fetched after the panel is rendered, so the collection fills up later
             $(container).toggleClass('hidden', !this.collection.length);
 
             this.listenTo(this.collection, 'update update-total', () => {

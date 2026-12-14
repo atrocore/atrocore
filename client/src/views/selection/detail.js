@@ -250,7 +250,6 @@ Espo.define('views/selection/detail', ['views/detail', 'model', 'views/record/li
                 if (models.length > 0) {
                     this.selectionItemModels = models;
                     let allIds = models.map(m => m.id);
-                    // remove dead Ids
                     this.hiddenIds = this.hiddenIds.filter(id => allIds.includes(id));
 
                     for (const id of allIds.reverse()) {
@@ -349,7 +348,6 @@ Espo.define('views/selection/detail', ['views/detail', 'model', 'views/record/li
                                     models.sort((a, b) => a._order - b._order);
 
                                     let orderedModels = [];
-                                    // we order by entity, master first then staging
                                     for (const entityType of this.getEntityTypes()) {
                                         models.forEach(m => {
                                             if (m.name === entityType) {
@@ -512,8 +510,7 @@ Espo.define('views/selection/detail', ['views/detail', 'model', 'views/record/li
                             headerButtons: this.getMenu()
                         }, view.getRecordButtons())
                     }));
-                    // Svelte flushes DOM updates as microtasks, so defer until after the flush
-                    // to ensure [data-name="massAction"] is in the DOM before querying it.
+                    // Svelte flushes DOM updates as microtasks, so defer until after the flush.
                     setTimeout(() => this.renderCompareActionsContainer(view), 0);
                 });
 
@@ -532,8 +529,6 @@ Espo.define('views/selection/detail', ['views/detail', 'model', 'views/record/li
                 })
 
                 if (this.isRendered()) {
-                    // the side view is built from the record view's props, so replacing that view
-                    // - switching the mode, refreshing - has to rebuild it as well
                     view.render(() => this.setupRightSideView());
                 }
             });

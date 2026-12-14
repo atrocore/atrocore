@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Templates\Repositories\Relation;
 use Espo\ORM\Entity;
 
-/**
- * The role of a team: changing it changes the access rights of the members of the team.
- */
 class RoleTeam extends Relation
 {
     protected function afterSave(Entity $entity, array $options = [])

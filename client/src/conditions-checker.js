@@ -175,7 +175,6 @@ Espo.define('conditions-checker', [], function () {
                     teamIds: value
                 }, { async: false })
 
-                // only cache on success, so a transient failure isn't mistaken for "no users in these teams"
                 if (res.status === 200) {
                     Espo[key] = res.responseJSON?.userIds || []
                 }

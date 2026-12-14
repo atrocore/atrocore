@@ -28,11 +28,7 @@ class Twig
     protected ?\Twig\Environment $twig = null;
     protected ?\Twig\Loader\ArrayLoader $loader = null;
 
-    /**
-     * Handlers resolved on first use in a template, reused for all subsequent renders
-     *
-     * @var AbstractTwigFilter[]
-     */
+    /** @var AbstractTwigFilter[] */
     protected array $resolvedFilters = [];
 
     /**
@@ -67,8 +63,7 @@ class Twig
                 $twigFunction->setTemplateData($templateData);
             }
 
-            // ArrayLoader derives the cache key from the template source, so reusing
-            // the name for different scripts cannot collide in the compile cache
+            // ArrayLoader keys its compile cache by the template source, so reusing the name cannot collide
             $this->loader->setTemplate('template', $template);
 
             $res = $twig->render('template', $templateData);

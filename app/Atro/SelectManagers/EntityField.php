@@ -29,16 +29,11 @@ class EntityField extends Base
         $result['whereClause'][] = ['massUpdateDisabled!=' => true];
     }
 
-    /**
-     * The fields of the subtype given in the data of the filter that may be shown on its supertype, named
-     * "<Subtype>_<field>" there.
-     */
     protected function boolFilterSubtypeFieldsShownOnSupertype(array &$result): void
     {
         $subtype = (string)$this->getBoolFilterParameter('subtypeFieldsShownOnSupertype');
         $supertype = (string)$this->getMetadata()->get(['scopes', $subtype, 'supertypeId']);
 
-        // a code no field has, so that nothing is found when the subtype has no such fields
         $codes = [''];
         if ($supertype !== '') {
             foreach (array_keys($this->getMetadata()->get(['entityDefs', $subtype, 'fields'], [])) as $field) {

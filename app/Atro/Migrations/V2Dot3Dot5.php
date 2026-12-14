@@ -743,7 +743,6 @@ class V2Dot3Dot5 extends Base
 
                     $this->createRelationTable($relationName, $tableName);
                     $this->migrateJsonToRelation($tableName, $col, $relationName);
-//                    $this->exec("ALTER TABLE " . $this->getDbal()->quoteIdentifier($tableName) . " DROP COLUMN " . $this->getDbal()->quoteIdentifier($col));
 
                     $defs['fields'][$field] = $this->buildLinkMultipleDefs($fieldDefs, $enumId);
                     $defs['links'][$field] = [
@@ -841,7 +840,6 @@ class V2Dot3Dot5 extends Base
     {
         foreach ($conditionalProperties as &$propDef) {
             if (isset($propDef['conditionGroup'])) {
-                // Standard form: { conditionGroup: [...] }
                 foreach ($propDef['conditionGroup'] as &$condition) {
                     if (isset($condition['attribute']) && array_key_exists($condition['attribute'], $renameMap)) {
                         $condition['attribute'] = $renameMap[$condition['attribute']];
@@ -849,7 +847,6 @@ class V2Dot3Dot5 extends Base
                 }
                 unset($condition);
             } else {
-                // Array form (e.g. disableOptions): [{ options: [...], conditionGroup: [...] }, ...]
                 foreach ($propDef as &$entry) {
                     foreach ($entry['conditionGroup'] ?? [] as &$condition) {
                         if (isset($condition['attribute']) && array_key_exists($condition['attribute'], $renameMap)) {
@@ -1015,9 +1012,7 @@ class V2Dot3Dot5 extends Base
         ];
     }
 
-    // extensibleEnumId => [systemOptions, [Entity => fieldName]]
     private array $map = [
-        // atrocore
         'gender'                  => [['Male', 'Female', 'Neutral'],                                                                                                  ['User' => 'gender', 'Contact' => 'gender', 'Prospect' => 'gender']],
         'role'                    => [['supplier', 'customer'],                                                                                                        ['Account' => 'role', 'Prospect' => 'role']],
         'addressType'             => [['billing', 'delivery'],                                                                                                        ['Address' => 'type']],
@@ -1028,7 +1023,6 @@ class V2Dot3Dot5 extends Base
         'listing_status'          => [['listing_draft', 'listing_prepared', 'buyable', 'discoverable', 'listing_error'],                                             ['Listing' => 'status']],
         'pdfTemplateType'         => [['pdfTemplateHtml', 'pdfTemplateODT', 'pdfTemplateCatalog'],                                                                    ['PdfFeed' => 'type']],
         'budget_item_status'      => [[],                                                                                                                             ['BudgetItem' => 'status']],
-        // sales
         'saleStatus'              => [['new', 'approved', 'in_progress', 'fulfilled', 'provided', 'partly_invoiced', 'invoiced', 'cancelled'],                        ['Sale' => 'status', 'Settings' => 'consideredSaleStatuses']],
         'billingStatus'           => [['openBillingStatus', 'inProgressBS', 'cancelledBS', 'partlyBilledBS', 'billedBS'],                                             ['Sale' => 'billingStatus']],
         'shippingStatus'          => [['openShippingStatus', 'cancelledShippingStatus', 'returnedShippingStatus', 'shippedShippingStatus'],                           ['Sale' => 'shippingStatus']],
@@ -1042,20 +1036,15 @@ class V2Dot3Dot5 extends Base
         'recurringPeriod'         => [['days', 'weeks', 'months', 'years'],                                                                                           ['Subscription' => 'recurringPeriod', 'RecurringPrice' => 'recurringPeriod']],
         'paymentSchedule'         => [['advancedPSchedule', 'deferredPSchedule'],                                                                                     ['Subscription' => 'paymentSchedule']],
         'subscriptionStatus'      => [['newSubscriptionStatus', 'activeSS', 'cancelledSS', 'pausedSS'],                                                               ['Subscription' => 'status']],
-        // accounting
         'invoiceType'             => [['standardInvoiceType', 'correctionInvoiceType', 'proformaInvoiceType'],                                                         ['Invoice' => 'type']],
         'debitNoteType'           => [['standardDebitNoteType', 'correctionDNT', 'priceIncreaseDNT', 'commissionDNT'],                                                 ['DebitNote' => 'type']],
         'creditNoteType'          => [['standardCNT', 'priceReductionCNT', 'correctionCNT', 'commissionCNT'],                                                          ['CreditNote' => 'type']],
         'invoiceStatus'           => [['draftInvoiceStatus', 'readyInvoiceStatus', 'sentInvoiceStatus', 'paidInvoiceStatus', 'canceledInvoiceStatus', 'unpaidInvoiceStatus'], ['Invoice' => 'status', 'DebitNote' => 'status', 'CreditNote' => 'status']],
-        // inventory
         'locationType'            => [['warehouseID', 'areaId', 'positionId'],                                                                                        ['Location' => 'type']],
         'deliveryStatus'          => [['newDeliveryStatus', 'dispatchedDeliveryStatus', 'shippedDeliveryStatus'],                                                      ['Delivery' => 'status']],
-        // activities
         'task_status'             => [['task_status_new', 'task_status_in_progress', 'task_status_done', 'task_status_cancelled'],                                     ['Task' => 'status']],
         'task_priority'           => [['task_priority_normal', 'task_priority_low', 'task_priority_high'],                                                             ['Task' => 'priority']],
-        // components
         'componentStatus'         => [['component_draft', 'component_draft_warning', 'component_prepared', 'component_accepted', 'component_rejected', 'component_approved', 'component_error'], ['Component' => 'status']],
-        // amazon-adapter
         'componentChannelStatus'  => [['component_draft', 'component_accepted', 'component_rejected', 'component_approved'],                                          ['ComponentChannel' => 'status']],
     ];
 
@@ -1087,7 +1076,6 @@ class V2Dot3Dot5 extends Base
                 continue;
             }
 
-            // Write option IDs to data/metadata/entityDefs
             $ids = array_column(array_values($customOptions), 'id');
             foreach ($entityFields as $entity => $field) {
                 $file = 'data/metadata/entityDefs/' . $entity . '.json';
@@ -1096,7 +1084,6 @@ class V2Dot3Dot5 extends Base
                 file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             }
 
-            // Write translations for each custom option into Translation.json
             foreach ($customOptions as $row) {
                 $optionId = $row['id'];
                 foreach ($entityFields as $entity => $field) {
@@ -1110,9 +1097,7 @@ class V2Dot3Dot5 extends Base
                             'createdAt'   => date('Y-m-d H:i:s'),
                         ];
                     }
-                    // Main name → enUs
                     $translations[$code]['enUs'] = $row['name'];
-                    // Additional locales: name_de_de → deDe
                     foreach ($additionalLocales as $locale) {
                         $dbCol   = 'name_' . strtolower($locale);           // name_de_de
                         $jsonKey = $this->localeToCamel($locale);            // deDe
@@ -1161,7 +1146,6 @@ class V2Dot3Dot5 extends Base
 
     private function localeToCamel(string $locale): string
     {
-        // 'de_DE' → 'deDe',  'uk_UA' → 'ukUa'
         $parts = explode('_', strtolower($locale));
 
         return $parts[0] . ucfirst($parts[1] ?? '');
@@ -1265,7 +1249,6 @@ class V2Dot3Dot5 extends Base
 
     private function renameUnitFieldsInLayouts(): void
     {
-        // layout_list_item has attribute_id, so we can check attribute-based items
         $listItems = $this->fetchRows("
             SELECT lli.id, lli.name, lli.attribute_id, l.entity
             FROM layout_list_item lli
@@ -1281,7 +1264,6 @@ class V2Dot3Dot5 extends Base
             }
         }
 
-        // layout_row_item has no attribute_id, entity column check only
         $rowItems = $this->fetchRows("
             SELECT lri.id, lri.name, l.entity
             FROM layout_row_item lri

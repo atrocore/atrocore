@@ -19,9 +19,6 @@ use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Utils\Language;
 
-/**
- * Updating, deleting and restoring the records in bulk.
- */
 trait MassActionsTrait
 {
     public function massUpdate($data, array $params)
@@ -52,7 +49,6 @@ trait MassActionsTrait
                 try {
                     $this->massUpdateEntity($id, clone $input);
                 } catch (NotModified $e) {
-                    // the record is not counted as updated
                     return false;
                 }
 
@@ -70,11 +66,6 @@ trait MassActionsTrait
             ->getArgument('result');
     }
 
-    /**
-     * Updates one record of the mass update. A record of an entity with subtypes is updated via its subtype, as both
-     * are one record: the input gets the fields of the supertype and the fields of the own subtype, named
-     * "<Subtype>_<field>" on the supertype, the fields of the other subtypes are left out.
-     */
     public function massUpdateEntity(string $id, \stdClass $input): bool
     {
         if (empty($this->getMetadata()->get(['scopes', $this->getEntityType(), 'hasSubtypes']))) {
@@ -98,7 +89,6 @@ trait MassActionsTrait
             }
         }
 
-        // a record of a subtype that is not available any more is updated via the supertype
         if ($subtype === null || !$this->getServiceFactory()->checkExists($subtype)) {
             return $this->updateEntity($id, $data);
         }

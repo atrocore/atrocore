@@ -39,7 +39,6 @@ class DateType extends AbstractFieldType
 
         if (empty($skipValueProcessing)) {
             if (empty($row['av_id']) && !empty($row['default_date'])) {
-                // set default value when we add attribute
                 $entity->set($name, $row['default_date']);
             } else {
                 $entity->set($name, $row[$entity->fields[$name]['column']] ?? null);

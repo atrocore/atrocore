@@ -17,9 +17,6 @@ use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\NotFound;
 
-/**
- * Restoring the deleted records and deleting them permanently.
- */
 trait SoftDeletableTrait
 {
     public function restoreEntity($id)

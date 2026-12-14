@@ -281,11 +281,8 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
 
                         data.where = where
 
-                        // the list of the linked records returns its total, so there is no extra request for the count: the
-                        // list and the relation records are requested at the same time
                         data.maxSize = 500 * this.models.length;
 
-                        // the records come with the data of the comparison, the attributes of the layout are not part of it
                         const compareData = data.attributes ? null : this.options.compareData;
 
                         const promises = compareData ? [
@@ -308,7 +305,6 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
 
                         if (stagingEntities.length) {
                             stagingEntities.forEach(stagingEntity => {
-                                // the relation records of the staging records come with the data of the comparison
                                 if (compareData) {
                                     promises.push(Promise.resolve({
                                         list: compareData.filter(item => item.entityName === stagingEntity).reduce((list, item) => list.concat(item.relationList), [])
@@ -493,7 +489,6 @@ Espo.define('views/record/compare/relationship', ['view', 'views/record/list'], 
         updateBaseUrl() {
         },
 
-        // the records linked with at least one of the compared records, from the data loaded with the comparison
         getCompareLinkedRecords(compareData) {
             const records = {};
             compareData.forEach(item => item.list.forEach(record => records[record.id] = record));

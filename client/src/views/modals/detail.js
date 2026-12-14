@@ -193,10 +193,6 @@ Espo.define('views/modals/detail', 'views/modal', function (Dep) {
             return !!this.options.id && !!this.getMetadata().get(['scopes', scope, 'hasSubtypes']);
         },
 
-        /**
-         * The record is shown with the layout of its subtype and saved via the subtype, the record of the list is
-         * refreshed afterwards.
-         */
         switchToSubtypeRecord: function (callback) {
             const scope = this.scope || this.options.scope;
             const listModel = this.sourceModel;
@@ -209,7 +205,6 @@ Espo.define('views/modals/detail', 'views/modal', function (Dep) {
                     this.id = subtype.id;
                     this.sourceModel = null;
 
-                    // the navigation goes through the records of the list
                     this.supertypeListModel = listModel || null;
                     if (listModel && listModel.collection) {
                         this.supertypeCollection = listModel.collection;
@@ -257,7 +252,6 @@ Espo.define('views/modals/detail', 'views/modal', function (Dep) {
 
                     this.listenToOnce(this.model, 'sync', () => {
                         this.createRecordView(() => {
-                            // set element before reRender
                             this.setElement(this.containerSelector + ' .body');
                             this.reRender();
                             this.setupHeaderAndButtons();

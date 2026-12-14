@@ -8,10 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * A number chosen from the list of the "options" of the field. The value is an integer or a
- * float, according to the type of the field.
- */
 Espo.define('views/fields/number-option', 'views/fields/enum', Dep => Dep.extend({
 
     listTemplate: 'fields/enum/detail',

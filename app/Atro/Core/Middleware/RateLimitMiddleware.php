@@ -23,15 +23,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-/**
- * Rate limits the routes that declare `rateLimit` in their #[Route] attribute, per IP: `limit` requests
- * per `period` seconds (both default to the rateLimitLimit / rateLimitPeriod settings). Allowed requests
- * count whatever their outcome; rejected ones get a 429 and are not recorded. Every request to
- * /api/userSession is limited, whichever credentials it carries, and additionally per user: no more than
- * rateLimitMaxIpsPerUser distinct IPs within rateLimitUserPeriod seconds. If the limiter itself fails
- * (e.g. the table is missing before the schema update), the request goes through and the error is logged.
- * The queries are in the RateLimitHit repository.
- */
 class RateLimitMiddleware implements MiddlewareInterface
 {
     private const DEFAULT_USER_NAME_LENGTH = 255;
@@ -61,13 +52,11 @@ class RateLimitMiddleware implements MiddlewareInterface
         $method = $request->getMethod();
         $ipAddress = $request->getServerParams()['REMOTE_ADDR'] ?? '';
 
-        // a sign-in route names the field of the user name: the requests for one user name are limited as well
         $userName = null;
         if (!empty($options['userNameField'])) {
             $userName = $this->normalizeUserName($this->getBodyValue($request, (string)$options['userNameField']));
         }
 
-        // a sign-in route counts only the failed requests: a successful sign-in is not what the limit stops
         $failuresOnly = !empty($options['failuresOnly']);
 
         $limit = max(1, (int)($options['limit'] ?? $this->getConfig()->get('rateLimitLimit', self::DEFAULT_LIMIT)));
@@ -143,9 +132,6 @@ class RateLimitMiddleware implements MiddlewareInterface
         return $response;
     }
 
-    /**
-     * A failed request of a route that counts only the failures.
-     */
     private function recordFailure(string $route, string $method, string $ipAddress, ?string $userName, float $now): void
     {
         try {
@@ -155,13 +141,7 @@ class RateLimitMiddleware implements MiddlewareInterface
         }
     }
 
-    /**
-     * State of the IP's window, taken before the current request is recorded: how many hits it holds, how
-     * many seconds until the next request is allowed (null when it is allowed now) and until the window
-     * starts to free up.
-     *
-     * @return array{count: int, retryAfter: ?float, reset: float}
-     */
+    /** @return array{count: int, retryAfter: ?float, reset: float} */
     private function getIpState(string $route, string $method, string $ipAddress, int $limit, float $period, float $now): array
     {
         $times = $this->getRepository()->getIpHitTimes($route, $method, $ipAddress, $now - $period);
@@ -174,10 +154,6 @@ class RateLimitMiddleware implements MiddlewareInterface
         ];
     }
 
-    /**
-     * Seconds until requests for the user name are allowed again when they came from more than $maxDistinctIps
-     * different addresses within $period seconds, null when they are allowed now.
-     */
     private function getUserRetryAfter(string $route, string $method, string $userName, int $maxDistinctIps, float $period, float $now): ?float
     {
         $hits = $this->getRepository()->getUserHits($route, $method, $userName, $now - $period);
@@ -191,7 +167,6 @@ class RateLimitMiddleware implements MiddlewareInterface
             return null;
         }
 
-        // the oldest hits leave the window first: allowed again once enough of them are gone
         foreach ($hits as $hit) {
             if (--$perIp[$hit['ip_address']] === 0) {
                 unset($perIp[$hit['ip_address']]);
@@ -204,9 +179,6 @@ class RateLimitMiddleware implements MiddlewareInterface
         return null;
     }
 
-    /**
-     * A value of the form or JSON body of the request.
-     */
     private function getBodyValue(ServerRequestInterface $request, string $field): ?string
     {
         $body = $request->getParsedBody();
@@ -220,8 +192,7 @@ class RateLimitMiddleware implements MiddlewareInterface
     }
 
     /**
-     * Lowercased and trimmed; a name the column cannot hold (too long, invalid UTF-8, NUL byte) is replaced
-     * by its hash, so it still maps to a stable bucket and never makes the insert fail.
+     * A name the column cannot hold (too long, invalid UTF-8, NUL byte) is hashed, otherwise the insert fails.
      */
     private function normalizeUserName(?string $userName): ?string
     {

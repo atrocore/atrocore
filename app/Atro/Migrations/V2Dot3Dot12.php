@@ -49,10 +49,6 @@ class V2Dot3Dot12 extends Base
         file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
 
-    /**
-     * `composer.phar` was replaced with `atrocore-installer.phar`, so the installer has to be put into the project root.
-     * Any further updates of the installer itself are done via its own `self-update` command.
-     */
     protected function downloadInstaller(): void
     {
         if (file_exists(self::INSTALLER_FILE)) {

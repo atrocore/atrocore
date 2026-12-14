@@ -245,10 +245,6 @@ Espo.define('view', [], function () {
                 confirmStyle: confirmStyle
             }, callback, context);
         },
-        /**
-         * Shows the value returned by a UI action (see "resultField") until the user closes it, e.g. a secret
-         * that is returned only once.
-         */
         showActionResult(name, scope, value) {
             const message = this.translate(name, 'actionResults', scope);
 

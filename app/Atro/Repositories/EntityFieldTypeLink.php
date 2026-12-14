@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity as OrmEntity;
 
-/**
- * The default value of a link field is an existing record of the foreign entity.
- */
 class EntityFieldTypeLink extends EntityField
 {
     protected function beforeSave(OrmEntity $entity, array $options = [])
@@ -28,9 +25,6 @@ class EntityFieldTypeLink extends EntityField
         $this->validateTextFilterFields($entity);
     }
 
-    /**
-     * The text filter fields have to be the fields of the foreign entity that allow text search.
-     */
     protected function validateTextFilterFields(OrmEntity $entity): void
     {
         $textFilterFields = $entity->get('textFilterFields');

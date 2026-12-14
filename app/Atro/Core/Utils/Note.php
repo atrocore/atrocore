@@ -71,9 +71,6 @@ class Note
         }
     }
 
-    /**
-     * Removes all notes related to the erased fields of the record and creates the "Erase" note
-     */
     public function afterPersonalDataErased(OrmEntity $entity, array $fields, bool $automatically = false): void
     {
         $this->deleteFieldNotes($entity, $fields);
@@ -239,10 +236,6 @@ class Note
         return $result;
     }
 
-    /**
-     * The definitions of the changed fields as they are now, labeled in the main language. They are used to show
-     * the change when the field does not exist anymore.
-     */
     protected function getFieldDefsSnapshot(OrmEntity $entity, array $fieldList): array
     {
         $language = $this->getContainer()->get('defaultLanguage');
@@ -287,7 +280,6 @@ class Note
 
         $entityType = $entity->getEntityName();
 
-        // foreign links are used in the relation notes of the linked records
         $foreignLinks = [];
         foreach ($fields as $field) {
             $foreignLink = $this->getMetadata()->get(['entityDefs', $entityType, 'links', $field, 'foreign']);
@@ -315,7 +307,6 @@ class Note
             $isOwnNote = $note['parent_type'] === $entityType && $note['parent_id'] === $entity->id;
 
             if ($note['type'] === 'Update') {
-                // the note can be created for the linked record with the changes of this record
                 $isRecordChanges = !empty($data['entityId'])
                     ? ($data['entityType'] ?? null) === $entityType && $data['entityId'] === $entity->id
                     : $isOwnNote;
@@ -374,7 +365,6 @@ class Note
     {
         $entityType = $entity->getEntityName();
 
-        // the record of an entity with subtypes carries the fields of its subtype, which differ from subtype to subtype
         $cacheKey = $entityType . (empty($entity->subtypeName) ? '' : '|' . $entity->subtypeName);
 
         if (!array_key_exists($cacheKey, $this->auditedFieldsCache)) {
@@ -730,7 +720,6 @@ class Note
                 return $entity->get($nameField);
             }
         } catch (\Throwable $e) {
-            // silently ignore - entity type may not exist
         }
         return null;
     }

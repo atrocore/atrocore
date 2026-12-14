@@ -60,9 +60,6 @@ class Expression extends AbstractBlockingRule
             return '1=0';
         }
 
-        // getWhere() binds some conditions inline (quoted literals) and others as named parameters
-        // accumulated on the (cached, reused) QueryConverter - only pull the ones this SQL actually
-        // references, since stale entries from an unrelated earlier call could still be sitting there
         preg_match_all('/:([a-zA-Z0-9_]+)/', $sql, $matches);
         $allParameters = $queryConverter->getParameters();
         foreach (array_unique($matches[1]) as $paramName) {

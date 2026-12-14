@@ -22,7 +22,6 @@ class PostgreSQLPlatform extends \Doctrine\DBAL\Platforms\PostgreSQL100Platform
     {
         $baseSQL = parent::getListTableIndexesSQL($table, $database);
 
-        // Inject pg_am join to expose the index access method name (e.g. 'gin', 'btree')
         return str_replace(
             'FROM pg_class, pg_index',
             'FROM pg_class JOIN pg_am am ON pg_class.relam = am.oid, pg_index',

@@ -29,19 +29,8 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-/**
- * Authenticates a request by an OAuth access token: the one in the "Authorization: Bearer" header, or the one of the
- * session of the user interface (session cookie). The data of the token is put into the request attributes
- * (oauth_access_token_id, oauth_client_id, oauth_user_id, oauth_scopes); its user becomes the current user.
- *
- * A route that needs authentication rejects a request without a valid token; a route that does not need it acts as
- * the system user.
- */
 class AuthMiddleware implements MiddlewareInterface
 {
-    /**
-     * The requests a user with an expired password may still send: changing the password.
-     */
     private const ALLOWED_PATHS_WITH_EXPIRED_PASSWORD = [
         '/api/',
         '/api/User/changeExpiredPassword',
@@ -75,7 +64,6 @@ class AuthMiddleware implements MiddlewareInterface
 
         $accessToken = $this->container->get(BrowserSession::class)->authenticate($sessionId);
         if ($accessToken === null) {
-            // the session is over
             return $this->handleUnauthenticated($request, $handler);
         }
 

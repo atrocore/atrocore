@@ -25,10 +25,6 @@ use Atro\Core\OAuth\Repositories\RefreshTokenRepository;
 use Atro\Core\OAuth\Repositories\ScopeRepository;
 use League\OAuth2\Server\AuthorizationServer;
 
-/**
- * The OAuth authorization server. The access and refresh tokens get the lifetimes of their client (OauthClient);
- * an authorization code is valid for a fixed time.
- */
 class OauthAuthorizationServer implements FactoryInterface
 {
     public const AUTH_CODE_TTL = 'PT10M';
@@ -52,7 +48,6 @@ class OauthAuthorizationServer implements FactoryInterface
             $container->get(RefreshTokenRepository::class),
             new \DateInterval(self::AUTH_CODE_TTL)
         );
-        // PKCE is required from every client and validated by Atro\Core\OAuth\Authorization
         $authCodeGrant->disableRequireCodeChallengeForPublicClients();
         $server->enableGrantType($authCodeGrant);
 

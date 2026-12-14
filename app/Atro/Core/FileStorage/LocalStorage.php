@@ -50,9 +50,7 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
     }
 
     /**
-     * The chunk directory name, as sent by the uploading client. It ends up in a filesystem
-     * path, so it has to stay a single harmless segment - the browser widget sends an MD5 hex
-     * digest, and anything that could climb out of the chunks directory is rejected outright.
+     * Ends up in a filesystem path: anything that could climb out of the chunks directory is rejected.
      *
      * @throws BadRequest
      */
@@ -65,12 +63,7 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
         return $value;
     }
 
-    /**
-     * A chunk file name - the byte offset the chunk starts at, which is what the client sends
-     * and what scanDir() reads back when the chunks are reassembled.
-     *
-     * @throws BadRequest
-     */
+    /** @throws BadRequest */
     public static function assertChunkName(mixed $value): string
     {
         if (is_int($value) && $value >= 0) {
@@ -102,7 +95,6 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
             throw new \Error("Xattr extension is not installed and the attr command is not available. See documentation for details.");
         }
 
-        // the paths of the local storages are stored in their subtype records
         $otherStorages = $this->getEntityManager()->getRepository('StorageTypeLocal')
             ->where([
                 'id!=' => $storage->get('id'),
@@ -116,8 +108,6 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
 
     public function createFile(File $file, string $localPath): bool
     {
-        // only generate a path on first creation - a reupload calls createFile() again with the
-        // same File entity, and its real on-disk location needs to stay stable across reuploads
         if (!$file->getStorage()->getSubtype()->get('syncFolders') && empty($file->get('path'))) {
             $file->set('path', FolderPathGenerator::generate($this->getConfig()->get('uploadRootPath') ?? '', true));
         }
@@ -128,7 +118,6 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
             mkdir(dirname($fileName), 0777, true);
         }
 
-        // copy, not move: $localPath is caller-owned and reused/deleted by it afterward
         $result = copy($localPath, $fileName);
 
         if ($result) {
@@ -365,9 +354,6 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
             mkdir($versionDir, 0777, true);
         }
 
-        // use fetched (currently-persisted) values — when called from a beforeSave hook, $file's
-        // current attributes may already hold pending, not-yet-applied values (e.g. a new name),
-        // while the bytes on disk are still stored under the old one
         return copy($this->getLocalPath($file, true), $versionDir . DIRECTORY_SEPARATOR . $file->getFetched('name'));
     }
 
@@ -397,9 +383,6 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
     {
         $storagePath = trim($file->getStorage()->getSubtype()->get('path'), DIRECTORY_SEPARATOR);
 
-        // syncFolders: group by file id, matching getLocalPath(). Otherwise group by the file's
-        // live path, not $file's own (it can be a stale version snapshot) - every version of a
-        // file lives under the same, current path.
         $fileSegment = $file->getStorage()->getSubtype()->get('syncFolders')
             ? $file->get('id')
             : trim($this->getLiveFilePath($file), DIRECTORY_SEPARATOR);
@@ -849,9 +832,6 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
         return $this->container->get(MimeTypeResolver::class);
     }
 
-    /**
-     * Moves the file, creating the target directory, and removes the source directories left empty.
-     */
     protected function moveLocalFile(string $from, string $to): bool
     {
         if (!is_dir(dirname($to))) {

@@ -30,11 +30,6 @@ class ConvertFileToBase64 extends AbstractTwigFunction
         $this->custom        = $custom;
     }
 
-    /**
-     * Returns the file content as base64. When $params are given (format, width, height, quality, scale),
-     * the image is converted first, in memory. With $dataUri the result is a "data:<mime>;base64,..." string.
-     * Returns false when the current user has no read access to the file.
-     */
     public function run(Entity $file, array $params = [], bool $dataUri = false)
     {
         try {
@@ -68,10 +63,6 @@ class ConvertFileToBase64 extends AbstractTwigFunction
         }
     }
 
-    /**
-     * The acl service is resolved on every call because it follows the current user,
-     * which changes while jobs and actions run. Without a user the access is denied.
-     */
     protected function canRead(Entity $file): bool
     {
         try {

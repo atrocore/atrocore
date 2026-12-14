@@ -27,7 +27,6 @@ class EnumType extends AbstractFieldType
         $name = AttributeFieldConverter::prepareFieldName($row);
         $attributeData = !empty($row['data']) ? @json_decode($row['data'], true)['field'] ?? null : null;
 
-        // Resolve once per attribute — avoids repeated detectLocale + getEntity calls inside prepareKey
         $nameKey = $this->prepareKey('name', $row);
         $tooltipKey = $this->prepareKey('tooltip', $row);
         $conditionals = $this->prepareConditionalProperties($row);

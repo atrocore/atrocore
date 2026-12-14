@@ -62,8 +62,7 @@ class ConnectionCookie extends ConnectionHttp implements ConnectionInterface
     }
 
     /**
-     * The values of all Set-Cookie headers are joined with ';' in the headers of the response, so the attributes of
-     * the cookies (Path, Expires, ...) are left out and what remains are the cookies as name=value.
+     * The values of all Set-Cookie headers come joined with ';' in the headers of the response.
      */
     public function extractCookiesFromHeaders(array $headers): string
     {

@@ -434,7 +434,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
                 this.setFieldReadOnly(field, true);
             }, this);
 
-            // the fields that cannot be changed in this record
             this.setMetaReadOnlyFields();
             this.listenTo(this.model, 'sync', () => this.setMetaReadOnlyFields());
 
@@ -530,7 +529,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
             let model = this.model;
 
             $.each(model.getClonedAttributes(), (name, value) => {
-                // _meta (availableActions, linkOptions) is data of the loaded record for the UI, never a value to save
                 if (name !== '_meta' && !(name in data) && !this.getMetadata().get(['entityDefs', model.urlRoot, 'fields', name, 'relationVirtualField'])) {
                     data[name] = value;
                 }
@@ -633,7 +631,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
 
             let _prev = {};
             $.each(attrs, function (field, value) {
-                // attribute definitions are metadata, not a value to compare, and can be large
                 if (field !== 'attributesDefs') {
                     _prev[field] = initialAttributes[field];
                 }
@@ -642,7 +639,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
             attrs['_prev'] = _prev;
             attrs['_silentMode'] = true;
 
-            // a duplicate is built by the server from the duplicated record (or inherited from its parents), so its attribute definitions and the previous state are not sent
             if (this.isNew && attrs['_duplicatingEntityId']) {
                 delete attrs['_prev'];
                 delete attrs['attributesDefs'];
@@ -655,7 +651,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
 
             let confirmMessage = this.getConfirmMessage(_prev, attrs, model);
             if (confirmMessage) {
-                // cleared only here: the clearing is deferred and would also hide the saving message shown by saveModel
                 this.notify(false);
                 Espo.Ui.confirm(confirmMessage, {
                     confirmText: self.translate('Apply'),
@@ -675,7 +670,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
         },
 
         notifySaving() {
-            // kept until the server responds (replaced by the result message), so a long save does not look like a frozen page
             window.Notifier.notify(this.translate('Saving...', 'labels'), {duration: 1000 * 60 * 60 * 2});
         },
 
@@ -749,7 +743,6 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
                     if (xhr.status === 304) {
                         Espo.Ui.notify(self.translate('notModified', 'messages'), 'warning', 1000 * 60 * 60 * 2, true);
                     } else {
-                        // the error message is sticky and does not replace the saving one
                         self.notify(false);
                         Espo.Ui.notify(`${self.translate("Error")} ${xhr.status}: ${statusReason}`, "error", 1000 * 60 * 60 * 2, true);
                     }

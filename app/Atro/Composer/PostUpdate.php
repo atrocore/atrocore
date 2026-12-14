@@ -70,10 +70,8 @@ class PostUpdate
             // update modules list
             self::updateModulesList();
 
-            // copy the post-delete steps of the modules
             self::copyModulesAfterDeleteSteps();
 
-            // copy modules migrations
             self::copyModulesMigrations();
 
             // upload demo data if it needs
@@ -293,7 +291,6 @@ class PostUpdate
         foreach (self::getModules() as $id) {
             $dest = ModuleLifecycle::AFTER_DELETE_COPY_PATH . "/$id";
 
-            // the copy of a removed module is kept: its steps are run from it
             self::removeDir($dest);
 
             $src = dirname((new \ReflectionClass("\\$id\\Module"))->getFileName()) . '/' . ModuleLifecycle::AFTER_DELETE_DIR;
@@ -309,9 +306,6 @@ class PostUpdate
         }
     }
 
-    /**
-     * Copy modules migrations classes
-     */
     private static function copyModulesMigrations(): void
     {
         if (self::isInstalled() && !self::isChanged()) {
@@ -320,13 +314,11 @@ class PostUpdate
 
         self::renderLine('Copying migration scripts');
 
-        // prepare data
         $data = [];
 
         $data['Atro'] = 'vendor/atrocore/core/app/Atro/Migrations';
 
         foreach (self::getModules() as $id) {
-            // prepare src
             $src = dirname((new \ReflectionClass("\\$id\\Module"))->getFileName()) . '/Migrations';
 
             if (file_exists($src) && is_dir($src)) {
@@ -334,31 +326,24 @@ class PostUpdate
             }
         }
 
-        // copy
         foreach ($data as $id => $src) {
-            // prepare dest
             $dest = "data/migrations/{$id}/Migrations";
 
-            // create dir
             self::createDir($dest);
 
-            // skip
             if (!file_exists($src) || !is_dir($src)) {
                 continue 1;
             }
 
             foreach (scandir($src) as $file) {
-                // skip
                 if (in_array($file, ['.', '..'])) {
                     continue 1;
                 }
 
-                // delete old
                 if (file_exists("$dest/$file")) {
                     unlink("$dest/$file");
                 }
 
-                // copy
                 copy("$src/$file", "$dest/$file");
             }
         }
@@ -519,8 +504,6 @@ class PostUpdate
     }
 
     /**
-     * In the load order of the modules: a module after the modules it depends on.
-     *
      * @param string[] $ids
      *
      * @return string[]
@@ -921,9 +904,6 @@ class PostUpdate
         return AbstractConsole::getPhpBinPath(self::$container->get('config'));
     }
 
-    /**
-     * Until the installation is complete, only the files of the system are updated.
-     */
     private static function isInstalled(): bool
     {
         return self::$container->get('config')->isInstalled();

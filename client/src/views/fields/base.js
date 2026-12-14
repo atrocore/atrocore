@@ -280,7 +280,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
 
             this.fieldType = this.model.getFieldParam(this.name, 'type') || this.type;
 
-            // the parameters of the field are the ones of its definition in the metadata of the entity
             Object.keys((this.model.defs?.fields || {})[this.name] || {}).forEach(name => {
                 if (!(name in this.params)) {
                     this.params[name] = this.model.getFieldParam(this.name, name) || null;
@@ -579,7 +578,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
 
             const name = this.originalName || this.name;
 
-            // attributes with the disabled inheritance keep their own value
             const attributeDefs = (this.model.get('attributesDefs') || {})[name];
             if (attributeDefs && attributeDefs.inheritanceDisabled) {
                 return false;
@@ -1106,7 +1104,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             }
         },
 
-        // the ids of the linked records of the field that are not ready, from the meta group `readiness` of the record
         getNotReadyLinkedIds() {
             const missing = this.model?.get('_meta')?.readiness?.missing;
             if (!Array.isArray(missing)) {
@@ -1118,7 +1115,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             return item ? item.ids : [];
         },
 
-        // the status icon of a link to a record that is not ready: a flag after the link, shown on the detail view only
         markNotReadyAnchor($anchor, notReady) {
             $anchor.next('.not-ready-flag').remove();
 
@@ -1127,10 +1123,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             }
         },
 
-        /**
-         * The definition of an attribute of the record by the name of its field, or null. The definitions of a record
-         * without attributes are an empty list, which has the property `length`: a field of that name is not an attribute.
-         */
         getAttributeDefs(fieldName) {
             const defs = this.model?.get('attributesDefs');
 
@@ -1153,7 +1145,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             return !!conditions && !!this.checkConditionGroup(conditions);
         },
 
-        // the field is required for the readiness of the record: it is not required to save the record
         toggleReadinessMarker() {
             if (!['detail', 'edit'].includes(this.mode)) {
                 return;
@@ -1366,7 +1357,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             if (changedTypes.length) {
                 this.conditionStates = next;
 
-                // the mark of the readiness is the only thing that changes: the field keeps its value and its focus
                 if (changedTypes.every(type => type === 'requiredForReadiness')) {
                     this.toggleReadinessMarker();
                 } else {
@@ -1518,7 +1508,6 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
         inlineEditSaveModel(model, attrs) {
             attrs['_skipIsEntityUpdated'] = true;
             this.notify('Saving...');
-            // the response brings the meta of the saved record
             this.ajaxPatchRequest(`${model.name}/${this.model.id}`, attrs, {metaContext: 'detail'})
                 .success(res => {
                     this.onInlineEditSave(res, attrs, model);
@@ -2027,11 +2016,9 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
 
 
                     if (!['is_null', 'is_not_null', 'current_month', 'last_month', 'next_month', 'current_year', 'last_year'].includes(rule.operator.type)) {
-                        // compare with the rendered value view, previousOperatorType may be an operator without input (e.g. is_null)
                         const multipleSwitched = this.isMultipleFilterOperator(rule.operator.type) !== !!(this.multipleFilterValueViews || {})[viewKey];
 
                         if (multipleSwitched) {
-                            // value shape changes (scalar <-> list), so the previous value can't be reused
                             this.filterValue = this.getDefaultFilterValue(rule.operator.type);
                             rule.$el.find(`input[name="${inputName}"]`).trigger('change');
                             createValueField(rule.operator.type);

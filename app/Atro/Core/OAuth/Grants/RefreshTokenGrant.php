@@ -15,9 +15,6 @@ namespace Atro\Core\OAuth\Grants;
 
 use League\OAuth2\Server\Grant\RefreshTokenGrant as BaseRefreshTokenGrant;
 
-/**
- * The refresh token grant, issuing the tokens with the lifetimes of the client.
- */
 class RefreshTokenGrant extends BaseRefreshTokenGrant
 {
     use ClientTokenLifetimesTrait;

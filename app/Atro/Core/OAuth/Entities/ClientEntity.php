@@ -17,9 +17,6 @@ use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\Traits\ClientTrait;
 use League\OAuth2\Server\Entities\Traits\EntityTrait;
 
-/**
- * An OAuth client: a record of the OauthClient entity as the OAuth server sees it.
- */
 class ClientEntity implements ClientEntityInterface
 {
     use EntityTrait;
@@ -62,33 +59,21 @@ class ClientEntity implements ClientEntityInterface
         return in_array($grantType, $this->grantTypes, true);
     }
 
-    /**
-     * The user the client acts as when it authenticates with its own credentials (client credentials grant).
-     */
     public function getUserId(): ?string
     {
         return $this->userId;
     }
 
-    /**
-     * Whether the user confirms on the sign-in page that the client gets access to the account.
-     */
     public function isConsentRequired(): bool
     {
         return $this->isConsentRequired;
     }
 
-    /**
-     * How long an access token of the client is valid, in minutes.
-     */
     public function getAccessTokenLifetime(): int
     {
         return $this->accessTokenLifetime;
     }
 
-    /**
-     * How long a refresh token of the client is valid, in minutes.
-     */
     public function getRefreshTokenLifetime(): int
     {
         return $this->refreshTokenLifetime;

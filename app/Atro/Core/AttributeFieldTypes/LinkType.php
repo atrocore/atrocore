@@ -133,7 +133,6 @@ class LinkType extends AbstractFieldType
                             ->fetchAssociative();
 
 
-                        // the row is keyed by the database columns, not by the field names
                         $localizedValue = $referenceItem[Util::toUnderScore($localizedNameColumn)] ?? null;
                         $foreignValue = $referenceItem[Util::toUnderScore($foreignName)] ?? null;
 
@@ -193,7 +192,6 @@ class LinkType extends AbstractFieldType
 
     public function getSelectCost(array $row): int
     {
-        // 1 reference_value (id) + 1 foreign name + 1 attribute_value_id
         return 3;
     }
 }

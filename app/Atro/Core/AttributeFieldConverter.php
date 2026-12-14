@@ -48,10 +48,6 @@ class AttributeFieldConverter
         $this->container    = $container;
     }
 
-    /**
-     * The settings of each attribute type: the table of its subtype, the alias of the table in the queries of the
-     * attributes and the columns of the fields of the subtype.
-     */
     public function getSubtypeColumns(): array
     {
         if ($this->subtypeColumns !== null) {
@@ -83,10 +79,6 @@ class AttributeFieldConverter
         return $this->subtypeColumns;
     }
 
-    /**
-     * The settings of the attribute types are stored in the tables of the subtypes, they are joined to the query of
-     * the attributes.
-     */
     public function joinSubtypes(QueryBuilder $qb, string $alias): void
     {
         foreach ($this->getSubtypeColumns() as $subtype) {
@@ -97,10 +89,6 @@ class AttributeFieldConverter
         }
     }
 
-    /**
-     * The value of a setting of the attribute types in a query with the joined subtypes: the column of the subtype that
-     * has it. Null when no attribute type has such a setting.
-     */
     public function getSubtypeColumnExpression(string $column): ?string
     {
         $parts = [];
@@ -117,9 +105,6 @@ class AttributeFieldConverter
         return count($parts) === 1 ? $parts[0] : 'COALESCE(' . implode(', ', $parts) . ')';
     }
 
-    /**
-     * Puts the settings of the type of the attribute into its row under the names of their columns.
-     */
     public function prepareSubtypeColumns(array $row): array
     {
         $own = $this->getSubtypeColumns()[$row['type'] ?? ''] ?? null;
@@ -267,7 +252,6 @@ class AttributeFieldConverter
             }
 
             if (!$this->container->get('acl')->check($entity, 'createAttributeValue')) {
-                // check if record has such attributes during mass update
                 if (!empty($entity->_originalInput->__massUpdate)) {
                     $this->putAttributesToEntity($entity);
 
@@ -303,7 +287,6 @@ class AttributeFieldConverter
                 throw new Forbidden($this->getLanguage()->translate('deleteAttributeValueForbidden', 'exceptions'));
             }
 
-            // Validate composite children: a child may not be removed without its composite parent also being removed.
             $children = $attributeRepository->getCompositeDataForAttributes($toRemove);
 
             foreach ($children as $child) {
@@ -312,7 +295,6 @@ class AttributeFieldConverter
                 }
             }
 
-            // mutate property
             $entity->_originalInput->__attributesToRemove = $toRemove;
         }
     }
@@ -453,7 +435,6 @@ class AttributeFieldConverter
                             $attributeData = [];
                         }
 
-                        // the properties of the classification attribute replace the settings of the attribute type
                         foreach ($propertyFields as $field) {
                             $res[$k][Util::toUnderScore($field)] = null;
                         }
@@ -494,7 +475,6 @@ class AttributeFieldConverter
             }
         }
 
-        // a duplicate always gets the attributes of the duplicated record, even when linking is disabled
         $attributesToAdd = array_values(array_unique(array_merge($attributesToAdd, $this->getDuplicatingEntityAttributesIds($entity))));
 
         // it needs because we should be able to create attribute value on entity update
@@ -590,11 +570,6 @@ class AttributeFieldConverter
     }
 
 
-    /**
-     * The languages in which a record of a scope with active languages has multilingual attribute values. Null means
-     * all input languages: the scope has no active languages, the record is new, or it has no active languages yet.
-     * The fields of the other languages are not built, because the record neither shows nor accepts values in them.
-     */
     protected function getActiveLanguages(IEntity $entity): ?array
     {
         if ($entity->isNew() || empty($this->metadata->get("scopes.{$entity->getEntityType()}.hasActiveLanguages"))) {
@@ -608,7 +583,6 @@ class AttributeFieldConverter
 
     protected function getDuplicatingEntityAttributesIds(IEntity $entity): array
     {
-        // __duplicatingEntityId is where the hierarchy service keeps it when it removes _duplicatingEntityId
         $duplicatingEntityId = $entity->_originalInput->_duplicatingEntityId ?? $entity->_originalInput->__duplicatingEntityId ?? null;
         if (!$entity->isNew() || empty($duplicatingEntityId) || !is_string($duplicatingEntityId)) {
             return [];
@@ -632,7 +606,6 @@ class AttributeFieldConverter
             return;
         }
 
-        // flat attribute values from array
         foreach ($input->attributeValues as $attributeValue) {
             if (!empty($attributeValue->attributeId)) {
                 $attributeField = null;

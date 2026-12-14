@@ -39,10 +39,6 @@ class Action extends Base
         return self::CONDITIONS_EXPRESSION_NAMESPACE . '\\' . self::getCompiledExpressionClassName($action);
     }
 
-    /**
-     * The action types with the unique key (app.actionTypes.<type>.uniqueKey) have one action per system: the key is
-     * stored in the unique column of the action, a deleted action does not keep it.
-     */
     public function restore(string $id)
     {
         $action = $this->where(['id' => $id])->findOne(['withDeleted' => true]);
@@ -167,9 +163,6 @@ class Action extends Base
         );
     }
 
-    /**
-     * The anonymous error reports are collected while the action that sends them is active.
-     */
     protected function syncReportingEnabled(Entity $action, bool $enabled): void
     {
         if ($action->get('type') !== 'sendReports') {
@@ -289,7 +282,6 @@ class Action extends Base
                 $expression = $className::expression();
 
                 $entity->set('conditionsExpression', $expression);
-                // the field is not storable, so it has to be marked as fetched to stay unchanged until really edited
                 $entity->setFetched('conditionsExpression', $expression);
             }
         }

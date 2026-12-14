@@ -30,9 +30,6 @@ use function str_replace;
 use function strtoupper;
 use function trim;
 
-/**
- * A copy of the file 'Doctrine/DBAL/Platforms/MySQLPlatform.php'. This is needed to solve bugs in autoincrement fields.
- */
 class MySQLPlatform extends AbstractPlatform
 {
     public const LENGTH_LIMIT_TINYTEXT   = 255;
@@ -145,12 +142,6 @@ class MySQLPlatform extends AbstractPlatform
         return 'SHOW INDEX FROM ' . $table;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * Two approaches to listing the table indexes. The information_schema is
-     * preferred, because it doesn't cause problems with SQL keywords such as "order" or "table".
-     */
     public function getListTableIndexesSQL($table, $database = null)
     {
         if ($database !== null) {
@@ -225,15 +216,6 @@ class MySQLPlatform extends AbstractPlatform
             : 'VARBINARY(' . ($length > 0 ? $length : 255) . ')';
     }
 
-    /**
-     * Gets the SQL snippet used to declare a CLOB column type.
-     *     TINYTEXT   : 2 ^  8 - 1 = 255
-     *     TEXT       : 2 ^ 16 - 1 = 65535
-     *     MEDIUMTEXT : 2 ^ 24 - 1 = 16777215
-     *     LONGTEXT   : 2 ^ 32 - 1 = 4294967295
-     *
-     * {@inheritDoc}
-     */
     public function getClobTypeDeclarationSQL(array $column)
     {
         if (! empty($column['length']) && is_numeric($column['length'])) {
@@ -291,22 +273,11 @@ class MySQLPlatform extends AbstractPlatform
         return 'TINYINT(1)';
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * MySQL prefers "autoincrement" identity columns since sequences can only
-     * be emulated with a table.
-     */
     public function prefersIdentityColumns()
     {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * MySQL supports this through AUTO_INCREMENT columns.
-     */
     public function supportsIdentityColumns()
     {
         return true;
@@ -390,14 +361,12 @@ SQL
             }
         }
 
-        // add all indexes
         if (isset($options['indexes']) && ! empty($options['indexes'])) {
             foreach ($options['indexes'] as $indexName => $definition) {
                 $queryFields .= ', ' . $this->getIndexDeclarationSQL($indexName, $definition);
             }
         }
 
-        // attach all primary keys
         if (isset($options['primary']) && ! empty($options['primary'])) {
             $keyColumns   = array_unique(array_values($options['primary']));
             $queryFields .= ', PRIMARY KEY(' . implode(', ', $keyColumns) . ')';
@@ -420,7 +389,6 @@ SQL
             $engine = strtoupper(trim($options['engine']));
         }
 
-        // Propagate foreign key constraints only for InnoDB.
         if (isset($options['foreignKeys']) && $engine === 'INNODB') {
             foreach ((array) $options['foreignKeys'] as $definition) {
                 $sql[] = $this->getCreateForeignKeySQL($definition, $name);
@@ -435,7 +403,6 @@ SQL
      */
     public function getDefaultValueDeclarationSQL($column)
     {
-        // Unset the default value if the given column definition does not allow default values.
         if ($column['type'] instanceof TextType || $column['type'] instanceof BlobType) {
             $column['default'] = null;
         }
@@ -443,11 +410,7 @@ SQL
         return parent::getDefaultValueDeclarationSQL($column);
     }
 
-    /**
-     * Build SQL for table options
-     *
-     * @param mixed[] $options
-     */
+    /** @param mixed[] $options */
     private function buildTableOptions(array $options): string
     {
         if (isset($options['table_options'])) {
@@ -456,38 +419,32 @@ SQL
 
         $tableOptions = [];
 
-        // Charset
         if (! isset($options['charset'])) {
             $options['charset'] = 'utf8mb4';
         }
 
         $tableOptions[] = sprintf('DEFAULT CHARACTER SET %s', $options['charset']);
 
-        // Collate
         if (! isset($options['collate'])) {
             $options['collate'] = $options['charset'] . '_unicode_ci';
         }
 
         $tableOptions[] = $this->getColumnCollationDeclarationSQL($options['collate']);
 
-        // Engine
         if (! isset($options['engine'])) {
             $options['engine'] = 'InnoDB';
         }
 
         $tableOptions[] = sprintf('ENGINE = %s', $options['engine']);
 
-        // Auto increment
         if (isset($options['auto_increment'])) {
             $tableOptions[] = sprintf('AUTO_INCREMENT = %s', $options['auto_increment']);
         }
 
-        // Comment
         if (isset($options['comment'])) {
             $tableOptions[] = sprintf('COMMENT = %s ', $this->quoteStringLiteral($options['comment']));
         }
 
-        // Row format
         if (isset($options['row_format'])) {
             $tableOptions[] = sprintf('ROW_FORMAT = %s', $options['row_format']);
         }
@@ -495,11 +452,7 @@ SQL
         return implode(' ', $tableOptions);
     }
 
-    /**
-     * Build SQL for partition options.
-     *
-     * @param mixed[] $options
-     */
+    /** @param mixed[] $options */
     private function buildPartitionOptions(array $options): string
     {
         return isset($options['partition_options'])
@@ -525,14 +478,12 @@ SQL
                 continue;
             }
 
-            // atro start:
             if ($column->getAutoincrement()) {
                 $column->setAutoincrement(false);
                 $queryParts[] = 'ADD ' . $this->getColumnDeclarationSQL($column->getQuotedName($this), $column->toArray());
                 $column->setAutoincrement(true);
                 continue;
             }
-            // atro end.
 
             $columnArray = array_merge($column->toArray(), [
                 'comment' => $this->getColumnComment($column),
@@ -556,7 +507,6 @@ SQL
             $column      = $columnDiff->column;
             $columnArray = $column->toArray();
 
-            // Don't propagate default value changes for unsupported column types.
             if (
                 $columnDiff->hasChanged('default') &&
                 count($columnDiff->changedProperties) === 1 &&
@@ -587,7 +537,6 @@ SQL
             $queryParts[] = 'ADD PRIMARY KEY (' . implode(', ', $keyColumns) . ')';
             unset($diff->addedIndexes['primary']);
         } elseif (isset($diff->changedIndexes['primary'])) {
-            // Necessary in case the new primary key includes a new auto_increment column
             foreach ($diff->changedIndexes['primary']->getColumns() as $columnName) {
                 if (isset($diff->addedColumns[$columnName]) && $diff->addedColumns[$columnName]->getAutoincrement()) {
                     $keyColumns   = array_unique(array_values($diff->changedIndexes['primary']->getColumns()));
@@ -615,13 +564,11 @@ SQL
             );
         }
 
-        // atro start:
         foreach ($diff->addedColumns as $column) {
             if ($column->getAutoincrement()) {
                 $sql[] = 'ALTER TABLE ' . $diff->getName($this)->getQuotedName($this) . ' CHANGE ' . $column->getQuotedName($this) .' ' . $this->getColumnDeclarationSQL($column->getQuotedName($this), $column->toArray());
             }
         }
-        // atro end.
 
         return array_merge($sql, $tableSql, $columnSql);
     }
@@ -673,7 +620,6 @@ SQL
             $engine = strtoupper(trim($diff->fromTable->getOption('engine')));
         }
 
-        // Suppress foreign key constraint propagation on non-supporting engines.
         if ($engine !== 'INNODB') {
             $diff->addedForeignKeys   = [];
             $diff->changedForeignKeys = [];
@@ -722,7 +668,6 @@ SQL
             $sql[] = 'ALTER TABLE ' . $tableName . ' MODIFY ' .
                 $this->getColumnDeclarationSQL($column->getQuotedName($this), $column->toArray());
 
-            // original autoincrement information might be needed later on by other parts of the table alteration
             $column->setAutoincrement(true);
         }
 
@@ -742,13 +687,11 @@ SQL
         $table = $diff->getName($this)->getQuotedName($this);
 
         foreach ($diff->changedIndexes as $changedIndex) {
-            // Changed primary key
             if (! $changedIndex->isPrimary() || ! ($diff->fromTable instanceof Table)) {
                 continue;
             }
 
             foreach ($diff->fromTable->getPrimaryKeyColumns() as $columnName => $column) {
-                // Check if an autoincrement column was dropped from the primary key.
                 if (! $column->getAutoincrement() || in_array($columnName, $changedIndex->getColumns(), true)) {
                     continue;
                 }
@@ -760,13 +703,10 @@ SQL
                 $sql[] = 'ALTER TABLE ' . $table . ' MODIFY ' .
                     $this->getColumnDeclarationSQL($column->getQuotedName($this), $column->toArray());
 
-                // Restore the autoincrement attribute as it might be needed later on
-                // by other parts of the table alteration.
                 $column->setAutoincrement(true);
             }
         }
 
-        // atro start:
         foreach ($diff->removedIndexes as $removedIndex) {
             foreach ($removedIndex->getColumns() as $columnName) {
                 foreach ($diff->fromTable->getColumns() as $column) {
@@ -778,7 +718,6 @@ SQL
                 }
             }
         }
-        // atro end.
 
         return $sql;
     }
@@ -804,16 +743,7 @@ SQL
         return $sql;
     }
 
-    /**
-     * Returns the remaining foreign key constraints that require one of the renamed indexes.
-     *
-     * "Remaining" here refers to the diff between the foreign keys currently defined in the associated
-     * table and the foreign keys to be removed.
-     *
-     * @param TableDiff $diff The table diff to evaluate.
-     *
-     * @return ForeignKeyConstraint[]
-     */
+    /** @return ForeignKeyConstraint[] */
     private function getRemainingForeignKeyConstraintsRequiringRenamedIndexes(TableDiff $diff): array
     {
         if (empty($diff->renamedIndexes) || ! $diff->fromTable instanceof Table) {
@@ -935,11 +865,7 @@ SQL
         return parent::getDecimalTypeDeclarationSQL($column) . $this->getUnsignedDeclaration($column);
     }
 
-    /**
-     * Get unsigned declaration for a column.
-     *
-     * @param mixed[] $columnDef
-     */
+    /** @param mixed[] $columnDef */
     private function getUnsignedDeclaration(array $columnDef): string
     {
         return ! empty($columnDef['unsigned']) ? ' UNSIGNED' : '';
@@ -1031,11 +957,7 @@ SQL
         return 'ALTER TABLE ' . $table . ' DROP PRIMARY KEY';
     }
 
-    /**
-     * The `ALTER TABLE ... DROP CONSTRAINT` syntax is only available as of MySQL 8.0.19.
-     *
-     * @link https://dev.mysql.com/doc/refman/8.0/en/alter-table.html
-     */
+    /** The `ALTER TABLE ... DROP CONSTRAINT` syntax is only available as of MySQL 8.0.19. */
     public function getDropUniqueConstraintSQL(string $name, string $tableName): string
     {
         return $this->getDropIndexSQL($name, $tableName);
@@ -1143,12 +1065,7 @@ SQL
         return Keywords\MySQLKeywords::class;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * MySQL commits a transaction implicitly when DROP TABLE is executed, however not
-     * if DROP TEMPORARY TABLE is executed.
-     */
+    /** MySQL commits a transaction implicitly on DROP TABLE, but not on DROP TEMPORARY TABLE. */
     public function getDropTemporaryTableSQL($table)
     {
         if ($table instanceof Table) {
@@ -1162,15 +1079,6 @@ SQL
         return 'DROP TEMPORARY TABLE ' . $table;
     }
 
-    /**
-     * Gets the SQL Snippet used to declare a BLOB column type.
-     *     TINYBLOB   : 2 ^  8 - 1 = 255
-     *     BLOB       : 2 ^ 16 - 1 = 65535
-     *     MEDIUMBLOB : 2 ^ 24 - 1 = 16777215
-     *     LONGBLOB   : 2 ^ 32 - 1 = 4294967295
-     *
-     * {@inheritDoc}
-     */
     public function getBlobTypeDeclarationSQL(array $column)
     {
         if (! empty($column['length']) && is_numeric($column['length'])) {

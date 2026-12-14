@@ -163,7 +163,6 @@ class V2Dot3Dot10 extends Base
             $this->exec("ALTER TABLE user_followed_consolidation RENAME INDEX idx_user_followed_master_data_entity_master_data_entity_id TO IDX_USER_FOLLOWED_CONSOLIDATION_CONSOLIDATION_ID");
         }
 
-        // update entity name references in system tables
         $columns = [
             'note'                  => ['parent_type'],
             'action_history_record' => ['target_type'],
@@ -187,7 +186,6 @@ class V2Dot3Dot10 extends Base
             }
         }
 
-        // update config scope lists
         foreach (['tabList', 'quickCreateList'] as $key) {
             $list = $this->getConfig()->get($key);
             if (is_array($list) && in_array('MasterDataEntity', $list)) {
@@ -214,8 +212,6 @@ class V2Dot3Dot10 extends Base
             }
         }
 
-        // in the old model the settings were kept on the record keyed by the derivative (staging) entity,
-        // so move them to the master-keyed record before the derivative-keyed records get deleted
         foreach ($derivativeToMaster as $derivative => $masterEntity) {
             $derivativeRow = $this->getDbal()->createQueryBuilder()
                 ->select('*')
@@ -402,7 +398,6 @@ class V2Dot3Dot10 extends Base
                 ->executeQuery();
         }
 
-        // the matchings activation state is kept in the matching table and cached via metadata now
         $this->getConfig()->remove('matchings');
         $this->getConfig()->save();
     }

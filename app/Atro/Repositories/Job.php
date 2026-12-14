@@ -35,8 +35,6 @@ class Job extends Base
             $entity->set('ownerUserId', $this->getEntityManager()->getUser()->get('id'));
         }
 
-        // the job is a part of the execution that has created it: the execution is done when the job is done; the
-        // job reads the execution from its payload
         if ($entity->isNew() && empty($entity->get('actionExecutionId'))) {
             $payload = $entity->getPayload();
             if (array_key_exists('actionExecutionId', $payload)) {
