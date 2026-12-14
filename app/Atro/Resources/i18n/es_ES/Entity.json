@@ -105,6 +105,7 @@
         "entityHasDirectlyLinkedAttributes": "Ya existen atributos vinculados directamente. Por favor, elimínelos de los registros.",
         "entityTypeIsNotSuitableForAssociates": "Este tipo de entidad no puede contener el parámetro \"Tiene asociados\". Sólo \"Base\" y \"Jerarquía\" pueden tenerlo.",
         "derivativeWithSuchRoleExists": "Ya existe una entidad derivada con esta función.",
+        "operationIdCollision": "El nombre de entidad \"%s\" no está permitido: su operación de API \"%s\" duplicaría una existente. Elija otro nombre.",
         "derivativeFromDerivativeNotSupporting": "Una entidad derivada no puede crearse a partir de otra entidad derivada.",
         "cannotRemoveDerivativeDirectly": "Las entidades derivadas no pueden eliminarse directamente.",
         "derivativeCannotBeDuplicated": "No se puede duplicar una entidad derivada. Cree una nueva entidad derivada a partir de su entidad principal.",

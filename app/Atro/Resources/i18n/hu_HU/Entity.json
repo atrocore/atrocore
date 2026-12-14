@@ -103,6 +103,7 @@
         "customEntityCannotBeReset": "A(z) „%s” entitás egyéni, ezért nincs alapértelmezett konfigurációja.",
         "derivativeCannotBeDuplicated": "A származtatott entitás nem duplikálható. Hozzon létre új származtatott entitást az elsődleges entitásból.",
         "derivativeWithSuchRoleExists": "Már létezik ilyen szerepkörű származtatott entitás.",
+        "operationIdCollision": "A(z) „%s” entitásnév nem engedélyezett: a(z) „%s” API-művelete egy meglévőt duplikálna. Kérjük, válasszon másik nevet.",
         "derivativeFromDerivativeNotSupporting": "Másik származtatott entitásból nem hozható létre származtatott entitás.",
         "entityAlreadyHasAttributesInUse": "A „Has Attribute” paraméter nem kapcsolható ki. Kérjük, először távolítsa el az összes kapcsolódó attribútumot.",
         "entityHasDirectlyLinkedAttributes": "Már vannak közvetlenül összekapcsolt attribútumok. Kérjük, távolítsa el őket a rekordokból.",

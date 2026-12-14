@@ -105,6 +105,7 @@
         "entityHasDirectlyLinkedAttributes": "Existují již přímo propojené atributy. Odstraňte je prosím ze záznamů.",
         "entityTypeIsNotSuitableForAssociates": "Tento typ entity nemůže obsahovat parametr \"Has Associates\". Mohou ho mít pouze \"Base\" a \"Hierarchy\".",
         "derivativeWithSuchRoleExists": "Již existuje odvozená entita s touto rolí.",
+        "operationIdCollision": "Název entity „%s“ není povolen: jeho operace API „%s“ by duplikovala existující. Zvolte prosím jiný název.",
         "derivativeFromDerivativeNotSupporting": "Odvozená entita nemůže být vytvořena z jiné odvozené entity.",
         "cannotRemoveDerivativeDirectly": "Odvozené entity nelze odstranit přímo.",
         "derivativeCannotBeDuplicated": "Odvozenou entitu nelze duplikovat. Vytvořte novou odvozenou entitu z její primární entity.",
