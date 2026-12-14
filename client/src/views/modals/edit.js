@@ -147,8 +147,9 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
                         && this.options.relate.model
                         && this.options.relate.model.attributes
                     ) {
+                        const nonInheritedAttributeFields = this.getNonInheritedAttributeFields(this.options.relate.model);
                         $.each(this.options.relate.model.attributes, (field, value) => {
-                            if (!preparedNonInheritedFields.includes(field)) {
+                            if (!preparedNonInheritedFields.includes(field) && !nonInheritedAttributeFields.includes(field)) {
                                 model.set(field, value);
                             }
                         });
@@ -207,6 +208,24 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
             });
 
             return nonInheritedFields;
+        },
+
+        /**
+         * The keys of the attributes with the disabled inheritance (and of their parts, e.g. the values of the other
+         * languages) in the model of the parent; a new child does not get their values.
+         */
+        getNonInheritedAttributeFields: function (parentModel) {
+            const attributesDefs = parentModel.get('attributesDefs') || {};
+            const result = [];
+
+            $.each(attributesDefs, (field, defs) => {
+                const mainDefs = attributesDefs[defs.mainField || defs.multilangField] || {};
+                if (defs.inheritanceDisabled || mainDefs.inheritanceDisabled) {
+                    ['', 'Id', 'Name', 'Ids', 'Names'].forEach(suffix => result.push(field + suffix));
+                }
+            });
+
+            return result;
         },
 
         createRecordView: function (model, callback) {
