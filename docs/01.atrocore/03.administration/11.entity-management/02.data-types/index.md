@@ -317,6 +317,7 @@ Reference to another entity record. Creates relationships between different enti
 - **Records per page (select dialog)**: Sets the number of records shown per page when selecting a value via the dialog.
 - **Filter Results**: Specifies the [selectable values](../03.fields-and-attributes/index.md#filter-results) for the field.
 - **Default**: A record of the foreign entity that is set by default
+- **Text filter fields**: Fields of the foreign entity that are searched when the link field is used for [searching records](../../../11.search-and-filtering/index.md#searching-in-linked-records), e.g. the name of the linked record. Fields of the String, Text, Email, URL, HTML, Markdown, Integer, Float, Auto-increment, List and Multi-value List types can be selected.
 
 !! Avoid setting **Records per page (select dialog)** too high – it may slow down or freeze the user's browser.
 
