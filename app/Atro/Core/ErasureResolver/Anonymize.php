@@ -24,7 +24,6 @@ class Anonymize extends AbstractErasureResolver
     public const DEFAULT_URL = 'https://anonymized.invalid/';
     public const DEFAULT_EMAIL_DOMAIN = 'anonymized.invalid';
 
-    // the attempts to generate a unique value
     public const MAX_UNIQUE_VALUE_ATTEMPTS = 20;
 
     public const SUPPORTED_TYPES = [
@@ -116,7 +115,6 @@ class Anonymize extends AbstractErasureResolver
                 $to   = $field . 'To';
 
                 if ($isUnique) {
-                    // the same value must fit the limits of both parts
                     $rangeDefs = $this->getFieldDefs($entity, $from);
                     $toDefs    = $this->getFieldDefs($entity, $to);
                     if (isset($toDefs['min'])) {
@@ -200,7 +198,6 @@ class Anonymize extends AbstractErasureResolver
     {
         $value = 0;
 
-        // the value must stay valid
         if (isset($defs['min']) && $defs['min'] > $value) {
             $value = $defs['min'];
         }
@@ -211,10 +208,6 @@ class Anonymize extends AbstractErasureResolver
         return $value;
     }
 
-    /**
-     * Generates a random unique number that starts with "9" and has the maximum possible amount of digits,
-     * e.g. 900000000 - 999999999 for the int field
-     */
     protected function prepareUniqueNumber(Entity $entity, array $attributes, array $defs): int|float
     {
         $digits = $this->getMaxDigits($defs);
@@ -225,7 +218,6 @@ class Anonymize extends AbstractErasureResolver
         $min = 9 * 10 ** ($digits - 1);
         $max = (int)str_repeat('9', $digits);
 
-        // the value must stay valid
         if (isset($defs['min'])) {
             $min = max($min, (int)ceil((float)$defs['min']));
         }
@@ -253,9 +245,6 @@ class Anonymize extends AbstractErasureResolver
         throw new Error("Unique number for '{$attributes[0]}' cannot be generated.");
     }
 
-    /**
-     * Returns the maximum amount of digits of the number that starts with "9" and fits the field
-     */
     protected function getMaxDigits(array $defs): int
     {
         if (isset($defs['max'])) {
@@ -275,7 +264,6 @@ class Anonymize extends AbstractErasureResolver
 
         $digits = strlen((string)$max);
 
-        // e.g. the int max is 2147483647, so 9000000000 does not fit and only 9 digits are possible
         if (9 * 10 ** ($digits - 1) > $max) {
             $digits--;
         }
@@ -283,9 +271,6 @@ class Anonymize extends AbstractErasureResolver
         return $digits;
     }
 
-    /**
-     * Adds "_anonymized" option to the enum field, so the anonymized value stays valid
-     */
     protected function prepareOption(Entity $entity, string $field): void
     {
         $options = $this->getFieldDefs($entity, $field)['options'] ?? [];
@@ -304,7 +289,6 @@ class Anonymize extends AbstractErasureResolver
             $this->getEntityManager()->saveEntity($fieldEntity);
         }
 
-        // the record was loaded with the old options, they are used for the validation
         $entity->entityDefs['fields'][$field]['options'] = array_merge($options, [self::DEFAULT_OPTION]);
     }
 }

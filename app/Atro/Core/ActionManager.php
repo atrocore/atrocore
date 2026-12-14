@@ -31,9 +31,6 @@ class ActionManager
     public const TRIGGER_INCOMING_WEBHOOK = 'incomingWebhook';
     public const TRIGGER_ACTION_SET = 'actionSet';
 
-    /**
-     * The flag of the action type (app.actionTypes.<type>.<flag>) that forbids every trigger.
-     */
     public const TRIGGER_DISABLING_FLAGS = [
         self::TRIGGER_MANUAL           => 'manualExecutionDisabled',
         self::TRIGGER_SCHEDULED_JOB    => 'scheduledExecutionDisabled',
@@ -71,10 +68,6 @@ class ActionManager
         return $this->execute($action, $input)->toBool();
     }
 
-    /**
-     * Executes the action and reports what happened: was it executed, was the work handed over to background jobs
-     * (the caller has to wait for them) and was it successful. executeNow() returns the same as a bool.
-     */
     public function execute(Entity $action, \stdClass $input): ActionResultDTO
     {
         $trigger = $this->prepareTrigger($input);
@@ -83,7 +76,6 @@ class ActionManager
             $this->checkTrigger($action, self::TRIGGER_ACTION_SET);
         }
 
-        // a step of an action set or a webhook goes on without an inactive action, a manual execution is rejected
         if (empty($action->get('isActive'))) {
             $message = sprintf(
                 $this->container->get('language')->translate('actionIsNotActive', 'exceptions', 'Action'),
@@ -128,7 +120,6 @@ class ActionManager
                     $this->executeNow($action, $newInput);
                 });
 
-            // executeMassAction returns [$count, $errors, $sync, $job], $sync is false when the records are processed by a job
             return (is_array($massResult) && ($massResult[2] ?? true) === false) ? ActionResultDTO::queued() : ActionResultDTO::done();
         }
 
@@ -210,17 +201,13 @@ class ActionManager
         $execution->set('payload', $this->preparePayload(clone $input));
         $this->getEntityManager()->saveEntity($execution);
 
-        // the changes made by the action are logged in its execution
         $context = $this->container->get(ActionExecutionContext::class);
         $context->enter($execution->get('id'));
         try {
-            // action types that cannot report a rich result only return a bool
             $result = method_exists($actionType, 'executeWithResult')
                 ? $actionType->executeWithResult($execution, $input)
                 : ActionResultDTO::fromLegacy($actionType->execute($execution, $input));
 
-            // an action type that reports that it finished without background jobs does not have to take care of
-            // the status of the execution: it is done when its jobs and its pending entity actions are done
             if ($result->inBackground === false && $execution->get('status') === 'running') {
                 $this->getEntityManager()->getRepository('ActionExecution')->finishIfDone($execution->get('id'));
             }
@@ -265,10 +252,6 @@ class ActionManager
         }
     }
 
-    /**
-     * The trigger the action is executed by is given by the caller. The callers that do not give it are recognized by
-     * the legacy flags of the input, every other execution is a manual one.
-     */
     protected function prepareTrigger(\stdClass $input): string
     {
         $triggers = [self::TRIGGER_MANUAL, self::TRIGGER_SCHEDULED_JOB, self::TRIGGER_WORKFLOW, self::TRIGGER_INCOMING_WEBHOOK];
@@ -355,10 +338,6 @@ class ActionManager
         return $this->container->get('config');
     }
 
-    /**
-     * The handler of the action: the class of its type, or the class chosen in the "handler" field for a custom
-     * action.
-     */
     public function getActionHandler(Entity $action): TypeInterface
     {
         $type = (string)$action->get('type');

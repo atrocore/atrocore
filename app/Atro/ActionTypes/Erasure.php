@@ -20,10 +20,6 @@ use Atro\DTOs\ActionResultDTO;
 use Atro\Entities\ActionExecution;
 use Espo\ORM\Entity;
 
-/**
- * Erases the personal data of the selected or found records of the target entity according to the erasure mode
- * of each field.
- */
 class Erasure extends AbstractAction
 {
     public function useMassActions(Entity $action, \stdClass $input): bool
@@ -40,7 +36,6 @@ class Erasure extends AbstractAction
     {
         $action = $execution->get('action');
 
-        // the data are erased without a user action, if the action is not executed by the user manually
         $automatically = !empty($execution->get('type')) && $execution->get('type') !== 'manual';
 
         if (property_exists($input, 'where') || empty($action->getSubtype()?->get('applyToPreselectedRecords'))) {
@@ -64,7 +59,6 @@ class Erasure extends AbstractAction
                 return ActionResultDTO::done();
             }
 
-            // the erasure job is not linked to the execution, the execution is finished once the job is created
             $this->markExecutionDone($execution);
 
             return ActionResultDTO::queued();

@@ -48,10 +48,6 @@ class Download extends AbstractEntryPoint
         $this->downloadByFileStream($file);
     }
 
-    /**
-     * Converts the image on every request; the browser keeps it and asks the server again, the server answers
-     * "not modified" without converting while the file and the parameters are the same.
-     */
     protected function sendConvertedImage(File $file, array $params): never
     {
         $key = [(string)$file->get('hash'), (string)$file->get('fileMtime')];
@@ -69,7 +65,6 @@ class Download extends AbstractEntryPoint
             exit;
         }
 
-        // the cache headers are sent after a successful conversion only, so a failure is never cached
         $result = $this->container->get(Custom::class)->convertToBlob($file, $params);
 
         header('Cache-Control: private, no-cache');

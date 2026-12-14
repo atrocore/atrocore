@@ -49,9 +49,6 @@ class Language
         $this->localeId = $localeId;
     }
 
-    /**
-     * $GLOBALS['localeId'] has super priority over everything else
-     */
     public static function detectLocale(Config $config, ?User $user = null): ?string
     {
         if (!empty($GLOBALS['localeId'])) {
@@ -323,7 +320,6 @@ class Language
     {
         if ($this->fieldToLanguageCode === null) {
             $this->fieldToLanguageCode = [];
-            // same source as the customizedLanguages field's own options (Locale.languageCode values, see Listeners/Metadata.php)
             foreach ($this->getMetadata()->get(['entityDefs', 'Translation', 'fields', 'customizedLanguages', 'options'], []) as $code) {
                 $this->fieldToLanguageCode[Util::toCamelCase(strtolower($code))] = $code;
             }
@@ -446,7 +442,6 @@ class Language
 
         $source = $scopeDefs['primaryEntityId'] ?? $scopeDefs['derivativeForRelation'] ?? null;
 
-        // a subtype shows the fields of its supertype, so it uses their translations
         if ($source === null && !empty($scopeDefs['supertypeId'])) {
             $source = $scopeDefs['supertypeId'] ?? null;
         }
@@ -522,7 +517,6 @@ class Language
             try {
                 $data = $this->getPreparedTranslations();
             } catch (\Throwable $e) {
-                // the database has no schema yet, the translations of the modules are used then
                 $data = [];
             }
         }
@@ -575,16 +569,6 @@ class Language
         return $fieldName;
     }
 
-    /**
-     * Sets a translation value to memory cache for the specified scope, category, and name.
-     *
-     * @param string $scope    The scope of the translation.
-     * @param string $category The category of the translation.
-     * @param string $name     The name of the translation entry.
-     * @param string $value    The translation value to set.
-     *
-     * @return void
-     */
     public function set(string $scope, string $category, string $name, string $value): void
     {
         $this->translateCache[$this->localeId][$scope][$category][$name] = $value;
@@ -668,7 +652,6 @@ class Language
             }
         }
 
-        // remove normalize number key to remove __integer
         $this->normalizeIntegerKey($preparedTranslationData);
 
         return $preparedTranslationData;
@@ -754,9 +737,6 @@ class Language
         return $this->getEntityManager()->getRepository('Translation');
     }
 
-    /**
-     * Reads <path>/<locale>/<scope>.json files into [locale => [scope => translations]].
-     */
     private function readTranslationDir(string $path): array
     {
         $data = [];

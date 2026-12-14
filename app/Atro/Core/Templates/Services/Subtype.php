@@ -28,11 +28,6 @@ use Atro\Core\Services\Traits\LinkableTrait;
 use Atro\Core\Services\Traits\MassActionsTrait;
 use Atro\Core\Services\Traits\SortableTrait;
 
-/**
- * A subtype record is the supertype record extended with the subtype fields, the repository splits the data
- * between both tables. The relations of the supertype are served by the supertype record, which is also deleted
- * and restored for the subtype record.
- */
 class Subtype extends AbstractRecordService implements
     EditableInterface,
     LinkableInterface,
@@ -159,7 +154,6 @@ class Subtype extends AbstractRecordService implements
             return;
         }
 
-        // the subtype is defined by the entity itself
         unset($data->type);
     }
 
@@ -179,9 +173,6 @@ class Subtype extends AbstractRecordService implements
         }
     }
 
-    /**
-     * The teams of the subtype record are the teams of its supertype record.
-     */
     protected function getStoredTeamIds(Entity $entity): array
     {
         $supertypeRecord = $this->getEntityManager()->getRepository($this->getSupertypeName())->get($entity->get('id'));
@@ -192,9 +183,6 @@ class Subtype extends AbstractRecordService implements
         return $supertypeRecord->getLinkMultipleIdList('teams') ?? [];
     }
 
-    /**
-     * A subtype record has the id of its supertype record and is deleted together with it.
-     */
     public function deleteEntity(string $id): bool
     {
         return $this->getSupertypeService()->deleteEntity($id);
@@ -214,7 +202,6 @@ class Subtype extends AbstractRecordService implements
     {
         parent::putAclMeta($entity);
 
-        // the subtype record is deleted together with its supertype record
         $entity->setAvailableAction('delete', $this->canDeleteSupertypeRecord($entity));
     }
 
@@ -260,10 +247,6 @@ class Subtype extends AbstractRecordService implements
         return $this->getServiceFactory()->create($this->getSupertypeName());
     }
 
-    /**
-     * The relations to many records of the supertype, the ones that are loaded together with the record when
-     * $onlyLoaded is true.
-     */
     protected function getSupertypeLinkMultipleFields(bool $onlyLoaded): array
     {
         $fields = [];
@@ -305,9 +288,6 @@ class Subtype extends AbstractRecordService implements
         }
     }
 
-    /**
-     * The names of the records linked to the supertype record are not joined, they are loaded separately.
-     */
     protected function loadSupertypeLinkNames(Entity $entity): void
     {
         foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $defs) {

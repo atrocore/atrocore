@@ -48,11 +48,7 @@ class RateLimitHit extends Archive
             ->executeStatement();
     }
 
-    /**
-     * Times (oldest first) of the hits of one IP address on one route since $since.
-     *
-     * @return float[]
-     */
+    /** @return float[] */
     public function getIpHitTimes(string $route, string $method, string $ipAddress, float $since): array
     {
         return array_map('floatval', $this->getDbal()->createQueryBuilder()
@@ -70,11 +66,7 @@ class RateLimitHit extends Archive
             ->fetchFirstColumn());
     }
 
-    /**
-     * IP address and time (oldest first) of the hits of one user name on one route since $since.
-     *
-     * @return array<int, array{ip_address: string, request_time: float|string}>
-     */
+    /** @return array<int, array{ip_address: string, request_time: float|string}> */
     public function getUserHits(string $route, string $method, string $userName, float $since): array
     {
         return $this->getDbal()->createQueryBuilder()

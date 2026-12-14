@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The records of the entity and its related records can be sorted manually. Implemented by Atro\Core\Services\Traits\SortableTrait.
- */
 interface SortableInterface
 {
     public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0): bool;

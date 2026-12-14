@@ -43,7 +43,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             this.className = this.options.className ?? this.className;
             this.mode = this.options.mode ?? 'detail'
 
-            // the current mode of the comparison: the record view is created again when the version changes, it has to keep the mode
             this.merging = !!this.options.merging;
 
             this.instances = this.getMetadata().get(['app', 'comparableInstances']);
@@ -55,7 +54,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
 
             this.derivativeComparison = this.options.derivativeComparison ?? false;
 
-            // the data of the compared records is not loaded yet when the opener provides only their ids
             this.modelsReady = this.options.modelsLoaded !== false;
 
             this.collection = this.options.collection ?? this.collection;
@@ -81,7 +79,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             this.listenTo(this, 'after:render', () => {
                 this.$el.find('.modal-body.body').css('overflow-y', 'hidden');
 
-                // move buttons to the right
                 let $compareButtonContainer = $('#compare-button-container');
                 if ($compareButtonContainer.length === 0) {
                     $compareButtonContainer = $('<div id="compare-button-container" style="display: inline-block; vertical-align: bottom"></div>');
@@ -93,7 +90,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 this.setupRecord();
             });
 
-            // the record view can be created again (e.g. another version), so the events are passed to the current one
             this.listenTo(this, 'merge', (dialog) => {
                 this.getView('modalRecord')?.trigger('merge', dialog);
             });
@@ -201,7 +197,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 return false
             }
 
-            // the permissions on the records are checked when their data is loaded
             if (!this.modelsReady) {
                 return this.getAcl().check(this.scope, 'create') || this.versionComparison || this.derivativeComparison;
             }
@@ -231,9 +226,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             return true
         },
 
-        /**
-         * Called by the record view when the records are loaded: returns whether the user can merge them.
-         */
         onCompareModelsLoaded() {
             this.modelsReady = true;
 
@@ -259,13 +251,11 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
         setupRecord() {
             this.notify('Loading...');
 
-            // the record view renders its own loader only when its data is loaded, until then the loader of the comparison is shown
             this.clearView('modalRecord');
             this.$el.find('.modal-record').html(
                 '<div class="compare-records"><div class="overlay shimmer-container"><div class="overlay-logo"><img src="' + (this.getFavicon() || '') + '" alt=""></div></div></div>'
             );
 
-            // they are enabled again when all panels of the new record view are rendered
             ['merge', 'createSelection'].forEach(action => {
                 this.$el.find(`.modal-footer [data-name="${action}"]`).addClass('disabled').attr('disabled', true);
             });
@@ -338,7 +328,6 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
             } else if (this.versionComparison) {
                 options.scope = this.scope;
                 this.getModelFactory().create(this.scope, scopeModel => {
-                    // the version is loaded with the data of the comparison
                     let versionModel = scopeModel.clone();
                     versionModel.set({ id: this.currentVersion });
                     options.versionModel = versionModel;

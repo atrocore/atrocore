@@ -44,9 +44,6 @@ class Settings extends AbstractService
             'userNameRegularExpression',
         ];
 
-    /**
-     * Not exposed to users and templates, only shown to administrators in the Settings form
-     */
     private const ADMIN_ONLY_KEYS = ['apiDocsUsername'];
 
     private string $customHeadCodeDir = 'public/client/custom/html';
@@ -87,10 +84,6 @@ class Settings extends AbstractService
             ->getArgument('data');
     }
 
-    /**
-     * What the Settings form edits: the config data plus the custom code, which
-     * is kept in files rather than in the config.
-     */
     public function getFormData(): array
     {
         $data = $this->getConfigData();
@@ -147,11 +140,9 @@ class Settings extends AbstractService
             $data->siteUrl = rtrim($data->siteUrl, '/');
         }
 
-        // an empty api docs username disables the api docs and drops the stored password
         if (property_exists($data, 'apiDocsUsername') && (string)$data->apiDocsUsername === '') {
             $data->apiDocsPassword = null;
         } elseif (property_exists($data, 'apiDocsPassword')) {
-            // api docs password is stored only as a hash, an empty value keeps the current one
             if ((string)$data->apiDocsPassword === '') {
                 unset($data->apiDocsPassword);
             } else {
@@ -257,9 +248,6 @@ class Settings extends AbstractService
         return $data;
     }
 
-    /**
-     * The fields kept in data/config.system.php are shown read-only in the Settings form
-     */
     private function prepareSystemFieldsForOutput(array $data): array
     {
         $fields = [];
@@ -279,9 +267,6 @@ class Settings extends AbstractService
         return $data;
     }
 
-    /**
-     * A form submits a system parameter with its current value as well - only a change is refused
-     */
     private function prepareSystemKeysForSave(array $data): array
     {
         foreach ($data as $key => $value) {
@@ -289,7 +274,6 @@ class Settings extends AbstractService
                 continue;
             }
 
-            // compared as plain data: the request holds objects where the config holds arrays
             $current = json_decode(json_encode($this->getConfig()->get($key)), true);
             if (json_decode(json_encode($value), true) != $current) {
                 throw new BadRequest(sprintf(
@@ -313,7 +297,6 @@ class Settings extends AbstractService
 
     private function prepareStylesheetConfigForSave(array $data): array
     {
-        // create custom css theme file
         if (array_key_exists('customStylesheet', $data)) {
             $storedPath = $this->getConfig()->get('customStylesheetPath');
 
@@ -336,7 +319,6 @@ class Settings extends AbstractService
 
     private function prepareCustomHeadCodeForSave(array $data): array
     {
-        // create custom head scripts file
         if (array_key_exists('customHeadCode', $data)) {
             $storedPath = $this->getConfig()->get('customHeadCodePath');
 

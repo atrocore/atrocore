@@ -18,21 +18,10 @@ use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Services\AbstractService;
 
-/**
- * User-defined variables, stored apart from the configuration.
- *
- * They live in their own file precisely because users put secrets in them: kept
- * in the config they would share a namespace with the system parameters, and
- * every mechanism that exposes the config would risk exposing them too.
- */
 class Variable extends AbstractService
 {
     public const FILE_PATH = 'data/variables.json';
 
-    /**
-     * All variables as 'key' => value. Available to Twig and other server-side
-     * script contexts - never to the frontend.
-     */
     public static function loadAll(): array
     {
         if (!file_exists(self::FILE_PATH)) {

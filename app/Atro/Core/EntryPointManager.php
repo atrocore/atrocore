@@ -16,10 +16,6 @@ namespace Atro\Core;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\NotFound;
 
-/**
- * Resolves and runs entry points: classes from Atro/EntryPoints and from EntryPoints of every module.
- * A module entry point overrides the core one with the same name.
- */
 class EntryPointManager
 {
     private ?array $classes = null;

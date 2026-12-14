@@ -421,16 +421,6 @@ class QueryConverter
                 }
                 $fieldPath = $this->getFieldPath($entity, $attribute);
 
-                /**
-                 * For a `<link>Name` field the corresponding `<link>Id` has already been added to the select list
-                 * one iteration earlier — taken from the foreign key column of the current table.
-                 *
-                 * Here we drop that entry and re-add the id from the joined table instead
-                 * (`join_alias.name` -> `join_alias.id`), so that both `<link>Id` and `<link>Name`
-                 * are always read from the same row of the related entity. Otherwise the id could point
-                 * to a record that the join does not return (e.g. a deleted one), and we would get
-                 * a non-empty id together with an empty name.
-                 */
                 if (!empty($fieldDefs['isLinkEntityName']) && !empty($fieldDefs['originalName']) && $fieldDefs['foreign'] === 'name') {
                     $last = array_pop($arr);
                     if (str_ends_with($last, '_id') && !empty($fieldDefs['relation'])) {
@@ -479,10 +469,6 @@ class QueryConverter
         return null;
     }
 
-    /**
-     * The relations the entity cannot be selected without, e.g. the supertype of a subtype that keeps its "deleted"
-     * state.
-     */
     protected function getAlwaysJoins(IEntity $entity, bool $withDeleted): array
     {
         $joins = [];
@@ -535,7 +521,6 @@ class QueryConverter
             $relationsToJoin = $this->getRelationsToJoin($entity, $select);
         }
 
-        // an attribute of a joined table can be ordered by only when its table is joined
         $relationsToOrderBy = $this->getRelationsToJoin($entity, is_array($orderBy) ? $orderBy : [$orderBy]);
 
         foreach ($entity->relations as $relationName => $r) {
@@ -719,29 +704,7 @@ class QueryConverter
             $fieldPath = '';
 
             switch ($f['type']) {
-//                case 'foreignId':
-//                    if (isset($f['originalName']) && !empty($entity->relations[$f['originalName']]['entity'])) {
-//                        $relationName = $f['originalName'];
-//                        $foreign = 'id';
-//                        $foreignEntity = $entity->relations[$relationName]['entity'] ?? null;
-//                        if (is_array($foreign)) {
-//                            foreach ($foreign as $i => $value) {
-//                                if ($value == ' ') {
-//                                    $foreign[$i] = '\' \'';
-//                                } else {
-//                                    $foreign[$i] = $this->getLocalizedFieldPath($entity, $relationName, $foreignEntity, $value);
-//                                }
-//                            }
-//                            $fieldPath = 'TRIM(CONCAT(' . implode(', ', $foreign) . '))';
-//                        } else {
-//                            $fieldPath = $this->getLocalizedFieldPath($entity, $relationName, $foreignEntity, $foreign);
-//                        }
-//                    } else {
-//                        $fieldPath = self::TABLE_ALIAS . '.' . $this->toDb($this->sanitize($field));
-//                    }
-//                    break;
                 case 'foreign':
-                    // the column of the supertype is read as is, without the localization of the value
                     if (!empty($f['proxyType'])) {
                         $fieldPath = $this->getRelationAlias($entity, $f['relation']) . '.' . $this->toDb($f['foreign']);
                         break;
@@ -774,9 +737,6 @@ class QueryConverter
         return false;
     }
 
-    /**
-     * A subtype has no "deleted" column: it shares the "deleted" state of its supertype record.
-     */
     protected function hasDeletedColumn(string $entityType): bool
     {
         $seed = $this->getSeed($entityType);
@@ -802,10 +762,6 @@ class QueryConverter
         return $fieldPath;
     }
 
-    /**
-     * The path to the column of the joined entity. The fields a subtype takes from its supertype are stored in the
-     * supertype table, so they are read from there via the "supertype" key of the joined subtype record.
-     */
     protected function getColumnPath(string $alias, ?string $entityType, string $field): string
     {
         $defs = empty($entityType) ? null : ($this->getSeed($entityType)->fields[$field] ?? null);

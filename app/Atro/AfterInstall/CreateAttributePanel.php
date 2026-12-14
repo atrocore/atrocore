@@ -16,9 +16,6 @@ namespace Atro\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the default attribute panel of the products.
- */
 class CreateAttributePanel implements AfterInstallInterface
 {
     public function __construct(private readonly EntityManager $entityManager)

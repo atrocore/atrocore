@@ -12,7 +12,6 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
 
     return Dep.extend({
 
-        // the prefix the code of a subtype must start with, e.g. "ExportFeedType"
         subtypePrefix: '',
 
         setup() {
@@ -43,7 +42,6 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
                     this.model.set('code', this.subtypePrefix + this.sanitize(shortName));
                 }
 
-                // the name of a subtype is suggested with the name of the supertype once, the user can change it
                 if (labelPrefix && shortName && !previousName && !name.startsWith(labelPrefix)) {
                     this.model.set('name', labelPrefix + name);
                 }
@@ -81,7 +79,6 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
             return '';
         },
 
-        // the suggested start of the name of a subtype, e.g. "Foo: "
         getLabelPrefix() {
             if (this.model.id || !this.subtypePrefix) {
                 return '';

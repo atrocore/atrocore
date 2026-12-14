@@ -17,10 +17,6 @@ use Atro\Entities\User;
 use Espo\Core\Acl\Base;
 use Espo\ORM\Entity;
 
-/**
- * The OAuth clients are managed by administrators only: a client acts with the permissions of its user and its secret
- * gives access on behalf of that user.
- */
 class OauthClient extends Base
 {
     public function checkScope(User $user, $data, $action = null, ?Entity $entity = null, $entityAccessData = array())

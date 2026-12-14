@@ -16,9 +16,6 @@ namespace Atro\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\OAuth\UiClient;
 
-/**
- * Creates the OAuth client the user interface signs in by.
- */
 class CreateOauthUiClient implements AfterInstallInterface
 {
     public function __construct(private readonly UiClient $uiClient)

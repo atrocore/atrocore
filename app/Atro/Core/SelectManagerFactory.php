@@ -16,20 +16,12 @@ namespace Atro\Core;
 use Atro\Core\SelectManagers\Base;
 use Atro\Core\Utils\Util;
 
-/**
- * Creates the select manager of an entity: the class set in app.selectManagers, then the class of the module
- * of the entity, then the class of the core, then the base select manager. A derivative entity uses
- * the select manager of its primary entity.
- */
 class SelectManagerFactory
 {
     public function __construct(private readonly Container $container)
     {
     }
 
-    /**
-     * The select manager works for the current user.
-     */
     public function create(string $entityType): Base
     {
         $className = $this->getClassName($entityType);

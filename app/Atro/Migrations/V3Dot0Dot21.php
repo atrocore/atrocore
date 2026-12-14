@@ -38,7 +38,6 @@ class V3Dot0Dot21 extends Base
             return;
         }
 
-        // the logs of the executions deleted permanently before would violate the foreign key
         $this->getDbal()->createQueryBuilder()
             ->delete('action_execution_log')
             ->where('action_execution_id IS NOT NULL')

@@ -16,9 +16,6 @@ namespace Atro\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\OAuth\Keys;
 
-/**
- * Creates the RSA key pair of the OAuth server.
- */
 class CreateOauthKeys implements AfterInstallInterface
 {
     public function __construct(private readonly Keys $keys)

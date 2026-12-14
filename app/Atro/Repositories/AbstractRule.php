@@ -79,10 +79,6 @@ abstract class AbstractRule extends Base
         return static::EXPRESSION_NAMESPACE . '\\' . static::EXPRESSION_FIELDS[$field]['prefix'] . $rule->get('number');
     }
 
-    /**
-     * The class name is built from the rule's autoincrement number, which the database assigns
-     * on insert - a just-inserted row has to be read back to learn it.
-     */
     protected function getRuleNumber(OrmEntity $rule): ?string
     {
         if (!empty($rule->get('number'))) {

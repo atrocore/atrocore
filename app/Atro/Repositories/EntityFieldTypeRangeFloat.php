@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
-/**
- * The default values of a float range field are validated as the ones of an integer range field.
- */
 class EntityFieldTypeRangeFloat extends EntityFieldTypeRangeInt
 {
 }

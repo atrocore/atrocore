@@ -20,19 +20,12 @@ use League\OAuth2\Server\Entities\Traits\AccessTokenTrait;
 use League\OAuth2\Server\Entities\Traits\EntityTrait;
 use League\OAuth2\Server\Entities\Traits\TokenEntityTrait;
 
-/**
- * An access token, issued as a JWT. Besides the claims of the authorization server it carries the custom claims of
- * its OAuth client (OauthClientClaim).
- */
 class AccessTokenEntity implements AccessTokenEntityInterface
 {
     use AccessTokenTrait;
     use EntityTrait;
     use TokenEntityTrait;
 
-    /**
-     * The claims the authorization server sets itself; a custom claim cannot override them.
-     */
     public const RESERVED_CLAIMS = ['iss', 'sub', 'aud', 'exp', 'nbf', 'iat', 'jti', 'scopes'];
 
     /**
@@ -48,9 +41,6 @@ class AccessTokenEntity implements AccessTokenEntityInterface
         $this->customClaims = $customClaims;
     }
 
-    /**
-     * The JWT of league/oauth2-server (AccessTokenTrait::convertToJWT) with the custom claims added.
-     */
     private function convertToJWT(): Token
     {
         $this->initJwtConfiguration();

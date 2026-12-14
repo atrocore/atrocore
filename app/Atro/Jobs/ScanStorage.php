@@ -37,7 +37,6 @@ class ScanStorage extends AbstractJob implements JobInterface
             ->where($where)
             ->findOne();
 
-        // Skip if a scan is already running
         if (!empty($runningJob)) {
             return;
         }

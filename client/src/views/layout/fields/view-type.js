@@ -26,7 +26,6 @@ Espo.define('views/layout/fields/view-type', 'views/fields/enum', function (Dep)
             })
         },
 
-        // e.g. the list layout is not available for a subtype
         selectAvailableOption() {
             const options = this.getAvailableOptions()
             if (options.length && !options.includes(this.model.get(this.name))) {
@@ -36,7 +35,6 @@ Espo.define('views/layout/fields/view-type', 'views/fields/enum', function (Dep)
 
         setupGroups() {
             this.params.options = this.getAvailableOptions()
-            // the options depend on the entity, the ones remembered for disabling options must not be restored
             this.originalOptionList = null
             this.params.groupOptions = [
                 {
@@ -73,15 +71,10 @@ Espo.define('views/layout/fields/view-type', 'views/fields/enum', function (Dep)
             return this.filterOptionsForSubtypes(optionList)
         },
 
-        /**
-         * A record of an entity with subtypes is shown with the layouts of its subtype, while a subtype has no list of
-         * its own: each of them gets only the layouts it is shown with.
-         */
         filterOptionsForSubtypes(optionList) {
             const recordLayouts = ["detail", "summary", "relationships", "navigation", "insights"]
             const scopeDefs = this.getMetadata().get(['scopes', this.model.get('entity')]) || {}
 
-            // the list layout of a subtype is used by the relationship panels of the entities related to the subtype
             if (scopeDefs.supertypeId) {
                 return optionList.filter(o => recordLayouts.includes(o) || o === 'list')
             }

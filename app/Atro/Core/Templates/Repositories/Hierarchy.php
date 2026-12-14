@@ -258,7 +258,6 @@ class Hierarchy extends Base
                 continue;
             }
 
-            // the parts of an attribute with the disabled inheritance, e.g. the range limits
             $mainField = $fieldData['mainField'] ?? $fieldData['multilangField'] ?? null;
             if (!empty($mainField) && !empty($fieldsDefs[$mainField]['inheritanceDisabled'])) {
                 continue;

@@ -41,7 +41,6 @@ Espo.define('views/admin/page', ['view'], function (Dep) {
             const page = this.options.page;
             if (!page) return;
 
-            // a page without a component of its own is a settings page, built from the layout "Settings/<page>"
             const componentName = page.charAt(0).toUpperCase() + page.slice(1) + 'Component';
             const component = Svelte[componentName] || Svelte.SettingsPageComponent;
 

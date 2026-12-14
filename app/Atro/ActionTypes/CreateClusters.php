@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Groups the matched records into clusters.
- */
 class CreateClusters extends AbstractJobAction
 {
     protected function getJobType(): string

@@ -18,10 +18,6 @@ use Doctrine\DBAL\Types\Type;
 
 class V3Dot0Dot3 extends Base
 {
-    /**
-     * The columns of the fields of type "jsonArray" that become "jsonObject". Besides them, the "routes" of all
-     * hierarchies are changed, also of the custom ones.
-     */
     protected const COLUMNS = [
         'attribute_type_enum'           => ['conditional_disable_options'],
         'attribute_type_multi_enum'     => ['conditional_disable_options'],
@@ -37,10 +33,6 @@ class V3Dot0Dot3 extends Base
         return new \DateTime('2026-11-04 12:00:00');
     }
 
-    /**
-     * The field type "jsonArray" is removed, a JSON value of any structure is "jsonObject". The values and the SQL
-     * types of the columns are the same, only the type of the column kept in its comment is changed.
-     */
     public function up(): void
     {
         $fromSchema = $this->getCurrentSchema();

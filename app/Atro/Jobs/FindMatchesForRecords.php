@@ -59,7 +59,6 @@ class FindMatchesForRecords extends AbstractJob implements JobInterface
         }
         $masterEntity = $this->getMetadata()->get("scopes.$rawMaster.primaryEntityId") ?? $rawMaster;
 
-        // Collect all active matching IDs that resolve to the same master entity
         $matchingIds = [];
         foreach ($this->getEntityManager()->getRepository('Matching')->find() as $m) {
             if (empty($m->get('isActive'))) {
@@ -71,7 +70,6 @@ class FindMatchesForRecords extends AbstractJob implements JobInterface
             }
         }
 
-        // Check if any FindMatches sibling jobs are still pending/running/awaiting
         $jobRepo = $this->getEntityManager()->getRepository('Job');
         foreach ($matchingIds as $matchingId) {
             $count = $jobRepo->where([
@@ -85,7 +83,6 @@ class FindMatchesForRecords extends AbstractJob implements JobInterface
             }
         }
 
-        // Don't spawn if a cluster job is already pending/running
         $exists = $jobRepo->where([
             'type'     => 'CreateClustersForMasterEntity',
             'status'   => ['Pending', 'Running'],

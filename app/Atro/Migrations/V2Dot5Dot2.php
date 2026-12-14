@@ -46,7 +46,6 @@ class V2Dot5Dot2 extends Base
 
         $this->getConfig()->set(self::ENCRYPTION_KEY_CONFIG_KEY, $salt);
 
-        // without it the stored credentials could not be decrypted any more
         if (!$this->getConfig()->save()) {
             throw new \RuntimeException('Failed to save "' . self::ENCRYPTION_KEY_CONFIG_KEY . '" to config.php');
         }
@@ -62,7 +61,6 @@ class V2Dot5Dot2 extends Base
         $pepper = bin2hex(random_bytes(32));
         $this->getConfig()->set(self::PEPPER_CONFIG_KEY, $pepper);
 
-        // hashes wrapped with a pepper that is not persisted could never be verified again
         if (!$this->getConfig()->save()) {
             throw new \RuntimeException('Failed to save "' . self::PEPPER_CONFIG_KEY . '" to config.php');
         }
@@ -82,7 +80,6 @@ class V2Dot5Dot2 extends Base
             ->fetchAllAssociative();
 
         foreach ($rows as $row) {
-            // already wrapped, or already an argon2id / other password_hash() hash
             if (str_starts_with($row['password'], self::LEGACY_PREFIX) || password_get_info($row['password'])['algo'] !== null) {
                 continue;
             }
@@ -110,7 +107,6 @@ class V2Dot5Dot2 extends Base
             return;
         }
 
-        // a null token gives a null hash, which also clears the copied password hashes
         if ($this->isPgSQL()) {
             $this->getPDO()->exec("UPDATE auth_token SET hash = encode(sha256(convert_to(token, 'UTF8')), 'hex')");
         } else {

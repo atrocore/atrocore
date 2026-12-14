@@ -74,7 +74,6 @@ Espo.define('views/record/compare/relationships-panels', 'view', function (Dep) 
                             ?? this.relationshipView;
 
                     } else if (this.options.derivativeComparison) {
-                        // the comparison of a record with its derivatives has its own view, whatever the view of the panel
                         relationshipView = this.relationshipView;
                     } else {
                         relationshipView = panelData.defs.compareRecordsView
@@ -102,10 +101,6 @@ Espo.define('views/record/compare/relationships-panels', 'view', function (Dep) 
             })
         },
 
-        /**
-         * The data of the relation of each compared record that was loaded with the comparison, null when it is
-         * not available for all of them and the relation is requested by its panel.
-         */
         getCompareData(link) {
             const result = (this.options.compareData || []).map(item => {
                 const data = item.meta?.relationships?.[link];

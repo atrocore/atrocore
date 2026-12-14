@@ -152,9 +152,6 @@ class Base
         $result['whereClause'] = array_merge($result['whereClause'], $this->convertWhere($where, $result));
     }
 
-    /**
-     * Converts the where items into the where clause; the bool and primary filters are applied by where().
-     */
     public function convertWhere(array $where, ?array &$result = null): array
     {
         $whereClause = [];
@@ -185,7 +182,6 @@ class Base
                 $this->mutateWhereQuery($item['rules'], $result);
                 $item = ['type' => $this->qbConditionToType((string)$item['condition']), 'value' => $item['rules']];
             } else {
-                // a module may turn a condition of its own into a ready one, which the core does not process then
                 $event = $this->dispatch('SelectManager', 'mutateWhereItem', new Event([
                     'item'          => $item,
                     'entityType'    => $this->entityType,
@@ -197,7 +193,6 @@ class Base
                     continue;
                 }
 
-                // a field of a subtype becomes a ready condition on the table of the subtype
                 $subtypeField = !empty($item['id']) && !$this->isKnownField((string)$item['id'])
                     ? $this->getMetadata()->getSubtypeField($this->entityType, (string)$item['id'])
                     : null;
@@ -453,18 +448,12 @@ class Base
         return false;
     }
 
-    /**
-     * A condition on fields of a subtype, as a subquery on the select of the subtype itself: only the records of the
-     * subtype may match it.
-     *
-     * @return array{sql: string, parameters: array<string, mixed>}
-     */
+    /** @return array{sql: string, parameters: array<string, mixed>} */
     protected function getSubtypeFieldWhereSql(string $subtype, array $where): array
     {
         $repository = $this->getEntityManager()->getRepository($subtype);
         $mainTableAlias = $this->getRepository()->getMapper()->getQueryConverter()->getMainTableAlias();
 
-        // the deleted records are left out by the select of the supertype
         $sp = $this->createSelectManager($subtype)->getSelectParams(['where' => $where, 'withDeleted' => true]);
         $sp['select'] = ['id'];
         $sp['additionalSelectColumns'] = [];
@@ -831,7 +820,6 @@ class Base
             }
         } elseif (!empty($this->getMetadata()->get(['scopes', $this->getEntityType(), 'hasAttribute']))) {
             if (!isset($this->cachedData['sortByAttributes'][$this->getEntityType()][$sortBy])) {
-                // attribute fields are sorted by "{name}", "{name}Unit", "{name}From" or "{name}To"
                 $ids = array_values(array_unique([$sortBy, preg_replace('/(Unit|From|To)$/', '', $sortBy)]));
 
                 $this->cachedData['sortByAttributes'][$this->getEntityType()][$sortBy] = $this
@@ -856,10 +844,6 @@ class Base
         $params['sortBy'] = !in_array($defaultSortBy, $forbiddenAttributeList) ? $defaultSortBy : 'id';
     }
 
-    /**
-     * The linked records of a relation can be sorted by a field of the relation, e.g. the files of a product by
-     * "product_file_mm.sorting". The relation has to link this entity and the user has to be allowed to read the field.
-     */
     protected function isRelationSortBy(string $sortBy): bool
     {
         if (!preg_match('/^([a-z][a-z0-9_]*)_mm\.([a-z][a-z0-9_]*)$/', $sortBy, $matches)) {
@@ -939,7 +923,6 @@ class Base
 
         $this->q($params, $result);
 
-        // an entity with the archive shows the archived records only when a filter asks for them
         if (
             $this->getMetadata()->get(['scopes', $this->entityType, 'hasArchive'])
             && !isset($result['withArchived'])
@@ -1124,7 +1107,6 @@ class Base
             ];
         }
 
-        // Pre-convert filter value into each unit used in the table for sargable (index-friendly) queries
         $tableName    = Util::toUnderScore($this->entityType);
         $measureUnits = $this->getMeasureUnitsData($tableName, $unitColumn);
         if (empty($measureUnits)) {
@@ -1229,7 +1211,6 @@ class Base
             return null;
         }
 
-        // The filter unit might not be used in the table — look it up if needed
         if (!isset($measureUnits[$unitId])) {
             if (!isset($this->cachedData['unitMultiplier'][$unitId])) {
                 $row = $this->getEntityManager()->getDbal()->createQueryBuilder()
@@ -1419,14 +1400,12 @@ class Base
             $this->$method($item);
         }
 
-        // "field" is for backward compatibility
         $attribute = !empty($item['attribute']) ? $item['attribute'] : (!empty($item['field']) ? $item['field'] : null);
 
         if (!is_null($attribute) && !is_string($attribute)) {
             throw new Error('Bad attribute in where statement');
         }
 
-        // a field of a subtype becomes a ready condition on the table of the subtype
         if (!empty($attribute) && !empty($item['type']) && empty($item['isAttribute']) && !$this->isKnownField($attribute)) {
             $subtypeField = $this->getMetadata()->getSubtypeField($this->entityType, $attribute);
             if ($subtypeField !== null) {
@@ -1437,7 +1416,6 @@ class Base
             }
         }
 
-        // for backward compatibility (extensibleEnum)
         if (
             $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $attribute, 'type']) === 'link'
             && !in_array($item['type'] ?? '', ['linkedWith', 'notLinkedWith', 'isLinked', 'isNotLinked'])
@@ -1445,7 +1423,6 @@ class Base
             $attribute .= 'Id';
         }
 
-        // one-to-one relations have no key on this side, so such filters have to be converted to link filters
         if (!empty($attribute) && !empty($item['type'])) {
             $link = $attribute;
             if (
@@ -1479,7 +1456,6 @@ class Base
             }
         }
 
-        // for backward compatibility (extensibleMultiEnum)
         if ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $attribute, 'type']) === 'linkMultiple' && !empty($item['type'])) {
             $item['type'] = match ($item['type']) {
                 'arrayAnyOf'      => 'linkedWith',
@@ -1850,9 +1826,6 @@ class Base
         return $part;
     }
 
-    /**
-     * Applies the primary filter {name} by the method filter{Name} of the select manager.
-     */
     public function applyPrimaryFilter(string $filterName, array &$result): void
     {
         $this->prepareResult($result);
@@ -1863,9 +1836,6 @@ class Base
         }
     }
 
-    /**
-     * Applies the bool filter {name} by the method boolFilter{Name} of the select manager.
-     */
     public function applyBoolFilter(string $filterName, array &$result): void
     {
         $this->prepareResult($result);
@@ -1913,11 +1883,6 @@ class Base
         $result['distinct'] = $distinct;
     }
 
-    /**
-     * The conditions to search in the "textFilterFields" of the records linked by the link fields that are in the text
-     * filter field list. The linked entity is left joined, so the records without a linked record are still found by
-     * the other fields.
-     */
     protected function getLinkedRecordTextFilterConditions(array $fieldList, string $textFilter, bool $skipWildcards, array &$result): array
     {
         $conditions = [];
@@ -1943,7 +1908,6 @@ class Base
             $foreignSeed      = $this->getEntityManager()->getEntityFactory()->create($foreignEntity);
             $foreignForbidden = $this->getAcl()->getScopeForbiddenFieldList($foreignEntity, 'read');
 
-            // the alias with "Filter" is used as is by the query converter
             $alias = $link . 'TextFilter';
 
             $linkConditions = [];
@@ -2099,7 +2063,6 @@ class Base
         foreach ($fieldList as $field) {
             $fieldType = $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $field, 'type']);
 
-            // a link is searched by the ID of the linked record
             if ($fieldType === 'link') {
                 if (!empty($fieldDefs[$field . 'Id']) && empty($fieldDefs[$field . 'Id']['notStorable'])) {
                     $group[$field . 'Id*'] = $this->getTextFilterExpression($textFilter, 'varchar', $field . 'Id', $skipWildcards);
@@ -2169,7 +2132,6 @@ class Base
                 'AND' => []
             ];
 
-            // Each word must match at least one fuzzy field (AND of OR-per-field), added via innerSql
             foreach ($words as $word) {
                 $paramVal   = 'ftrgm_v_' . IdGenerator::unsortableId();
                 $paramThr   = 'ftrgm_t_' . IdGenerator::unsortableId();
@@ -2188,7 +2150,6 @@ class Base
 
             $group[] = $groupItem;
 
-            // Autocomplete: order by similarity of full input to name (requires callback for addSelect/orderBy)
             if ($autocompletion && in_array('name', $fuzzyFields)) {
                 $paramVal              = 'ftrgm_ord_' . IdGenerator::unsortableId();
                 $scoreAlias            = 'fuzzy_name_score_' . IdGenerator::unsortableId();

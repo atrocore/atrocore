@@ -16,9 +16,6 @@ namespace Atro\ActionTypes;
 use Atro\Core\ActionTypes\AbstractJobAction;
 use Espo\ORM\Entity;
 
-/**
- * Scans the storage and registers the files that were added or removed outside the system.
- */
 class ScanStorage extends AbstractJobAction
 {
     protected function getJobType(): string

@@ -19,7 +19,6 @@ Espo.define('views/entity-field/fields/option-code', 'views/fields/varchar', Dep
         },
 
         initInlineLabelEdit() {
-            // the codes of the options are changed for the entity fields only
             if (this.getMetadata().get(['scopes', this.options.fieldModel.name, 'supertypeId']) !== 'EntityField') {
                 return;
             }

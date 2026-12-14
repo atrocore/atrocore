@@ -15,9 +15,6 @@ namespace Atro\DTOs\Erasure;
 
 use Espo\ORM\Entity;
 
-/**
- * The data of the field of the record whose personal data are erased.
- */
 class ErasureFieldDataDTO
 {
     public readonly Entity $entity;

@@ -251,7 +251,6 @@ class ClusterItem extends Base
 
             $this->getEntityManager()->saveEntity($rci);
         } else {
-            // cancel if only one cluster item remains
             if (empty($this->getRepository()->where(['clusterId' => $cluster->get('id'), 'id!=' => $entity->get('id')])->findOne())) {
                 if ($entity->isAttributeChanged('confirmedAutomatically') || $entity->isAttributeChanged('matchedRecordId')) {
                     $this->getEntityManager()->saveEntity($entity);
@@ -309,7 +308,6 @@ class ClusterItem extends Base
             return new MassActionResultDTO(0);
         }
 
-        // All items must belong to the same cluster
         $clusterIds = array_unique(array_map(fn($e) => $e->get('clusterId'), $entities));
         if (count($clusterIds) > 1) {
             throw new BadRequest($this->container->get('language')->translate('itemsMustBelongToTheSameCluster', 'exceptions', 'ClusterItem'));

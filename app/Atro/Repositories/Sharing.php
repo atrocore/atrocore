@@ -18,9 +18,6 @@ use Espo\ORM\Entity;
 
 class Sharing extends Base
 {
-    /**
-     * Counts an opening of the link. The counter is updated directly, so an opening does not change the record.
-     */
     public function incrementUsed(string $id): void
     {
         $this->getDbal()->createQueryBuilder()
@@ -44,9 +41,6 @@ class Sharing extends Base
         $this->syncRestriction($entity, 'expires', 'validTill');
     }
 
-    /**
-     * A restriction applies only when its flag is on.
-     */
     protected function syncRestriction(Entity $entity, string $flagField, string $valueField): void
     {
         if (empty($entity->get($flagField))) {

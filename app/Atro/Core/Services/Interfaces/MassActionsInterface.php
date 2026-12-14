@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The records of the entity can be updated, deleted and restored in bulk. Implemented by Atro\Core\Services\Traits\MassActionsTrait.
- */
 interface MassActionsInterface
 {
     public function massUpdate($data, array $params);

@@ -19,10 +19,6 @@ use Espo\ORM\EntityManager;
 use Gumlet\ImageResize;
 use Gumlet\ImageResizeException;
 
-/**
- * Thumbnails are stored outside the public directory and generated on request only, of the requested size only.
- * They are served by the Thumbnail entry point after the access to the file is checked.
- */
 class Thumbnail
 {
     public const string DIR = 'data/thumbnails';
@@ -37,10 +33,6 @@ class Thumbnail
         $this->container = $container;
     }
 
-    /**
-     * The URL of the thumbnail relative to the site URL. The "cache" parameter changes together with the file
-     * and the size of the thumbnail type, so the browser may keep the thumbnail as long as the URL is the same.
-     */
     public function getUrl(FileEntity $file, string $size): ?string
     {
         if (!$this->isSizeValid($size) || !$this->isSupported($file)) {
@@ -76,7 +68,6 @@ class Thumbnail
     {
         $id = (string)$file->get('id');
 
-        // the tail of an id is its random part, so the files are spread over the directories evenly
         return self::DIR . '/' . $size . '/' . substr($id, -2) . '/' . $id;
     }
 
@@ -85,9 +76,6 @@ class Thumbnail
         return file_exists($this->getFilePath($file, $size));
     }
 
-    /**
-     * Returns the path to the thumbnail, creating it when it does not exist yet, or null when it cannot be provided now
-     */
     public function generate(FileEntity $file, string $size): ?string
     {
         if (!$this->isSizeValid($size) || !$this->isSupported($file)) {
@@ -99,7 +87,6 @@ class Thumbnail
             return $path;
         }
 
-        // concurrent requests of the same thumbnail wait for the one that creates it
         Util::createDir(self::LOCKS_DIR);
         $lock = fopen(self::LOCKS_DIR . '/' . $file->get('id') . '-' . $size, 'c');
         if ($lock === false) {
@@ -119,17 +106,11 @@ class Thumbnail
         return file_exists($path) ? $path : null;
     }
 
-    /**
-     * Whether the thumbnail is being created in the background, so it is not available yet but will be
-     */
     public function isPending(FileEntity $file, string $size): bool
     {
         return false;
     }
 
-    /**
-     * Resizes the origin image to the given thumbnail type and writes the result to the target path
-     */
     public function create(string $originFilePath, string $size, string $targetPath): bool
     {
         $imageSizes = $this->getMetadata()->get(['app', 'thumbnailTypes', $size, 'size']);
@@ -211,7 +192,6 @@ class Thumbnail
 
     protected function createThumbnail(FileEntity $file, string $size, string $path): void
     {
-        // a larger thumbnail is enough to create a smaller one, the original is not needed then
         if ($this->isResizeSupported($file) && !empty($larger = $this->findLargerThumbnail($file, $size))) {
             $this->create($larger, $size, $path);
             return;
@@ -260,9 +240,6 @@ class Thumbnail
         return (int)$w * (int)$h;
     }
 
-    /**
-     * Writes atomically, so a thumbnail is never read while it is being written
-     */
     protected function write(string $path, string $contents): bool
     {
         Util::createDir(dirname($path));

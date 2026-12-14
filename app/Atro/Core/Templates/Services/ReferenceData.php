@@ -27,10 +27,6 @@ use Atro\Core\Services\Traits\LinkableTrait;
 use Atro\Core\Services\Traits\SortableTrait;
 use Atro\Core\Services\Traits\DeletableTrait;
 
-/**
- * The service of the entities of type ReferenceData: the records are stored in a file, the relations are kept as
- * the lists of the IDs of the related records.
- */
 class ReferenceData extends AbstractRecordService implements
     EditableInterface,
     LinkableInterface,

@@ -303,13 +303,7 @@ Espo.define('views/main', 'view', function (Dep) {
             return this.getView('record');
         },
 
-        /**
-         * Describes the current page for the shell components, which outlive it. Subclasses widen this through
-         * Object.assign; anything left out falls back to the empty context, so a page gets no left sidebar
-         * unless it asks for one.
-         *
-         * @return {Object} a partial PageContext, see svelte/src/lib/types/page/page-context.ts
-         */
+        /** @return {Object} */
         getPageContext: function () {
             return {
                 pageId: this.cid,

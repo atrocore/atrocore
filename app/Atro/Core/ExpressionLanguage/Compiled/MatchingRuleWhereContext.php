@@ -15,12 +15,6 @@ namespace Atro\Core\ExpressionLanguage\Compiled;
 
 use Espo\ORM\Entity;
 
-/**
- * Everything a compiled Matching Rule "matched where" expression is allowed to see.
- *
- * Adding a property here is what makes a new variable available to expressions;
- * the generated eval() unpacks the properties it actually needs into local variables.
- */
 final readonly class MatchingRuleWhereContext
 {
     public function __construct(

@@ -13,10 +13,6 @@ namespace Atro\Core\FileStorage;
 
 use Atro\Entities\File;
 
-/**
- * Optional capability, on top of HasNativeVersionHistoryInterface, for a storage whose remote
- * backend can also delete one specific version out of its own history
- */
 interface HasDeletableVersionHistoryInterface
 {
     public function deleteFileVersion(File $file, string $versionId): bool;

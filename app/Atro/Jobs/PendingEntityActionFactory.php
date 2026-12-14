@@ -18,12 +18,6 @@ use Atro\Entities\Job;
 use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\ParameterType;
 
-/**
- * Gives the pending entity actions to the executors. The steps of one tree and the steps of one record are a group:
- * a group is given to one executor entirely, the biggest group to the least loaded executor. The factory finishes when
- * no steps are left to give, it does not wait for the executors. Nothing is done while another factory or an executor
- * is active.
- */
 class PendingEntityActionFactory extends AbstractJob implements JobInterface
 {
     public const int DEFAULT_MAX_EXECUTORS = 2;
@@ -63,18 +57,15 @@ class PendingEntityActionFactory extends AbstractJob implements JobInterface
 
         $maxExecutors = max(1, (int)$this->getConfig()->get('maxPendingEntityActionExecutors', self::DEFAULT_MAX_EXECUTORS));
 
-        // the number of steps given to each executor
         $executors = [];
         $number = 0;
 
         while (!empty($steps = $this->fetchStepsWithoutExecutor())) {
-            // the executor that has finished is not given the steps: they would wait for the next factory
             $executors = array_intersect_key($executors, array_flip($this->getActiveJobIds(array_keys($executors))));
 
             $groups = $this->groupSteps($steps);
             usort($groups, [$this, 'compareGroupsBySize']);
 
-            // the new executor is visible to the job manager together with its steps
             $connection = $this->getEntityManager()->getDbal();
             $connection->beginTransaction();
             try {
@@ -96,10 +87,6 @@ class PendingEntityActionFactory extends AbstractJob implements JobInterface
         }
     }
 
-    /**
-     * The steps not given to an executor yet and the steps of the executors that are not active anymore, e.g. failed
-     * or canceled.
-     */
     protected function fetchStepsWithoutExecutor(): array
     {
         $connection = $this->getEntityManager()->getDbal();
@@ -128,10 +115,6 @@ class PendingEntityActionFactory extends AbstractJob implements JobInterface
         }
     }
 
-    /**
-     * Returns the ids of the steps of each group: a step is in the group of its parent step and of the other steps of
-     * its record.
-     */
     protected function groupSteps(array $steps): array
     {
         $roots = [];

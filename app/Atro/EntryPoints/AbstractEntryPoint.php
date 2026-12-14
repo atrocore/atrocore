@@ -32,9 +32,6 @@ abstract class AbstractEntryPoint
         $this->container = $container;
     }
 
-    /**
-     * Whether the browser already has the content with the given ETag
-     */
     protected function isNotModified(string $etag): bool
     {
         $header = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';

@@ -139,7 +139,6 @@ Espo.define('model', [], function () {
                 for (var field in this.defs.fields) {
                     var defaultValue = this.getFieldParam(field, 'default');
 
-                    // the current date replaces the default value of the field
                     var currentDate = this.getCurrentDateDefault(field);
                     if (currentDate !== null) {
                         defaultHash[field] = currentDate;
@@ -179,10 +178,6 @@ Espo.define('model', [], function () {
             this.set(defaultHash, { silent: true });
         },
 
-        /**
-         * The current date of the user for a date field, the current date and time for a datetime field, when the
-         * field starts with it.
-         */
         getCurrentDateDefault: function (field) {
             if (!this.getFieldParam(field, 'defaultCurrentDate')) {
                 return null;
@@ -268,13 +263,6 @@ Espo.define('model', [], function () {
             return null;
         },
 
-        /**
-         * Returns the filter of the records of a link or a multiple link: the "where" param of the field, the
-         * placeholders of which are resolved for the record, and the rules of the "foreignFilterFields" of the field.
-         * The placeholders can use the current values of the form as uiRecord, also for a record that is not saved yet;
-         * the saved record is entity. The type of the relation ("link" or "linkMultiple") is the type of the field when it is
-         * not given.
-         */
         getLinkWhere: function (field, linkType) {
             let where = this.getFieldParam(field, 'where');
 
@@ -295,12 +283,6 @@ Espo.define('model', [], function () {
             return this.addForeignFilterFieldsWhere(field, where) || undefined;
         },
 
-        /**
-         * Adds the rules of the "foreignFilterFields" of the field to the filter of its records: the param maps the
-         * attributes of the foreign records to the attributes of this record, e.g. the units of the measure of the
-         * record. The rules are returned as a group of rules, so that they are shown as locked rules in the filter of
-         * the selection dialog.
-         */
         addForeignFilterFieldsWhere: function (field, where) {
             const filterFields = this.getFieldParam(field, 'foreignFilterFields') || {};
             const rules = [];

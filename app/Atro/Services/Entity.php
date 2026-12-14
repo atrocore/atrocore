@@ -45,9 +45,6 @@ class Entity extends ReferenceData
         return true;
     }
 
-    /**
-     * An entity of a type has the id of the entity and is deleted via the "Entity" service.
-     */
     public function deleteEntity(string $id): bool
     {
         if ($this->entityType !== 'Entity') {
@@ -57,9 +54,6 @@ class Entity extends ReferenceData
         return parent::deleteEntity($id);
     }
 
-    /**
-     * The entities of the system and of the modules cannot be deleted, their configuration can be reset to default.
-     */
     public function putAclMeta(OrmEntity $entity): void
     {
         parent::putAclMeta($entity);
@@ -71,7 +65,6 @@ class Entity extends ReferenceData
             $entity->setAvailableAction('delete', false);
         }
 
-        // a derived entity is created from its primary entity
         if (!empty($entity->get('primaryEntityId'))) {
             $entity->setAvailableAction('duplicate', false);
         }
@@ -89,9 +82,6 @@ class Entity extends ReferenceData
         return parent::createEntity($attachment);
     }
 
-    /**
-     * The supertype is validated before the general validation of the link values, it explains the reason of the error.
-     */
     protected function beforeCreateEntity(OrmEntity $entity, $data)
     {
         $supertype = $data->supertypeEntityId ?? null;
@@ -109,9 +99,6 @@ class Entity extends ReferenceData
         parent::beforeCreateEntity($entity, $data);
     }
 
-    /**
-     * Some entities allow to change only some of their parameters.
-     */
     protected function getReadOnlyFields(OrmEntity $entity): array
     {
         $editable = $this->getMetadata()->get(['scopes', $entity->get('id'), 'onlyEditableEmFields']);

@@ -29,10 +29,6 @@ use Espo\ORM\Entity as OrmEntity;
 
 class EntityField extends ReferenceData
 {
-    /**
-     * The fields of the entity field that are not stored as the parameters of the field definition, they are
-     * processed separately.
-     */
     public const NOT_PARAM_FIELDS = [
         'defaultScript',
         'name',
@@ -59,15 +55,8 @@ class EntityField extends ReferenceData
         'conditionalDisableOptions',
     ];
 
-    /**
-     * The link parameters stored by their own name, not by the name of their attribute, e.g. the ID of the default
-     * record is stored as "default".
-     */
     public const LINK_PARAMS_STORED_BY_NAME = ['default', 'defaultUnit'];
 
-    /**
-     * The relation types of a link field that can be created without the field in the foreign entity.
-     */
     public const RELATION_TYPES_WITHOUT_FOREIGN_FIELD = [
         'link'         => 'manyToOne',
         'linkMultiple' => 'manyToMany',
@@ -77,10 +66,6 @@ class EntityField extends ReferenceData
 
     protected array $entitiesHasDerivatives = [];
 
-    /**
-     * The default value of a field has to be valid for the field: an option of a list field, a unit of the measure
-     * of the field.
-     */
     protected function validateDefaultValue(OrmEntity $entity): void
     {
         if (
@@ -97,7 +82,6 @@ class EntityField extends ReferenceData
             }
         }
 
-        // the default value of a measure field and the default unit of a number are units of the measure of the field
         $attributes = ['defaultUnitId'];
         if ($entity->get('type') === 'measure') {
             $attributes[] = 'defaultId';
@@ -119,9 +103,6 @@ class EntityField extends ReferenceData
         }
     }
 
-    /**
-     * The fields of the subtype that are the parameters of the field definition of its type.
-     */
     public function getParamFields(?string $subtype): array
     {
         $result = [];
@@ -165,7 +146,6 @@ class EntityField extends ReferenceData
             return null;
         }
 
-        // a scope without a type is not an entity, e.g. a table of the system that is defined only by its entityDefs
         if (empty($this->getMetadata()->get("scopes.$entityName.type"))) {
             return null;
         }
@@ -215,7 +195,6 @@ class EntityField extends ReferenceData
                 $fieldDefs['foreignEntityId']   = $linkDefs['entity'];
                 $fieldDefs['foreignEntityName'] = $this->translate($linkDefs['entity'], 'scopeNames');
             } else {
-                // a link to a reference data entity has no relation, the entity is defined by the field
                 if (!empty($fieldDefs['entity'])) {
                     $foreignScope = $this->getMetadata()->get(['scopes', $fieldDefs['entity']], []);
 
@@ -234,7 +213,6 @@ class EntityField extends ReferenceData
             $label = $this->translate('combined' . ucfirst($fieldName), 'fields', $entityName);
         }
 
-        // the options of some lists are defined on UI, they are not a part of the definition
         if (in_array($fieldDefs['type'], ['enum', 'multiEnum']) && !isset($fieldDefs['options'])) {
             $fieldDefs['options'] = [];
         }
@@ -282,7 +260,6 @@ class EntityField extends ReferenceData
             $result['allowNullForBool'] = $this->getMetadata()->get("entityDefs.$entityName.fields.$fieldName.notNull") === false;
         }
 
-        // the link parameters stored by their own name are the attributes of the links of the entity field
         foreach (self::LINK_PARAMS_STORED_BY_NAME as $param) {
             if (isset($result[$param])) {
                 $result[is_array($result[$param]) ? $param . 'Ids' : $param . 'Id'] = $result[$param];
@@ -492,7 +469,6 @@ class EntityField extends ReferenceData
                 $tableName  = $connection->quoteIdentifier($this->getEntityManager()->getMapper()->toDb($entityName));
                 $column     = $connection->quoteIdentifier($this->getEntityManager()->getMapper()->toDb($entity->get('code')));
 
-                // a subtype has no "deleted" column
                 $groupBy = $type === 'Subtype' ? [$column] : [$column, 'deleted'];
 
                 $values = $this->getEntityManager()->getConnection()->createQueryBuilder()
@@ -656,7 +632,6 @@ class EntityField extends ReferenceData
                 }
             }
 
-            // the code of an option is replaced in the existing records by `updateOptionCode`
             if (!empty($deletedOptions) && empty($options['skipOptionsUsageCheck'])) {
                 $tableName = $this->getEntityManager()->getMapper()->toDb($entity->get('entityId'));
                 $column = $this->getEntityManager()->getMapper()->toDb($entity->get('code'));
@@ -722,7 +697,6 @@ class EntityField extends ReferenceData
         $key           = array_search($oldValue, $options);
         $options[$key] = $newValue;
         $fieldEntity->set('options', $options);
-        // the default value is the option, its code is changed too
         if ($fieldEntity->get('default') === $oldValue) {
             $fieldEntity->set('default', $newValue);
         }
@@ -737,7 +711,6 @@ class EntityField extends ReferenceData
                 $newLabel = $translationRepository->get();
             }
 
-            // the labels of all languages and the languages marked as customized move to the new code
             foreach ($label->entityDefs['fields'] as $name => $defs) {
                 if (!empty($defs['isValue'])) {
                     $newLabel->set($name, $label->get($name));
@@ -819,7 +792,6 @@ class EntityField extends ReferenceData
             throw new Forbidden();
         }
 
-        // the fields of the system and of the modules, and the fields of a derived entity taken from its primary entity
         $primaryEntityId = $this->getMetadata()->get("scopes.{$entity->get('entityId')}.primaryEntityId");
         if (
             empty($entity->get('isCustom'))
@@ -830,7 +802,6 @@ class EntityField extends ReferenceData
 
         $this->validateFieldIsNotUsedInUniqueIndex((string)$entity->get('entityId'), (string)$entity->get('code'));
 
-        // a link field is removed together with its foreign field
         if (!empty($entity->get('foreignEntityId')) && !empty($entity->get('foreignCode'))) {
             $this->validateFieldIsNotUsedInUniqueIndex((string)$entity->get('foreignEntityId'), (string)$entity->get('foreignCode'));
         }
@@ -838,10 +809,6 @@ class EntityField extends ReferenceData
         parent::beforeRemove($entity, $options);
     }
 
-    /**
-     * The query over the not deleted records of the entity. A subtype has no "deleted" column: its records share the
-     * "deleted" state of the supertype records.
-     */
     protected function createExistingRecordsQuery(string $entityName): QueryBuilder
     {
         $dbal   = $this->getEntityManager()->getDbal();
@@ -911,7 +878,6 @@ class EntityField extends ReferenceData
                 throw new Conflict("Entity field '{$entity->get('foreignCode')}' is already exists.");
             }
 
-            // only a many-to-many relation has a middle table
             if ($entity->get('type') === 'linkMultiple' && $entity->get('relationType') === 'manyToMany') {
                 if (
                     empty($entity->get('relationName'))
@@ -942,10 +908,6 @@ class EntityField extends ReferenceData
         return true;
     }
 
-    /**
-     * A link field without the field in the foreign entity, only a many-to-one link or a many-to-many link can be such,
-     * because a one-to-one link and a one-to-many link are stored in the table of the foreign entity.
-     */
     public function isWithoutForeignField(OrmEntity $entity): bool
     {
         $relationType = self::RELATION_TYPES_WITHOUT_FOREIGN_FIELD[$entity->get('type')] ?? null;
@@ -979,10 +941,6 @@ class EntityField extends ReferenceData
         ]);
     }
 
-    /**
-     * A subtype record is shown together with its supertype record, so the names of their fields (including the
-     * attributes derived from the fields) must not intersect.
-     */
     protected function validateSubtypeNames(string $entityName, string $field, string $type, bool $isMultilang): void
     {
         /** @var Entity $entityRepository */
@@ -1035,9 +993,6 @@ class EntityField extends ReferenceData
         }
     }
 
-    /**
-     * The field name together with the names of the attributes the field produces.
-     */
     protected function getDerivedNames(string $field, string $type, bool $isMultilang): array
     {
         $names = [$field];
@@ -1236,12 +1191,10 @@ class EntityField extends ReferenceData
         $defsScope  = $subtype ?? $this->entityName;
         $typeFields = $this->getParamFields($subtype);
 
-        // the default value set by a script is stored as the default value
         if ($entity->get('defaultValueType') === 'script' && $entity->isAttributeChanged('defaultScript')) {
             $entity->set('default', $entity->get('defaultScript'));
         }
 
-        // the "where" filter of a link is stored as a parameter, it is sent as a part of "data"
         foreach (array_merge(['where'], $typeFields) as $field) {
             if ($this->getMetadata()->get(['entityDefs', $defsScope, 'fields', $field, 'notStorable'])) {
                 continue;
@@ -1249,8 +1202,6 @@ class EntityField extends ReferenceData
 
             $fieldType = $this->getMetadata()->get(['entityDefs', $defsScope, 'fields', $field, 'type']);
 
-            // a link parameter is stored by the name of its attribute, e.g. "measureId", except the ones stored by
-            // their own name, e.g. "default"
             $key = $field;
             if ($fieldType === 'link') {
                 $field .= 'Id';
@@ -1481,9 +1432,6 @@ class EntityField extends ReferenceData
         $this->getMetadata()->delete('entityDefs', $scope, ["fields.$name", "links.$name"]);
     }
 
-    /**
-     * A field of the system or of a module gets its default configuration: its parameters, its label and its tooltip.
-     */
     public function resetToDefault(OrmEntity $entity): void
     {
         $this->deleteFromMetadata($entity);
@@ -1515,10 +1463,6 @@ class EntityField extends ReferenceData
         return $this->entitiesHasDerivatives[$entityName];
     }
 
-    /**
-     * The change of a record of a hierarchy updates "Modified At" of its parents or of its children, not of both: the
-     * update of the parents would update their children and so on.
-     */
     protected function validateModifiedExtended(OrmEntity $entity): void
     {
         $entityName = $entity->get('entityId');
@@ -1600,7 +1544,6 @@ class EntityField extends ReferenceData
             }
         }
 
-        // we set isAuditableRelation to true for File, channel and category is nothing was defined
         if ($entity->get('type') === 'linkMultiple' && in_array($entity->get('foreignEntityId'), $defaultRelationScopeAudited)) {
             $fieldDefs = $this->getMetadata()->get(['entityDefs', $entity->get('entityId'), 'fields', $entity->get('code')]);
             if (!isset($fieldDefs['isAuditableRelation'])) {

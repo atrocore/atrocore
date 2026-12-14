@@ -18,17 +18,12 @@ use Atro\Console\CreateConditionType;
 use Atro\Core\Templates\Services\Subtype;
 use Espo\ORM\Entity;
 
-/**
- * The service of the action subtypes: the record shows the code of its custom handler and of its custom condition,
- * the fields the action sets are listed once.
- */
 class ActionSubtype extends Subtype
 {
     protected function handleInput(\stdClass $data, ?string $id = null): void
     {
         parent::handleInput($data, $id);
 
-        // the fields to set by the action are listed once
         if (!empty($data->data) && is_object($data->data) && !empty($data->data->fieldList)) {
             $data->data->fieldList = array_values(array_unique((array)$data->data->fieldList));
         }

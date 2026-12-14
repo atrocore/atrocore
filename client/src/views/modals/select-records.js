@@ -296,8 +296,6 @@ Espo.define('views/modals/select-records', ['views/modal', 'search-manager', 'mo
                 searchManager.setBool(d);
             }
 
-            // the filter that the caller applies (for example the filter of a link field) is part of the filter of the
-            // dialog: it is shown as rules that the user cannot change, and the user can add rules of their own
             let preset = this.options.whereAdditional || [];
             let lockedGroups = preset.filter(item => item && item.condition && Array.isArray(item.rules));
             if (lockedGroups.length) {
@@ -310,7 +308,6 @@ Espo.define('views/modals/select-records', ['views/modal', 'search-manager', 'mo
 
             this.collection.where = searchManager.getWhere();
 
-            // the items that are no groups of rules stay a hidden addition to the filter
             this.collection.whereAdditional = preset.filter(item => !lockedGroups.includes(item));
 
             this.listenTo(this, 'change-view', e => {
@@ -390,7 +387,6 @@ Espo.define('views/modals/select-records', ['views/modal', 'search-manager', 'mo
                     this.collection.fetch();
                 } else {
                     view.getSelectAttributeList(function (selectAttributeList) {
-                        // the list view has no list of attributes to select when it has no scope
                         if (selectAttributeList) {
                             if (!~selectAttributeList.indexOf('name')) {
                                 selectAttributeList.push('name');
@@ -418,10 +414,6 @@ Espo.define('views/modals/select-records', ['views/modal', 'search-manager', 'mo
             });
         },
 
-        /**
-         * The fields of the subtypes (e.g. "AttributeTypeLink_entityType") that the records are requested with, in addition
-         * to the ones of the columns of the list.
-         */
         putSubtypeFieldsToSelect: function () {
             const subtypeFields = this.options.subtypeFields || [];
             if (!subtypeFields.length) {

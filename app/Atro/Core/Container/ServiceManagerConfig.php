@@ -17,12 +17,6 @@ use Atro\Core\EventManager\Manager as EventManager;
 use Doctrine\DBAL\Connection;
 use Espo\ORM\EntityManager;
 
-/**
- * Holds the class-alias map and SM-alias map used to bootstrap the Laminas ServiceManager.
- *
- * classAliases: short name → FQCN (resolved by AbstractFactory to decide which class to instantiate)
- * aliases:      alternative name/FQCN → canonical short name (wired directly into Laminas SM)
- */
 class ServiceManagerConfig
 {
     private array $classAliases = [

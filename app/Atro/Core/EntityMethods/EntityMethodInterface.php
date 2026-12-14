@@ -15,9 +15,6 @@ namespace Atro\Core\EntityMethods;
 
 use Espo\ORM\Entity;
 
-/**
- * A method a module adds to every entity, registered in the app.entityMethods metadata.
- */
 interface EntityMethodInterface
 {
     public function call(Entity $entity, mixed ...$arguments): mixed;

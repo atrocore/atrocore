@@ -17,9 +17,6 @@ use Atro\Core\Utils\PasswordHash;
 use Atro\Entities\User;
 use Espo\ORM\EntityManager;
 
-/**
- * The local password of the users of the type "Password".
- */
 class PasswordAuthentication implements AuthenticationMethodInterface
 {
     public const USER_TYPE = 'Password';

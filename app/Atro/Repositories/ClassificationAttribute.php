@@ -162,9 +162,6 @@ class ClassificationAttribute extends Base
 
     }
 
-    /**
-     * Both links are immutable once the record exists, so a mismatch can only be introduced while relating them.
-     */
     protected function validateAttributeEntity(Entity $entity, Entity $attribute): void
     {
         if (!$entity->isAttributeChanged('attributeId') && !$entity->isAttributeChanged('classificationId')) {

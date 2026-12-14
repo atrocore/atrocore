@@ -24,7 +24,6 @@ class V2Dot7Dot3 extends Base
 
     public function up(): void
     {
-        // openapi schema has moved to /apidocs/openapi.json and is protected by own basic auth
         if (!is_dir('public/apidocs')) {
             mkdir('public/apidocs', 0755, true);
         }

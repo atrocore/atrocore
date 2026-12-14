@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
-/**
- * The min, the max and the default value of a float field are validated as the ones of an integer field.
- */
 class EntityFieldTypeFloat extends EntityFieldTypeInt
 {
 }

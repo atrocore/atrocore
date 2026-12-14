@@ -16,12 +16,6 @@ namespace Atro\Core\ModuleManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 
-/**
- * Adds the items of a module to the navigation of the default layout profile and removes them. It uses the
- * database connection only, so an AfterDelete step can use it too: `new Navigation($this->connection)`.
- *
- * An item is the name of an entity or a group: `['id' => 'group', 'name' => 'Group', 'items' => ['Entity']]`.
- */
 class Navigation
 {
     public function __construct(private readonly Connection $connection)

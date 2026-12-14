@@ -93,7 +93,6 @@ Espo.define('views/cluster/detail', ['views/selection/detail', 'views/record/pan
                 if (models.length > 0) {
                     this.selectionItemModels = models;
                     let allIds = models.map(m => m.id);
-                    // remove dead Ids
                     this.hiddenIds = this.hiddenIds.filter(id => allIds.includes(id));
 
                     for (const id of allIds.reverse()) {
@@ -391,7 +390,6 @@ Espo.define('views/cluster/detail', ['views/selection/detail', 'views/record/pan
         canCompare() {
             const models = this.selectionViewMode === 'standard' ? this.collection?.models : this.selectionItemModels;
 
-            // a cluster of one item is still worth comparing: the consolidation preview runs on it
             return (models || []).length > 0;
         },
 

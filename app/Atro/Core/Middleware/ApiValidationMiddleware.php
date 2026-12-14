@@ -37,7 +37,6 @@ class ApiValidationMiddleware implements MiddlewareInterface
 
         $entityName = $this->resolveEntityName($request);
 
-        // Strip empty-string query params before validation: maxSize= is equivalent to "not provided"
         $filteredRequest = $request->withQueryParams(
             array_filter($request->getQueryParams(), fn($v) => $v !== '')
         );
@@ -76,7 +75,6 @@ class ApiValidationMiddleware implements MiddlewareInterface
             return null;
         }
 
-        // Match the attribute whose path corresponds to the current route
         $path = $routeResult->getMatchedRouteName();
         foreach ($attributes as $attr) {
             /** @var RouteAttribute $routeAttr */

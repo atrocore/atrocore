@@ -44,7 +44,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
         setup: function () {
             this.scope = this.scope || this.options.scope;
 
-            // a record of an entity with subtypes is created via one of its subtypes
             if (!this.options.id && this.getMetadata().get(['scopes', this.scope, 'hasSubtypes'])) {
                 this.wait(true);
                 this.selectSubtype(subtype => {
@@ -88,9 +87,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
             }, false);
         },
 
-        /**
-         * A subtype record is related to other records via its supertype record.
-         */
         prepareRelate: function (relate) {
             const model = relate.model;
             const supertype = model && typeof model.getSupertype === 'function' ? model.getSupertype() : null;
@@ -102,7 +98,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
                 return relate;
             }
 
-            // a subtype record has the id of its supertype record
             const supertypeModel = model.clone();
             supertypeModel.name = supertype;
 
@@ -210,10 +205,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
             return nonInheritedFields;
         },
 
-        /**
-         * The keys of the attributes with the disabled inheritance (and of their parts, e.g. the values of the other
-         * languages) in the model of the parent; a new child does not get their values.
-         */
         getNonInheritedAttributeFields: function (parentModel) {
             const attributesDefs = parentModel.get('attributesDefs') || {};
             const result = [];

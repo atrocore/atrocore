@@ -190,9 +190,6 @@ class Sender
         }
     }
 
-    /**
-     * The settings of the connection are stored in its subtype record.
-     */
     protected function getSmtpRecord(Connection $connectionEntity): Entity
     {
         $smtpRecord = $connectionEntity->getSubtype();

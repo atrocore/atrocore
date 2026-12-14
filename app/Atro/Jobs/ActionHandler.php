@@ -39,8 +39,6 @@ class ActionHandler extends AbstractJob implements JobInterface
             return;
         }
 
-        // a chunk of a shared bulk execution (dispatched by an AbstractBulkAction) - reuse the
-        // one ActionExecution/its logs instead of creating a fresh execution per id
         if (!empty($data['actionExecutionId'])) {
             $execution = $this->getEntityManager()->getRepository('ActionExecution')->get($data['actionExecutionId']);
             $actionType = $this->getActionManager()->getActionHandler($action);

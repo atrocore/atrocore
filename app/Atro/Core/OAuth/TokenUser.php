@@ -18,19 +18,12 @@ use Atro\Core\OAuth\Entities\ClientEntity;
 use Atro\Core\OAuth\Repositories\ClientRepository;
 use Atro\Entities\User;
 
-/**
- * The user a validated access token acts for.
- */
 class TokenUser
 {
     public function __construct(private readonly Container $container)
     {
     }
 
-    /**
-     * The user who approved the token, or the user a client acts as when the token is issued to the client itself
-     * (client credentials grant, the subject of the token is the client). Null when the user is not available.
-     */
     public function resolve(string $userId, string $clientId): ?User
     {
         if ($userId === $clientId) {

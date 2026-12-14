@@ -289,7 +289,6 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
 
             this.foreignScope = this.options.foreignScope || this.foreignScope || this.model.getFieldParam(this.name, 'entity') || this.model.getLinkParam(this.name, 'entity');
 
-            // the entity of the records can be the value of another field of the record
             const entityNameField = this.model.getFieldParam(this.name, 'entityNameField');
             if (entityNameField) {
                 this.foreignScope = this.model.get(entityNameField);
@@ -299,7 +298,6 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
                 });
             }
 
-            // prepare default value
             let foreignIds = this.model.get(this.idsName);
             if (this.mode === 'edit' && !this.model.get('id') && Array.isArray(foreignIds) && foreignIds.length && this.foreignScope && !this.model.has(this.nameHashName)) {
                 this.loadForeignNames(foreignIds);
@@ -616,7 +614,6 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
             return [];
         },
 
-        // the links to the records that are not ready get the status icon flag, on the detail view
         markNotReadyLinks: function () {
             if (this.mode !== 'detail') {
                 return;

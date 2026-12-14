@@ -152,10 +152,6 @@ class Metadata extends AbstractMetadataListener
         $event->setArgument('data', $data);
     }
 
-    /**
-     * A method of the entity class itself always wins over a registered one, so such a registration would never be
-     * called - it is dropped and logged instead of failing silently.
-     */
     protected function prepareEntityMethods(array &$data): void
     {
         foreach ($data['app']['entityMethods'] ?? [] as $name => $method) {
@@ -166,10 +162,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    /**
-     * The custom actions are handlers of the "custom" action type: the classes are the options of its "handler" field,
-     * the bulk handlers search the records to execute the action for.
-     */
     protected function putCustomCodeActions(array &$data): void
     {
         $handlers = [];
@@ -331,10 +323,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    /**
-     * All features of a subtype except fields and relations belong to its supertype. They are switched off before
-     * any other preparation, so that nothing (e.g. followers) is generated for the subtype.
-     */
     protected function prepareSubtypeScopes(array &$data): void
     {
         foreach ($data['scopes'] ?? [] as $scope => $scopeDefs) {
@@ -419,7 +407,6 @@ class Metadata extends AbstractMetadataListener
                 continue;
             }
 
-            // if any entity field set as personal data, but notInEveryRecord isn't selected, then the bool filter is useless
             $inEveryRecord = false;
             foreach ($data['entityDefs'][$scope]['fields'] ?? [] as $fieldDefs) {
                 if (!empty($fieldDefs['personalData']) && empty($fieldDefs['notInEveryRecord'])) {
@@ -476,15 +463,12 @@ class Metadata extends AbstractMetadataListener
                 ];
             }
 
-            // the records of a supertype cannot be created directly, only via its subtypes
             if (!empty($scopeDefs['hasSubtypes'])) {
                 $data['scopes'][$scope]['createDisabled'] = $scopeDefs['createDisabled'] = true;
             }
 
-            // the records of the entity cannot be created, edited or deleted, so there is no access right for such actions
             $disabledActions = [];
             foreach (['createDisabled' => 'create', 'editDisabled' => 'edit', 'deleteDisabled' => 'delete'] as $key => $action) {
-                // the subtypes have the access rights of the supertype, so the create right is needed to create the subtype records
                 if ($action === 'create' && !empty($scopeDefs['hasSubtypes'])) {
                     continue;
                 }
@@ -544,7 +528,6 @@ class Metadata extends AbstractMetadataListener
         if ($actions === null) {
             $connection = $this->getDbal();
             try {
-                // the settings of the action types are stored in the tables of the subtypes
                 $actions = $connection->createQueryBuilder()
                     ->select('a.*, COALESCE(tc.target_entity, tu.target_entity, tcu.target_entity, td.target_entity) AS target_entity, te.show_email_preview, te.email_template_id, tcs.handler')
                     ->from($connection->quoteIdentifier('action'), 'a')
@@ -634,7 +617,6 @@ class Metadata extends AbstractMetadataListener
                 $params['html'] = $html;
             }
 
-            // a custom action is executed by the route of its handler
             if ($action['type'] === 'custom') {
                 $params['handler'] = $action['handler'] ?? null;
             }
@@ -704,9 +686,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    /**
-     * A script field can have its own script for each input language.
-     */
     protected function prepareEntityFieldScriptLocales(array &$data): void
     {
         if (empty($locales = $this->getConfig()->get('inputLanguageList', []))) {
@@ -729,7 +708,6 @@ class Metadata extends AbstractMetadataListener
                 'attribute' => 'isMultilang',
             ];
 
-            // the preview is calculated, it is not a parameter of the field
             $previewField = 'preview' . ucfirst(Util::toCamelCase(strtolower($locale)));
             $fieldsDefs[$previewField] = array_merge($previewFieldDefs, [
                 'readOnly'    => true,
@@ -979,7 +957,6 @@ class Metadata extends AbstractMetadataListener
                         'layoutRelationshipsDisabled' => true,
                     ];
 
-                    // If no measure, the combined virtual display field does not exist yet — create it
                     $virtualFieldName = 'combined' . ucfirst($field);
                     if (!isset($data['entityDefs'][$entityType]['fields'][$virtualFieldName])) {
                         $data['entityDefs'][$entityType]['fields'][$field]['labelField'] = $virtualFieldName;
@@ -1220,7 +1197,6 @@ class Metadata extends AbstractMetadataListener
                         $res[$entityName]['links'][$right]['foreignName']  = $data['scopes'][$relationParams['entity']]['nameField'];
                     }
 
-                    // a link without the link in the foreign entity adds no field to the foreign entity
                     if (!empty($additionalFields) && !empty($relationParams['foreign'])) {
                         $relFieldName = $right . ucfirst(Util::pluralize($left));
                         if (empty($data['entityDefs'][$relationParams['entity']]['fields'][$relFieldName])
@@ -1363,7 +1339,6 @@ class Metadata extends AbstractMetadataListener
                 'type' => 'int'
             ];
 
-            // the children are sorted by the order kept in the hierarchy table
             $data['entityDefs'][$scope]['links']['children']['sortField'] = 'hierarchySortOrder';
 
             if (!isset($data['entityDefs'][$scope]['fields']['parents']['view'])) {
@@ -1502,13 +1477,6 @@ class Metadata extends AbstractMetadataListener
         return $data;
     }
 
-    /**
-     * A one-to-one relation allows only one related record on each side, so its value must never be inherited
-     * from the parent: inheriting it would move the relation from the parent to the child.
-     *
-     * Both sides are covered: the owning side (`belongsTo` with `relationType` `oneToOne`) and the virtual
-     * side (`hasOne`), whose key is stored in the foreign entity.
-     */
     private function isOneToOneLink(array $linkDefs, array $fieldData): bool
     {
         if (($fieldData['type'] ?? null) !== 'link') {
@@ -1600,9 +1568,6 @@ class Metadata extends AbstractMetadataListener
                     continue 1;
                 }
 
-                /**
-                 * Save the field configuration in advance in case it is later added to the metadata.
-                 */
                 $newFields[$field] = $params;
 
                 if (empty($params['type'])) {
@@ -1854,10 +1819,6 @@ class Metadata extends AbstractMetadataListener
         return $data;
     }
 
-    /**
-     * An entity of type Base with the enabled tree gets the one-to-many relation to itself: the "parent" record and
-     * its "children". The values are not inherited.
-     */
     protected function addTree(array &$data): void
     {
         foreach ($data['scopes'] ?? [] as $scope => $scopeDefs) {
@@ -2567,9 +2528,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    /**
-     * The action set is available when a module enables its type in "app.actionTypes".
-     */
     protected function prepareActionSet(array &$data): void
     {
         if (!empty($data['app']['actionTypes']['set'])) {
@@ -2579,11 +2537,6 @@ class Metadata extends AbstractMetadataListener
         unset($data['scopes']['ActionTypeSet'], $data['entityDefs']['ActionTypeSet'], $data['clientDefs']['ActionTypeSet']);
     }
 
-    /**
-     * A subtype extends its supertype with type-specific fields: it is linked one-to-one to the supertype record
-     * and is removed by the database together with it. The supertype gets the "type" field that names the subtype
-     * of each record.
-     */
     protected function prepareSubtypes(array &$data): void
     {
         $subtypes = [];
@@ -2599,16 +2552,12 @@ class Metadata extends AbstractMetadataListener
 
             $subtypes[$supertype][] = $scope;
 
-            // on UI a subtype record is shown only via its supertype record
             $data['clientDefs'][$scope]['controller'] = 'controllers/subtype';
             $data['clientDefs'][$scope]['model'] = 'models/subtype';
-            // a subtype can define its own detail view, it has to extend views/subtype/detail
             $data['clientDefs'][$scope]['views']['detail'] ??= 'views/subtype/detail';
             $data['clientDefs'][$scope]['views']['edit'] ??= 'views/subtype/edit';
-            // a subtype can define its own record view, it has to extend views/subtype/record/detail
             $data['clientDefs'][$scope]['recordViews']['detail'] ??= 'views/subtype/record/detail';
 
-            // a subtype record has the id of its supertype record: the technical link joins them by it
             $data['entityDefs'][$scope]['links']['supertype'] = [
                 'type'          => 'belongsTo',
                 'entity'        => $supertype,
@@ -2616,7 +2565,6 @@ class Metadata extends AbstractMetadataListener
                 'cascadeDelete' => true,
             ];
 
-            // a subtype of a reference data entity is served by the classes of the supertype
             if (($scopeDefs['type'] ?? null) === 'ReferenceData') {
                 $data['app']['services'][$scope] ??= $this->getServiceClass($data, $supertype);
                 $data['app']['entities'][$scope] ??= $this->getScopeClass($data, $supertype, 'entities', 'Entities');
@@ -2632,7 +2580,6 @@ class Metadata extends AbstractMetadataListener
                 $options[$scope] = $this->getSubtypeTypeOption($data, $supertype, $scope);
             }
 
-            // the supertype can define the view and the conditions of the field, the options are the subtypes
             $data['entityDefs'][$supertype]['fields']['type'] = array_merge($data['entityDefs'][$supertype]['fields']['type'] ?? [], [
                 'type'               => 'enum',
                 'options'            => array_values($options),
@@ -2648,10 +2595,8 @@ class Metadata extends AbstractMetadataListener
             foreach ($scopes as $scope) {
                 $this->addSupertypeFieldsToSubtype($data, $supertype, $scope);
 
-                // the type of a record of the subtype is defined by the subtype
                 $data['entityDefs'][$scope]['fields']['type']['default'] = $options[$scope];
 
-                // the relations and the actions of the supertype are shown on the record of the subtype
                 foreach (['relationshipPanels', 'detailActions', 'listActions'] as $key) {
                     $value = array_merge($data['clientDefs'][$supertype][$key] ?? [], $data['clientDefs'][$scope][$key] ?? []);
                     if (!empty($value)) {
@@ -2660,17 +2605,12 @@ class Metadata extends AbstractMetadataListener
                 }
             }
 
-            // the records of a reference data entity are not stored in tables, so they cannot be joined
             if (($data['scopes'][$supertype]['type'] ?? null) !== 'ReferenceData') {
                 $this->prepareSubtypeFields($data, $supertype, $scopes);
             }
         }
     }
 
-    /**
-     * The fields of the subtypes may be shown as columns of the list of the supertype and filter it, each named after
-     * its subtype, e.g. "ExportFeedTypeSimple_fileNameMask".
-     */
     protected function prepareSubtypeFields(array &$data, string $supertype, array $subtypes): void
     {
         $data['scopes'][$supertype]['hasSubtypeFields'] = true;
@@ -2718,10 +2658,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    /**
-     * The value of the "type" field of the supertype records of the subtype: "typeOption" of the subtype or the name
-     * of the subtype without the prefix, e.g. "simple" for "ExportFeedTypeSimple".
-     */
     protected function getSubtypeTypeOption(array $data, string $supertype, string $subtype): string
     {
         return (string)($data['scopes'][$subtype]['typeOption'] ?? lcfirst(substr($subtype, strlen($supertype . 'Type'))));
@@ -2743,10 +2679,6 @@ class Metadata extends AbstractMetadataListener
         return "\\Atro\\Core\\Templates\\Services\\" . $data['scopes'][$scope]['type'];
     }
 
-    /**
-     * The entity or the repository class of the scope: the class set in app.entities / app.repositories, then the
-     * class of the module of the scope, then the class of Atro, then the template of the entity type.
-     */
     protected function getScopeClass(array $data, string $scope, string $appKey, string $folder): string
     {
         if (!empty($data['app'][$appKey][$scope])) {
@@ -2763,12 +2695,6 @@ class Metadata extends AbstractMetadataListener
         return "\\Atro\\Core\\Templates\\$folder\\" . $data['scopes'][$scope]['type'];
     }
 
-    /**
-     * A subtype record contains all fields and relations of its supertype record. They are stored in the supertype
-     * table, so they are skipped for the subtype in the ORM: the fields are read through the "supertype" relation and
-     * the relations are served by the supertype record. The records of a reference data entity are stored together
-     * with all their fields, so the fields of its subtypes are the usual fields.
-     */
     protected function addSupertypeFieldsToSubtype(array &$data, string $supertype, string $subtype): void
     {
         $skipOrmDefs = ($data['scopes'][$supertype]['type'] ?? null) !== 'ReferenceData';
@@ -2778,18 +2704,15 @@ class Metadata extends AbstractMetadataListener
                 continue;
             }
 
-            // the subtype has its own field with the same name
             $subtypeFieldDefs = $data['entityDefs'][$subtype]['fields'][$field] ?? null;
             if (!empty($subtypeFieldDefs['type'])) {
                 continue;
             }
 
-            // the subtype can refine the field of the supertype, e.g. limit its options
             if (is_array($subtypeFieldDefs)) {
                 $fieldDefs = array_merge($fieldDefs, $subtypeFieldDefs);
             }
 
-            // the field is managed in the supertype
             $fieldDefs['supertypeField'] = true;
             $fieldDefs['customizable'] = false;
             $fieldDefs['emHidden'] = true;
@@ -2801,7 +2724,6 @@ class Metadata extends AbstractMetadataListener
             $data['entityDefs'][$subtype]['fields'][$field] = $fieldDefs;
 
             if (!empty($linkDefs = $data['entityDefs'][$supertype]['links'][$field] ?? null)) {
-                // the relations to many records are served by the supertype record
                 if ($fieldDefs['type'] !== 'linkMultiple') {
                     unset($linkDefs['foreign']);
                 }
@@ -2855,22 +2777,18 @@ class Metadata extends AbstractMetadataListener
                     continue;
                 }
 
-                // disable require
                 if (!empty($fieldDefs['required'])) {
                     $fieldDefs['required'] = false;
                 }
 
-                // disable notNull
                 if (!empty($fieldDefs['notNull']) && $fieldDefs['type'] !== 'bool') {
                     $fieldDefs['notNull'] = false;
                 }
 
-                // disable require via conditional properties
                 if (!empty($fieldDefs['conditionalProperties']['required'])) {
                     unset($fieldDefs['conditionalProperties']['required']);
                 }
 
-                // disable unique indexes
                 if (!empty($fieldDefs['unique'])) {
                     $fieldDefs['unique'] = false;
                 }
@@ -3079,7 +2997,6 @@ class Metadata extends AbstractMetadataListener
                 unset($data['clientDefs'][$scope]['massActionList']);
             }
 
-            // add additional actions
             $data['clientDefs'][$scope]['detailActions']['updateMasterRecord'] = [
                 "url"       => "$scope/{{id}}/updateMasterRecord",
                 "sortOrder" => 250
@@ -3116,9 +3033,6 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
-    /**
-     * The indexes of the primary entity without the indexes on the fields excluded from the derivative entity.
-     */
     protected function getDerivativeIndexes(array $indexes, array $excludedFields): array
     {
         $excludedColumns = [];
@@ -3135,9 +3049,6 @@ class Metadata extends AbstractMetadataListener
         return $indexes;
     }
 
-    /**
-     * The collection parameters of the primary entity without the fields excluded from the derivative entity.
-     */
     protected function getDerivativeCollection(array $collection, array $excludedFields): array
     {
         if (in_array($collection['sortBy'] ?? null, $excludedFields, true)) {
@@ -3210,7 +3121,6 @@ class Metadata extends AbstractMetadataListener
             }
         }
 
-        // Build the list of entities that should have the cluster link.
         $clusterScopeSet = [];
         foreach ($data['scopes'] ?? [] as $sourceEntity => $defs) {
             if (!empty($defs['matchDuplicates']) || !empty($defs['matchMasterRecords'])) {
@@ -3240,7 +3150,6 @@ class Metadata extends AbstractMetadataListener
             }
         }
 
-        // set matching rules types from the JSON registry (app.matchingRuleTypes)
         foreach ($data['app']['matchingRuleTypes'] ?? [] as $type => $typeDefs) {
             $className = $typeDefs['className'] ?? null;
             if (!$className || !class_exists($className)) {

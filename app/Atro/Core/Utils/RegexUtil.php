@@ -15,9 +15,6 @@ namespace Atro\Core\Utils;
 
 class RegexUtil
 {
-    /**
-     * Validate a regex pattern stored without delimiters.
-     */
     public static function validate(string $pattern): bool
     {
         set_error_handler(static function () {}, E_WARNING);
@@ -26,18 +23,11 @@ class RegexUtil
         return $result;
     }
 
-    /**
-     * Wrap a delimiter-free pattern in the // delimiters required by PHP's preg_* functions.
-     */
     public static function toPhpPattern(string $pattern): string
     {
         return '~' . str_replace('~', '\~', $pattern) . '~';
     }
 
-    /**
-     * Strip leading and trailing // delimiters from a legacy stored pattern.
-     * Returns the pattern unchanged if it has no delimiters.
-     */
     public static function stripDelimiters(string $pattern): string
     {
         if (preg_match('/^\/(.*)\/([gmixsuAJD]*)$/', $pattern, $matches)) {

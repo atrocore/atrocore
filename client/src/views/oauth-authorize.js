@@ -17,7 +17,6 @@ Espo.define('views/oauth-authorize', 'view', function (Dep) {
         afterRender: function () {
             Dep.prototype.afterRender.call(this);
 
-            // the authorization request of an OAuth client is kept in its cookie
             this.svelteComponent = new Svelte.OauthAuthorize({
                 target: this.el
             });

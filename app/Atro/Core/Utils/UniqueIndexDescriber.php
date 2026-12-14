@@ -18,15 +18,7 @@ use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
 /**
- * Turns a unique constraint violation reported by the database into the list of fields that caused it.
- *
- * The databases report the name of the violated index, and AtroCore builds unique indexes in two ways:
- * the `uniqueIndexes` of the entity get an explicit name (`IDX_PRODUCT_UNIQUE_SKU_BRAND`), while the `unique`
- * parameter of a single field produces an index named by Doctrine (`UNIQ_8C7365215E237E06EB3B4E33`).
- * Both are reproduced here from the metadata, so the failed connection is not queried again.
- *
- * PostgreSQL aborts the whole transaction on a constraint violation, and the translations are stored in the
- * database, so everything this class needs is loaded by prepare() before the record is saved.
+ * PostgreSQL aborts the transaction on a constraint violation, so index names are rebuilt from metadata and translations are preloaded by prepare().
  */
 class UniqueIndexDescriber
 {
@@ -45,10 +37,6 @@ class UniqueIndexDescriber
     ) {
     }
 
-    /**
-     * Loads the index map and the translations for the entity type. Has to be called before saving a record,
-     * while the database connection is still usable.
-     */
     public function prepare(string $entityType): void
     {
         if (isset($this->translations[$entityType])) {
@@ -76,15 +64,11 @@ class UniqueIndexDescriber
         ];
     }
 
-    /**
-     * Builds the message shown to the user, falling back to the generic one when the index cannot be identified.
-     */
     public function buildMessage(Entity $entity, string $dbMessage): string
     {
         $entityType = $entity->getEntityType();
 
         if (!isset($this->translations[$entityType])) {
-            // prepare() was not called before saving, so the translations may already be unreachable
             try {
                 $this->prepare($entityType);
             } catch (\Throwable $e) {
@@ -132,9 +116,6 @@ class UniqueIndexDescriber
         return empty($parts) ? null : implode(', ', $parts);
     }
 
-    /**
-     * Every unique index of the entity, keyed by the name it has in the database.
-     */
     public function getUniqueIndexes(string $entityType): array
     {
         if (isset($this->indexes[$entityType])) {
@@ -159,9 +140,6 @@ class UniqueIndexDescriber
         return $this->indexes[$entityType] = $result;
     }
 
-    /**
-     * The indexes the schema converter creates out of the `unique` field parameter and out of the one-to-one links.
-     */
     protected function getSingleFieldIndexes(string $entityType): array
     {
         $entityDefs = $this->entityManager->getOrmMetadata()->get($entityType) ?? [];
@@ -198,9 +176,6 @@ class UniqueIndexDescriber
         return $result;
     }
 
-    /**
-     * Reproduces the name Doctrine generates for an index created without an explicit name.
-     */
     public function generateDoctrineIndexName(string $tableName, array $columnNames, int $maxLength): string
     {
         $hash = '';
@@ -237,7 +212,6 @@ class UniqueIndexDescriber
 
     protected function formatValue(Entity $entity, string $field, string $ormField): string
     {
-        // a link is more readable by its name than by its id
         foreach ([$field . 'Name', $ormField, $field] as $attribute) {
             if ($entity->hasAttribute($attribute)) {
                 $value = $entity->get($attribute);

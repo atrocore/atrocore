@@ -23,20 +23,6 @@ use Atro\Core\ModuleManager\Manager as ModuleManager;
 use Atro\Core\OpenApiGenerator;
 use Atro\Core\Utils\Metadata;
 
-/**
- * Compiles the full list of PSR-15 handler routes for both direct handlers and
- * EntityTypeHandler-expanded routes (one concrete route per entity × handler combination).
- *
- * Each compiled entry contains:
- *   - path          full route path including /api prefix
- *   - methods       HTTP methods (uppercase)
- *   - handlerClass  FQCN of the PSR-15 handler
- *   - auth          whether the route requires authentication
- *   - openapi       resolved OpenAPI operation object (tags, summary, parameters, responses, …)
- *   - schemaEntities list of entity names whose component schemas must be built in the docs
- *
- * Results are cached to data/cache/routes.json when useCache is enabled.
- */
 class RouteCompiler
 {
     private const CACHE_KEY = 'routes';
@@ -98,11 +84,6 @@ class RouteCompiler
         return $routes;
     }
 
-    /**
-     * Ensures that each operation in the docs has its own operationId. Routes with the same path and method are
-     * one operation: a module handler shadows the route of an earlier module or the core. A route with several
-     * HTTP methods is several operations, so it cannot have a single operationId.
-     */
     private function validateOperationIds(array $routes): void
     {
         $operations = [];
@@ -176,28 +157,24 @@ class RouteCompiler
                     }
                 }
 
-                // Skip the create route when creation is disabled for the entity.
                 if ($entry['class'] === CreateHandler::class
                     && ($this->metadata->get("scopes.$entityName.createDisabled") || $this->metadata->get("clientDefs.$entityName.createDisabled"))
                 ) {
                     continue;
                 }
 
-                // Skip the update route when editing is disabled for the entity.
                 if ($entry['class'] === UpdateHandler::class
                     && $this->metadata->get("scopes.$entityName.editDisabled")
                 ) {
                     continue;
                 }
 
-                // Skip the delete route when deleting is disabled for the entity.
                 if ($entry['class'] === DeleteHandler::class
                     && $this->metadata->get("scopes.$entityName.deleteDisabled")
                 ) {
                     continue;
                 }
 
-                // Only register the kanban list route for entities that have kanban enabled.
                 if ($entry['class'] === ListKanbanHandler::class
                     && !$this->metadata->get("clientDefs.$entityName.kanbanViewMode")
                 ) {
@@ -292,12 +269,10 @@ class RouteCompiler
         if (!empty($routeAttr->parameters)) {
             $parameters = [];
             foreach ($routeAttr->parameters as $parameter) {
-                // Strip the {entityName} path parameter — it is baked into the concrete path
                 if ($expanded && ($parameter['name'] ?? '') === 'entityName') {
                     continue;
                 }
 
-                // A parameter may be taken only by the entities having the scope keys it requires
                 if ($expanded && !$this->hasScopeKeys($entityName, $parameter['x-requires'] ?? [])) {
                     continue;
                 }
@@ -334,15 +309,8 @@ class RouteCompiler
         return true;
     }
 
-    /**
-     * Recursively substitutes entity schema sentinels with concrete `$ref` values:
-     * - `['x-entity-read' => true]`  → `$ref: #/components/schemas/{entityName}`
-     * - `['x-entity-post' => true]`  → `$ref: #/components/schemas/{entityName}Post`
-     * - `['x-entity-patch' => true]` → `$ref: #/components/schemas/{entityName}Patch`
-     */
     private function substituteEntitySchemaRef(array $data, string $entityName): array
     {
-        // Handle case where the entire array IS the sentinel (e.g. used inside `items`)
         if ($data === ['x-entity-read' => true]) {
             return ['$ref' => "#/components/schemas/$entityName"];
         }
@@ -436,12 +404,7 @@ class RouteCompiler
         return $entries;
     }
 
-    /**
-     * Collects entity exclusions declared by all modules via getEntityTypeHandlerExcludes().
-     * Returns a merged map of handler FQCN → entity names to exclude.
-     *
-     * @return array<class-string, string[]>
-     */
+    /** @return array<class-string, string[]> */
     private function collectModuleEntityTypeExcludes(): array
     {
         $result = [];

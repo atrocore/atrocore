@@ -16,15 +16,6 @@ namespace Atro\Core;
 use Atro\Core\Exceptions\NotModified;
 use Espo\ORM\EntityManager;
 
-/**
- * The Action Execution that the changes made now belong to: the execution of an action, of a job or of a pending
- * entity action. A handler of the API that changes a record starts the manual execution: it is created with the first
- * change.
- *
- * An execution created while a job is executed belongs to the job: it is finished when the job fails or is canceled,
- * also when the process of the job has died. An execution created by a process without a job is finished on a fatal
- * error of the process.
- */
 class ActionExecutionContext
 {
     protected array $stack = [];
@@ -45,9 +36,6 @@ class ActionExecutionContext
     {
     }
 
-    /**
-     * The changes made until finish() belong to the manual execution.
-     */
     public function start(string $name, string $entityName): void
     {
         $this->manualName = $name;
@@ -55,16 +43,12 @@ class ActionExecutionContext
         $this->manualExecutionId = null;
     }
 
-    /**
-     * If nothing has been changed, the manual execution has failed, otherwise the error is logged.
-     */
     public function fail(\Throwable $e): void
     {
         if ($this->manualName === null || $e instanceof NotModified) {
             return;
         }
 
-        // the execution created within a rolled back transaction does not exist
         if ($this->manualExecutionId !== null && empty($this->getEntityManager()->getRepository('ActionExecution')->get($this->manualExecutionId))) {
             $this->manualExecutionId = null;
         }
@@ -77,9 +61,6 @@ class ActionExecutionContext
         $this->log('error', $this->manualEntityName, null, $e->getMessage(), $this->manualExecutionId);
     }
 
-    /**
-     * The manual execution is done when its jobs and its pending entity actions are done.
-     */
     public function finish(): void
     {
         if ($this->manualExecutionId !== null) {
@@ -91,9 +72,6 @@ class ActionExecutionContext
         $this->manualExecutionId = null;
     }
 
-    /**
-     * The changes made until leave() belong to the execution, also when it is null: they are not logged then.
-     */
     public function enter(?string $actionExecutionId): void
     {
         $this->stack[] = $actionExecutionId;
@@ -117,9 +95,6 @@ class ActionExecutionContext
         return $this->manualExecutionId;
     }
 
-    /**
-     * Logs the change in the current execution or in the given one.
-     */
     public function log(string $type, ?string $entityName, ?string $entityId, ?string $message = null, ?string $actionExecutionId = null): void
     {
         $actionExecutionId = $actionExecutionId ?? $this->getId();
@@ -138,9 +113,6 @@ class ActionExecutionContext
         $this->getEntityManager()->saveEntity($log);
     }
 
-    /**
-     * The job being executed by the process.
-     */
     public function setJobId(?string $jobId): void
     {
         $this->jobId = $jobId;
@@ -151,9 +123,6 @@ class ActionExecutionContext
         return $this->jobId;
     }
 
-    /**
-     * The execution is created by the process: it is finished on a fatal error of the process.
-     */
     public function registerExecution(string $id): void
     {
         $this->createdIds[$id] = true;
@@ -164,10 +133,6 @@ class ActionExecutionContext
         }
     }
 
-    /**
-     * The executions that the process has created and has not left are finished with the error, the changes of the
-     * transaction that was open are rolled back. The executions of a job are finished when the job is failed.
-     */
     public function finishOnFatalError(): void
     {
         $error = error_get_last();

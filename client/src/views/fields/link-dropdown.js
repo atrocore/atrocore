@@ -60,8 +60,6 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
 
             this.fieldsToPassInParams = this.model.getFieldParam(this.originalName, 'fieldsToPassInParams') || []
 
-            // the list of the options is needed to select a value, to show the value of the record its own data and its
-            // meta are enough
             if (this.isOptionsListRequired()) {
                 this.prepareOptionsList();
             } else {
@@ -77,7 +75,6 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
             return !['detail', 'list'].includes(this.mode);
         },
 
-        // the option of the value of the record, with its color of the meta of the record
         prepareCurrentOption() {
             this.params.options = [];
             this.translatedOptions = {};
@@ -98,7 +95,6 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
         setMode(mode) {
             Dep.prototype.setMode.call(this, mode);
 
-            // the options are loaded when the value can be changed
             if (this.isOptionsListRequired() && !this.optionsListPrepared) {
                 this.prepareOptionsList();
 
@@ -110,7 +106,6 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
 
         reloadListener() {
             this.onModelReady(() => {
-                // we reload the option list everytime any time a field to pass in param change
                 if (this.model.getFieldParam(this.originalName, 'reloadListOnFieldParamChange')) {
                     this.fieldsToPassInParams.forEach(field => {
                         this.listenTo(this.model, `change:${field}`, () => {
@@ -164,7 +159,6 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
                 }
             })
 
-            // if link options failed to load
             if (this.params.options.length === 0 && this.model.get(this.idName)) {
                 this.params.options.push(this.model.get(this.idName))
                 this.translatedOptions[this.model.get(this.idName)] = this.model.get(this.nameName) || this.model.get(this.idName);

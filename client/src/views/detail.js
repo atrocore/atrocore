@@ -218,10 +218,6 @@ Espo.define('views/detail', ['views/main', 'lib!JsTree'], function (Dep) {
             });
         },
 
-        /**
-         * Returns the value to use in a record URL: the entity's code field value if one is
-         * configured and set on the model, otherwise falls back to the given id.
-         */
         getUrlId: function (id, model, scope) {
             model = model || this.model;
             if (!model) {
@@ -853,7 +849,6 @@ Espo.define('views/detail', ['views/main', 'lib!JsTree'], function (Dep) {
             this.treeAllowed = !o.isWide && this.isTreeAllowed();
 
             this.createView('record', this.getRecordViewName(), o, view => {
-                // the record is opened in edit mode, e.g. after "Save and Edit", once its panels are loaded
                 if (this.options.params && this.options.params.editMode) {
                     this.listenToOnce(view, 'detailPanelsLoaded', () => view.actionEdit());
                 }

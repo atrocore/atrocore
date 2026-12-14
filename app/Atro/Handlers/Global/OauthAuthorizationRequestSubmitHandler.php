@@ -123,9 +123,6 @@ class OauthAuthorizationRequestSubmitHandler extends AbstractHandler
         }
     }
 
-    /**
-     * The active user who signed in at an external identity provider for the authorization request.
-     */
     private function getSignedInUser(?string $userId): ?User
     {
         $user = $userId !== null ? $this->getEntityManager()->getEntity('User', $userId) : null;
@@ -133,9 +130,6 @@ class OauthAuthorizationRequestSubmitHandler extends AbstractHandler
         return $user instanceof User && $user->isActive() ? $user : null;
     }
 
-    /**
-     * The authorization request is completed, its cookie is not needed anymore.
-     */
     private function redirectResponse(ServerRequestInterface $request, string $redirectUri): ResponseInterface
     {
         return (new JsonResponse(['redirectUri' => $redirectUri]))

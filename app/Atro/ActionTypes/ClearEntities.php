@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Permanently deletes the deleted records and the outdated system data.
- */
 class ClearEntities extends AbstractJobAction
 {
     protected function getJobType(): string

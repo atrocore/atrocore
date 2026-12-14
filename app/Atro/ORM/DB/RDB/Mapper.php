@@ -112,7 +112,6 @@ class Mapper implements MapperInterface
         }
 
         $qb->from($conn->quoteIdentifier($queryData['table']['tableName']), $queryData['table']['tableAlias']);
-        // a select of all records with the deleted ones has no conditions
         if ($queryData['where'] !== '' && $queryData['where'] !== null) {
             $qb->andWhere($queryData['where']);
         }
@@ -176,7 +175,6 @@ class Mapper implements MapperInterface
             }
         }
 
-        // the callbacks add columns to the records, an aggregation returns one value and has no records to add them to
         if (!empty($params['subQueryCallbacks']) && empty($params['aggregation'])) {
             $oldQb          = $qb;
             $mainTableAlias = $this->getQueryConverter()->getMainTableAlias();
@@ -640,7 +638,6 @@ class Mapper implements MapperInterface
             $qb->where('id = :id');
             $qb->setParameter('id', $entity->id, self::getParameterType($entity->id));
 
-            // a subtype has no "deleted" column: it shares the "deleted" state of its supertype record
             if ($entity->getAttributeType('deleted') === IEntity::BOOL) {
                 $qb->andWhere('deleted = :deleted');
                 $qb->setParameter('deleted', false, self::getParameterType(false));
@@ -680,9 +677,7 @@ class Mapper implements MapperInterface
     }
 
     /**
-     * Within an active transaction the statement runs in its own savepoint: a failed statement is rolled back alone,
-     * so a caller that catches the error (e.g. a unique violation) can continue the outer transaction. Without it,
-     * PostgreSQL aborts the whole transaction on any error.
+     * Uses its own savepoint so a caught error does not abort the outer transaction (PostgreSQL behaviour).
      */
     public function executeWrite(string $sql, array $params, array $types): void
     {
@@ -724,7 +719,6 @@ class Mapper implements MapperInterface
             }
         }
 
-        // all the fields of an attribute value are written at once
         foreach ($values as $attributeId => $fieldValues) {
             $attributeRepository->upsertAttributeValue($entity, $attributeId, $fieldValues);
         }

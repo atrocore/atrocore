@@ -18,9 +18,6 @@ use League\OAuth2\Server\CryptTrait;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\ResourceServer;
 
-/**
- * Reads the data of a token issued by the OAuth server. A token that is invalid, expired or revoked has no data.
- */
 class TokenReader
 {
     use CryptTrait;
@@ -30,11 +27,7 @@ class TokenReader
         $this->setEncryptionKey($keys->getEncryptionKey());
     }
 
-    /**
-     * An access token is a JWT: it is read by the resource server, which also verifies its signature.
-     *
-     * @return array{identifier: string, clientId: string, userId: string}|null
-     */
+    /** @return array{identifier: string, clientId: string, userId: string}|null */
     public function readAccessToken(string $token): ?array
     {
         $request = (new ServerRequest('POST', '/'))->withHeader('Authorization', 'Bearer ' . $token);
@@ -52,11 +45,7 @@ class TokenReader
         ];
     }
 
-    /**
-     * A refresh token is the payload encrypted by the authorization server.
-     *
-     * @return array{identifier: string, accessTokenIdentifier: string, clientId: string}|null
-     */
+    /** @return array{identifier: string, accessTokenIdentifier: string, clientId: string}|null */
     public function readRefreshToken(string $token): ?array
     {
         try {

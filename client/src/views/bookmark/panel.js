@@ -212,7 +212,6 @@ Espo.define('views/bookmark/panel', 'view', function (Dep) {
             let entityType = group.key;
             let entityIds = this.getView('bookmark' + entityType).collection.models.map(v => v.id);
 
-            // the records are loaded by the comparison with all their relations in a single request
             const scopeDefs = this.getMetadata().get(['scopes', entityType]) || {};
             const compareDataSupported = ['Base', 'Hierarchy'].includes(scopeDefs.type)
                 && !scopeDefs.primaryEntityId

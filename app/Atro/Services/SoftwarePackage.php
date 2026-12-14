@@ -152,9 +152,6 @@ class SoftwarePackage extends ReferenceData
         return $this->runInstallerCommand('remove ' . implode(' ', $packages));
     }
 
-    /**
-     * Updates the given packages to their target versions without touching the rest of the system.
-     */
     public function updatePackage(array $ids): bool
     {
         $this->assertInstallerAvailable();
@@ -199,7 +196,6 @@ class SoftwarePackage extends ReferenceData
 
         $url = "https://help.atrocore.com/release-notes/" . $parts[1];
 
-        // fetch html
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLINFO_HEADER_OUT, true);
@@ -260,10 +256,6 @@ class SoftwarePackage extends ReferenceData
         return true;
     }
 
-    /**
-     * A package can be updated separately only when it is installed and its target version is explicitly set in the
-     * composer.json. The core is excluded: it is updated together with the modules via the system update.
-     */
     private function isUpdatable(Entity $entity): bool
     {
         $targetVersion = (string)$entity->get('targetVersion');
@@ -272,7 +264,6 @@ class SoftwarePackage extends ReferenceData
             && $entity->get('id') !== 'Atro'
             && !empty($entity->get('currentVersion'))
             && $targetVersion !== ''
-            // the command is passed to the daemon via a ` || ` separated file, so an OR constraint would break it
             && !str_contains($targetVersion, '|');
     }
 

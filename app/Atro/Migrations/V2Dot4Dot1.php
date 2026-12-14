@@ -22,9 +22,6 @@ class V2Dot4Dot1 extends Base
 
     public function up(): void
     {
-        // isCode was renamed to isSlug. It's a field-definition metadata flag, not a real DB column,
-        // so module-shipped defaults are handled by plain source edits - only this installation's own
-        // data/metadata/entityDefs overrides (outside any module repo) need to be carried forward.
         $this->renameIsCodeToIsSlugInDataMetadata();
     }
 

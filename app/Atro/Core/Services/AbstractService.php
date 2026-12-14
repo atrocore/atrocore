@@ -22,9 +22,6 @@ use Atro\Core\Utils\Config;
 use Atro\Entities\User;
 use Espo\ORM\EntityManager;
 
-/**
- * Base of the services: takes the services it needs from the container.
- */
 abstract class AbstractService
 {
     public function __construct(protected readonly Container $container)

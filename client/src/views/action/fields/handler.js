@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * The handler of a custom action: the labels and the suggested name and description come from the handler class.
- */
 Espo.define('views/action/fields/handler', 'views/fields/enum',
     Dep => Dep.extend({
 

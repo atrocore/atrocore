@@ -37,10 +37,7 @@ class V3Dot0Dot0 extends Base
     }
 
     /**
-     * MySQL stores the texts in utf8mb4. The tables and the columns created in utf8mb3 are converted to it, a binary
-     * collation stays binary. The types of the columns stay the same. MySQL does not change a column of a foreign
-     * key, so the foreign keys of the converted tables are removed and created again. A table with an index that is
-     * too long for utf8mb4 stays as it is, together with the tables linked to it by foreign keys.
+     * MySQL cannot alter a column used by a foreign key, so the foreign keys are dropped and recreated around the conversion.
      */
     protected function convertToUtf8mb4(): void
     {
@@ -142,9 +139,6 @@ class V3Dot0Dot0 extends Base
         return $tableNames;
     }
 
-    /**
-     * The foreign keys that a table of the list has or that refer to a table of the list.
-     */
     protected function getForeignKeysOfTables(Schema $schema, array $tableNames): array
     {
         $result = [];
@@ -166,9 +160,6 @@ class V3Dot0Dot0 extends Base
         }
     }
 
-    /**
-     * The tables in utf8mb3 and the tables with columns in utf8mb3.
-     */
     protected function getUtf8mb3TableNames(): array
     {
         $tableNames = $this->getDbal()->fetchFirstColumn(
@@ -198,11 +189,6 @@ class V3Dot0Dot0 extends Base
         );
     }
 
-    /**
-     * Every connection type is a subtype of Connection now: the settings are moved from the "data" column to the
-     * table of the subtype. The types of the modules are migrated by the migrations of the modules. The "data"
-     * column is kept, the modules read it.
-     */
     protected function migrateConnection(): void
     {
         $subtypes = $this->getConnectionSubtypes();
@@ -238,10 +224,6 @@ class V3Dot0Dot0 extends Base
         }
     }
 
-    /**
-     * Every storage type is a subtype of Storage now: the settings of the local storage are moved from the columns
-     * of the storage table to the table of the subtype. The types of the modules are migrated by the modules.
-     */
     protected function migrateStorage(): void
     {
         $subtypes = [
@@ -293,11 +275,6 @@ class V3Dot0Dot0 extends Base
         }
     }
 
-    /**
-     * Every action type is a subtype of Action now: the settings of the type are moved from the columns of the action
-     * table and from its "data" field to the table of the subtype. A custom action gets the type "custom", its handler
-     * is the former custom type. The types of the modules are migrated by the modules.
-     */
     protected function migrateAction(): void
     {
         $subtypes = [
@@ -400,11 +377,6 @@ class V3Dot0Dot0 extends Base
         }
     }
 
-    /**
-     * Every attribute type is a subtype of Attribute now: the settings of the type are moved from the columns of the
-     * attribute table and from its "data" field to the table of the subtype. The types of the modules are migrated by
-     * the modules.
-     */
     protected function migrateAttribute(): void
     {
         $subtypes = [
@@ -541,7 +513,6 @@ class V3Dot0Dot0 extends Base
 
             $settings = $this->getRecordSettings($record, $columns, null);
             foreach ($columns as $field => $options) {
-                // a JSON column keeps the encoded value
                 if ($options['source'] === 'column' && in_array($options['type'], ['jsonArray', 'jsonObject']) && is_string($settings[$field])) {
                     $settings[$field] = @json_decode($settings[$field], true);
                 }
@@ -551,10 +522,6 @@ class V3Dot0Dot0 extends Base
         }
     }
 
-    /**
-     * The settings of a record of a supertype: a setting was stored in a column of the supertype table or in its
-     * "data" field.
-     */
     protected function getRecordSettings(array $record, array $columns, ?string $handler): array
     {
         $data = @json_decode((string)($record['data'] ?? ''), true);
@@ -578,9 +545,6 @@ class V3Dot0Dot0 extends Base
         return $settings;
     }
 
-    /**
-     * The settings of the connection types: the field, its column and the column options.
-     */
     protected function getConnectionSubtypes(): array
     {
         return [
@@ -722,10 +686,6 @@ class V3Dot0Dot0 extends Base
         ];
     }
 
-    /**
-     * The table of a subtype: the id of the supertype record, which links the subtype record to it and removes it
-     * together with it, the columns of the subtype fields.
-     */
     protected function createSubtypeTable(Schema $schema, string $supertypeTable, string $type, array $columns): void
     {
         $tableName = $this->getSubtypeTableName($supertypeTable, $type);

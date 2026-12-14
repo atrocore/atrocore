@@ -117,7 +117,6 @@ class FileType extends AbstractFieldType
 
     public function getSelectCost(array $row): int
     {
-        // 1 reference_value (file_id) + 1 file.name + 1 attribute_value_id
         return 3;
     }
 

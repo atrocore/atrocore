@@ -24,11 +24,6 @@ class ConnectionHttp extends AbstractConnection implements HttpConnectionInterfa
         return $this->send($url, $method, $headers, $body, $validate, true);
     }
 
-    /**
-     * The request with the settings of the connection, such as the SSL check and the HTTP Basic authentication.
-     * $withConnectionHeaders is false for the call that gets the credentials of the connection (a login): the
-     * headers of those connections are built from its result.
-     */
     protected function send(string $url, string $method, array $headers, ?string $body, bool $validate, bool $withConnectionHeaders): HttpResponseDTO
     {
         if ($withConnectionHeaders) {
@@ -59,7 +54,6 @@ class ConnectionHttp extends AbstractConnection implements HttpConnectionInterfa
         $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
         curl_close($ch);
 
-        // a header that is sent more than once (Set-Cookie) keeps all its values, joined with ';'
         $responseHeaders = [];
         $names = [];
         foreach (explode("\r\n", substr($rawOutput, 0, $headerSize)) as $line) {
@@ -95,10 +89,6 @@ class ConnectionHttp extends AbstractConnection implements HttpConnectionInterfa
         return "https://unknown.domain/api/$entityName?limit={{ limit }}&offset={{ offset }}{% if payload.entityId is not empty %}&entityId={{ payload.entityId }}{% endif %}";
     }
 
-    /**
-     * Adds the HTTP Basic authentication of the connection, when it is switched on, unless the request has an
-     * Authorization header of its own, which then is the one that is sent.
-     */
     protected function addBasicAuthorization(array $headers): array
     {
         if (!isset($this->connectionEntity) || empty($this->connectionEntity->get('httpBasicEnabled'))) {

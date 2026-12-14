@@ -20,10 +20,6 @@ use Doctrine\DBAL\Schema\Schema;
 
 class V3Dot0Dot17 extends Base
 {
-    /**
-     * The scheduled job types of the core and the action types that replace them: the type of the action, its unique
-     * key and the columns of its subtype table filled from the columns of the scheduled job.
-     */
     protected const TYPES = [
         'ClearEntities'                    => ['type' => 'clearEntities', 'uniqueKey' => 'clearEntities'],
         'CheckUpdates'                     => ['type' => 'checkUpdates', 'uniqueKey' => 'checkUpdates'],
@@ -41,10 +37,6 @@ class V3Dot0Dot17 extends Base
         return new \DateTime('2026-12-01 20:00:00');
     }
 
-    /**
-     * A scheduled job always executes an action: every scheduled job of a core type is replaced by an action of the
-     * corresponding type. The action types that are allowed once per system have the unique key.
-     */
     public function up(): void
     {
         $fromSchema = $this->getCurrentSchema();
@@ -122,7 +114,6 @@ class V3Dot0Dot17 extends Base
         $id = $this->generateId();
         $now = (new \DateTime())->format('Y-m-d H:i:s');
 
-        // the anonymous error reports are collected while the action that sends them is active
         $isActive = $data['type'] === 'sendReports' ? !empty($this->getConfig()->get('reportingEnabled')) : true;
 
         $this->getDbal()->createQueryBuilder()
@@ -195,9 +186,6 @@ class V3Dot0Dot17 extends Base
         return $prefix . strtoupper($name);
     }
 
-    /**
-     * A time-ordered UUID (version 7).
-     */
     protected function generateId(): string
     {
         $bytes = random_bytes(16);

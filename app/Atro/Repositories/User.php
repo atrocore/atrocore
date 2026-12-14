@@ -337,7 +337,6 @@ class User extends RDB
             $this->container->get('dataManager')->clearCache(true);
         }
 
-        // a deactivated user loses the sessions and the OAuth tokens
         if ($entity->isAttributeChanged('isActive') && empty($entity->get('isActive'))) {
             $container = $this->container;
             $container->get(BrowserSession::class)->endUserSessions($entity->id);

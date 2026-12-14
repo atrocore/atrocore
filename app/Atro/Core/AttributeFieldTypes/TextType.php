@@ -41,7 +41,6 @@ class TextType extends AbstractFieldType
         $name          = AttributeFieldConverter::prepareFieldName($row);
         $attributeData = !empty($row['data']) ? @json_decode($row['data'], true)['field'] ?? null : null;
 
-        // Resolve once per attribute — avoids repeated detectLocale + getEntity calls inside prepareKey
         $nameKey      = $this->prepareKey('name', $row);
         $tooltipKey   = $this->prepareKey('tooltip', $row);
         $conditionals = $this->prepareConditionalProperties($row);
@@ -116,7 +115,6 @@ class TextType extends AbstractFieldType
         $languages = $this->getLanguageMap();
 
         if (!empty($row['is_multilang'])) {
-            // the fields of the languages that are not active for the record are not built
             $fieldLanguages = isset($row['active_languages']) ? array_intersect_key($languages, array_flip($row['active_languages'])) : $languages;
 
             foreach ($fieldLanguages as $language => $languageName) {
@@ -361,20 +359,15 @@ class TextType extends AbstractFieldType
     public function getSelectCost(array $row): int
     {
         if (!empty($row['is_multilang'])) {
-            // 1 main value + 1 attribute_value_id + 1 per active input language
             return 2 + count($this->config->get('inputLanguageList', []));
         }
 
         if ($this->type === 'varchar') {
-            // 1 value column + 1 attribute_value_id
-            // + 2 if measure_id: unit_id + unit_name
-            // + 2 if prefix_enabled: prefix_id + prefix_name
             return 2
                 + (isset($row['measure_id']) ? 2 : 0)
                 + (!empty($row['prefix_enabled']) ? 2 : 0);
         }
 
-        // 1 value column + 1 attribute_value_id
         return 2;
     }
 

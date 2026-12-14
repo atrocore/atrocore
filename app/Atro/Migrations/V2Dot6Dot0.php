@@ -15,10 +15,6 @@ use Atro\Core\Migration\Base;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Table;
 
-/**
- * Entity definitions without a scope describe plain tables, not entities, so they have no soft delete any more:
- * the `deleted` column is dropped from such tables of the core, along with it in every index.
- */
 class V2Dot6Dot0 extends Base
 {
     private const TABLES = ['id_map', 'pseudo_transaction_job'];
@@ -38,7 +34,6 @@ class V2Dot6Dot0 extends Base
                 continue;
             }
 
-            // without the column such rows would come back to life - a pseudo transaction job would even be executed
             $this->getDbal()->createQueryBuilder()
                 ->delete($tableName)
                 ->where('deleted = :true')
@@ -53,10 +48,6 @@ class V2Dot6Dot0 extends Base
         }
     }
 
-    /**
-     * Rebuilds every index holding the column without it. A unique index gets a name generated from its columns,
-     * a regular one keeps its name - the same as the schema rebuild creates them.
-     */
     protected function dropDeletedColumn(Table $table): void
     {
         foreach ($table->getIndexes() as $index) {

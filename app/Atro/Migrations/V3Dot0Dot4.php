@@ -19,9 +19,6 @@ use Doctrine\DBAL\ParameterType;
 
 class V3Dot0Dot4 extends Base
 {
-    /**
-     * The supertypes provided by the modules. A subtype of a custom supertype keeps its supertype in its own scope file.
-     */
     protected const MODULE_SUPERTYPES = ['Action', 'Attribute', 'Connection', 'Entity', 'EntityField', 'ExportFeed', 'ImportFeed', 'Storage'];
 
     protected const SCOPES_DIR = 'data/metadata/scopes';
@@ -31,10 +28,6 @@ class V3Dot0Dot4 extends Base
         return new \DateTime('2026-11-05 12:00:00');
     }
 
-    /**
-     * The description of an entity is a translation like its name: "Global.scopeDescriptions.<Entity>", for a subtype
-     * "Global.subtypeDescriptions.<Entity>". The descriptions stored in the scopes are moved to the custom translations.
-     */
     public function up(): void
     {
         if (!is_dir(self::SCOPES_DIR)) {

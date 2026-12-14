@@ -28,7 +28,6 @@ class V2Dot6Dot6 extends Base
         $fromSchema = $this->getCurrentSchema();
         $toSchema = clone $fromSchema;
 
-        // the vat_id column already exists where the Accounting module is installed
         if ($toSchema->hasTable('account')) {
             $table = $toSchema->getTable('account');
             foreach (['vat_id', 'web_url'] as $column) {
@@ -61,7 +60,6 @@ class V2Dot6Dot6 extends Base
             }
         }
 
-        // the relation tables created by the PIM module have the unique indexes with another column order
         if ($toSchema->hasTable('brand_file')) {
             $this->ensureIndex($toSchema->getTable('brand_file'), 'IDX_BRAND_FILE_UNIQUE_RELATION', ['deleted', 'brand_id', 'file_id'], true);
         }

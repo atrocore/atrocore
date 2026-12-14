@@ -35,10 +35,8 @@ class Cluster extends Base
         parent::applyAdditional($result, $params);
 
         if (!empty($this->selectParameters['select']) && empty($this->selectParameters['totalOnly'])) {
-            // For performance, we have to calculate count on the filtered result
             $callbackParam = 'subQueryCallbacks';
             if (in_array($this->selectParameters['sortBy'] ?? '', ['stagingItemCount', 'masterItemCount'])) {
-                // We have to calculate count on the main query
                 $callbackParam = 'callbacks';
             }
             if (in_array('stagingItemCount', $this->selectParameters['select'])) {
@@ -292,21 +290,17 @@ class Cluster extends Base
         }
 
         $statusQb->select("CASE " .
-            // Empty status
             "WHEN COUNT($mtAlias.id) = 0 THEN 'empty' " .
 
-            // Invalid status
             "WHEN COUNT($mtAlias.id) > 0 AND (COUNT(CASE WHEN $mtAlias.entity_name <> mt_alias.$masterEntityColumn THEN 1 END) = 0 OR " .
             "COUNT(CASE WHEN $mtAlias.entity_name = mt_alias.$masterEntityColumn THEN 1 END) > 1) THEN 'invalid' " .
 
-            // Consolidated status
             "WHEN mt_alias.$goldenRecordColumn IS NOT NULL AND " .
             "COUNT(CASE WHEN $mtAlias.entity_name = mt_alias.$masterEntityColumn THEN 1 END) = 1 AND " .
             "MAX(CASE WHEN $mtAlias.entity_name = mt_alias.$masterEntityColumn THEN $mtAlias.entity_id END) = mt_alias.$goldenRecordColumn AND " .
             "COUNT(CASE WHEN $mtAlias.entity_name <> mt_alias.$masterEntityColumn THEN 1 END) > 0 AND " .
             "COUNT(CASE WHEN $mtAlias.entity_name <> mt_alias.$masterEntityColumn AND COALESCE($goldenRecordCase, '') <> mt_alias.$goldenRecordColumn THEN 1 END) = 0 THEN 'consolidated' " .
 
-            // Review status (default for everything else)
             "ELSE 'review' END")
             ->andWhere("$mtAlias.cluster_id = mt_alias.id")
             ->resetQueryPart('orderBy')

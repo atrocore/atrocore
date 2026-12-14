@@ -16,10 +16,6 @@ namespace Atro\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the default layout profile with the navigation, the favorites and the dashboards, and sets it to
- * every user.
- */
 class CreateLayoutProfile implements AfterInstallInterface
 {
     public function __construct(private readonly EntityManager $entityManager)

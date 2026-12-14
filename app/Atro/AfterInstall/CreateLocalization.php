@@ -17,10 +17,6 @@ use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\Utils\Config;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the main locale and the main language. The language and the time zone of the main locale are the
- * ones chosen during the installation (`language` and `timeZone` of the config), English and UTC otherwise.
- */
 class CreateLocalization implements AfterInstallInterface
 {
     public function __construct(

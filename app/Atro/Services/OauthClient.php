@@ -30,7 +30,6 @@ class OauthClient extends Base
         $isUiClient = $entity->id === $this->getConfig()->get(UiClient::CONFIG_KEY);
         $entity->set('isUiClient', $isUiClient);
 
-        // the redirect URI of the user interface follows the site URL
         if ($isUiClient) {
             $entity->set('redirectUris', [$this->container->get(UiClient::class)->getRedirectUri()]);
         }

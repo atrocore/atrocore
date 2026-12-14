@@ -17,20 +17,10 @@ use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Templates\Repositories\Subtype;
 use Espo\ORM\Entity;
 
-/**
- * An action of a certain type: the action can not be configured if it is disabled for the target entity, e.g. via
- * "createDisabled", and the records of some types are searched for in the target entity.
- */
 abstract class AbstractActionType extends Subtype
 {
-    /**
-     * The flags of the target entity scope that disable the action.
-     */
     protected const array DISABLED_TARGET_ACTION_FLAGS = [];
 
-    /**
-     * Whether the records are searched for in the target entity.
-     */
     protected const bool SEARCH_IN_TARGET_ENTITY = false;
 
     protected function beforeSave(Entity $entity, array $options = [])

@@ -16,10 +16,6 @@ namespace Atro\Core\Authentication;
 use Atro\Entities\User;
 use Psr\Http\Message\ServerRequestInterface;
 
-/**
- * Writes the sign-in attempts to the log of the application: the failed ones as warnings, e.g. for fail2ban or a SIEM,
- * the successful ones as information. Guessing is limited by the rate limit of the sign-in routes.
- */
 class SignInLog
 {
     /**

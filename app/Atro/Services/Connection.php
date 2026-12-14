@@ -60,9 +60,6 @@ class Connection extends Base
         return true;
     }
 
-    /**
-     * The connection types work with the subtype record, it contains the settings of the connection.
-     */
     public function connect(Entity $connectionEntity)
     {
         if ($connectionEntity->getEntityName() === 'Connection') {

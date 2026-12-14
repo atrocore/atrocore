@@ -22,9 +22,6 @@ use Doctrine\DBAL\ParameterType;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
 
-/**
- * Reads the OAuth clients from the records of the OauthClient entity.
- */
 class ClientRepository implements ClientRepositoryInterface
 {
     public function __construct(
@@ -35,9 +32,7 @@ class ClientRepository implements ClientRepositoryInterface
     }
 
     /**
-     * A redirect URI returns the user agent to the client: an http or https URI, or a private-use URI scheme in
-     * reverse domain notation of a native application (RFC 8252, section 7.1). Other schemes, such as "javascript:"
-     * or "data:", would run in the context of AtroCore. A fragment is not allowed (RFC 6749, section 3.1.2).
+     * Only http(s) and reverse-domain private-use schemes (RFC 8252): others like "javascript:" would run in the context of AtroCore.
      */
     public static function isAllowedRedirectUri(string $redirectUri): bool
     {
@@ -92,10 +87,6 @@ class ClientRepository implements ClientRepositoryInterface
         return $clientSecret !== null && $this->passwordHash->verify($clientSecret, $row['secret_hash']);
     }
 
-    /**
-     * The origins of the redirect URIs of the active public clients with the authorization code grant: the browser-based
-     * applications that call the API from another origin (CORS).
-     */
     public function getPublicClientOrigins(): array
     {
         $rows = $this->connection->createQueryBuilder()
@@ -138,10 +129,6 @@ class ClientRepository implements ClientRepositoryInterface
         return $row ?: null;
     }
 
-    /**
-     * The grants the client may use. The client credentials grant needs a confidential client, the refresh token grant
-     * continues the sessions opened by the authorization code grant.
-     */
     private function getGrantTypes(array $row): array
     {
         $grantTypes = [];
@@ -161,16 +148,12 @@ class ClientRepository implements ClientRepositoryInterface
         return $grantTypes;
     }
 
-    /**
-     * The redirect URI of the client of the user interface follows the site URL.
-     */
     private function getRedirectUris(array $row): array
     {
         if ($row['id'] === $this->config->get(UiClient::CONFIG_KEY)) {
             return [rtrim($this->config->getSiteUrl(), '/') . UiClient::REDIRECT_PATH];
         }
 
-        // a redirect URI saved before the rules applied is not used
         return array_values(array_filter($this->decodeList($row['redirect_uris']), [self::class, 'isAllowedRedirectUri']));
     }
 

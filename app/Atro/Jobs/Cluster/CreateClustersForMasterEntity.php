@@ -36,7 +36,6 @@ class CreateClustersForMasterEntity extends AbstractClusterJob implements JobInt
             return;
         }
 
-        // Guard: abort if any sub-job is already running for this master entity
         foreach (self::SUB_JOB_TYPES as $type) {
             if ($this->hasPendingSiblings($type, $masterEntity)) {
                 throw new \RuntimeException("Skipped: sub-job '$type' is already running for '$masterEntity'.");
@@ -46,7 +45,6 @@ class CreateClustersForMasterEntity extends AbstractClusterJob implements JobInt
         /** @var MatchingRepository $matchingRepo */
         $matchingRepo = $this->getEntityManager()->getRepository('Matching');
 
-        // Phase 0: collect matching IDs for this master entity, then wait for all FindMatches jobs to finish
         $matchingIds = [];
         foreach ($matchingRepo->find() as $matching) {
             if (empty($matching->get('isActive'))) {
@@ -80,7 +78,6 @@ class CreateClustersForMasterEntity extends AbstractClusterJob implements JobInt
             }
         }
 
-        // Phase 1: spawn first sequential matched-records job
         $this->spawnJob('ClusterMatchedRecords', ['masterEntity' => $masterEntity, 'jobNum' => 1], $job, 1);
     }
 }

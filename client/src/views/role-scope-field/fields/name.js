@@ -53,8 +53,6 @@ Espo.define('views/role-scope-field/fields/name', 'views/fields/enum', Dep => {
                     return;
                 }
 
-                // a hasOne link is a virtual field of an one-to-one relation - the value is stored in the foreign
-                // field of the related entity, so the access has to be configured for that field
                 if (this.getMetadata().get(['entityDefs', scope, 'links', field, 'type']) === 'hasOne') {
                     return;
                 }

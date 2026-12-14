@@ -18,9 +18,6 @@ use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
 use Atro\DTOs\Erasure\ErasureDataDTO;
 
-/**
- * Erasing the personal data of the records according to the erasure mode of each field.
- */
 trait PersonalDataErasableTrait
 {
     public function massErasePersonalData(array $params): array

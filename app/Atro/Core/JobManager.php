@@ -74,7 +74,6 @@ class JobManager
             $this->getEntityManager()->saveEntity($job);
         }
 
-        // the changes made by the job belong to the execution that has created it
         $context = $this->container->get(ActionExecutionContext::class);
         $context->enter($job->get('actionExecutionId'));
         $previousJobId = $context->getJobId();

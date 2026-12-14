@@ -103,7 +103,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
                 }
             }
 
-            // a many-to-many link without the link in the current entity is not in the relations of the entity
             foreach ($this->getRelationEntitiesWithoutForeignLink() as $relationEntity) {
                 $this->deleteRelationEntities($relationEntity, lcfirst($this->entityType) . 'Id', $entity->get('id'));
             }
@@ -130,10 +129,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
         }
     }
 
-    /**
-     * The relation entities of the many-to-many links of other entities to the current entity, that have no link in
-     * the current entity.
-     */
     protected function getRelationEntitiesWithoutForeignLink(): array
     {
         $result = [];
@@ -648,11 +643,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
         $this->dispatch('afterSave', $entity, $options);
     }
 
-    /**
-     * The records related by a link with "Record change as modification" get the date and the user of the modification
-     * when the relation is changed: the entity is created, deleted or moved to another record. With "Record change of
-     * related record data as modification" any change of the entity updates them.
-     */
     protected function updateModifiedAtForIntermediateEntities(Entity $entity): void
     {
         if (!$entity->shouldApplyUpdatedFields()) {
@@ -678,10 +668,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
         }
     }
 
-    /**
-     * The links of the entity to the records whose field of the relation has "Record change as modification": the link
-     * => whether the field has "Record change of related record data as modification" too.
-     */
     protected function getModifiedExtendedLinks(): array
     {
         $result = [];
@@ -708,7 +694,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
             if (!$entity->has('id')) {
                 $entity->set('id', $this->generateId());
             } elseif ($entity->getAttributeParam('deleted', 'type') === 'bool') {
-                // delete deleted record, a subtype has no "deleted" column of its own
                 $qb = $this->getConnection()->createQueryBuilder()
                     ->delete($this->getConnection()->quoteIdentifier($this->getMapper()->toDb($entity->getEntityType())))
                     ->where('id = :id')
@@ -740,12 +725,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
         return parent::save($entity, $options);
     }
 
-    /**
-     * Finishes the save that was made with the "skipAfterSave", "keepNew" and "skipUpdateFetchedValues" options, so
-     * that the after-save logic sees the entity as it was changed and runs when the related data is saved too. The
-     * entity is cached with the stored values as the fetched ones, so a later change of it in the same process is
-     * compared with what is stored.
-     */
     public function completeDeferredSave(Entity $entity, array $options = []): void
     {
         $this->afterSave($entity, $options);
@@ -883,7 +862,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
                             $defs['additionalColumns'] = $columns;
                         }
 
-                        // the related records loaded earlier are outdated when the entity is saved more than once
                         $foreignCollection = $entity->get($name, array_merge($defs, ['disableCache' => true]));
                         if ($foreignCollection) {
                             foreach ($foreignCollection as $foreignEntity) {
@@ -961,7 +939,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
                             }
                         }
 
-                        // the after-save logic sees the related records as they are stored now
                         if (!empty($toRemoveIds) || !empty($toUpdateIds) || !empty(array_diff($specifiedIds, $existingIds))) {
                             $entity->get($name, array_merge($defs, ['disableCache' => true]));
                         }
@@ -1036,11 +1013,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
         $this->container->get('eventManager')->dispatch('Entity', $action, $event);
     }
 
-    /**
-     * Get DBAL connection
-     *
-     * @return Connection
-     */
     public function getDbal(): Connection
     {
         return $this->container->get('dbal');
@@ -1060,20 +1032,12 @@ class RDB extends \Espo\ORM\Repositories\RDB
         return $this->container->get(PendingEntityActionManager::class);
     }
 
-    /**
-     * The record whose relation is changed gets the date and the user of the modification. Only the columns are
-     * updated: the record is not validated and no events of an update are dispatched. The entity has to have the
-     * field "modifiedAt".
-     */
     public function updateModifiedAt(string $id): void
     {
         $this->updateModifiedAtWhere('id = :id', ['id' => $id]);
         $this->getMemoryStorage()->delete($this->getCacheKey($id));
     }
 
-    /**
-     * The records related to the entity by the link get the date and the user of the modification by one query.
-     */
     protected function updateModifiedAtOfRelated(Entity $entity, string $link): void
     {
         $entityName = (string)$entity->getRelationParam($link, 'entity');
@@ -1197,9 +1161,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
             ->executeQuery();
     }
 
-    /**
-     * Restricts the query over the table of the entity, joined with the given alias, to the not deleted records.
-     */
     protected function whereNotDeleted(QueryBuilder $qb, string $alias): void
     {
         $qb->andWhere("$alias.deleted = :false")
@@ -1224,7 +1185,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
         $conditions = [];
 
         foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $fieldDefs) {
-            // the fields a subtype takes from its supertype are calculated by the supertype
             if (!empty($fieldDefs['supertypeField'])) {
                 continue;
             }
@@ -1238,7 +1198,6 @@ class RDB extends \Espo\ORM\Repositories\RDB
             $foreignColumn = Util::toUnderScore(lcfirst($this->entityType)) . "_id";
             $qb->leftJoin('t', $atTable, 'at', "t.id = at.$foreignColumn")
                 ->leftJoin('at', 'attribute', 'a', 'a.id = at.attribute_id AND a.deleted = :false AND a.type = :script AND a.entity_id = :entityId')
-                // the settings of the script attributes are stored in the table of their subtype
                 ->leftJoin('a', 'attribute_type_script', 'ast', 'ast.id = a.id')
                 ->setParameter('script', 'script')
                 ->setParameter('entityId', $this->entityType);
@@ -1350,14 +1309,7 @@ class RDB extends \Espo\ORM\Repositories\RDB
         return true;
     }
 
-    /**
-     * Versions failing retention: kept if younger than $maxAgeDays OR among the $minCount most
-     * recent, so only returned here when both fail. Either threshold may be null to disable that
-     * half of the rule; $entityId scopes to one record instead of every record of this type;
-     * $limit caps how many rows come back (e.g. for batch processing).
-     *
-     * @return array<int, array{id: string, entity_id: string}>
-     */
+    /** @return array<int, array{id: string, entity_id: string}> */
     public function getVersionsToDelete(?string $entityId, ?int $minCount, ?int $maxAgeDays, ?int $limit = null): array
     {
         if ($minCount === null && $maxAgeDays === null) {

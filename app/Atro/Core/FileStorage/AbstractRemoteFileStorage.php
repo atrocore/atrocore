@@ -23,17 +23,6 @@ use Atro\Entities\Storage;
 use Espo\ORM\EntityManager;
 use Psr\Http\Message\StreamInterface;
 
-/**
- * Base for remote/upload-based storages. Provides:
- *   - sensible defaults for the folder-hierarchy methods, for storages that have no real
- *     remote folder concept of their own (see createFolder() below);
- *   - browser-chunked-upload buffering (createChunk()/getChunksDir()) - assembling those chunks
- *     into the one local file passed to createFile()/reupload() is Atro\Repositories\File's job;
- *   - a cached Connection resolver + isAvailable(), for storages authenticating through a
- *     Connection entity (see getConnectionField());
- *   - the common DI getters.
- *
- */
 abstract class AbstractRemoteFileStorage implements FileStorageInterface
 {
     protected Container $container;
@@ -47,30 +36,15 @@ abstract class AbstractRemoteFileStorage implements FileStorageInterface
         $this->container = $container;
     }
 
-    /**
-     * Local cache directory for this storage's temp files (chunk buffering, upload staging).
-     */
     abstract public function getCacheDir(): string;
 
-    /**
-     * Name of the Storage entity's belongsTo-Connection link field. Used by getConnection()/isAvailable() below.
-     */
     abstract protected function getConnectionField(): string;
 
-    /**
-     * This storage organizes assets by its own means (brand/tags/bucket key prefix, ...), not a
-     * folder path PIM controls, so there is no remote object to create - PIM folders stay a
-     * purely local organizational construct. Override when a real remote folder concept exists.
-     */
     public function createFolder(Folder $folder): bool
     {
         return true;
     }
 
-    /**
-     * Nothing was ever created remotely for a folder (see createFolder()), so a local
-     * rename/move has nothing to propagate.
-     */
     public function renameFolder(Folder $folder): bool
     {
         return true;
@@ -81,12 +55,6 @@ abstract class AbstractRemoteFileStorage implements FileStorageInterface
         return true;
     }
 
-    /**
-     * There's no remote folder object to delete (see createFolder()), so "deleting" one just
-     * means cleaning up whatever files were directly inside it, via this storage's own
-     * deleteFilePermanently() - not recursive (subfolder recursion is the caller's job, same
-     * query shape as Atro\Repositories\Folder::deleteFiles()).
-     */
     public function deleteFolderPermanently(Folder $folder): bool
     {
         $offset = 0;
@@ -112,11 +80,6 @@ abstract class AbstractRemoteFileStorage implements FileStorageInterface
         return true;
     }
 
-    /**
-     * Buffers one browser-uploaded chunk to local disk and returns the chunk file list so far.
-     * Purely about receiving chunks from the browser upload widget - unrelated to how (or
-     * whether) the remote backend itself does chunked uploads.
-     */
     public function createChunk(\stdClass $input, Storage $storage): array
     {
         $path      = $this->getChunksDir($storage) . DIRECTORY_SEPARATOR . LocalStorage::assertChunkHash($input->fileUniqueHash ?? null);
@@ -153,15 +116,9 @@ abstract class AbstractRemoteFileStorage implements FileStorageInterface
         return $this->getCacheDir() . DIRECTORY_SEPARATOR . $file->getStorage()->get('id') . DIRECTORY_SEPARATOR . $file->get('id');
     }
 
-    /**
-     * Resolves (and caches, per storage id) this storage's Connection through connectionFactory.
-     * The return shape is whatever the concrete ConnectionType::connect() produces - an SDK
-     * client object, a token+domain array, etc. - so this stays untyped.
-     */
     protected function getConnection(Storage $storage)
     {
         if (empty($this->connectionCache[$storage->get('id')])) {
-            // the settings of the storage and of its connection are stored in their subtype records
             $connectionEntity = $storage->getSubtype()->get($this->getConnectionField())->getSubtype();
             $this->connectionCache[$storage->get('id')] = $this
                 ->container

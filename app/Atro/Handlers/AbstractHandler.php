@@ -72,10 +72,6 @@ abstract class AbstractHandler implements MiddlewareInterface
         return $this->container->get('language');
     }
 
-    /**
-     * The changes made by the request are logged in the manual Action Execution, e.g. "Update Product". The handler
-     * calls fail() of the context on an error and finish() at the end.
-     */
     protected function startActionExecution(string $label, string $entityName): ActionExecutionContext
     {
         $name = sprintf(
@@ -91,14 +87,11 @@ abstract class AbstractHandler implements MiddlewareInterface
 
     protected function getEntityName(ServerRequestInterface $request): string
     {
-        // For legacy variable routes, FastRoute sets entityName as a path parameter.
         $entityName = (string)$request->getAttribute('entityName', '');
         if ($entityName !== '') {
             return $entityName;
         }
 
-        // For compiled static routes (EntityTypeHandler expanded paths), entityName
-        // is stored in the route options instead of as a path parameter.
         $routeResult = $request->getAttribute(RouteResult::class);
         if ($routeResult instanceof RouteResult && !$routeResult->isFailure()) {
             $entityName = (string)($routeResult->getMatchedRoute()->getOptions()['entityName'] ?? '');
@@ -116,10 +109,6 @@ abstract class AbstractHandler implements MiddlewareInterface
         return $this->getServiceFactory()->create($entityName);
     }
 
-    /**
-     * The service of the entity, when the entity supports the operation: the service implements the interface of the
-     * capability (Atro\Core\Services\Interfaces) or extends the template of the entity type.
-     */
     protected function getRecordServiceWith(string $entityName, string $capability): AbstractService
     {
         $service = $this->getRecordService($entityName);
@@ -202,7 +191,6 @@ abstract class AbstractHandler implements MiddlewareInterface
             $params['completeAttrDefs'] = true;
         }
 
-        // a module may turn its own query parameters into list params
         $event = new Event([
             'entityName'  => $this->getEntityName($request),
             'request'     => $request,
@@ -237,10 +225,6 @@ abstract class AbstractHandler implements MiddlewareInterface
         ];
     }
 
-    /**
-     * A subtype record shares the stream of its supertype record, so following a subtype record means following the
-     * supertype record, which has the same id. Returns the entity to work with.
-     */
     protected function resolveSubtypeForStream(string $entityName): string
     {
         if (empty($this->getMetadata()->get(['scopes', $entityName, 'supertypeId']))) {

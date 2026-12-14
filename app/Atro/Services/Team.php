@@ -25,10 +25,6 @@ class Team extends Base
         ],
     ];
 
-    /**
-     * Returns the IDs of the users of the teams. Lets a client resolve the membership without read access
-     * to the TeamUser relation, which has no ACL of its own.
-     */
     public function getUserIds(array $teamIds): array
     {
         if (empty($teamIds)) {

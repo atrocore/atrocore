@@ -21,12 +21,6 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
 
-/**
- * Stores the type-specific data of a supertype record. A subtype record has the id of its supertype record and
- * contains its fields too: they are read through the "supertype" relation and are saved into the supertype record.
- * The table has no "deleted" column: a subtype record shares the lifecycle of its supertype record and is removed
- * by the database together with it.
- */
 class Subtype extends Base
 {
     public function save(Entity $entity, array $options = [])
@@ -37,7 +31,6 @@ class Subtype extends Base
         try {
             $supertypeRecord = $this->saveSupertypeRecord($entity, $options);
 
-            // the events of the subtype concern its own data only
             $result = true;
             if ($entity->isNew() || $this->hasOwnChanges($entity)) {
                 $result = parent::save($entity, $options);
@@ -50,7 +43,6 @@ class Subtype extends Base
                 $entity
             );
 
-            // any change of the record is a change of the supertype record, its after-save logic sees the saved subtype data
             $this->getEntityManager()->getRepository($this->getSupertypeName())->completeDeferredSave($supertypeRecord, $options);
 
             $connection->commit();
@@ -139,9 +131,6 @@ class Subtype extends Base
         return array_column($rows, 'foreign_id', 'id');
     }
 
-    /**
-     * The subtype records whose supertype records are not deleted.
-     */
     protected function createSupertypeJoinQuery()
     {
         $dbal = $this->getDbal();
@@ -158,17 +147,11 @@ class Subtype extends Base
         return $this->getMetadata()->get(['scopes', $this->entityType, 'supertypeId']);
     }
 
-    /**
-     * The value of the "type" field of the supertype record that points to this subtype.
-     */
     public function getTypeOption(): string
     {
         return (string)$this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', 'type', 'default']);
     }
 
-    /**
-     * The attributes of the subtype record that are stored in the supertype record.
-     */
     public function getSupertypeAttributes(Entity $entity): array
     {
         $attributes = [];
@@ -186,9 +169,6 @@ class Subtype extends Base
         return $attributes;
     }
 
-    /**
-     * The attributes of the relations to many records of the supertype: the ids and the relation columns.
-     */
     protected function getSupertypeLinkMultipleAttributes(): array
     {
         $attributes = [];
@@ -202,9 +182,6 @@ class Subtype extends Base
         return $attributes;
     }
 
-    /**
-     * Whether the fields of the subtype itself are changed.
-     */
     protected function hasOwnChanges(Entity $entity): bool
     {
         $fieldManager = $this->container->get('fieldManager');
@@ -231,7 +208,6 @@ class Subtype extends Base
         if ($entity->isNew()) {
             $supertypeRecord = $repository->get();
             $supertypeRecord->set('type', $this->getTypeOption());
-            // the id given to a new subtype record is the id of the record
             if ($entity->has('id')) {
                 $supertypeRecord->set('id', $entity->get('id'));
             }
@@ -248,7 +224,6 @@ class Subtype extends Base
             }
         }
 
-        // the relations to many records are saved by the after-save logic of the supertype record
         foreach ($this->getSupertypeLinkMultipleAttributes() as $attribute) {
             if ($entity->has($attribute)) {
                 $supertypeRecord->set($attribute, $entity->get($attribute));
@@ -257,8 +232,6 @@ class Subtype extends Base
 
         $this->attachSubtypeFields($entity, $supertypeRecord);
 
-        // the supertype record is saved every time, so that the record is marked as modified, but its after-save
-        // logic is postponed until the subtype data is saved
         $this->getEntityManager()->saveEntity($supertypeRecord, array_merge($options, [
             'skipAfterSave'           => true,
             'keepNew'                 => true,
@@ -270,10 +243,6 @@ class Subtype extends Base
         return $supertypeRecord;
     }
 
-    /**
-     * The stream exists for the supertype record only, so the fields of the subtype are attached to the supertype
-     * record as not storable ones: the changes of the record are tracked in one place.
-     */
     protected function attachSubtypeFields(Entity $entity, Entity $supertypeRecord): void
     {
         $supertypeRecord->subtypeName = $this->entityType;

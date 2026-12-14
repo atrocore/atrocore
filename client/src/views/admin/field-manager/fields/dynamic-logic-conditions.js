@@ -82,7 +82,6 @@ Espo.define('views/admin/field-manager/fields/dynamic-logic-conditions', 'views/
             }
         },
 
-        // a quality check is compared like a number field named after its system name, the check being taken from the metadata
         putQualityChecksToMetadata(conditionGroup) {
             const checks = this.getMetadata().get(['scopes', this.scope, 'activeQualityChecks']) || {};
 
@@ -99,7 +98,6 @@ Espo.define('views/admin/field-manager/fields/dynamic-logic-conditions', 'views/
                 } else if (Array.isArray(condition.value)) {
                     this.putQualityChecksToMetadata(condition.value);
                 } else if (condition.value && typeof condition.value === 'object') {
-                    // the group of "not" holds a single group
                     this.putQualityChecksToMetadata([condition.value]);
                 }
             });

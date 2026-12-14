@@ -13,11 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Dashlets;
 
-/**
- * Provides the data of a dashlet, available via `GET /api/Dashlet/{name}`. The class is set as `className` in the
- * metadata of the dashlet (`metadata/dashlets/{Name}.json`) and is obtained from the container, so its dependencies
- * are injected via the constructor. A dashlet is not bound to an entity: it checks the access to the data it reads itself.
- */
 interface DashletInterface
 {
     /**

@@ -53,10 +53,6 @@ class Service extends AbstractListener
         $this->putSubtypeMeta($entity);
     }
 
-    /**
-     * The frontend shows a record of an entity with subtypes via its subtype, so the subtype record is returned
-     * together with the record.
-     */
     protected function putSubtypeMeta(Entity $entity): void
     {
         $entityName = $entity->getEntityName();
@@ -69,7 +65,6 @@ class Service extends AbstractListener
             return;
         }
 
-        // a subtype record has the id of its supertype record
         $data = $this->getService($subtype)->getEntity($entity->get('id'));
         if (empty($data)) {
             return;

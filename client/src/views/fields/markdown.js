@@ -8,8 +8,7 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-// lib!EasyMDE is listed as a dependency to ensure the script is loaded before the Svelte
-// component mounts and accesses window.EasyMDE. It is not used directly in this file.
+// lib!EasyMDE must load before the Svelte component mounts and reads window.EasyMDE.
 Espo.define('views/fields/markdown', ['views/fields/base', 'lib!EasyMDE'], function (Dep) {
 
     return Dep.extend({

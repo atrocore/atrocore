@@ -177,7 +177,6 @@ class Converter
                 }
             }
 
-            // a record that shares its id with the related record is removed together with it
             foreach ($entityDefs['relations'] ?? [] as $relation) {
                 if (($relation['type'] ?? null) === 'belongsTo' && ($relation['key'] ?? null) === 'id' && !empty($relation['entity'])) {
                     $this->foreignKeys[$entityName][] = [
@@ -242,7 +241,6 @@ class Converter
                 $fkName = self::generateForeignKeyName($entityName, $def['fieldName']);
                 if (!$fkTable->hasForeignKey($fkName)) {
                     $fkTable->addForeignKeyConstraint($table, [$column], ['id'], $options, $fkName);
-                    // the primary key is the index of the shared id
                     if ($column !== 'id') {
                         $fkTable->addIndex([$column], $fkName);
                     }
@@ -322,9 +320,6 @@ class Converter
         }
     }
 
-    /**
-     * A subtype has the "deleted" attribute of its supertype, but no own "deleted" column.
-     */
     public static function hasDeletedColumn(array $entityDefs): bool
     {
         return ($entityDefs['fields']['deleted']['type'] ?? null) === 'bool';

@@ -21,19 +21,10 @@ use Espo\ORM\EntityCollection;
 use DateTime;
 use Exception;
 
-/**
- * Class Condition
- */
 class Condition
 {
     private static array $teamsUsersIdsCache = [];
 
-    /**
-     * @param ConditionGroup|null $condition
-     *
-     * @return bool
-     * @throws Error
-     */
     public static function isCheck(?ConditionGroup $condition): ?bool
     {
         if ($condition === null) {
@@ -49,13 +40,6 @@ class Condition
         }
     }
 
-    /**
-     * @param Entity $entity
-     * @param array  $items
-     *
-     * @return ConditionGroup|null
-     * @throws Error
-     */
     public static function prepare(Entity $entity, array $items): ?ConditionGroup
     {
         if (empty($items)) {
@@ -104,13 +88,6 @@ class Condition
         return $result;
     }
 
-    /**
-     * @param Entity $entity
-     * @param array  $item
-     *
-     * @return ConditionGroup
-     * @throws Error
-     */
     private static function prepareConditionGroup(Entity $entity, array $item): ?ConditionGroup
     {
         if (!isset($item['attribute'])) {
@@ -119,7 +96,6 @@ class Condition
 
         $attribute = $item['attribute'];
 
-        // the value of a quality check, the attribute being the system name of the check
         if (!empty($item['qualityCheckId'])) {
             $values = [$entity->getQualityCheckValue($attribute)];
             if (isset($item['value'])) {
@@ -180,17 +156,7 @@ class Condition
         return new ConditionGroup($item['type'], $values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (ConditionGroup)
-     *          1   => (ConditionGroup)
-     *          .....
-     *          n   => (ConditionGroup)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param ConditionGroup[] $values */
     protected static function checkAnd(array $values): bool
     {
         $result = true;
@@ -205,17 +171,7 @@ class Condition
         return $result;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (ConditionGroup)
-     *          1   => (ConditionGroup)
-     *          .....
-     *          n   => (ConditionGroup)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param ConditionGroup[] $values */
     protected static function checkOr(array $values): bool
     {
         $result = false;
@@ -229,14 +185,7 @@ class Condition
         return $result;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (ConditionGroup)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: ConditionGroup} $values */
     protected static function checkNot(array $values): bool
     {
         self::isValidCountArray(1, $values);
@@ -244,15 +193,6 @@ class Condition
         return !self::isCheck(array_shift($values));
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|array|float|null|int)
-     *          0   => (string|array|float|null|int)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
     protected static function checkEquals(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -269,27 +209,14 @@ class Condition
         return $left === $right;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|array|float|null|int)
-     *          0   => (string|array|float|null|int)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
     protected static function checkNotEquals(array $values): bool
     {
         return !self::checkEquals($values);
     }
 
     /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|array|null)
-     *      ]
+     * @param array{0: string|array|null} $values
      * @return bool
-     * @throws Error
      */
     protected static function checkIsEmpty(array $values)
     {
@@ -301,26 +228,15 @@ class Condition
     }
 
     /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|array|null)
-     *      ]
+     * @param array{0: string|array|null} $values
      * @return bool
-     * @throws Error
      */
     protected static function checkIsNotEmpty(array $values)
     {
         return !self::checkIsEmpty($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (bool)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: bool} $values */
     protected static function checkIsTrue(array $values): bool
     {
         self::isValidCountArray(1, $values);
@@ -328,28 +244,13 @@ class Condition
         return (bool)array_shift($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (bool)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: bool} $values */
     protected static function checkIsFalse(array $values): bool
     {
         return !self::checkIsTrue($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (EntityCollection|array)
-     *          1   => (string|int|float|bool|null)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: EntityCollection|array, 1: string|int|float|bool|null} $values */
     protected static function checkContains(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -374,57 +275,25 @@ class Condition
         return str_contains($needValue, $currentValue);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (EntityCollection|array)
-     *          1   => (string|int|float|bool|null)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: EntityCollection|array, 1: string|int|float|bool|null} $values */
     protected static function checkNotContains(array $values): bool
     {
         return !self::checkContains($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (array)
-     *          1   => (string|int|float|bool|null)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: array, 1: string|int|float|bool|null} $values */
     protected static function checkHas(array $values): bool
     {
         return self::checkContains($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (array)
-     *          1   => (string|int|float|bool|null)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: array, 1: string|int|float|bool|null} $values */
     protected static function checkNotHas(array $values): bool
     {
         return !self::checkHas($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (float|int) First numeric
-     *          1   => (float|int) Second numeric
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: float|int, 1: float|int} $values */
     protected static function checkGreaterThan(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -435,15 +304,7 @@ class Condition
         return (float)$currentValue > (float)$needValue;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (float|int) First numeric
-     *          1   => (float|int) Second numeric
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: float|int, 1: float|int} $values */
     protected static function checkLessThan(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -454,15 +315,7 @@ class Condition
         return (float)$currentValue < (float)$needValue;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (float|int) First numeric
-     *          1   => (float|int) Second numeric
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: float|int, 1: float|int} $values */
     protected static function checkGreaterThanOrEquals(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -474,15 +327,7 @@ class Condition
     }
 
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (float|int) First numeric
-     *          1   => (float|int) Second numeric
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: float|int, 1: float|int} $values */
     protected static function checkLessThanOrEquals(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -493,16 +338,7 @@ class Condition
         return (float)$currentValue <= (float)$needValue;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (int|string|float|bool|null)
-     *          1   => (array)
-     *      ]
-     *
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: int|string|float|bool|null, 1: array} $values */
     protected static function checkIn(array $values): bool
     {
         self::isValidCountArray(2, $values);
@@ -530,29 +366,13 @@ class Condition
         return in_array($currentValue, $needValue);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (int|string|float|bool|null)
-     *          1   => (array)
-     *      ]
-     * @return bool
-     * @throws Error
-     */
+    /** @param array{0: int|string|float|bool|null, 1: array} $values */
     protected static function checkNotIn(array $values): bool
     {
         return !self::checkIn($values);
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|DataTime) Time.
-     *      ]
-     * @return bool
-     * @throws Error
-     * @throws Exception
-     */
+    /** @param array{0: string|DateTime|null} $values */
     protected static function checkIsToday(array $values): bool
     {
         self::isValidCountArray(1, $values);
@@ -567,15 +387,7 @@ class Condition
         return $result;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|DataTime) Time.
-     *      ]
-     * @return bool
-     * @throws Error
-     * @throws Exception
-     */
+    /** @param array{0: string|DateTime|null} $values */
     protected static function checkInFuture(array $values): bool
     {
         self::isValidCountArray(1, $values);
@@ -590,15 +402,7 @@ class Condition
         return $result;
     }
 
-    /**
-     * @param array $values Array containing the necessary value
-     *      $values = [
-     *          0   => (string|DataTime) Time.
-     *      ]
-     * @return bool
-     * @throws Error
-     * @throws Exception
-     */
+    /** @param array{0: string|DateTime|null} $values */
     protected static function checkInPast(array $values): bool
     {
         self::isValidCountArray(1, $values);
@@ -613,11 +417,7 @@ class Condition
         return $result;
     }
 
-    /**
-     * @param string| DateTime $time
-     * @return DateInterval
-     * @throws Exception
-     */
+    /** @param string|DateTime $time */
     private static function howTime($time): DateInterval
     {
         $compareTime = $time instanceof DateTime
@@ -632,12 +432,6 @@ class Condition
             ->diff($compareTime);
     }
 
-    /**
-     * @param $value
-     *
-     * @return bool
-     * @throws Error
-     */
     private static function isValidNotArrayAndObject($value): bool
     {
         if (is_array($value) || is_object($value)) {
@@ -647,13 +441,6 @@ class Condition
         return true;
     }
 
-    /**
-     * @param int   $needCount
-     * @param array $values
-     *
-     * @return bool
-     * @throws Error
-     */
     private static function isValidCountArray(int $needCount, array $values): bool
     {
         if (count($values) < $needCount) {
@@ -663,12 +450,6 @@ class Condition
         return true;
     }
 
-    /**
-     * @param $time
-     *
-     * @return bool
-     * @throws Error
-     */
     private static function isValidDateTime($time): bool
     {
         if (!is_string($time) && !$time instanceof DateTime) {
@@ -678,12 +459,6 @@ class Condition
         return true;
     }
 
-    /**
-     * @param $value
-     *
-     * @return bool
-     * @throws Error
-     */
     private static function isValidFirstValueIsArray($value): bool
     {
         if (!is_array($value)) {
@@ -693,11 +468,6 @@ class Condition
         return true;
     }
 
-    /**
-     * @param string $type
-     *
-     * @return bool
-     */
     public static function isScalar(string $type): bool
     {
         return in_array($type, ['boolean', 'integer', 'double', 'string']);

@@ -23,9 +23,6 @@ class V3Dot0Dot16 extends Base
         return new \DateTime('2026-11-25 20:00:00');
     }
 
-    /**
-     * The usage limit and the expiry date of a sharing apply when their flags are on.
-     */
     public function up(): void
     {
         $fromSchema = $this->getCurrentSchema();
@@ -42,7 +39,6 @@ class V3Dot0Dot16 extends Base
             $this->getDbal()->executeStatement($sql);
         }
 
-        // a usage limit of zero meant no limit
         $conditions = ['limit_usage' => 'allowed_usage > 0', 'expires' => 'valid_till IS NOT NULL'];
         foreach ($conditions as $flagColumn => $condition) {
             $this->getDbal()->createQueryBuilder()

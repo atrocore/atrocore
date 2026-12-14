@@ -15,9 +15,6 @@ namespace Atro\Core\OAuth\Grants;
 
 use League\OAuth2\Server\Grant\AuthCodeGrant as BaseAuthCodeGrant;
 
-/**
- * The authorization code grant, issuing the tokens with the lifetimes of the client.
- */
 class AuthCodeGrant extends BaseAuthCodeGrant
 {
     use ClientTokenLifetimesTrait;

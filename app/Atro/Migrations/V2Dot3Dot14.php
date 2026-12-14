@@ -44,11 +44,6 @@ class V2Dot3Dot14 extends Base
         $this->calculateInitialCustomizedLanguages();
     }
 
-    /**
-     * One-time backfill for existing Translation rows created before per-language customization tracking
-     * existed: for each language a module currently provides a value for, if the DB value differs from it,
-     * assume it was already customized and protect it going forward.
-     */
     private function calculateInitialCustomizedLanguages(): void
     {
         $container = (new Application())->getContainer();
@@ -106,10 +101,6 @@ class V2Dot3Dot14 extends Base
         }
     }
 
-    /**
-     * The AtroCore repository, the post update script and the plugins permissions are handled
-     * by `atrocore-installer.phar` itself now, so they have to be removed from the composer.json.
-     */
     protected function cleanupComposerJson(): void
     {
         foreach (['composer.json', 'data/stable-composer.json'] as $filename) {
@@ -126,7 +117,6 @@ class V2Dot3Dot14 extends Base
 
             if (!empty($data['repositories']) && is_array($data['repositories'])) {
                 foreach ($data['repositories'] as $key => $repository) {
-                    // the ID in the URL is different for every system, so only the beginning of the URL is checked
                     if (is_array($repository) && str_starts_with((string)($repository['url'] ?? ''), self::PACKAGIST_URL)) {
                         unset($data['repositories'][$key]);
                         $modified = true;

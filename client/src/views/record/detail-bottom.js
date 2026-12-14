@@ -579,12 +579,10 @@ Espo.define('views/record/detail-bottom', ['view'], function (Dep) {
                         view.render();
                     });
 
-                    // refresh sync panels
                     let syncPanels = this.getMetadata().get(['clientDefs', this.scope, 'syncPanels', defs.name]) || [];
                     if (syncPanels !== []) {
                         let syncPanelDefs = null;
                         syncPanels.forEach(function (panelName) {
-                            // prepare syncPanelDefs
                             syncPanelDefs = this.panelList.filter(panel => {
                                 return panel.name === panelName;
                             }).shift();

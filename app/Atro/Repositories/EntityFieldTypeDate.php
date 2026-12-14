@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity as OrmEntity;
 
-/**
- * The default value of a date field is a date.
- */
 class EntityFieldTypeDate extends EntityField
 {
     protected const DEFAULT_VALUE_FORMAT = 'Y-m-d';

@@ -75,7 +75,6 @@ class Consolidation extends Base
                 );
             }
 
-            // remove a soft-deleted record with the same name to avoid a unique index collision
             $this->getDbal()->createQueryBuilder()
                 ->delete($this->getDbal()->quoteIdentifier('consolidation'))
                 ->where('entity_id = :name')

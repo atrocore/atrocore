@@ -48,7 +48,6 @@ class SqlDiffRun extends AbstractConsole
                 self::show(' Done!', self::SUCCESS);
             }
 
-            // the notification about the needed rebuild of the database is removed when nothing is left to rebuild
             $this->getContainer()->get('dataManager')->getSchemaDiff();
             die();
         }

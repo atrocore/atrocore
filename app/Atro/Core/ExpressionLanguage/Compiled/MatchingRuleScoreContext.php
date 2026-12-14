@@ -15,18 +15,9 @@ namespace Atro\Core\ExpressionLanguage\Compiled;
 
 use Espo\ORM\Entity;
 
-/**
- * Everything a compiled Matching Rule score expression is allowed to see.
- *
- * Adding a property here is what makes a new variable available to expressions;
- * the generated eval() unpacks the properties it actually needs into local variables.
- */
 final readonly class MatchingRuleScoreContext
 {
-    /**
-     * @param array<string, mixed> $masterEntity the candidate's raw field values, as returned by the
-     *                                            matching shortlist query - not a hydrated Entity
-     */
+    /** @param array<string, mixed> $masterEntity */
     public function __construct(
         public Entity $stageEntity,
         public array $masterEntity

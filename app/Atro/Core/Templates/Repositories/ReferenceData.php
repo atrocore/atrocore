@@ -323,9 +323,6 @@ class ReferenceData extends Repository
         return null;
     }
 
-    /**
-     * The value of the "type" field of the records of the subtype, null when the entity is not a subtype.
-     */
     protected function getSubtypeTypeOption(): ?string
     {
         if (empty($this->getMetadata()->get(['scopes', $this->entityName, 'supertypeId']))) {
@@ -335,9 +332,6 @@ class ReferenceData extends Repository
         return (string)$this->getMetadata()->get(['entityDefs', $this->entityName, 'fields', 'type', 'default']);
     }
 
-    /**
-     * The records of a subtype are the records of the supertype with the type of the subtype.
-     */
     public function isItemOfSubtype(array $item): bool
     {
         $typeOption = $this->getSubtypeTypeOption();
@@ -345,13 +339,7 @@ class ReferenceData extends Repository
         return $typeOption === null || (string)($item['type'] ?? '') === $typeOption;
     }
 
-    /**
-     * The fields of the own subtype of a record, which the list was asked for by their names, are put into its meta, as
-     * the fields of the other subtypes are not defined for the record. A record of a subtype that does not define
-     * such a field gets nothing for it.
-     *
-     * @param string[] $names
-     */
+    /** @param string[] $names */
     protected function putSubtypeFieldsToMeta(Entity $entity, array $item, array $names): void
     {
         if (empty($names)) {
@@ -370,9 +358,6 @@ class ReferenceData extends Repository
         }
     }
 
-    /**
-     * The subtypes of the entity by the value of the "type" field of their records.
-     */
     protected function getSubtypeScopes(): array
     {
         if ($this->subtypeScopes === null) {
@@ -432,7 +417,6 @@ class ReferenceData extends Repository
             if (!empty($row['AND'])) {
                 $row = $row['AND'][0];
             } else if (!empty($row['OR'][0])) {
-                // for array_any_of filter with single element
                 $row = $row['OR'][0];
             }
             foreach ($row as $field => $value) {
@@ -496,7 +480,6 @@ class ReferenceData extends Repository
 
                 foreach ($params['whereClause'][$key]['OR'] as $k => $v) {
                     if (is_int($k)) {
-                        // this is not a text filter
                         continue 2;
                     }
                     $field  = str_replace('*', '', (string)$k);
@@ -559,10 +542,6 @@ class ReferenceData extends Repository
         return $collection;
     }
 
-    /**
-     * The "orderBy" select parameter that puts the records linked via $link in their order, null if the relation has
-     * no "sortField".
-     */
     public function getRelationSortOrderBy(Entity $entity, string $link): ?string
     {
         return $this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links', $link, 'sortField']) ?: null;
@@ -713,7 +692,6 @@ class ReferenceData extends Repository
         // dispatch an event
         $this->getEventManager()->dispatch('Entity', $action, $event);
 
-        // a subtype record is the supertype record, the listeners of the supertype apply to it as well
         $supertype = $this->getMetadata()->get(['scopes', $this->entityName, 'supertypeId']);
         if (!empty($supertype)) {
             $this->getEventManager()->dispatch($supertype . 'Entity', $action, $event);

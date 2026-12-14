@@ -75,7 +75,6 @@ class Daemon extends AbstractConsole
 
                 if (!isset($fileData[0]) || !isset($fileData[1])) {
                     $GLOBALS['log']->error('Composer update log failed: wrong log file data' . $logFileContents);
-                    // remove log file
                     unlink($log);
                     continue;
                 }

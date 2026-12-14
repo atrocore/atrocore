@@ -16,9 +16,6 @@ namespace Atro\ActionTypes;
 use Atro\Core\ActionTypes\AbstractJobAction;
 use Atro\Core\PendingEntityActionManager;
 
-/**
- * Gives the pending entity actions to the jobs executing them.
- */
 class ExecutePendingEntityActions extends AbstractJobAction
 {
     protected function getJobType(): string

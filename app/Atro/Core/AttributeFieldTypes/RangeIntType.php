@@ -258,8 +258,6 @@ class RangeIntType extends IntType
 
     public function getSelectCost(array $row): int
     {
-        // 1 {type}_value (from) + 1 {type}_value1 (to) + 1 attribute_value_id
-        // + 2 if measure_id: reference_value (unit_id) + unit.name
         return 3 + (isset($row['measure_id']) ? 2 : 0);
     }
 

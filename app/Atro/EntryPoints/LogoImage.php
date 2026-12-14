@@ -24,7 +24,6 @@ class LogoImage extends Image
     {
         $id = !empty($_GET['id']) ? $_GET['id'] : $this->getConfig()->get('companyLogoId');
 
-        // only the logo and the favicon are shown without authorization
         if (empty($id) || !in_array($id, [$this->getConfig()->get('companyLogoId'), $this->getConfig()->get('faviconId')], true)) {
             throw new NotFound();
         }

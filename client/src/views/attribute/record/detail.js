@@ -9,9 +9,6 @@
  */
 
 
-/**
- * The record of an attribute type, the attribute is the supertype record.
- */
 Espo.define('views/attribute/record/detail', 'views/subtype/record/detail',
     Dep => Dep.extend({
 

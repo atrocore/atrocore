@@ -16,9 +16,6 @@ namespace Atro\Services;
 use Atro\Core\Templates\Services\Subtype;
 use Espo\ORM\Entity;
 
-/**
- * The service of the attribute subtypes: the record shows the defaults of the settings of its type.
- */
 class AttributeSubtype extends Subtype
 {
     public function prepareEntityForOutput(Entity $entity)

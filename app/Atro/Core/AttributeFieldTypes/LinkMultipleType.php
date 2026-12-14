@@ -98,7 +98,6 @@ class LinkMultipleType extends AbstractFieldType
                 }
 
                 if (!empty($defs)) {
-                    // fix sort order for ids
                     $ids = array_keys($names);
                     foreach ($value as $id) {
                         if (!in_array($id, $ids)) {
@@ -239,7 +238,6 @@ class LinkMultipleType extends AbstractFieldType
         $values = (empty($item['value'])) ? [md5('no-such-value-' . time())] : $item['value'];
 
         foreach ($values as $value) {
-            // escape slashes to search in escaped json
             $value            = str_replace('\\', '\\\\\\\\', $value);
             $value            = str_replace("/", "\\\\/", $value);
             $where['value'][] = [

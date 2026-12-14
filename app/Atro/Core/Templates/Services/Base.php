@@ -46,10 +46,6 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityCollection;
 
-/**
- * The service of the entities of type Base: all the operations on the records, the stream, merging, kanban,
- * the derivatives and the attributes.
- */
 class Base extends AbstractRecordService implements
     EditableInterface,
     LinkableInterface,
@@ -78,7 +74,6 @@ class Base extends AbstractRecordService implements
 
         $entity->setAvailableAction('stream', $this->getUser()->isAdmin() || $this->getAcl()->check($entity, 'stream'));
 
-        // set permissions for additional actions of derivative entity
         if (!empty($masterEntity = $this->getMetadata()->get("scopes.{$entity->getEntityName()}.primaryEntityId")) && !empty($entity->get('masterRecordId'))) {
             $entity->setAvailableAction('updateMasterRecord', false);
             if ($this->getUser()->isAdmin()) {
@@ -113,7 +108,6 @@ class Base extends AbstractRecordService implements
         $this->setOwnerAndAssignedUser($entity, $data);
         $this->checkForSkipComplete($entity, $data);
 
-        // the completeness of the record replaces the check of its required fields
         if ($this->hasCompleteness($entity)) {
             $entity->skipValidation('requiredField');
         }
@@ -421,11 +415,6 @@ class Base extends AbstractRecordService implements
             ->getArgument('result');
     }
 
-    /**
-     * For an entity with the enabled tree the items are loaded level by level: the root records, or the children of
-     * the "node" record. The selected record is returned together with the opened branch of its ancestors. A filtered
-     * tree is shown as the flat list of the found records.
-     */
     public function getTreeItems(string $link, string $scope, array $params): array
     {
         $parentId = (string)($params['node'] ?? '');
@@ -472,7 +461,6 @@ class Base extends AbstractRecordService implements
             $parentId = $id;
         }
 
-        // every ancestor gets the loaded level of its children and is opened, starting from the deepest one
         for ($i = count($levels) - 1; $i > 0; $i--) {
             foreach ($levels[$i - 1]['list'] as $key => $item) {
                 if ($item['id'] === $route[$i - 1]) {
@@ -486,9 +474,6 @@ class Base extends AbstractRecordService implements
         return $levels[0];
     }
 
-    /**
-     * An archived record cannot be changed unless it is being unarchived in the same request.
-     */
     protected function validateArchivedRecordUpdate(Entity $entity, \stdClass $data): void
     {
         if (!$this->isArchivedRecord($entity)) {
@@ -504,7 +489,6 @@ class Base extends AbstractRecordService implements
                 continue;
             }
 
-            // service keys do not change a record, except those that carry changes
             if (str_starts_with($key, '_') && !in_array($key, ['__attributesToRemove', '_relationData', '_position'])) {
                 continue;
             }
@@ -863,9 +847,6 @@ class Base extends AbstractRecordService implements
         return [];
     }
 
-    /**
-     * The fields of the primary record that are not copied to the derivative record.
-     */
     protected function getFieldsNotCopiedFromPrimary(): array
     {
         return [];
@@ -893,7 +874,6 @@ class Base extends AbstractRecordService implements
             'id', 'createdAt', 'modifiedAt', 'createdById', 'modifiedById',
             'ownerUserId', 'assignedUserId', 'teamsIds', 'followersIds', 'deleted'];
 
-        // the fields excluded from the derivatives are a part of the primary entity only
         $emptyPrimaryEntity = $this->getEntityManager()->getEntity($primaryEntityId);
         $derivativeEntity   = $this->getEntityManager()->getEntity($this->entityName);
 
@@ -921,7 +901,6 @@ class Base extends AbstractRecordService implements
             $input->$field = $value;
         }
 
-        // build input for many-to-many relations
         foreach ($primaryEntity->getRelations() as $link => $defs) {
             if (!empty($defs['relationName'])) {
                 if (in_array($link, ['children', 'parents', 'followers', 'teams']) || empty($defs['key']) || empty($defs['midKeys'][0]) || !$derivativeEntity->hasRelation($link)) {

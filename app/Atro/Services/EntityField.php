@@ -27,7 +27,6 @@ class EntityField extends ReferenceData
 {
     public function updateEntity(string $id, \stdClass $data): bool
     {
-        // the field is managed by the system, e.g. the "type" field of an entity with subtypes
         $field = $this->getRepository()->get($id);
         if (!empty($field) && $this->getMetadata()->get("entityDefs.{$field->get('entityId')}.fields.{$field->get('code')}.customizable") === false) {
             throw new Forbidden();
@@ -36,9 +35,6 @@ class EntityField extends ReferenceData
         return parent::updateEntity($id, $data);
     }
 
-    /**
-     * A field of a type has the id of the field and is deleted via the "EntityField" service.
-     */
     public function deleteEntity(string $id): bool
     {
         if ($this->entityType !== 'EntityField') {
@@ -49,14 +45,8 @@ class EntityField extends ReferenceData
     }
 
     /**
-     * Returns the `where` filter of a link field with Twig expressions resolved: the specified record is `entity`, and
-     * the current values of the form, which are not saved, are `uiRecord`. The type of the field is the type of the
-     * subtype of the service, e.g. "link" for "EntityFieldTypeLink".
-     *
-     * @param array|null $uiRecord The current values of the form by field; the expressions are resolved for a new record when it is given
-     *
-     * @throws NotFound   When the field of this type or the record does not exist.
-     * @throws Forbidden  When the caller lacks read access to the entity scope, the field, or the record.
+     * @throws NotFound
+     * @throws Forbidden
      */
     public function prepareFieldWhere(string $id, string $recordId, ?array $uiRecord = null): array
     {
@@ -65,7 +55,6 @@ class EntityField extends ReferenceData
             return $this->prepareFieldWhereByEntityAndField((string)$field->get('entityId'), (string)$field->get('code'), $recordId, $uiRecord);
         }
 
-        // the fields hidden from the Entity Manager have no record, the entity and the field are taken from the ID
         $parts = explode('_', $id, 2);
         if (count($parts) !== 2) {
             throw new NotFound();
@@ -92,7 +81,6 @@ class EntityField extends ReferenceData
 
         $where = $this->getMetadata()->get(['entityDefs', $entityName, 'fields', $fieldCode, 'where']) ?? [];
 
-        // without a record and without the values of a form there is nothing to render the expressions for
         if (empty($where) || ($recordId === '' && $uiRecord === null)) {
             return $where;
         }
@@ -164,7 +152,6 @@ class EntityField extends ReferenceData
             $entity->set('customizable', false);
         }
 
-        // the field is managed by the system, e.g. the "type" field of an entity with subtypes
         if ($this->getMetadata()->get("entityDefs.{$entity->get('entityId')}.fields.{$entity->get('code')}.customizable") === false) {
             $entity->set('customizable', false);
             $entity->setAvailableAction('edit', false);
@@ -183,10 +170,6 @@ class EntityField extends ReferenceData
         }
     }
 
-    /**
-     * The fields of the system and of the modules cannot be deleted, their configuration can be reset to default
-     * unless the entity is custom. The ID field is managed by the system.
-     */
     public function putAclMeta(OrmEntity $entity): void
     {
         parent::putAclMeta($entity);
@@ -234,9 +217,6 @@ class EntityField extends ReferenceData
         $entity->set('fileTypesNames', $fileTypesNames);
     }
 
-    /**
-     * The names of the records chosen as the default value and as the default unit.
-     */
     protected function prepareDefaultField(Entity $entity): void
     {
         if (!empty($id = $entity->get('defaultUnitId'))) {

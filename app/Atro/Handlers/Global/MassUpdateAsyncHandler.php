@@ -134,7 +134,6 @@ class MassUpdateAsyncHandler extends AbstractHandler
             'where'              => json_decode(json_encode($data->where), true),
             'maxCountWithoutJob' => -1,
         ];
-        // the jobs of the mass update belong to the execution: it is done when they are done
         $context = $this->startActionExecution('massUpdateRecords', $entityName);
         try {
             $result = $this->getRecordServiceWith($entityName, MassActionsInterface::class)->massUpdate($data->values, $params);

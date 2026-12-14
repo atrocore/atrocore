@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Recalculates the values of the script fields of all records.
- */
 class CalculateScriptFields extends AbstractJobAction
 {
     protected function getJobType(): string

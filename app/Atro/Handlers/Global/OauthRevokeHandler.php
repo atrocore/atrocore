@@ -121,9 +121,6 @@ class OauthRevokeHandler extends AbstractHandler
         }
     }
 
-    /**
-     * The client credentials from the HTTP Basic authentication or from the request body.
-     */
     private function getClientCredentials(ServerRequestInterface $request): array
     {
         $header = $request->getHeaderLine('Authorization');

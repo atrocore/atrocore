@@ -17,9 +17,6 @@ use Atro\Core\Container;
 use Atro\Core\ORM\Repositories\RDB;
 use Espo\ORM\Repository;
 
-/**
- * Creates the repository of an entity: the class found by the metadata, otherwise the base repository.
- */
 class RepositoryFactory
 {
     public function __construct(private readonly Container $container)

@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Finds the matching records by the active matching rules.
- */
 class FindMatches extends AbstractJobAction
 {
     protected function getJobType(): string

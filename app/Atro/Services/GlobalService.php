@@ -37,10 +37,6 @@ use Atro\Core\Utils\NameField;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Utils\Util;
 
-/**
- * The service of the general API of the system, not bound to any entity: the endpoints in Handlers/Global.
- * It is available as the service `Global`.
- */
 class GlobalService extends AbstractService
 {
     public const GLOBAL_SEARCH_MAX = 20;
@@ -67,9 +63,6 @@ class GlobalService extends AbstractService
             ->getArgument('data');
     }
 
-    /**
-     * The part of the config an anonymous caller may receive.
-     */
     public function getPublicConfig(): array
     {
         $config = $this->getConfig();
@@ -175,7 +168,6 @@ class GlobalService extends AbstractService
 
         $userData = $user->getValueMap();
 
-        // the config a logged-in frontend works with, on top of the bootstrap data it started from
         $settings = $this->getService('Settings')->getConfigData();
         $settings['matchingRules'] = $this->getEntityManager()->getRepository('MatchingRule')
             ->select(['id', 'name', 'type', 'matchingRuleSetId', 'matchingId'])
@@ -323,9 +315,6 @@ class GlobalService extends AbstractService
         return true;
     }
 
-    /**
-     * Searches the records of the entities of the global search by the text.
-     */
     public function globalSearch(string $query): array
     {
         $list = [];
@@ -364,10 +353,6 @@ class GlobalService extends AbstractService
         ];
     }
 
-    /**
-     * The records connected with the record through the data pipelines and the contributor-master relations,
-     * from the endpoint (the final record downstream) up to the data sources.
-     */
     public function getDataLineageTree(string $scope, string $id, ?string $endpointScope = null, ?string $endpointId = null): DataLineageTreeDTO
     {
         $current = $this->getEntityManager()->getEntity($scope, $id);
@@ -636,10 +621,6 @@ class GlobalService extends AbstractService
         return $result;
     }
 
-    /**
-     * Creates or updates the records of any entities: a record is found by its ID, its unique fields or its unique
-     * indexes and updated, otherwise created.
-     */
     public function upsert(array $data): array
     {
         $result = [];
@@ -728,9 +709,6 @@ class GlobalService extends AbstractService
         return $result;
     }
 
-    /**
-     * Creates the job upserting the records in the background.
-     */
     public function upsertViaJob(array $data): array
     {
         $job = $this->getEntityManager()->getEntity('Job');
@@ -744,17 +722,11 @@ class GlobalService extends AbstractService
         return ['jobId' => $job->get('id')];
     }
 
-    /**
-     * Creates the job relating the records found by the conditions of the payload in the background.
-     */
     public function addRelationViaJob(string $entityName, string $link, array $payload): array
     {
         return $this->createRelationJob('add', $entityName, $link, $payload);
     }
 
-    /**
-     * Creates the job unrelating the records found by the conditions of the payload in the background.
-     */
     public function removeRelationViaJob(string $entityName, string $link, array $payload): array
     {
         return $this->createRelationJob('remove', $entityName, $link, $payload);
@@ -841,11 +813,6 @@ class GlobalService extends AbstractService
         return $this->getEntityManager()->getRepository('SoftwarePackage');
     }
 
-    /**
-     * The record of the upsert: a record of a subtype is looked up in its supertype by the ID and the unique fields of
-     * the supertype, then in the subtype by its own unique fields. A record of another subtype found in the supertype
-     * cannot be updated via this subtype.
-     */
     private function findUpsertRecord(string $entityName, \stdClass $payload): ?Entity
     {
         $supertype = $this->getMetadata()->get(['scopes', $entityName, 'supertypeId']);
@@ -869,9 +836,6 @@ class GlobalService extends AbstractService
         return $record;
     }
 
-    /**
-     * The record found by its ID, its unique fields or its unique indexes.
-     */
     private function findRecordByKeys(string $entityName, \stdClass $payload, bool $byId): ?Entity
     {
         if ($byId && property_exists($payload, 'id')) {
@@ -922,9 +886,6 @@ class GlobalService extends AbstractService
         return $this->getEntityManager()->getRepository($entityName)->where($whereClause)->findOne();
     }
 
-    /**
-     * A key field that cannot be null is looked up by an empty string instead.
-     */
     private function getKeyValue(string $entityName, \stdClass $payload, string $field): mixed
     {
         $value = $payload->{$field} ?? null;
