@@ -127,11 +127,11 @@ class Cron extends AbstractConsole
                 continue;
             }
 
+            // no new job while a job of the scheduled job, from this or from an earlier run, is waiting or running
             $exists = $this->getEntityManager()->getRepository('Job')
                 ->where([
-                    'status'         => 'Pending',
-                    'scheduledJobId' => $scheduledJob->get('id'),
-                    'executeTime'    => $nextDate
+                    'status'         => ['Pending', 'Running'],
+                    'scheduledJobId' => $scheduledJob->get('id')
                 ])
                 ->findOne();
 
