@@ -21,8 +21,6 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
             this.subtypePrefix = this.getSubtypePrefix();
 
             this.listenTo(this.model, 'change:code', () => {
-                this.model.set('code', this.prepareCode(this.model.get('code')));
-
                 const name = this.getNameFromCode();
                 if (!name) {
                     return;
@@ -42,7 +40,7 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
                 const shortName = labelPrefix && name.startsWith(labelPrefix) ? name.slice(labelPrefix.length) : name;
 
                 if (!this.getNameFromCode()) {
-                    this.model.set('code', this.prepareCode(this.subtypePrefix + this.sanitize(shortName)));
+                    this.model.set('code', this.subtypePrefix + this.sanitize(shortName));
                 }
 
                 // the name of a subtype is suggested with the name of the supertype once, the user can change it
@@ -58,8 +56,21 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
 
                 const suffix = this.getNameFromCode();
                 this.subtypePrefix = this.getSubtypePrefix();
-                this.model.set('code', this.prepareCode(this.subtypePrefix + suffix));
+                this.model.set('code', this.subtypePrefix + suffix);
             });
+        },
+
+        validatePattern() {
+            if (this.model.id) {
+                return false;
+            }
+
+            const pattern = '^' + this.subtypePrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[A-Z][A-Za-z0-9]*$';
+
+            this.validationPattern = new RegExp(pattern);
+            this.validationPatternString = pattern;
+
+            return Dep.prototype.validatePattern.call(this);
         },
 
         getSubtypePrefix() {
@@ -85,29 +96,17 @@ Espo.define('views/admin/entity-manager/fields/code', 'views/fields/varchar', De
             return this.subtypePrefix && code.startsWith(this.subtypePrefix) ? code.slice(this.subtypePrefix.length) : code;
         },
 
-        prepareCode(code) {
-            code = this.sanitize(code || '');
+        sanitize(input) {
+            const code = this.proceedWords(input || '').replace(/^[0-9]+/, '');
 
-            if (this.model.id || !this.subtypePrefix) {
-                return code;
-            }
-
-            // keep the prefix of the subtype even if the user removes it
-            const suffix = code.startsWith(this.subtypePrefix) ? code.slice(this.subtypePrefix.length) : code;
-
-            return this.subtypePrefix + this.sanitize(suffix);
+            return code.charAt(0).toUpperCase() + code.slice(1);
         },
 
-        sanitize(input) {
-            const alphanumericOnly = input.replace(/[^a-zA-Z0-9]/g, "");
-
-            const noLeadingNumber = alphanumericOnly.replace(/^[0-9]+/, "");
-
-            if (noLeadingNumber.length === 0) {
-                return "";
-            }
-
-            return noLeadingNumber.charAt(0).toUpperCase() + noLeadingNumber.slice(1);
+        proceedWords(input) {
+            return input
+                .split(/[^a-zA-Z0-9]+/)
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                .join('');
         },
 
     });

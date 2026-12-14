@@ -12,6 +12,8 @@ Espo.define('views/admin/field-manager/fields/code', 'views/fields/varchar', Dep
 
     return Dep.extend({
 
+        validationRegex: /^[a-z]([a-zA-Z0-9_]*[a-zA-Z0-9])?$/,
+
         setup() {
             Dep.prototype.setup.call(this);
 
@@ -19,7 +21,6 @@ Espo.define('views/admin/field-manager/fields/code', 'views/fields/varchar', Dep
                 if (!this.model.get('name')) {
                     this.model.set('name', this.model.get(this.name));
                 }
-                this.model.set(this.name, this.sanitize(this.model.get(this.name)));
             });
 
             this.listenTo(this.model, 'change:name', () => {
@@ -29,22 +30,24 @@ Espo.define('views/admin/field-manager/fields/code', 'views/fields/varchar', Dep
             });
         },
 
+        validatePattern() {
+            this.validationPattern = this.validationRegex;
+            this.validationPatternString = this.validationRegex.source;
+
+            return Dep.prototype.validatePattern.call(this);
+        },
+
         sanitize(input) {
-            const cleaned = input.replace(/[^a-zA-Z0-9_]/g, "");
+            const code = this.proceedWords(input || '').replace(/^[0-9]+/, '');
 
-            const noLeadingInvalid = cleaned.replace(/^[^a-zA-Z]+/, "");
+            return code.charAt(0).toLowerCase() + code.slice(1);
+        },
 
-            if (noLeadingInvalid.length === 0) {
-                return "";
-            }
-
-            const noTrailingUnderscore = noLeadingInvalid.replace(/_+$/, "");
-
-            if (noTrailingUnderscore.length === 0) {
-                return "";
-            }
-
-            return noTrailingUnderscore.charAt(0).toLowerCase() + noTrailingUnderscore.slice(1);
+        proceedWords(input) {
+            return input
+                .split(/[^a-zA-Z0-9]+/)
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                .join('');
         },
 
         lcfirst(str) {
