@@ -1677,6 +1677,7 @@
         },
         "filters": {
             "backslashNToBr": "Перетворення \\n в розриви рядків HTML",
+            "regex_replace": "Замінити всі збіги регулярного виразу PCRE \n Параметри: string pattern, string replacement = '' \n Приклад: {{ name|regex_replace('/\\\\s+/', ' ') }}",
             "generateBorderColor": "Згенерувати значення кольору рамки",
             "generateFontColor": "Згенерувати значення кольору шрифту",
             "prepareEntity": "Підготуйте сутність до відображення або обробки",
