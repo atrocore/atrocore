@@ -1967,6 +1967,11 @@ class Base
                     continue;
                 }
 
+                if ($foreignFieldDefs['type'] === 'multiEnum') {
+                    $linkConditions["$alias.$attribute*"] = $this->getMultiEnumTextFilterExpression($textFilter, $attribute, $skipWildcards, false);
+                    continue;
+                }
+
                 $linkConditions["$alias.$attribute*"] = $this->getTextFilterExpression($textFilter, $attributeType, $attribute, $skipWildcards, false);
             }
 
@@ -1998,6 +2003,20 @@ class Base
         }
 
         return $textFilter . '%';
+    }
+
+    protected function getMultiEnumTextFilterExpression(string $textFilter, string $field, bool $skipWildcards, bool $isOwnField = true): string
+    {
+        if ($skipWildcards) {
+            return '%"' . $textFilter . '"%';
+        }
+
+        $minLength = $this->getConfig()->get('textFilterContainsMinLength', self::MIN_LENGTH_FOR_CONTENT_SEARCH);
+        if (mb_strlen($textFilter) >= $minLength && $isOwnField && in_array($field, $this->textFilterUseContainsAttributeList)) {
+            return '%' . $textFilter . '%';
+        }
+
+        return '%"' . $textFilter . '%';
     }
 
     protected function getTextFilterNumericValue(string $textFilter, string $attributeType): int|float|null
@@ -2078,8 +2097,10 @@ class Base
         $fuzzyFields = [];
 
         foreach ($fieldList as $field) {
+            $fieldType = $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $field, 'type']);
+
             // a link is searched by the ID of the linked record
-            if ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $field, 'type']) === 'link') {
+            if ($fieldType === 'link') {
                 if (!empty($fieldDefs[$field . 'Id']) && empty($fieldDefs[$field . 'Id']['notStorable'])) {
                     $group[$field . 'Id*'] = $this->getTextFilterExpression($textFilter, 'varchar', $field . 'Id', $skipWildcards);
                 }
@@ -2091,12 +2112,17 @@ class Base
                 $attributeType = $fieldDefs[$field]['type'];
             }
 
+            if ($fieldType === 'multiEnum') {
+                $group[$field . '*'] = $this->getMultiEnumTextFilterExpression($textFilter, $field, $skipWildcards);
+                continue;
+            }
+
             if ($useFuzzy && in_array($attributeType, $fuzzyTextTypes)) {
                 $fuzzyFields[] = $field;
                 continue;
             }
 
-            if ($useFuzzy && in_array($attributeType, ['int', 'float', 'bool', 'date', 'datetime', 'enum'])) {
+            if ($useFuzzy && in_array($attributeType, ['int', 'float', 'bool', 'date', 'datetime'])) {
                 continue;
             }
 

@@ -19,7 +19,9 @@ Search allows quick access to records by entering text that matches field values
 
 To perform a search operation, enter the search query into the search field and press `Enter` or click the `Search` button (magnifying glass). To reset search, click the `Search reset` button.
 
-The search function looks through the record [identifiers](../03.administration/11.entity-management/02.data-types/index.md#identifiers), text fields ([string](../03.administration/11.entity-management/02.data-types/index.md#string), [text](../03.administration/11.entity-management/02.data-types/index.md#text), [email](../03.administration/11.entity-management/02.data-types/index.md#email), [URL](../03.administration/11.entity-management/02.data-types/index.md#url), [HTML](../03.administration/11.entity-management/02.data-types/index.md#html)), and numeric fields ([integer](../03.administration/11.entity-management/02.data-types/index.md#integer), [float](../03.administration/11.entity-management/02.data-types/index.md#float)). Search is case-insensitive.
+The search function looks through the record [identifiers](../03.administration/11.entity-management/02.data-types/index.md#identifiers), text fields ([string](../03.administration/11.entity-management/02.data-types/index.md#string), [text](../03.administration/11.entity-management/02.data-types/index.md#text), [email](../03.administration/11.entity-management/02.data-types/index.md#email), [URL](../03.administration/11.entity-management/02.data-types/index.md#url), [HTML](../03.administration/11.entity-management/02.data-types/index.md#html), [markdown](../03.administration/11.entity-management/02.data-types/index.md#markdown)), numeric fields ([integer](../03.administration/11.entity-management/02.data-types/index.md#integer), [float](../03.administration/11.entity-management/02.data-types/index.md#float), [auto-increment](../03.administration/11.entity-management/02.data-types/index.md#auto-increment)), [list](../03.administration/11.entity-management/02.data-types/index.md#list) and [multi-value list](../03.administration/11.entity-management/02.data-types/index.md#multi-value-list) fields, and [link](../03.administration/11.entity-management/02.data-types/index.md#link) fields. Search is case-insensitive.
+
+The administrator can limit the searched fields for each entity with the *Text Filter Fields* option – see [Entity management](../03.administration/11.entity-management/index.md#configuration-fields). The identifier is always searched.
 
 A match in any searched field returns the record. If no matches are found, an empty result is displayed. Search can be used alone or combined with filters for more precise results.
 
@@ -44,6 +46,18 @@ Numeric fields require the full value to be entered in a valid format. In the ca
 String fields have different filtering behavior compared to other text fields. By default, string fields do not use the contains operator when filtering.
 This behavior can be modified for text fields through the `Use 'contains' operator when filtering varchar fields` setting in [System Settings](../03.administration/01.system-settings/index.md). When enabled, String fields use "contains" matching for queries 4 characters or longer, similar to text fields.
 
+**For List and Multi-value List fields:**
+
+The entered text is compared with the option codes, not with the displayed option names.
+
+- List fields are searched like String fields
+- Multi-value List fields match records where **any selected option starts with** the entered text, regardless of the query length
+- Example: "rea" finds a record with the options "draft" and "ready" selected
+
+**For Link fields:**
+
+Link fields are searched by the linked record – see [Searching in Linked Records](#searching-in-linked-records).
+
 ### Wildcards
 
 Wildcards can be used at any place in the search string, separately or in combination:
@@ -61,11 +75,19 @@ Examples:
 - "test*" finds values starting with "test"
 - "*test*" finds values containing "test"
 
+For Multi-value List fields, the pattern is applied to each selected option separately, e.g. "*ready" finds a record with the option "notReady" selected.
+
+### Searching in Linked Records
+
+A Link field is searched by the identifier of the linked record: the record is found if the identifier of the linked record starts with the entered text.
+
+To search by the values of the linked record, e.g. by the name of the brand of a product, the administrator selects these fields in the *Text Filter Fields* option of the [Link](../03.administration/11.entity-management/02.data-types/index.md#link) field. The fields of the linked record are searched by the same rules as the fields of the record itself.
+
+The fields of the linked record are searched only if the user has read access to the linked entity and to these fields.
+
 ### Search Limitations
 
-Direct text search does not operate on values stored in [Reference-type](../03.administration/11.entity-management/02.data-types/index.md#reference-types) fields, as these fields contain references to related records rather than plain text data. Such fields, including those configured as lists or links, are not searchable via the standard search input.
-
-However, Reference-type fields can be used in Advanced Filters, where filtering is performed based on referenced entities and their attributes.
+Direct text search does not operate on values stored in [File](../03.administration/11.entity-management/02.data-types/index.md#file) or [Multiple Link](../03.administration/11.entity-management/02.data-types/index.md#multiple-link) fields. However, these fields can be used in Advanced Filters, where filtering is performed based on referenced entities and their attributes.
 
 > Fuzzy search – tolerant matching that handles typos and partial words – is available with the [Advanced Data Management](https://store.atrocore.com/en/advanced-data-management/20113) module.
 
