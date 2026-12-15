@@ -126,7 +126,9 @@ Espo.define('views/data-pipeline/modals/compare', 'views/modal', function (Dep) 
                         }
                     ];
 
-                    for (const fieldData of data.layout) {
+                    const layoutFields = [...data.layout, ...this.getLinkResolutionFields(model, data.layout)];
+
+                    for (const fieldData of layoutFields) {
                         layout[0].rows.push([{
                             ...fieldData,
                             fullWidth: true
@@ -138,7 +140,7 @@ Espo.define('views/data-pipeline/modals/compare', 'views/modal', function (Dep) 
                         }
                     }
 
-                    layoutData[model.name] = { detailLayout: layout, layoutData: data.layout };
+                    layoutData[model.name] = { detailLayout: layout, layoutData: layoutFields };
 
                     count++;
                     if (count === models.length) {
@@ -146,6 +148,30 @@ Espo.define('views/data-pipeline/modals/compare', 'views/modal', function (Dep) 
                     }
                 });
             });
+        },
+
+        getLinkResolutionFields(model, layoutFields) {
+            if (model !== this.targetModel) {
+                return [];
+            }
+
+            const names = layoutFields.map(item => item.name);
+            const result = [];
+
+            (this.getMetadata().get(['scopes', model.name, 'linkResolutionContributorOf']) || []).forEach(id => {
+                const definition = this.getMetadata().get(['app', 'linkResolutions', id]);
+                if (!definition) {
+                    return;
+                }
+
+                [definition.originalLinkField, definition.resolvedLinkField].forEach(field => {
+                    if (!names.includes(field) && !result.some(item => item.name === field)) {
+                        result.push({ name: field });
+                    }
+                });
+            });
+
+            return result;
         },
 
         setupRecord() {

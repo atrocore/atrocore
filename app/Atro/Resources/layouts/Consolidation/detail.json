@@ -19,6 +19,12 @@
       ],
       [
         {
+          "name": "skipUnresolvedLinks"
+        },
+        false
+      ],
+      [
+        {
           "name": "consolidationScript",
           "fullWidth": true
         }

@@ -72,6 +72,11 @@
       "layoutRemoveDisabled": true,
       "tooltip": true
     },
+    "skipUnresolvedLinks": {
+      "type": "bool",
+      "default": false,
+      "tooltip": true
+    },
     "consolidateAutomatically": {
       "type": "bool"
     },

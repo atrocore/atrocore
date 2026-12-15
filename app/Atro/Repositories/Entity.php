@@ -203,6 +203,7 @@ class Entity extends ReferenceData
         $onlyBaseAndHierarchyTypes               = false;
         $notPrimaryOfContributorDerivative       = false;
         $onlyConsolidation       = false;
+        $onlyContributorDerivative = false;
         $canBeSupertype          = false;
         foreach ($params['whereClause'] ?? [] as $item) {
             if (!empty($item['canHasAttributes'])) {
@@ -235,6 +236,10 @@ class Entity extends ReferenceData
 
             if (!empty($item['onlyConsolidation'])) {
                 $onlyConsolidation = true;
+            }
+
+            if (!empty($item['onlyContributorDerivative'])) {
+                $onlyContributorDerivative = true;
             }
 
             if (!empty($item['notPrimaryOfContributorDerivative'])) {
@@ -320,6 +325,10 @@ class Entity extends ReferenceData
             }
 
             if ($onlyConsolidation && !isset($primaryOfContributorDerivative[$code])) {
+                continue;
+            }
+
+            if ($onlyContributorDerivative && (empty($row['primaryEntityId']) || ($row['role'] ?? null) !== 'contributor')) {
                 continue;
             }
 

@@ -1,0 +1,173 @@
+{
+  "fields": {
+    "number": {
+      "type": "autoincrement"
+    },
+    "name": {
+      "type": "varchar",
+      "customizable": false
+    },
+    "contributorEntity": {
+      "type": "link",
+      "entity": "Entity",
+      "selectBoolFilterList": [
+        "onlyContributorDerivative"
+      ],
+      "required": true,
+      "customizable": false,
+      "layoutRemoveDisabled": true,
+      "conditionalProperties": {
+        "protected": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            }
+          ]
+        }
+      }
+    },
+    "originalLinkEntity": {
+      "type": "link",
+      "entity": "Entity",
+      "selectBoolFilterList": [
+        "notContributorOrChangeRequestDerivative",
+        "onlyBaseAndHierarchyTypes"
+      ],
+      "required": true,
+      "customizable": false,
+      "layoutRemoveDisabled": true,
+      "conditionalProperties": {
+        "protected": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            }
+          ]
+        }
+      },
+      "tooltip": true
+    },
+    "sourceLinkField": {
+      "type": "varchar",
+      "view": "views/fields/enum",
+      "optionsRequest": {
+        "url": "LinkResolution/sourceLinkFields",
+        "method": "GET",
+        "params": {
+          "entityName": "originalLinkEntityId"
+        },
+        "reloadOn": [
+          "originalLinkEntityId"
+        ]
+      },
+      "customizable": false,
+      "layoutRemoveDisabled": true,
+      "tooltip": true,
+      "conditionalProperties": {
+        "protected": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            }
+          ]
+        }
+      }
+    },
+    "resolvedLinkField": {
+      "type": "varchar",
+      "view": "views/fields/enum",
+      "optionsRequest": {
+        "url": "LinkResolution/resolvedLinkFields",
+        "method": "GET",
+        "params": {
+          "entityName": "contributorEntityId"
+        },
+        "reloadOn": [
+          "contributorEntityId"
+        ]
+      },
+      "customizable": false,
+      "layoutRemoveDisabled": true,
+      "tooltip": true,
+      "conditionalProperties": {
+        "protected": {
+          "conditionGroup": [
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            }
+          ]
+        }
+      },
+      "required": true
+    },
+    "originalLinkField": {
+      "type": "varchar",
+      "readOnly": true,
+      "customizable": false,
+      "tooltip": true
+    },
+    "originalLinkTargetEntity": {
+      "type": "varchar",
+      "readOnly": true,
+      "customizable": false
+    },
+    "hash": {
+      "type": "varchar",
+      "protected": true,
+      "unique": true,
+      "customizable": false
+    },
+    "createdAt": {
+      "type": "datetime",
+      "readOnly": true
+    },
+    "modifiedAt": {
+      "type": "datetime",
+      "readOnly": true
+    },
+    "createdBy": {
+      "type": "link",
+      "readOnly": true,
+      "view": "views/fields/user"
+    },
+    "modifiedBy": {
+      "type": "link",
+      "readOnly": true,
+      "view": "views/fields/user"
+    }
+  },
+  "links": {
+    "createdBy": {
+      "type": "belongsTo",
+      "entity": "User"
+    },
+    "modifiedBy": {
+      "type": "belongsTo",
+      "entity": "User"
+    }
+  },
+  "indexes": {
+    "contributorEntityId": {
+      "columns": [
+        "contributorEntityId",
+        "deleted"
+      ]
+    },
+    "originalLinkEntityId": {
+      "columns": [
+        "originalLinkEntityId",
+        "deleted"
+      ]
+    },
+    "createdAt": {
+      "columns": [
+        "createdAt",
+        "deleted"
+      ]
+    }
+  }
+}

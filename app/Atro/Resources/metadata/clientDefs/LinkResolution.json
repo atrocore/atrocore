@@ -1,0 +1,27 @@
+{
+  "controller": "controllers/record",
+  "iconClass": "link",
+  "quickActions": [
+    "quickEdit"
+  ],
+  "dynamicOnFieldChangeActions": [
+    {
+      "type": "suggestValue",
+      "url": "LinkResolution/suggestValues",
+      "changeFields": [
+        "contributorEntityId",
+        "originalLinkEntityId",
+        "resolvedLinkField"
+      ]
+    }
+  ],
+  "detailActions": {
+    "resolveLinks": {
+      "name": "resolveLinks",
+      "url": "LinkResolution/{{id}}/resolve",
+      "confirm": true,
+      "refresh": true,
+      "sortOrder": 100
+    }
+  }
+}

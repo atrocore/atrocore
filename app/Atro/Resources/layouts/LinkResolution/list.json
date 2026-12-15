@@ -1,0 +1,24 @@
+[
+  {
+    "name": "number",
+    "link": true
+  },
+  {
+    "name": "name"
+  },
+  {
+    "name": "contributorEntity"
+  },
+  {
+    "name": "resolvedLinkField"
+  },
+  {
+    "name": "originalLinkEntity"
+  },
+  {
+    "name": "modifiedAt"
+  },
+  {
+    "name": "modifiedBy"
+  }
+]
