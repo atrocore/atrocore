@@ -15,6 +15,9 @@ Espo.define('views/admin/field-manager/fields/foreign-code', 'views/fields/varch
         setup() {
             Dep.prototype.setup.call(this);
 
+            this.validations = Espo.utils.clone(this.validations);
+            this.validations.push('foreignCode');
+
             this.listenTo(this.model, 'change:entityId change:type change:relationType', () => {
                 if (this.model.get('entityId')) {
                     if (this.model.get('type') === 'link') {
@@ -43,6 +46,16 @@ Espo.define('views/admin/field-manager/fields/foreign-code', 'views/fields/varch
             if (this.mode === 'detail' && this.model.get(this.name)) {
                 this.$el.html(`<a href="/#EntityField/view/${this.model.get('foreignEntityId')}_${this.model.get(this.name)}">${this.model.get(this.name)}</a>`);
             }
+        },
+
+        validateForeignCode() {
+            const value = this.model.get(this.name);
+            if (value && !/^[a-z]([a-zA-Z0-9_]*[a-zA-Z0-9])?$/.test(value)) {
+                this.showValidationMessage(this.translate('foreignCodeIsInvalid', 'exceptions', 'EntityField'));
+                return true;
+            }
+
+            return false;
         },
 
         lcfirst(str) {

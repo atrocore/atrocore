@@ -871,7 +871,7 @@ class EntityField extends ReferenceData
                 empty($entity->get('foreignCode'))
                 || !preg_match('/^[a-z]([a-zA-Z0-9_]*[a-zA-Z0-9])?$/', $entity->get('foreignCode'))
             )) {
-                throw new BadRequest("Foreign System Name is invalid.");
+                throw new BadRequest($this->getLanguage()->translate('foreignCodeIsInvalid', 'exceptions', 'EntityField'));
             }
 
             if (!empty($entity->get('foreignCode')) && $this->getMetadata()->get("entityDefs.{$entity->get('foreignEntityId')}.fields.{$entity->get('foreignCode')}")) {
@@ -881,9 +881,9 @@ class EntityField extends ReferenceData
             if ($entity->get('type') === 'linkMultiple' && $entity->get('relationType') === 'manyToMany') {
                 if (
                     empty($entity->get('relationName'))
-                    || !preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $entity->get('relationName'))
+                    || !preg_match('/^[A-Z][A-Za-z0-9]*$/', $entity->get('relationName'))
                 ) {
-                    throw new BadRequest("Middle Table Name is invalid.");
+                    throw new BadRequest($this->getLanguage()->translate('relationNameIsInvalid', 'exceptions', 'EntityField'));
                 }
 
                 if ($this->getMetadata()->get(['scopes', $entity->get('relationName')])) {
