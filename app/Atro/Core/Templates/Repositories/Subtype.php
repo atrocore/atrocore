@@ -182,6 +182,28 @@ class Subtype extends Base
         return $attributes;
     }
 
+    protected function getSupertypeNotStorableAttributes(Entity $supertypeRecord): array
+    {
+        $attributes = [];
+        foreach ($supertypeRecord->getAttributes() as $attribute => $defs) {
+            if (!empty($defs['notStorable']) && $attribute !== 'id') {
+                $attributes[] = $attribute;
+            }
+        }
+
+        return $attributes;
+    }
+
+    protected function afterEntityPopulated(Entity $entity): void
+    {
+        parent::afterEntityPopulated($entity);
+
+        $repository = $this->getEntityManager()->getRepository($this->getSupertypeName());
+        if ($repository instanceof Base) {
+            $repository->afterEntityPopulated($entity);
+        }
+    }
+
     protected function hasOwnChanges(Entity $entity): bool
     {
         $fieldManager = $this->container->get('fieldManager');
@@ -226,6 +248,12 @@ class Subtype extends Base
 
         foreach ($this->getSupertypeLinkMultipleAttributes() as $attribute) {
             if ($entity->has($attribute)) {
+                $supertypeRecord->set($attribute, $entity->get($attribute));
+            }
+        }
+
+        foreach ($this->getSupertypeNotStorableAttributes($supertypeRecord) as $attribute) {
+            if ($entity->has($attribute) && ($entity->isNew() || $entity->isAttributeChanged($attribute))) {
                 $supertypeRecord->set($attribute, $entity->get($attribute));
             }
         }

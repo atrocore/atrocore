@@ -29,12 +29,12 @@ class Action extends Base
 
     public const string CONDITIONS_EXPRESSION_NAMESPACE = 'Compiled\\Condition';
 
-    public static function getCompiledExpressionClassName(ActionEntity $action): string
+    public static function getCompiledExpressionClassName(Entity $action): string
     {
         return 'A' . md5($action->id);
     }
 
-    public static function getCompiledExpressionFullClassName(ActionEntity $action): string
+    public static function getCompiledExpressionFullClassName(Entity $action): string
     {
         return self::CONDITIONS_EXPRESSION_NAMESPACE . '\\' . self::getCompiledExpressionClassName($action);
     }
