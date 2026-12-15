@@ -152,6 +152,14 @@
       ],
       [
         {
+          "name": "hasActiveLanguages"
+        },
+        {
+          "name": "activeLanguagesLink"
+        }
+      ],
+      [
+        {
           "name": "containsPersonalData"
         },
         {

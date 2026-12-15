@@ -23,6 +23,7 @@ The Channel entity includes the following preconfigured fields. Mandatory fields
 | Name (multi-lang) *	   | Human-readable channel name. Supports multiple languages for international usage.                |
 | Code *                   | Unique technical identifier of the channel. Must consist only of lowercase letters, digits, and underscore (_) characters. This value cannot be changed after creation.     |
 | Description (multi-lang) *			   | Describes the purpose and usage of the channel. Supports multiple languages.    |
+| Languages                | Languages in which the content of this channel is provided. Select one or more Language records. The field is shown on the channel detail view page and cannot be set by mass update or import. |
 
 If you want to make changes to the channel entity, e.g. add new fields, or modify channel views, you can do it via administration.
 
@@ -35,6 +36,12 @@ When a locale is defined:
 - This is particularly useful for region-specific online stores or localized catalogs.
 
 ![](./_assets/image51.png){.large}
+
+## Languages
+
+The `Languages` field of a channel defines in which languages the content of the channel is delivered. A language can be assigned to any number of channels, and a channel can have any number of languages.
+
+The languages of a channel can be used to determine the active languages of other entities, for example the products of that channel. To do this, an administrator opens the entity in `Administration / Entity Manager`, enables `Has Active Languages` and selects `channels.languages` as the `Active Languages Link`. The active languages of a product are then the languages of all channels the product is linked to.
 
 ## Listing
 

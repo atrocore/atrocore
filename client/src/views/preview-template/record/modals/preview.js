@@ -130,15 +130,35 @@ Espo.define('views/preview-template/record/modals/preview', 'views/modal',
         setup() {
             Dep.prototype.setup.call(this);
 
+            const activeLanguageCodes = this.loadActiveLanguageCodes();
             this.languages = Object.values(this.getConfig().get('referenceData').Language)
+                .filter(lang => lang.role === 'main' || !activeLanguageCodes || activeLanguageCodes.includes(lang.code))
                 .map(lang => ({code: lang.code, name: lang.name, main: lang.role === 'main'}))
-                .sort((x, y) => (x.main === y.main) ? 0 : x.main ? -1 : 1); // main lang should be first
+                .sort((x, y) => (x.main === y.main) ? 0 : x.main ? -1 : 1);
 
             this.selectedLanguage = this.languages[0];
             const storedProfile = this.getStorage().get('previewTemplate', 'profile');
             if (storedProfile && this.profiles[storedProfile]) {
                 this.profile = storedProfile;
             }
+        },
+
+        loadActiveLanguageCodes() {
+            const {entityType, entityId} = this.options;
+            if (!entityType || !entityId || !this.getMetadata().get(['scopes', entityType, 'hasActiveLanguages'])) {
+                return null;
+            }
+
+            let codes = null;
+            this.ajaxGetRequest(`${entityType}/${entityId}`, null, {async: false}).then(result => {
+                if (result && Array.isArray(result.activeLanguages) && result.activeLanguages.length) {
+                    codes = result.activeLanguages;
+                }
+            }, () => {
+                codes = null;
+            });
+
+            return codes;
         },
 
         loadPreviewFrame(afterLoad = null) {

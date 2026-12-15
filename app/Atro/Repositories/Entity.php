@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
+use Atro\Core\ActiveLanguages\Resolver;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Conflict;
@@ -590,6 +591,8 @@ class Entity extends ReferenceData
 
         $this->validateTree($entity);
 
+        $this->validateActiveLanguages($entity);
+
         if ($entity->isAttributeChanged('containsPersonalData') && !$entity->get('containsPersonalData')) {
             $entity->set('isPerson', false);
         }
@@ -643,6 +646,23 @@ class Entity extends ReferenceData
         }
 
         return $result;
+    }
+
+    protected function validateActiveLanguages(OrmEntity $entity): void
+    {
+        if (empty($entity->get('hasActiveLanguages'))) {
+            $entity->set('activeLanguagesLink', null);
+            return;
+        }
+
+        $path = (string)$entity->get('activeLanguagesLink');
+        if ($path === '' || !$entity->isAttributeChanged('activeLanguagesLink')) {
+            return;
+        }
+
+        if (!$this->container->get(Resolver::class)->isValidLinkPath($entity->get('code'), $path)) {
+            throw new BadRequest(sprintf($this->getLanguage()->translate('activeLanguagesLinkIsInvalid', 'exceptions', 'Entity'), $path));
+        }
     }
 
     protected function validateTree(OrmEntity $entity): void
