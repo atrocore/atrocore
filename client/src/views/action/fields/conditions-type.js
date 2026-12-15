@@ -18,7 +18,7 @@ Espo.define('views/action/fields/conditions-type', 'views/fields/enum',
             setup() {
                 Dep.prototype.setup.call(this);
 
-                this.entityTypeField = this.model.name === 'Action' ? 'sourceEntity' : 'entityType';
+                this.entityTypeField = [this.model.name, this.getMetadata().get(['scopes', this.model.name, 'supertypeId'])].includes('Action') ? 'sourceEntity' : 'entityType';
 
                 this.prepareOptionsList();
                 this.onModelReady(() => {

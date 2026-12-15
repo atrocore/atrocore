@@ -20,7 +20,7 @@ Espo.define('views/action/fields/conditions-container', 'views/fields/base',
         setup() {
             Dep.prototype.setup.call(this);
 
-            this.entityTypeField = this.model.name === 'Action' ? 'sourceEntity' : 'entityType';
+            this.entityTypeField = [this.model.name, this.getMetadata().get(['scopes', this.model.name, 'supertypeId'])].includes('Action') ? 'sourceEntity' : 'entityType';
 
             this.wait(true);
             this.onModelReady(() => {
