@@ -659,11 +659,11 @@ class Hierarchy extends Base
 
         if (!isset($params['ids'])) {
             $params = $this->getParamsForTree($params['link'], $params['scope'], $params);
-            $params['sortBy'] = 'id';
             $repository = $this->getRepository();
             $selectParams = $this->getSelectManager($this->entityType)->getSelectParams($params, true, true);
             $selectParams['distinct'] = true;
             $selectParams['select'] = ['id'];
+            unset($selectParams['orderBy'], $selectParams['order']);
             $collection = $repository->find($selectParams);
 
             $ids = array_column($collection->toArray(), 'id');
