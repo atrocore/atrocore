@@ -38,6 +38,14 @@ class Note
 
     public function afterEntitySaved(OrmEntity $entity): void
     {
+        if ($entity->getEntityName() === 'Note') {
+            $this->handleAttachments(
+                $entity,
+                $entity->isNew() ? [] : $this->getAttachmentsIds($entity->getFetched('data')),
+                $this->getAttachmentsIds($entity->get('data'))
+            );
+        }
+
         if ($entity->isNew()) {
             $this->handleRelationEntity($entity, 'Relate');
         }
@@ -55,6 +63,10 @@ class Note
 
     public function afterEntityRemoved(OrmEntity $entity): void
     {
+        if ($entity->getEntityName() === 'Note') {
+            $this->handleAttachments($entity, $this->getAttachmentsIds($entity->get('data')), []);
+        }
+
         $this->handleRelationEntity($entity, 'Unrelate');
 
         if ($this->streamEnabled($entity->getEntityName())) {
@@ -495,8 +507,15 @@ class Note
             }
         }
 
-        foreach ($this->createRelatedData[$entity->getEntityName()] as $field => list($scope, $foreignLink)) {
-            if (!$this->getMetadata()->get(['entityDefs', $scope, 'fields', $foreignLink, 'isAuditableRelation'])) {
+        $relatedData = $this->createRelatedData[$entity->getEntityName()];
+        foreach ($entity->entityDefs['fields'] ?? [] as $field => $defs) {
+            if (!empty($defs['attributeId']) && ($defs['type'] ?? null) === 'file') {
+                $relatedData[$field . 'Id'] = ['File', null];
+            }
+        }
+
+        foreach ($relatedData as $field => list($scope, $foreignLink)) {
+            if (!$this->isRelationAudited($scope, $foreignLink)) {
                 continue;
             }
             if ($entity->isAttributeChanged($field)) {
@@ -529,6 +548,57 @@ class Note
                 }
             }
         }
+    }
+
+    protected function handleAttachments(OrmEntity $note, array $wasIds, array $becameIds): void
+    {
+        $parentType = $note->get('parentType');
+        $parentId = $note->get('parentId');
+
+        if (empty($parentType) || empty($parentId) || !$this->streamEnabled($parentType) || !$this->isRelationAudited('File', null)) {
+            return;
+        }
+
+        $added = array_diff($becameIds, $wasIds);
+        $removed = array_diff($wasIds, $becameIds);
+        if (empty($added) && empty($removed)) {
+            return;
+        }
+
+        $data = [
+            'relatedType' => $parentType,
+            'relatedId'   => $parentId,
+            'relatedName' => $this->getEntityDisplayName($parentType, $parentId),
+            'link'        => null,
+        ];
+
+        foreach ($added as $fileId) {
+            $this->createNote('Relate', 'File', $fileId, $data);
+        }
+
+        foreach ($removed as $fileId) {
+            $this->createNote('Unrelate', 'File', $fileId, $data);
+        }
+    }
+
+    protected function getAttachmentsIds($data): array
+    {
+        if (is_string($data)) {
+            $data = json_decode($data, true);
+        }
+
+        $ids = ((array)($data ?? []))['attachmentsIds'] ?? [];
+
+        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+    }
+
+    protected function isRelationAudited(string $scope, ?string $foreignLink): bool
+    {
+        if ($foreignLink === null) {
+            return $this->streamEnabled($scope) && !empty($this->getMetadata()->get(['scopes', $scope, 'defaultRelationAudited']));
+        }
+
+        return !empty($this->getMetadata()->get(['entityDefs', $scope, 'fields', $foreignLink, 'isAuditableRelation']));
     }
 
     protected function createNote(string $type, string $parentType, string $parentId, array $data): void
