@@ -99,7 +99,7 @@ Espo.define('views/fields/link-dropdown', 'views/fields/colored-enum', function 
             Dep.prototype.setMode.call(this, mode);
 
             // the options are loaded when the value can be changed
-            if (this.isOptionsListRequired() && !this.optionsListPrepared) {
+            if (this.foreignScope && this.isOptionsListRequired() && !this.optionsListPrepared) {
                 this.prepareOptionsList();
 
                 if (this.getBackgroundColor) {
