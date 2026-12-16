@@ -342,10 +342,12 @@ Espo.define('views/modals/compare', 'views/modal', function (Modal) {
                 if (this.getModels().length < 2) {
                     this.notify(this.translate('youShouldHaveAtLeastOneRecord'));
                     setTimeout(() => this.notify(false), 2000);
+                    this.close();
                 } else if (this.getModels().length > 10) {
                     let message = this.translate('weCannotCompareMoreThan');
                     this.notify(message.replace('%s', 10));
                     setTimeout(() => this.notify(false), 2000);
+                    this.close();
                 } else {
                     options.model = this.getModels()[0];
                     if (this.derivativeComparison) {

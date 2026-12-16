@@ -210,7 +210,7 @@ Espo.define('views/bookmark/panel', 'view', function (Dep) {
         compareEntities(groupKey, merging = false) {
             let group = this.groups.find(group => group.key === groupKey);
             let entityType = group.key;
-            let entityIds = this.getView('bookmark' + entityType).collection.models.map(v => v.id);
+            let entityIds = this.getView('bookmark' + entityType).collection.models.map(v => v.id).slice(0, 10);
 
             const scopeDefs = this.getMetadata().get(['scopes', entityType]) || {};
             const compareDataSupported = ['Base', 'Hierarchy'].includes(scopeDefs.type)
