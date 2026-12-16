@@ -457,18 +457,18 @@ class File extends Base
         return $fileStorage->getUrl($file);
     }
 
-    public function getPathsData(FileEntity $file): array
+    public function getPathsData(FileEntity $file, ?string $entityName = null, ?string $entityRecordId = null): array
     {
         $res = [
-            'download'   => $this->getDownloadUrl($file),
+            'download'   => $this->addContextToUrl($this->getDownloadUrl($file), $entityName, $entityRecordId),
             'thumbnails' => [],
         ];
-        $res['preview'] = $res['download'] !== null ? $this->getPreviewUrl($file) : null;
+        $res['preview'] = $res['download'] !== null ? $this->addContextToUrl($this->getPreviewUrl($file), $entityName, $entityRecordId) : null;
 
         try {
             if ($res['download'] !== null) {
                 foreach (array_keys($this->getMetadata()->get('app.thumbnailTypes') ?? []) as $type) {
-                    $res['thumbnails'][$type] = $this->getThumbnailCreator()->getUrl($file, (string)$type);
+                    $res['thumbnails'][$type] = $this->addContextToUrl($this->getThumbnailCreator()->getUrl($file, (string)$type), $entityName, $entityRecordId);
                 }
             }
         } catch (\Throwable $e) {
@@ -476,6 +476,19 @@ class File extends Base
         }
 
         return $res;
+    }
+
+    protected function addContextToUrl(?string $url, ?string $entityName, ?string $entityRecordId): ?string
+    {
+        if ($url === null || empty($entityName) || empty($entityRecordId)) {
+            return $url;
+        }
+
+        if (str_contains($url, '://') && !str_starts_with($url, rtrim((string)$this->getConfig()->getSiteUrl(), '/') . '/')) {
+            return $url;
+        }
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . http_build_query(['entityName' => $entityName, 'entityRecordId' => $entityRecordId]);
     }
 
     public function createItem(Entity $entity): void
