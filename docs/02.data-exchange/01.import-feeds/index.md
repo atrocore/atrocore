@@ -256,6 +256,27 @@ For URL-based file imports, configure the URL field rule. The 'Request headers' 
 
 **Exception:** Product Main Image can be imported with product data. Provide image URL in the "Main Image" field, which will both create the file record and set it as the main image.
 
+### Entities with Subtypes
+
+An import feed for an entity with [subtypes](../../01.atrocore/03.administration/11.entity-management/01.entity-types/index.md#subtype), e.g. `Attribute`, imports the records of all its subtypes. Each row is created or updated as a record of the subtype named by its `Type` value.
+
+- **`Type` is required to create and to update a record.** Map the `Type` field to a column or give it a default value. A row without a type fails with "The type is required to import a record of the supertype 'Attribute'.".
+- **The type of an existing record cannot be changed.** A row whose type differs from the type of the found record fails with "The type cannot be changed.".
+- **Fields of a subtype are shown with the subtype name**, e.g. `Float: Max`. Such a field is applied only to the rows of its subtype and skipped for the others. Several fields of different subtypes can read the same column.
+- **A field of a subtype cannot be an identifier.**
+- **Deleting records does not require `Type`.**
+
+Example: an import feed for `Attribute` with the identifier `ID` and the mapping rules `Type`, `Float: Max` and `Integer: Max`, both reading the column `max`:
+
+| ID                                   | type  | max |
+|--------------------------------------|-------|-----|
+| 019cf66a-3363-724d-b772-c299d9c02717 | float | 100 |
+| 019cf66a-3363-724d-b772-c299d9c02718 | int   | 50  |
+
+The first row sets `Max` of the float attribute, the second one sets `Max` of the integer attribute.
+
+An import feed can also be created for a subtype itself, e.g. `AttributeTypeFloat`. It imports only the records of this subtype, with the fields of the supertype and of the subtype; `Type` is not required.
+
 ## Running Import Feed
 
 Click `Import` to process the configured sample file:

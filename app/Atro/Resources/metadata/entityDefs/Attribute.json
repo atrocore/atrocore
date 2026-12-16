@@ -72,11 +72,6 @@
         }
       }
     },
-    "type": {
-      "massUpdateDisabled": true,
-      "view": "views/attribute/fields/type",
-      "layoutRemoveDisabled": true
-    },
     "compositeAttribute": {
       "type": "link",
       "view": "views/attribute/fields/composite-attribute"
