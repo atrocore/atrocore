@@ -5,6 +5,11 @@
         {{#if header}}
         <thead>
             <tr>
+                {{#if checkboxes}}
+                <th width="40" data-name="r-checkbox">
+                    <span class="select-all-container"><input type="checkbox" class="select-all"></span>
+                </th>
+                {{/if}}
                 {{#each headerDefs}}
                 <th {{#if width}} width="{{width}}"{{/if}}{{#if align}} style="text-align: {{align}};"{{/if}}>
                     <div>

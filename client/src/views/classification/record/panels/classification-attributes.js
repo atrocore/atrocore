@@ -27,6 +27,12 @@ Espo.define('views/classification/record/panels/classification-attributes',
 
         boolFilterData: {},
 
+        massActionsEnabled: true,
+
+        massActions: [],
+
+        checkboxes: false,
+
         events: _.extend({
             'click [data-action="unlinkAttributeGroup"]': function (e) {
                 e.preventDefault();
@@ -174,6 +180,15 @@ Espo.define('views/classification/record/panels/classification-attributes',
                 });
             }, this);
 
+            ['getCheckedItems', 'executeMassAction', 'handleSelectAll', 'setupMassActionRunner', 'updateCounterToolbar'].forEach(name => {
+                this[name] = RecordInGroup.prototype[name];
+            });
+
+            this.defs.recordListView = this.defs.recordListView || this.getMetadata().get('clientDefs.' + this.scope + '.recordViews.list') || 'views/record/list';
+
+            this.wait(true);
+            this.setupMassActionRunner(() => this.wait(false));
+
             this.setupFilterActions();
 
             this.listenTo(this, 'after-groupPanels-rendered', () => {
@@ -181,6 +196,37 @@ Espo.define('views/classification/record/panels/classification-attributes',
             });
 
             this.fetchCollectionGroups(() => this.reRender());
+        },
+
+        filterMassActions(actions) {
+            return ['remove', 'removeWithValues'].filter(action => actions.includes(action));
+        },
+
+        getExtraMassActions() {
+            return this.getAcl().check(this.scope, 'delete') ? ['removeWithValues'] : [];
+        },
+
+        afterMassAction() {
+            this.model.trigger('after:unrelate');
+        },
+
+        massActionRemoveWithValues(data, items) {
+            this.confirm({
+                message: this.translate('cascadeUnlinkRelatedAttribute', 'messages', 'ClassificationAttribute'),
+                confirmText: this.translate('Remove')
+            }, () => {
+                this.notify('Removing...');
+                items.reduce((chain, item) => chain.then(() => $.ajax({
+                    url: `${this.scope}/${item.model.id}`,
+                    type: 'DELETE',
+                    data: JSON.stringify({id: item.model.id, withAttributeValues: true}),
+                    contentType: 'application/json'
+                })), Promise.resolve()).then(() => {
+                    this.notify('Removed', 'success');
+                }, () => {
+                    this.notify('Error occurred', 'error');
+                }).then(() => this.afterMassAction());
+            });
         },
 
         relateAttributes(selectObj) {
@@ -544,7 +590,7 @@ Espo.define('views/classification/record/panels/classification-attributes',
                             collection: this.prepareGroupCollection(group, collection),
                             layoutName: this.layoutName,
                             listLayout: this.prepareListLayout(data.layout),
-                            checkboxes: false,
+                            checkboxes: this.checkboxes,
                             rowActionsView: this.defs.readOnly ? false : (this.defs.rowActionsView || this.rowActionsView),
                             buttonsDisabled: true,
                             el: `${this.options.el} .group[data-name="${group.key}"] .list-container`,
@@ -552,6 +598,8 @@ Espo.define('views/classification/record/panels/classification-attributes',
                             setViewBeforeCallback: true,
                             parentModelName: this.model.name
                         }, view => {
+                            view.listenTo(view, 'check', () => this.updateCounterToolbar());
+                            view.handleSelectAll = e => view.selectAllHandler($(e.currentTarget).prop('checked'));
                             view.render();
                             this.listenTo(view, 'after:render', () => {
                                 areRendered.push(group.key);
