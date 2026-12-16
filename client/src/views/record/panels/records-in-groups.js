@@ -305,6 +305,13 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
             return [];
         },
 
+        filterMassActions(actions) {
+            const panelActions = this.getMetadata().get(['clientDefs', this.model.name, 'relationshipPanels', this.link, 'actions']) || {};
+            const rowActions = {remove: 'removeRelated', unlink: 'unlinkRelated'};
+
+            return actions.filter(action => !(action in rowActions && (panelActions[rowActions[action]] || {}).disabled === true));
+        },
+
         getCheckedItems() {
             const items = [];
 
