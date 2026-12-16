@@ -440,7 +440,7 @@ abstract class AbstractRecordService extends AbstractService
 
         $fields = [];
         foreach ($this->getMetadata()->get(['entityDefs', $collection->getEntityName(), 'fields'], []) as $field => $data) {
-            if (in_array($data['type'], ['asset', 'image', 'file']) && empty($data['relationVirtualField'])) {
+            if (($data['type'] ?? null) === 'file' && empty($data['relationVirtualField'])) {
                 $fields[] = $field;
             }
         }
@@ -490,7 +490,7 @@ abstract class AbstractRecordService extends AbstractService
 
         $fields = [];
         foreach ($entity->entityDefs['fields'] ?? $this->getMetadata()->get("entityDefs.{$entity->getEntityType()}.fields") as $field => $data) {
-            if (!empty($data['type']) && in_array($data['type'], ['asset', 'image', 'file']) && !empty($entity->get("{$field}Id"))) {
+            if (($data['type'] ?? null) === 'file' && !empty($entity->get("{$field}Id"))) {
                 $fields[$field] = $entity->get("{$field}Id");
             }
         }
