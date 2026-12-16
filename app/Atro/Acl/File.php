@@ -19,8 +19,6 @@ use Espo\ORM\Entity;
 
 class File extends Base
 {
-    public const array FILE_FIELD_TYPES = ['asset', 'image', 'file'];
-
     public function checkEntity(User $user, Entity $entity, $data, $action)
     {
         if ($user->isAdmin()) {
@@ -78,7 +76,7 @@ class File extends Base
 
         foreach ($this->getMetadata()->get(['entityDefs', $record->getEntityType(), 'fields'], []) as $field => $defs) {
             if (
-                in_array($defs['type'] ?? null, self::FILE_FIELD_TYPES, true)
+                ($defs['type'] ?? null) === 'file'
                 && !in_array($field, $forbiddenFields, true)
                 && $record->get("{$field}Id") === $file->get('id')
             ) {
