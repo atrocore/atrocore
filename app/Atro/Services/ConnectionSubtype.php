@@ -18,10 +18,6 @@ use Atro\Core\Templates\Services\Subtype;
 use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
 
-/**
- * The service of the connection subtypes: the connection records are available to administrators only and
- * the passwords are stored encrypted.
- */
 class ConnectionSubtype extends Subtype
 {
     public function readEntity(string $id, ?string $withRelationships = null): ?IEntity

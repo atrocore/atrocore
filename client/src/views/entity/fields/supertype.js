@@ -38,7 +38,6 @@ Espo.define('views/entity/fields/supertype', 'views/fields/link',
                 return;
             }
 
-            // the icon of the supertype is a default only, an icon chosen by the user is kept
             const iconClass = this.model.get('iconClass');
             if (iconClass && iconClass !== this.inheritedIconClass) {
                 return;

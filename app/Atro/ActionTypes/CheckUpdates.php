@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Checks whether new versions of the system and the installed modules are available.
- */
 class CheckUpdates extends AbstractJobAction
 {
     protected function getJobType(): string

@@ -62,9 +62,6 @@ class Translation extends Base
         }
     }
 
-    /**
-     * The translation gets the values of the modules again, a translation that no module has is deleted.
-     */
     public function resetTranslation(string $scope, string $category, string $name): void
     {
         $code = "$scope.$category.$name";
@@ -170,10 +167,6 @@ class Translation extends Base
         parent::beforeSave($entity, $options);
     }
 
-    /**
-     * When a user directly edits a language's value, that language is automatically protected from being
-     * overwritten by the module's default (refreshTranslations()) or by automatic translation going forward.
-     */
     private function markEditedLanguagesAsCustomized(Entity $entity): void
     {
         $customizedLanguages = (array)$entity->get('customizedLanguages');
@@ -204,7 +197,6 @@ class Translation extends Base
     {
         if ($this->fieldToLanguageCode === null) {
             $this->fieldToLanguageCode = [];
-            // same source as the customizedLanguages field's own options (Locale.languageCode values, see Listeners/Metadata.php)
             foreach ($this->getMetadata()->get(['entityDefs', 'Translation', 'fields', 'customizedLanguages', 'options'], []) as $code) {
                 $this->fieldToLanguageCode[self::languageToField($code)] = $code;
             }
@@ -277,7 +269,6 @@ class Translation extends Base
             return;
         }
 
-        // Collect all unique keys across all rows (rows may have different column sets)
         $allKeys = [];
         foreach ($rows as $row) {
             foreach (array_keys($row) as $key) {
@@ -323,11 +314,6 @@ class Translation extends Base
         $conn->executeStatement($sql, $params, $types);
     }
 
-    /**
-     * Updates the given columns of the rows; a column a row does not carry keeps its value. One statement updates the
-     * same columns of all its rows, so the rows are grouped by their columns: in a statement over the union of the
-     * columns a row would set the columns it does not carry to NULL.
-     */
     public function bulkUpdate(array $rows): void
     {
         $groups = [];

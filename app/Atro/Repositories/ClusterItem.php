@@ -30,12 +30,10 @@ class ClusterItem extends Base
     {
         $masterEntityName = $this->getMetadata()->get("scopes.{$clusterItem->get('entityName')}.primaryEntityId");
 
-        // if cluster item is staging record, return it
         if (!empty($masterEntityName)) {
             $stagingRecord = $this->getEntityManager()->getRepository($clusterItem->get('entityName'))->get($clusterItem->get('entityId'));
             return new EntityCollection([$stagingRecord], $clusterItem->get('entityName'));
         } else {
-            // otherwise find all stagings for master record
             foreach ($this->getMetadata()->get('scopes') ?? [] as $scope => $scopeDefs) {
                 if (($scopeDefs['primaryEntityId'] ?? null) === $clusterItem->get('entityName') && $scopeDefs['role'] !== 'changeRequest') {
                     return $this->getEntityManager()->getRepository($scope)->where(['masterRecordId' => $clusterItem->get('entityId')])->find();
@@ -47,7 +45,6 @@ class ClusterItem extends Base
 
     public function moveAllToCluster(string $clusterIdFrom, string $clusterIdTo): void
     {
-        // check if 'From' cluster has no rejected items that are in 'To' cluster
         $res = $this->getDbal()->createQueryBuilder()
             ->select('rci.id')
             ->from('rejected_cluster_item', 'rci')
@@ -62,7 +59,6 @@ class ClusterItem extends Base
             return;
         }
 
-        // Query items BEFORE the UPDATE so we know what is being moved
         $items = $this->getDbal()->createQueryBuilder()
             ->select('ci.entity_name', 'ci.entity_id')
             ->from('cluster_item', 'ci')
@@ -207,8 +203,7 @@ class ClusterItem extends Base
                 ->setParameter('true', true, ParameterType::BOOLEAN)
                 ->executeStatement();
         } else {
-            // MySQL does not allow referencing the UPDATE target table in subqueries within the SET clause (error 1093).
-            // Wrapping the logic in a derived table JOIN forces MySQL to materialise it first.
+            // MySQL error 1093: the UPDATE target table cannot be referenced in a SET subquery, hence the derived table JOIN.
             $placeholders = implode(',', array_fill(0, count($clusterIds), '?'));
             $this->getDbal()->executeStatement(
                 "UPDATE cluster_item ci
@@ -383,7 +378,6 @@ class ClusterItem extends Base
             'callbacks'          => [function (QueryBuilder $qb, IEntity $relEntity, array $params, Mapper $mapper) {
                 $tableAlias = $mapper->getQueryConverter()->getMainTableAlias();
 
-                // Search for cluster items with deleted matched record ids and check if it has another matched record in the cluster
                 $qb->leftJoin($tableAlias, 'matched_record', 'mr', "mr.id = $tableAlias.matched_record_id and mr.deleted = :false")
                     ->leftJoin($tableAlias, 'matched_record', 'mr2', "
                 (
@@ -482,7 +476,6 @@ class ClusterItem extends Base
 
     public function afterDeleteEntity($entityName): void
     {
-        // delete all cluster items for the deleted entity
         $this->getEntityManager()->getDbal()->createQueryBuilder()
             ->delete('cluster_item')
             ->where('entity_name = :entityName')
@@ -492,13 +485,11 @@ class ClusterItem extends Base
 
     public function createMoveNotes(string $clusterIdFrom, string $clusterIdTo, array $items): void
     {
-        // Group by entity type for batched name lookups
         $byEntityName = [];
         foreach ($items as $item) {
             $byEntityName[$item['entity_name']][] = $item['entity_id'];
         }
 
-        // Fetch names in one query per entity type
         $namesByTypeAndId = [];
         foreach ($byEntityName as $entityName => $entityIds) {
             $nameField = $this->getMetadata()->get(['scopes', $entityName, 'nameField']) ?? 'name';

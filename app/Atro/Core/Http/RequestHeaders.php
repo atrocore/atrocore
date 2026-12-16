@@ -13,10 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Http;
 
-/**
- * Reads the headers of the current HTTP request that change what the system returns: the requested meta groups,
- * the language and the like. Outside of an HTTP request there are no headers.
- */
 class RequestHeaders
 {
     public static function get(string $name): ?string
@@ -36,10 +32,6 @@ class RequestHeaders
         return null;
     }
 
-    /**
-     * Whether the response has to carry the meta of its records. The With-Meta-Groups header turns it on by itself,
-     * an empty one turns it off.
-     */
     public static function isMetaRequested(): bool
     {
         $groups = self::getRequestedMetaGroups();
@@ -55,10 +47,6 @@ class RequestHeaders
         return $meta == 1 || $meta == '1' || strtolower(trim($meta)) == 'true';
     }
 
-    /**
-     * Whether the response has to carry the given group of the meta, so that the group is not even calculated
-     * when nobody asks for it.
-     */
     public static function isMetaGroupRequested(string $group): bool
     {
         if (!self::isMetaRequested()) {
@@ -70,12 +58,7 @@ class RequestHeaders
         return $groups === null || in_array($group, $groups, true);
     }
 
-    /**
-     * The groups of the meta listed by the With-Meta-Groups header, or null when the header is absent and every
-     * group is returned.
-     *
-     * @return string[]|null
-     */
+    /** @return string[]|null */
     public static function getRequestedMetaGroups(): ?array
     {
         $header = self::get('With-Meta-Groups');
@@ -94,13 +77,7 @@ class RequestHeaders
         return $groups;
     }
 
-    /**
-     * The names of the link and linkMultiple fields and attributes listed by the Meta-Linked-Fields header, whose
-     * records the linkedRecords meta group carries. The value * stands for the link fields and the link and
-     * linkMultiple attributes.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
     public static function getRequestedLinkedFields(): array
     {
         $names = [];
@@ -114,10 +91,6 @@ class RequestHeaders
         return $names;
     }
 
-    /**
-     * The language the values have to be returned in: the Language header, or the language set for the current
-     * process in $GLOBALS['languagePrism'].
-     */
     public static function getLanguagePrism(): ?string
     {
         $language = self::get('language');

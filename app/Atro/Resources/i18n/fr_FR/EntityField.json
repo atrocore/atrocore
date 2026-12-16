@@ -85,9 +85,9 @@
         "isSlug": "Slug"
     },
     "tooltips": {
-        "foreignCode": "Ce nom de code est utilisé pour le champ créé dans l’entité étrangère pour la relation inverse.",
+        "foreignCode": "Le nom système du champ inverse, créé dans l’entité étrangère pour la relation inverse (par ex. « products » dans l’entité « Brand »). Il s’agit d’un nom de champ, pas d’un nom d’entité. Doit commencer par une lettre minuscule et ne contenir que des lettres latines, des chiffres et des traits de soulignement.",
         "foreignEntity": "Il s’agit de l’entité liée dont les enregistrements sont référencés dans le champ actuel.",
-        "relationName": "Ce code est utilisé pour définir le nom système de l’entité de type « Relation » créée automatiquement.",
+        "relationName": "Le nom système de l’entité de type « Relation », créée automatiquement pour stocker les enregistrements de la relation (par ex. « ProductBrand »). Il s’agit d’un nom d’entité, pas d’un nom de champ. Doit commencer par une lettre majuscule et ne contenir que des lettres latines et des chiffres.",
         "isMultilang": "Création automatique de champs par clonage du champ actuel autant de fois qu'il y a de langues activées dans les Paramètres multi-langues.",
         "required": "Le champ sera obligatoire. Il ne peut être laissé vide.",
         "readOnly": "La valeur du champ ne peut pas être spécifiée par l'utilisateur. Il est toujours possible de la modifier via l'API.",
@@ -206,7 +206,9 @@
         "nullValuesExist": "Certains enregistrements ont des valeurs nulles",
         "fieldIsUsedInUniqueIndex": "Le champ '%s' est utilisé dans le ou les index uniques '%s' et ne peut pas être supprimé.",
         "cannotAddRequiredFieldWithExistingRecords": "Vous ne pouvez pas ajouter un champ obligatoire avec des enregistrements existants sans valeur par défaut",
-        "relationAlreadyUsed": "Le Middle Table Name %s est déjà utilisé, veuillez en choisir un autre.",
+        "relationAlreadyUsed": "Le Code d’entité de relation %s est déjà utilisé, veuillez en choisir un autre.",
+        "foreignCodeIsInvalid": "Le Nom du système étranger est invalide. Il s’agit du nom du champ inverse dans l’entité étrangère : il doit commencer par une lettre minuscule et ne contenir que des lettres latines, des chiffres et des traits de soulignement, par ex. « products ».",
+        "relationNameIsInvalid": "Le Code d’entité de relation est invalide. Il s’agit du nom de l’entité de type « Relation » : il doit commencer par une lettre majuscule et ne contenir que des lettres latines et des chiffres, par ex. « ProductBrand ».",
         "optionCodeShouldBeUnique": "Le code de l'option doit être unique.",
         "optionCodeUsedInDisabledOptionsRules": "L'option '%s' est utilisée dans les règles d'options désactivées et ne peut pas être modifiée.",
         "optionCodeUsedInDisabledOptionsRulesDelete": "L'option '%s' est utilisée dans les règles d'options désactivées et ne peut pas être supprimée.",

@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * On UI a subtype record is shown only via its supertype record, so the urls of the subtype lead to the supertype.
- */
 Espo.define('controllers/subtype', 'controllers/record', Dep => Dep.extend({
 
     getSupertype() {
@@ -33,9 +30,6 @@ Espo.define('controllers/subtype', 'controllers/record', Dep => Dep.extend({
         this.redirectToSupertypeRecord(options, 'edit');
     },
 
-    /**
-     * A subtype record has the id of its supertype record.
-     */
     redirectToSupertypeRecord(options, mode) {
         this.getRouter().navigate(`#${this.getSupertype()}/${mode}/${options.id}`, {trigger: true, replace: true});
     },

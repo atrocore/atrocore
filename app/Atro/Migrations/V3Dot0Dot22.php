@@ -28,7 +28,6 @@ class V3Dot0Dot22 extends Base
             return;
         }
 
-        // the one-to-one links of the derivatives, that were overwritten by another link to the same entity, need their columns
         $this->rebuild();
     }
 

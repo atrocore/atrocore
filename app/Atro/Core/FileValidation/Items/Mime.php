@@ -22,7 +22,6 @@ class Mime extends Base
 {
     public function validate(File $file): bool
     {
-        // the same resolution the stored mimeType gets, so a file is validated as what it will be saved as
         $mimeType = $this->getMimeTypeResolver()->resolveByContents($file->getContents(), $file->get('name'));
 
         if (in_array($mimeType, $this->params['mimeTypes'])) {

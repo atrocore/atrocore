@@ -42,15 +42,11 @@ class Attribute extends Base
         $result['callbacks'][] = [$this, 'filterOnlyMultilang'];
     }
 
-    /**
-     * The multilingual flag is a setting of the attribute type, it is stored in the table of the subtype.
-     */
     public function filterOnlyMultilang(QueryBuilder $qb, IEntity $relEntity, array $params, Mapper $mapper): void
     {
         $queryConverter = $mapper->getQueryConverter();
         $tableAlias = $queryConverter->getMainTableAlias();
 
-        // the table of a subtype is read only if there are attributes of its type, and only once for all of them
         $conditions = [];
         foreach ($this->getEntityManager()->getContainer()->get(AttributeFieldConverter::class)->getSubtypeColumns() as $type => $subtype) {
             if (in_array('is_multilang', $subtype['columns'])) {

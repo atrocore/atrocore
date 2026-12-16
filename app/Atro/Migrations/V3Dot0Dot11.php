@@ -21,9 +21,6 @@ class V3Dot0Dot11 extends Base
 {
     public const TABLE = 'oauth_client_claim';
 
-    /**
-     * The former options of the token lifetimes in data/config.php: option => [column, default, min, max] in minutes.
-     */
     protected const LIFETIME_OPTIONS = [
         'oauthAccessTokenTtl'  => ['access_token_lifetime', 60, 1, 1440],
         'oauthRefreshTokenTtl' => ['refresh_token_lifetime', 4320, 1, 525600],
@@ -34,11 +31,6 @@ class V3Dot0Dot11 extends Base
         return new \DateTime('2026-11-20 16:00:00');
     }
 
-    /**
-     * The custom claims of the OAuth clients: a claim name is unique per client. The token lifetimes are settings of
-     * each client instead of options in data/config.php: the existing clients get the lifetimes the options set. The
-     * idle time of the sessions of the user interface is the refresh token lifetime of its client.
-     */
     public function up(): void
     {
         $fromSchema = $this->getCurrentSchema();
@@ -66,10 +58,6 @@ class V3Dot0Dot11 extends Base
         }
     }
 
-    /**
-     * The lifetime an option set (an ISO 8601 duration) goes to every client, within the limits of the field; the
-     * options are removed, as is the option of the authorization code lifetime, which is fixed now.
-     */
     protected function moveLifetimeOptions(): void
     {
         $config = $this->getConfig();
@@ -82,7 +70,6 @@ class V3Dot0Dot11 extends Base
                     $seconds = (new \DateTimeImmutable('@0'))->add($interval)->getTimestamp();
                     $minutes = max($min, min($max, (int)ceil($seconds / 60)));
                 } catch (\Throwable $e) {
-                    // an invalid duration keeps the default
                 }
             }
 
@@ -99,10 +86,6 @@ class V3Dot0Dot11 extends Base
         $config->save();
     }
 
-    /**
-     * The idle time of the sessions of the user interface is the refresh token lifetime of its client: the setting
-     * "sessionMaxIdleTime" (hours, 0 for no limit) goes to that client and is removed.
-     */
     protected function moveSessionIdleTime(): void
     {
         $config = $this->getConfig();

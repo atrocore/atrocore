@@ -85,9 +85,9 @@
         "isSlug": "Slug"
     },
     "tooltips": {
-        "foreignCode": "Tento kódový název se používá pro pole vytvořené v související entitě pro zpětný vztah.",
+        "foreignCode": "Systémový název zpětného pole, které se vytváří v související entitě pro zpětný vztah (např. \"products\" v entitě \"Brand\"). Jde o název pole, nikoli entity. Musí začínat malým písmenem a obsahovat pouze latinková písmena, číslice a podtržítka.",
         "foreignEntity": "Jedná se o související entitu, na jejíž záznamy se odkazuje v aktuálním poli.",
-        "relationName": "Tento kód slouží k nastavení systémového názvu pro automaticky vytvořenou entitu typu \"Relation\".",
+        "relationName": "Systémový název entity typu \"Relation\", která se vytváří automaticky pro ukládání záznamů vztahu (např. \"ProductBrand\"). Jde o název entity, nikoli pole. Musí začínat velkým písmenem a obsahovat pouze latinková písmena a číslice.",
         "isMultilang": "Automatické vytváření polí pomocí klonování aktuálního pole tolikrát, kolik místních jazyků je aktivováno v nastavení více jazyků.",
         "required": "Pole bude povinné. Nemůže zůstat prázdné.",
         "readOnly": "Hodnotu pole nemůže zadat uživatel. Přesto je možné ji změnit prostřednictvím rozhraní API.",
@@ -206,7 +206,9 @@
         "nullValuesExist": "Některé záznamy mají nulové hodnoty",
         "fieldIsUsedInUniqueIndex": "Pole '%s' je použito v unikátním indexu nebo indexech '%s' a nelze jej smazat.",
         "cannotAddRequiredFieldWithExistingRecords": "Nelze přidat povinné pole s existujícími záznamy bez výchozí hodnoty",
-        "relationAlreadyUsed": "Middle Table Name %s je již používán, zvolte jiný.",
+        "relationAlreadyUsed": "Kód vztahového subjektu %s je již používán, zvolte jiný.",
+        "foreignCodeIsInvalid": "Zahraniční systémový název je neplatný. Jde o název zpětného pole v související entitě, proto musí začínat malým písmenem a obsahovat pouze latinková písmena, číslice a podtržítka, např. \"products\".",
+        "relationNameIsInvalid": "Kód vztahového subjektu je neplatný. Jde o název entity typu \"Relation\", proto musí začínat velkým písmenem a obsahovat pouze latinková písmena a číslice, např. \"ProductBrand\".",
         "optionCodeShouldBeUnique": "Kód možnosti musí být jedinečný.",
         "optionCodeUsedInDisabledOptionsRules": "Možnost '%s' je použita v pravidlech zakázaných možností a nelze ji změnit.",
         "optionCodeUsedInDisabledOptionsRulesDelete": "Možnost '%s' je použita v pravidlech zakázaných možností a nelze ji odstranit.",

@@ -14,13 +14,6 @@ namespace Atro\Migrations;
 use Doctrine\DBAL\ParameterType;
 use Atro\Core\Migration\Base;
 
-/**
- * V2Dot2Dot21 added a unique index on user.(user_name, deleted), but an installation that already
- * had more than one 'system' user row (from before that username was enforced unique) never gets
- * the index created - its own attempt fails silently, and every subsequent sql-diff-run (driven by
- * userName's "unique": true in entityDefs) keeps retrying it and failing the same way. This
- * renames every duplicate down to one per deleted-state, then (re)creates the index directly.
- */
 class V2Dot5Dot1 extends Base
 {
     public function getMigrationDateTime(): ?\DateTime
@@ -51,7 +44,6 @@ class V2Dot5Dot1 extends Base
         try {
             $this->getPDO()->exec($query);
         } catch (\Throwable $e) {
-            // ignore
         }
     }
 
@@ -72,8 +64,6 @@ class V2Dot5Dot1 extends Base
                 return;
             }
 
-            // keep whichever duplicate the config already points to (only meaningful for the
-            // non-deleted group); otherwise just keep the first one
             $systemUserId = (string)($this->getConfig()->get('systemUserId') ?? '');
             $keepId = !$deleted && in_array($systemUserId, $ids, true) ? $systemUserId : $ids[0];
 
@@ -99,7 +89,6 @@ class V2Dot5Dot1 extends Base
                 $this->getConfig()->save();
             }
         } catch (\Throwable $e) {
-            // best-effort - one bad group must not abort the rest of the migration
         }
     }
 }

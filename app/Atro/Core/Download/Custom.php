@@ -46,10 +46,6 @@ class Custom
         $this->entityManager = $container->get('entityManager');
     }
 
-    /**
-     * The URL of the converted image relative to the site URL. It is served by the Download entry point,
-     * which requires authentication and access to the file.
-     */
     public function getUrl(File $file, array $params): string
     {
         $query = ['type' => 'custom'];
@@ -64,11 +60,7 @@ class Custom
         return 'downloads/' . $file->get('id') . '.' . rawurlencode($format) . '?' . http_build_query($query);
     }
 
-    /**
-     * Converts the image in memory.
-     *
-     * @return array{content: string, mimeType: string, name: string}
-     */
+    /** @return array{content: string, mimeType: string, name: string} */
     public function convertToBlob(File $file, array $params): array
     {
         $this->prepare($file, $params);

@@ -100,9 +100,6 @@ class UpdateOptionCodeHandler extends AbstractHandler
         return new BoolResponse(true);
     }
 
-    /**
-     * The subtype of the entity field the options belong to.
-     */
     protected function getFieldEntityName(): string
     {
         return 'EntityFieldTypeEnum';

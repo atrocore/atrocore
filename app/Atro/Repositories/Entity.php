@@ -17,6 +17,7 @@ use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Conflict;
 use Atro\Core\Exceptions\Forbidden;
+use Atro\Core\Routing\RouteCompiler;
 use Atro\Core\Templates\Repositories\ReferenceData;
 use Atro\Core\Utils\Util;
 use Atro\Core\DataManager;
@@ -94,19 +95,10 @@ class Entity extends ReferenceData
         'common'
     ];
 
-    /**
-     * Fields reserved in a supertype for the generated "supertype" link of its subtypes.
-     */
     public const SUBTYPE_RESERVED_FIELDS = ['supertype'];
 
-    /**
-     * Parameters of a subtype that can be changed after creation. All other features belong to the supertype.
-     */
     public const SUBTYPE_EDITABLE_FIELDS = ['name', 'namePlural', 'iconClass', 'description'];
 
-    /**
-     * Fields and relations generated for an entity with the enabled tree.
-     */
     public const TREE_RESERVED_FIELDS = ['parent', 'children'];
 
     protected ?array $boolFields = null;
@@ -157,7 +149,6 @@ class Entity extends ReferenceData
             $row = $this->getMetadata()->get("scopes.$code");
         }
 
-        // a scope without a type is not an entity
         if (empty($row['type']) || !empty($row['emHidden'])) {
             return null;
         }
@@ -175,7 +166,6 @@ class Entity extends ReferenceData
             $row[$boolField] = !empty($row[$boolField]);
         }
 
-        // the supertype of the entity is the "supertypeEntity" field
         $res = array_merge(array_diff_key($row, ['supertypeId' => true]), [
             'id'                    => $code,
             'code'                  => $code,
@@ -355,6 +345,15 @@ class Entity extends ReferenceData
             throw new Conflict("Entity name '{$entity->get('code')}' is not allowed.");
         }
 
+        $operationId = $this->container->get(RouteCompiler::class)->findOperationIdCollision($entity->get('code'));
+        if ($operationId !== null) {
+            throw new Conflict(sprintf(
+                $this->getLanguage()->translate('operationIdCollision', 'exceptions', 'Entity'),
+                $entity->get('code'),
+                $operationId
+            ));
+        }
+
         // create derived entity
         if (!empty($entity->get('primaryEntityId'))) {
             if ($entity->get('role') !== 'base') {
@@ -432,7 +431,6 @@ class Entity extends ReferenceData
         // update metadata
         $this->updateScope($entity, [], true);
 
-        // a subtype is available on UI only via its supertype
         if ($entity->get('type') === 'Subtype') {
             return true;
         }
@@ -477,7 +475,6 @@ class Entity extends ReferenceData
                 continue;
             }
 
-            // the link to the supertype record is technical, the supertype of a subtype entity is stored as "supertypeId"
             if (!$entity->isAttributeChanged($field) || in_array($field, ['id', 'code', 'supertypeId', 'supertypeName', 'supertypeEntityName'])) {
                 continue;
             }
@@ -622,10 +619,6 @@ class Entity extends ReferenceData
         parent::beforeRemove($entity, $options);
     }
 
-    /**
-     * The link fields of other entities to the entity, that have no field in the entity. The fields of subtypes,
-     * derivatives and relations are the copies of the fields of their entities, so they are skipped.
-     */
     protected function getFieldsWithoutForeignField(string $entityName): array
     {
         $result = [];
@@ -652,10 +645,6 @@ class Entity extends ReferenceData
         return $result;
     }
 
-    /**
-     * The tree can be enabled only for an entity of type Base, which has no own fields or relations with the names
-     * of the generated ones.
-     */
     protected function validateTree(OrmEntity $entity): void
     {
         if (empty($entity->get('hasTree')) || !$entity->isAttributeChanged('hasTree')) {
@@ -709,7 +698,6 @@ class Entity extends ReferenceData
                     continue;
                 }
 
-                // the form sends empty values (e.g. [] instead of null) for parameters that are not used
                 if (empty($entity->get($field)) && empty($entity->getFetched($field))) {
                     continue;
                 }
@@ -748,7 +736,6 @@ class Entity extends ReferenceData
 
         $supertypeFields = $this->getMetadata()->get(['entityDefs', $supertype, 'fields'], []);
 
-        // the "type" field is generated for the supertype together with its first subtype
         if (empty($this->getSubtypesIds($supertype)) && isset($supertypeFields['type'])) {
             throw new BadRequest(sprintf($this->getLanguage()->translate('supertypeHasFieldType', 'exceptions', 'Entity'), $supertype));
         }
@@ -759,7 +746,6 @@ class Entity extends ReferenceData
             }
         }
 
-        // the records that already belong to other subtypes stay as they are, only the records without a subtype prevent it
         $recordsRepository = $this->getEntityManager()->getRepository($supertype);
         if (!empty($this->getSubtypesIds($supertype))) {
             $recordsRepository->where(['type' => null]);
@@ -774,9 +760,6 @@ class Entity extends ReferenceData
         }
     }
 
-    /**
-     * The subtype table has no "deleted" column, so any row is an existing record.
-     */
     protected function subtypeHasRecords(string $code): bool
     {
         $connection = $this->getEntityManager()->getDbal();
@@ -853,12 +836,10 @@ class Entity extends ReferenceData
             $this->getEntityManager()->removeEntity($label);
         }
 
-        // cascade remove Entity Matchings
         $this->getEntityManager()->getRepository('Matching')
             ->where(['entity' => $entity->id])
             ->removeCollection();
 
-        // cascade remove the Consolidation record
         $consolidation = $this->getEntityManager()->getRepository('Consolidation')->getByEntityName($entity->get('code'));
         if (!empty($consolidation)) {
             $this->getEntityManager()->removeEntity($consolidation);
@@ -874,7 +855,6 @@ class Entity extends ReferenceData
             $this->getEntityManager()->removeEntity($pipeline);
         }
 
-        // delete metadata
         foreach (['clientDefs', 'entityDefs', 'scopes'] as $type) {
             $fileName = "data/metadata/$type/{$entity->get('code')}.json";
             if (file_exists($fileName)) {
@@ -949,10 +929,6 @@ class Entity extends ReferenceData
         parent::afterSave($entity, $options);
     }
 
-    /**
-     * The personal data of the records of the entity are erased by the action "Erasure": it is created when the entity
-     * starts to contain personal data, unless the entity already has one.
-     */
     protected function createErasureAction(OrmEntity $entity): void
     {
         $scope = $entity->get('code');

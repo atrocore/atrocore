@@ -20,7 +20,6 @@ Espo.define('views/software-package/modals/edit', 'views/modals/edit', Dep => {
                 return;
             }
 
-            // the button is revealed in controlActionButtons() once the record is loaded and the permission is known
             this.buttonList.splice(saveIndex + 1, 0, {
                 name: 'saveAndUpdate',
                 label: 'saveAndUpdate',

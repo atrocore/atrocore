@@ -22,7 +22,6 @@ class V2Dot2Dot29 extends Base
 
     public function up(): void
     {
-        // Strip // delimiters from fileNameRegexPattern and passwordRegexPattern in config
         foreach (['fileNameRegexPattern', 'passwordRegexPattern'] as $key) {
             $value = $this->getConfig()->get($key);
             if (!empty($value)) {
@@ -38,7 +37,6 @@ class V2Dot2Dot29 extends Base
             $this->getConfig()->save();
         }
 
-        // Strip // delimiters from pattern field definitions stored in custom entity metadata
         $customPath = 'data/metadata/entityDefs';
         if (!is_dir($customPath)) {
             return;

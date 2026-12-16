@@ -148,8 +148,7 @@ class OauthTokenHandler extends AbstractHandler
     }
 
     /**
-     * The authorization server reads the parameters only from the parsed body, which PHP fills for form-encoded
-     * requests only; a JSON body is accepted too because AtroCore before 3.0.9 sends the token request as JSON.
+     * The authorization server reads only the parsed body, which PHP fills for form-encoded requests only.
      */
     private function withJsonBodyParsed(ServerRequestInterface $request): ServerRequestInterface
     {

@@ -88,7 +88,6 @@ Espo.define('views/fields/hierarchy-parents', 'views/fields/link-multiple',
                 });
 
                 this.ajaxGetRequest(`entityDuplicateValues`, {id: parentsIds.shift(), entityName: scope}).then(data => {
-                    // the attributes with the disabled inheritance keep their own value, the parent value is not taken
                     const attributesDefs = data.attributesDefs || {};
                     $.each(attributesDefs, (field, defs) => {
                         const mainDefs = attributesDefs[defs.mainField || defs.multilangField] || {};

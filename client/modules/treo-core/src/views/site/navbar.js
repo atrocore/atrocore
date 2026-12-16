@@ -539,7 +539,6 @@ Espo.define('treo-core:views/site/navbar', 'class-replace!treo-core:views/site/n
                         });
                     },
                     onSelectionChange: () => {
-                        // Handle selection change if needed
                     }
                 }
             });

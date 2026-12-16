@@ -16,10 +16,6 @@ Espo.define('views/subtype/detail', ['views/detail', 'views/subtype/breadcrumbs'
         this.setupSupertypeNavigation();
     },
 
-    /**
-     * The record is shown via its subtype record, the navigation goes through the records of the supertype list the
-     * record is opened from.
-     */
     setupSupertypeNavigation() {
         const collection = this.options.supertypeCollection;
         if (this.navigateButtonsDisabled || !collection) {
@@ -86,9 +82,6 @@ Espo.define('views/subtype/detail', ['views/detail', 'views/subtype/breadcrumbs'
         return this.getMetadata().get(['scopes', this.scope, 'supertypeId']);
     },
 
-    /**
-     * The left sidebar belongs to the supertype: its navigation and its tree are shown for the record.
-     */
     isTreeAllowed() {
         return !this.getMetadata().get(['scopes', this.getSupertype(), 'leftSidebarDisabled']);
     },
@@ -120,9 +113,6 @@ Espo.define('views/subtype/detail', ['views/detail', 'views/subtype/breadcrumbs'
         return Breadcrumbs.prepare(this, Dep.prototype.getBreadcrumbsItems.call(this, isAdmin));
     },
 
-    /**
-     * The followers belong to the supertype record, following the subtype record follows the supertype record.
-     */
     getHeaderOptions() {
         const options = Dep.prototype.getHeaderOptions.call(this);
 

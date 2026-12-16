@@ -13,20 +13,8 @@ declare(strict_types=1);
 
 namespace Atro\Core\ModuleManager;
 
-/**
- * A step that is run once, when the module is added to the system. For the core it is run when the system is
- * installed.
- *
- * A step is a class in the `AfterInstall` folder of the module (`{Module}\AfterInstall\*`), it is found without
- * any registration. The steps are run when the system is complete: the database schema, the metadata and the
- * services are available. A step is obtained from the container, so its dependencies are injected via the
- * constructor.
- */
 interface AfterInstallInterface
 {
-    /**
-     * The order of the step among the steps of its module, the lower one runs first.
-     */
     public static function getSortOrder(): int;
 
     public function run(): void;

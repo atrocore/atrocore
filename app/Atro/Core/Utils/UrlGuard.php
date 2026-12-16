@@ -16,20 +16,14 @@ namespace Atro\Core\Utils;
 use Atro\Core\Exceptions\BadRequest;
 
 /**
- * Validates URLs the server is about to fetch on behalf of a request.
- *
- * Two checks that have to be used together: assertFetchable() before the request is made,
- * and assertIpAllowed() on the address the connection actually landed on. The first one
- * rejects the obvious cases, the second one closes DNS rebinding, where the name resolves
- * to a public address for the check and to a private one for the transfer.
+ * Call assertIpAllowed() on the connected address as well as assertFetchable() up front, to close DNS rebinding.
  */
 class UrlGuard
 {
     public const ALLOWED_SCHEMES = ['http', 'https'];
 
     /**
-     * Ranges that must never be reachable through a server-side fetch: loopback, link-local
-     * (cloud metadata lives on 169.254.169.254), private and reserved networks.
+     * Must never be reachable through a server-side fetch: cloud metadata lives on 169.254.169.254.
      */
     private const BLOCKED_V4_RANGES
         = [
@@ -60,8 +54,7 @@ class UrlGuard
         ];
 
     /**
-     * Keeps curl on http/https whichever libcurl is underneath - CURLOPT_PROTOCOLS is deprecated
-     * in libcurl 7.85+, and its string replacement only exists when PHP was built against one.
+     * CURLOPT_PROTOCOLS is deprecated in libcurl 7.85+, and its string replacement only exists when PHP was built against one.
      *
      * @param \CurlHandle $ch
      */
@@ -78,12 +71,6 @@ class UrlGuard
         curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
     }
 
-    /**
-     * Hosts an installation legitimately fetches from inside its own network - an internal
-     * DAM, a staging box - are named in the `fetchAllowedHosts` config parameter, and only
-     * those skip the address check. Empty by default: reaching a private address is a
-     * deliberate decision, not something that happens because nobody said otherwise.
-     */
     public static function isHostAllowlisted(string $url, array $allowedHosts): bool
     {
         if (empty($allowedHosts)) {
@@ -110,9 +97,7 @@ class UrlGuard
     }
 
     /**
-     * Checks the URL is one the server may fetch and returns it normalized.
-     *
-     * @param string[] $allowedHosts hosts exempt from the address check, from `fetchAllowedHosts`
+     * @param string[] $allowedHosts
      *
      * @throws BadRequest
      */
@@ -150,12 +135,7 @@ class UrlGuard
         return $url;
     }
 
-    /**
-     * Checks a single address the connection resolved to. Called again once the transfer
-     * has an address, so a name that changed its answer in between cannot slip through.
-     *
-     * @throws BadRequest
-     */
+    /** @throws BadRequest */
     public static function assertIpAllowed(string $ip): void
     {
         $ip = trim($ip, '[]');

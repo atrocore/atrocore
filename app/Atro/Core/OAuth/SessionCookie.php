@@ -15,12 +15,6 @@ namespace Atro\Core\OAuth;
 
 use Psr\Http\Message\ServerRequestInterface;
 
-/**
- * The cookies of the sign-in and of the session of the user interface. The cookies with data are encrypted and not
- * readable by scripts; the indicator cookies only tell the user interface what to show: the session cookie that a
- * session exists, the authorization request cookie that an authorization request waits for the user, the error cookie
- * why the last sign-in at an external identity provider failed.
- */
 class SessionCookie
 {
     public const SESSION = 'atro-session';
@@ -67,21 +61,13 @@ class SessionCookie
         ];
     }
 
-    /**
-     * The cookie that keeps the authorization request while the user signs in at an external identity provider. The
-     * provider returns by a cross-site navigation, so it is "Lax".
-     */
+    /** The identity provider returns by a cross-site navigation, so the cookie is "Lax". */
     public static function buildExternalSignInHeader(ServerRequestInterface $request, string $siteUrl, string $value): string
     {
         return self::build(self::EXTERNAL_SIGN_IN, $value, self::LOGIN_MAX_AGE, self::isSecure($request, $siteUrl), true, 'Lax');
     }
 
-    /**
-     * The cookies that keep the authorization request while the user signs in, also at an external identity provider,
-     * which returns by a cross-site navigation, so they are "Lax".
-     *
-     * @return string[]
-     */
+    /** @return string[] */
     public static function buildAuthorizationRequestHeaders(ServerRequestInterface $request, string $siteUrl, string $value): array
     {
         $secure = self::isSecure($request, $siteUrl);
@@ -105,9 +91,6 @@ class SessionCookie
         ];
     }
 
-    /**
-     * The message of a failed sign-in at an external identity provider for the sign-in form, which removes the cookie.
-     */
     public static function buildSignInErrorHeader(ServerRequestInterface $request, string $siteUrl, string $message): string
     {
         return self::build(self::SIGN_IN_ERROR, $message, self::SIGN_IN_ERROR_MAX_AGE, self::isSecure($request, $siteUrl), false, 'Lax');

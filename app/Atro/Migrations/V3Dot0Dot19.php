@@ -37,10 +37,6 @@ class V3Dot0Dot19 extends Base
         return new \DateTime('2026-12-07 12:00:00');
     }
 
-    /**
-     * The action types whose executions link the counters to the records of the action: the type => the table of its
-     * subtype keeping the target entity, if any.
-     */
     protected const array LIST_SCOPE_ACTION_TYPES = [
         'create'            => 'action_type_create',
         'update'            => 'action_type_update',
@@ -50,14 +46,6 @@ class V3Dot0Dot19 extends Base
         'reExportFailedJob' => null,
     ];
 
-    /**
-     * The pending entity actions are kept in the table "pending_entity_action". The steps not executed yet are moved
-     * there with their ids: the ids are time-ordered, so the steps keep their order. They have no Action Execution. The
-     * steps are given to the executing jobs by the action "executePendingEntityActions" scheduled every minute.
-     *
-     * The entity of the counters of an Action Execution is kept in the execution, so an execution without an Action
-     * has it too.
-     */
     public function up(): void
     {
         $fromSchema = $this->getCurrentSchema();
@@ -126,10 +114,6 @@ class V3Dot0Dot19 extends Base
         $this->moveModifiedExtendedRelations();
     }
 
-    /**
-     * The action, its subtype record and its scheduled job are created when they are missing, e.g. the action was
-     * created by an earlier version of the migration.
-     */
     protected function createScheduledAction(Schema $schema): void
     {
         $connection = $this->getDbal();
@@ -222,7 +206,6 @@ class V3Dot0Dot19 extends Base
 
         $qb = $this->getDbal()->createQueryBuilder();
 
-        // the column of the former types of the scheduled jobs may be still there
         if ($schema->getTable('scheduled_job')->hasColumn('type')) {
             $values['type'] = ':jobType';
             $qb->setParameter('jobType', 'Action');
@@ -241,9 +224,6 @@ class V3Dot0Dot19 extends Base
             ->executeStatement();
     }
 
-    /**
-     * A time-ordered UUID (version 7).
-     */
     protected function generateId(): string
     {
         $bytes = random_bytes(16);
@@ -262,9 +242,6 @@ class V3Dot0Dot19 extends Base
         return sprintf('%s-%s-%s-%s-%s', substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12));
     }
 
-    /**
-     * The table created by an earlier version of the migration gets the missing columns and indexes.
-     */
     protected function createTable(Schema $schema): void
     {
         $columns = [
@@ -342,10 +319,6 @@ class V3Dot0Dot19 extends Base
         $this->moveAttributeValueSteps();
     }
 
-    /**
-     * The creation of an attribute value was a call of the method of the service "Attribute" with the record in the
-     * payload: now the step belongs to the record.
-     */
     protected function moveAttributeValueSteps(): void
     {
         $action = $this->getDbal()->quoteIdentifier('action');
@@ -376,10 +349,6 @@ class V3Dot0Dot19 extends Base
         }
     }
 
-    /**
-     * The execution of a job was kept in its payload only. It is filled for the active jobs: an execution is finished
-     * when it has no active jobs.
-     */
     protected function fillJobActionExecution(): void
     {
         $rows = $this->getDbal()->createQueryBuilder()
@@ -407,11 +376,6 @@ class V3Dot0Dot19 extends Base
         }
     }
 
-    /**
-     * The relations effecting the modification date/time of an entity are the parameters of the fields now. The change
-     * of the data of the related records keeps updating the date/time for the one-to-many relations only: for a
-     * many-to-many relation, the change of e.g. the name of a category updated all its products.
-     */
     protected function moveModifiedExtendedRelations(): void
     {
         $dir = 'data/metadata/scopes';
@@ -442,7 +406,6 @@ class V3Dot0Dot19 extends Base
 
             $metadataDirs ??= $this->getMetadataDirs();
             foreach ($relations as $field) {
-                // the links of a hierarchy are not in the files, they are many-to-many
                 $isHierarchyLink = in_array($field, ['parents', 'children'], true);
 
                 $linkDefs = $this->getLinkDefs($metadataDirs, $entityName, $field);
@@ -469,10 +432,6 @@ class V3Dot0Dot19 extends Base
         }
     }
 
-    /**
-     * The directories of the metadata of the core, of the installed modules and of the customization, in the order of
-     * their merging.
-     */
     protected function getMetadataDirs(): array
     {
         $result = [CORE_PATH . '/Atro/Resources/metadata'];
@@ -484,7 +443,6 @@ class V3Dot0Dot19 extends Base
                 continue;
             }
 
-            // the module is in the directory of its "composer.json"
             $path = dirname((new \ReflectionClass($className))->getFileName());
             while (!file_exists("$path/composer.json") && $path !== dirname($path)) {
                 $path = dirname($path);

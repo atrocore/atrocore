@@ -23,9 +23,6 @@ use Espo\ORM\Entity;
 
 class OauthClient extends Base
 {
-    /**
-     * Sets a new random secret of the client. Only its hash is stored, the secret itself is returned.
-     */
     public function generateSecret(Entity $client): string
     {
         $secret = bin2hex(random_bytes(32));
@@ -48,7 +45,6 @@ class OauthClient extends Base
             throw new BadRequest($this->container->get('language')->translate('grantRequired', 'exceptions', 'OauthClient'));
         }
 
-        // the redirect URI of the client of the user interface is the site URL
         if (!empty($entity->get('authorizationCodeGrant')) && !$this->isUiClient($entity)) {
             $this->validateRedirectUris((array)$entity->get('redirectUris'));
         }
@@ -61,10 +57,6 @@ class OauthClient extends Base
         return !$entity->isNew() && $entity->id === $this->getConfig()->get(UiClient::CONFIG_KEY);
     }
 
-    /**
-     * The settings the sign-in of the user interface depends on have one right value each, any other value would only
-     * turn the sign-in off; the redirect URI follows the site URL.
-     */
     protected function validateUiClient(Entity $entity): void
     {
         $redirectUris = [$this->container->get(UiClient::class)->getRedirectUri()];
@@ -84,9 +76,6 @@ class OauthClient extends Base
         $entity->set('redirectUris', $redirectUris);
     }
 
-    /**
-     * See ClientRepository::isAllowedRedirectUri() for the allowed redirect URIs.
-     */
     protected function validateRedirectUris(array $redirectUris): void
     {
         $language = $this->container->get('language');

@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * Each record of an entity with subtypes belongs to one of them, so the subtype is chosen before the record is created.
- */
 Espo.define('views/modals/select-subtype', 'view', Dep => Dep.extend({
 
     _template: '',

@@ -163,7 +163,6 @@ Espo.define('search-manager', [], function () {
             }
 
             if (this.data.queryBuilder.condition && this.isQueryBuilderApplied()) {
-                // the locked rules are applied separately below, they are not part of the rules of the user
                 var userRules = this.stripLockedRules(this.data.queryBuilder);
                 if (userRules) {
                     where.push(userRules);
@@ -175,7 +174,6 @@ Espo.define('search-manager', [], function () {
                 where = where.concat(this.getAdvancedWhere(this.data.advanced))
             }
 
-            // the locked rules are always applied, whatever the user does with the filter
             this.lockedWhere.forEach(function (item) {
                 where.push(JSON.parse(JSON.stringify(item)));
             });
@@ -183,11 +181,6 @@ Espo.define('search-manager', [], function () {
             return where;
         },
 
-        /**
-         * Rules that the user can see but cannot change or remove, for example the filter of a link field in the
-         * selection dialog. The locked where is always sent with the request, the locked rules are the same filter as
-         * rules of the query builder (their data has the key _locked), so that the user sees them in the filter.
-         */
         setLockedWhere: function (groups) {
             this.lockedWhere = JSON.parse(JSON.stringify(groups || []));
             this.lockedRules = [];
@@ -200,7 +193,6 @@ Espo.define('search-manager', [], function () {
             this.lockedWhere.forEach(function (group) {
                 var copy = JSON.parse(JSON.stringify(group));
                 if ((copy.condition || 'AND').toUpperCase() === 'AND') {
-                    // the rules of an AND group are rules of the root group of the filter
                     (copy.rules || []).forEach(function (rule) {
                         markLocked(rule);
                         this.lockedRules.push(rule);
@@ -220,9 +212,6 @@ Espo.define('search-manager', [], function () {
             return !!(rule && rule.data && rule.data._locked);
         },
 
-        /**
-         * The query builder rules without the locked ones, null if no rule of the user is left.
-         */
         stripLockedRules: function (queryBuilder) {
             var res = this.removeLockedRules(queryBuilder);
 
@@ -253,10 +242,6 @@ Espo.define('search-manager', [], function () {
             return strip(JSON.parse(JSON.stringify(queryBuilder)));
         },
 
-        /**
-         * The query builder rules with the locked rules in front, in the root group that combines its rules with AND.
-         * The locked rules whose field is not among availableFilterIds cannot be shown, they are still applied.
-         */
         mergeLockedRules: function (queryBuilder, availableFilterIds) {
             if (!this.hasLockedRules()) {
                 return queryBuilder;

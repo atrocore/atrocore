@@ -33,9 +33,6 @@ use Espo\ORM\IEntity;
 
 class Attribute extends Base
 {
-    /**
-     * The settings of the attribute types that were stored in "data.field".
-     */
     public const TYPE_DATA_FIELDS = [
         'options', 'optionColors', 'min', 'max', 'maxLength', 'countBytesInsteadOfCharacters', 'entityType', 'entityField',
         'dropdown', 'selectPageSize',
@@ -106,7 +103,6 @@ class Attribute extends Base
                 ->leftJoin('a', $conn->quoteIdentifier('channel'), 'c', 'a.channel_id=c.id AND c.deleted=:false');
         }
 
-        // the settings of the attribute types are stored in the tables of the subtypes
         $converter = $this->getAttributeFieldConverter();
         $converter->joinSubtypes($qb, 'a');
 
@@ -211,8 +207,6 @@ class Attribute extends Base
 
         $tableName = Util::toUnderScore(lcfirst($entity->getEntityName()));
 
-        // the attributes with the disabled inheritance are linked to the record, but their values are not inherited;
-        // a composite attribute has no value, so the setting has no effect on it
         $notInheritedIds = $this->getEntityManager()->getConnection()->createQueryBuilder()
             ->select('id')
             ->from('attribute')
@@ -238,7 +232,6 @@ class Attribute extends Base
 
             foreach ($attrs as $attr) {
                 if (in_array($attr['attribute_id'], $notInheritedIds, true)) {
-                    // a value given to the record on its creation is kept
                     if (!$this->hasAttributeValue($entity->getEntityName(), $entity->get('id'), $attr['attribute_id'])) {
                         $this->addEmptyAttributeValue($tableName, $entity->get('id'), $attr['attribute_id']);
                     }
@@ -347,7 +340,6 @@ class Attribute extends Base
                 try {
                     $this->addAttributeValue($entityName, $entityId, $childId);
                 } catch (UniqueConstraintViolationException $e) {
-                    // ignore
                 }
             }
         }
@@ -374,7 +366,6 @@ class Attribute extends Base
 
     protected function setAttributeValueDefaults(QueryBuilder $qb, Entity $attribute): void
     {
-        // the settings of the attribute type are stored in its subtype record
         $settings = $attribute->getSubtype();
 
         if (!empty($settings?->get('defaultUnit'))) {
@@ -419,11 +410,7 @@ class Attribute extends Base
         }
     }
 
-    /**
-     * Writes the fields of one attribute value (value, translations, unit...) with one statement.
-     *
-     * @param array<string, mixed> $values field name => value
-     */
+    /** @param array<string, mixed> $values */
     public function upsertAttributeValue(IEntity $entity, string $attributeId, array $values): void
     {
         $name = Util::toUnderScore(lcfirst($entity->getEntityName()));
@@ -525,7 +512,6 @@ class Attribute extends Base
                         $this->addAttributeToClassification($entity, $attributeId);
                     }
 
-                    // the attributes of a new record are not reported as related
                     if (!$entity->isNew()) {
                         $note = $this->getEntityManager()->getEntity('Note');
                         $note->set([
@@ -637,7 +623,6 @@ class Attribute extends Base
 
     public function beforeSave(Entity $entity, array $options = [])
     {
-        // the type of an attribute is the subtype of its record
         if (!$entity->isNew() && $entity->isAttributeChanged('type')) {
             throw new BadRequest($this->exception('attributeTypeCannotBeChanged'));
         }
@@ -719,10 +704,6 @@ class Attribute extends Base
         parent::beforeSave($entity, $options);
     }
 
-    /**
-     * The data of an attribute together with the settings of its type that were stored in "data.field" before they
-     * became fields of the subtype. The classification attributes still work with this structure.
-     */
     public function getAttributeData(Entity $attribute): array
     {
         $data = !empty($attribute->get('data')) ? json_decode(json_encode($attribute->get('data')), true) : [];

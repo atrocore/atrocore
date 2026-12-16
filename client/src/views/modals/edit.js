@@ -44,7 +44,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
         setup: function () {
             this.scope = this.scope || this.options.scope;
 
-            // a record of an entity with subtypes is created via one of its subtypes
             if (!this.options.id && this.getMetadata().get(['scopes', this.scope, 'hasSubtypes'])) {
                 this.wait(true);
                 this.selectSubtype(subtype => {
@@ -88,9 +87,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
             }, false);
         },
 
-        /**
-         * A subtype record is related to other records via its supertype record.
-         */
         prepareRelate: function (relate) {
             const model = relate.model;
             const supertype = model && typeof model.getSupertype === 'function' ? model.getSupertype() : null;
@@ -102,7 +98,6 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
                 return relate;
             }
 
-            // a subtype record has the id of its supertype record
             const supertypeModel = model.clone();
             supertypeModel.name = supertype;
 
@@ -147,8 +142,9 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
                         && this.options.relate.model
                         && this.options.relate.model.attributes
                     ) {
+                        const nonInheritedAttributeFields = this.getNonInheritedAttributeFields(this.options.relate.model);
                         $.each(this.options.relate.model.attributes, (field, value) => {
-                            if (!preparedNonInheritedFields.includes(field)) {
+                            if (!preparedNonInheritedFields.includes(field) && !nonInheritedAttributeFields.includes(field)) {
                                 model.set(field, value);
                             }
                         });
@@ -207,6 +203,20 @@ Espo.define('views/modals/edit', 'views/modals/detail', function (Dep) {
             });
 
             return nonInheritedFields;
+        },
+
+        getNonInheritedAttributeFields: function (parentModel) {
+            const attributesDefs = parentModel.get('attributesDefs') || {};
+            const result = [];
+
+            $.each(attributesDefs, (field, defs) => {
+                const mainDefs = attributesDefs[defs.mainField || defs.multilangField] || {};
+                if (defs.inheritanceDisabled || mainDefs.inheritanceDisabled) {
+                    ['', 'Id', 'Name', 'Ids', 'Names'].forEach(suffix => result.push(field + suffix));
+                }
+            });
+
+            return result;
         },
 
         createRecordView: function (model, callback) {

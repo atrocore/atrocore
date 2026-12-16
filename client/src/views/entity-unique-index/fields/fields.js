@@ -42,15 +42,11 @@ Espo.define('views/entity-unique-index/fields/fields', 'views/fields/multi-enum'
             });
         },
 
-        /**
-         * Only simple field types having their own column in the table can be a part of the unique index.
-         */
         isFieldAvailable: function (scope, field, fieldDefs) {
             if (!fieldDefs || !fieldDefs.type) {
                 return false;
             }
 
-            // the primary key is unique on its own, such an index makes no sense
             if (['id', 'deleted'].includes(field)) {
                 return false;
             }

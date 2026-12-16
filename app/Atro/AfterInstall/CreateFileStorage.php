@@ -16,9 +16,6 @@ namespace Atro\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the default local storage and the default file types.
- */
 class CreateFileStorage implements AfterInstallInterface
 {
     public function __construct(private readonly EntityManager $entityManager)

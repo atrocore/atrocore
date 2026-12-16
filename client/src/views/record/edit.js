@@ -81,7 +81,6 @@ Espo.define('views/record/edit', 'views/record/detail', function (Dep) {
                 })
             }
 
-            // the button creates the record and opens it for editing, so it is for a new record whose user can edit it
             if (!this.model.isNew() || !this.getAcl().check(this.entityType, 'edit')) {
                 this.buttonList = (this.buttonList || []).filter(item => {
                     return item.name !== 'saveAndEdit'

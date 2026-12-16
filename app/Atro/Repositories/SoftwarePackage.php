@@ -25,7 +25,6 @@ class SoftwarePackage extends ReferenceData
 {
     private const string STORE_URL = 'https://packagist.atrocore.com/store.json';
 
-    // the file name is bound to a time interval, so the existence of the file means the cache is still actual
     private const string CACHE_FILE_MASK = 'data/cache/store-cache-%s.json';
     private const string FAILURE_FILE_MASK = 'data/cache/store-failure-%s.json';
 
@@ -64,7 +63,6 @@ class SoftwarePackage extends ReferenceData
             }
 
             if (!file_exists($cacheFile)) {
-                // the remote is not reachable, an outdated cache is better than an error
                 $cacheFile = $this->getLatestCacheFile();
             }
 
@@ -213,15 +211,12 @@ class SoftwarePackage extends ReferenceData
             }
         }
 
-        // push the Core
         $this->pushInstalledItem('Atro', $items, $onlyUninstallable);
 
-        // push installed modules
         foreach (ModuleManager::getList() as $moduleId) {
             $this->pushInstalledItem($moduleId, $items, $onlyUninstallable);
         }
 
-        // push available to install modules
         $installed = array_column($items, 'id');
         foreach ($this->getRemotePackages() as $package) {
             if (!in_array($package['id'], $installed) && $this->isAvailableForInstallation($package)) {
@@ -257,11 +252,6 @@ class SoftwarePackage extends ReferenceData
         return $result;
     }
 
-    /**
-     * A free module and a purchased one can always be installed: the latter stays the property of the customer even
-     * when the right to new versions is over. A rented module is not owned by the customer, so it is available only
-     * until the rental period is over.
-     */
     private function isAvailableForInstallation(array $package): bool
     {
         if (!empty($package['usage'])) {
@@ -283,7 +273,6 @@ class SoftwarePackage extends ReferenceData
     {
         $remotePackages = $this->getRemotePackages();
 
-        // current version can contain a pre-release suffix (2.2.23-RC1, 1.5.0-beta2), so only its numeric part matters
         $currentVersion = $this->prepareVersionForComparison($package['version'] ?? null);
 
         $result = [];
@@ -294,7 +283,6 @@ class SoftwarePackage extends ReferenceData
 
             if ($currentVersion !== null) {
                 $targetVersion = $this->prepareVersionForComparison($version['version']);
-                // versions older than the installed one cannot be a target
                 if ($targetVersion !== null && version_compare($targetVersion, $currentVersion, '<')) {
                     continue;
                 }
@@ -373,7 +361,6 @@ class SoftwarePackage extends ReferenceData
 
         $version = ltrim(trim($version), 'vV');
 
-        // cut off any pre-release / build suffix: -RC1, -beta2, -alpha, +build.7 etc.
         if (!preg_match('/^\d+(\.\d+)*/', $version, $matches)) {
             return null;
         }
@@ -395,7 +382,6 @@ class SoftwarePackage extends ReferenceData
                     if (!empty($package['extra']['atroId']) && $package['extra']['atroId'] == $id) {
                         return $package;
                     }
-                    // for backward compactibility
                     if (!empty($package['extra']['treoId']) && $package['extra']['treoId'] == $id) {
                         return $package;
                     }
@@ -403,7 +389,6 @@ class SoftwarePackage extends ReferenceData
             }
         }
 
-        // for custom loaded modules
         $composerData = self::getComposerData();
         if (!empty($composerData['autoload']['psr-4'][$id . '\\'])) {
             $path = str_replace('/app/', '/', $composerData['autoload']['psr-4'][$id . '\\']);

@@ -411,7 +411,6 @@ Espo.define('views/classification/record/panels/classification-attributes',
                     "conditionalReadOnly",
                     "conditionalDisableOptions"
                 ];
-                // provided by a module that adds the readiness of records
                 if (this.getMetadata().get(['entityDefs', this.scope, 'fields', 'conditionalRequiredForReadiness'])) {
                     list.push("conditionalRequiredForReadiness");
                 }

@@ -16,16 +16,8 @@ namespace Atro\Core\Services\Traits;
 use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
 
-/**
- * The owner, the assigned users and the teams of the records: their defaults and the assignment permission of the
- * current user.
- */
 trait AssignmentTrait
 {
-    /**
-     * The assigned user and the teams of a new record that the current user cannot edit: the current user and its
-     * default team.
-     */
     protected function populateAssignmentDefaults(Entity $entity): void
     {
         $user               = $this->getUser()->get('delegator');
@@ -64,14 +56,12 @@ trait AssignmentTrait
     protected function setOwnerAndAssignedUser(IEntity $entity, $attachment): void
     {
         $user = $this->getUser()->get('delegator');
-        // has owner param
         $hasOwner = !empty($this->getMetadata()->get(['scopes', $entity->getEntityName(), 'hasOwner']));
 
         if ((!property_exists($attachment, 'ownerUserId') || $entity->isNew()) && ($hasOwner || $entity->hasAttribute('ownerUserId')) && empty($entity->get('ownerUserId'))) {
             $entity->set('ownerUserId', $user->id);
         }
 
-        // has assigned
         $hasAssigned = !empty($this->getMetadata()->get(['scopes', $entity->getEntityName(), 'hasAssignedUser']));
 
         if ((!property_exists($attachment, 'assignedUserId') || $entity->isNew()) && ($hasAssigned || $entity->hasAttribute('assignedUserId')) && empty($entity->get('assignedUserId'))) {
@@ -105,9 +95,6 @@ trait AssignmentTrait
         return true;
     }
 
-    /**
-     * The current user can set as the owner or the assigned user only the users it can read.
-     */
     public function isPermittedAssignedUsersVisibility(Entity $entity): bool
     {
         if ($this->getUser()->isAdmin()) {
@@ -346,9 +333,6 @@ trait AssignmentTrait
         return true;
     }
 
-    /**
-     * The ids of the teams the record has in the database.
-     */
     protected function getStoredTeamIds(Entity $entity): array
     {
         $ids = [];

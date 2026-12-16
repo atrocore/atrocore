@@ -35,7 +35,6 @@ abstract class AbstractJobAction extends AbstractAction
             $payload['actionSetLinkerId'] = $input->actionSetLinkerId;
         }
 
-        // the execution is done when the job is done
         $payload['actionExecutionId'] = $execution->get('id');
 
         $job = $this->getEntityManager()->getEntity('Job');

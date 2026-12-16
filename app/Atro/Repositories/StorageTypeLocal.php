@@ -20,10 +20,6 @@ use Atro\Core\Utils\Database\DBAL\Schema\Converter;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
 
-/**
- * The local storage: its path and the folder structure mode cannot be changed, the path cannot contain the files of
- * another storage.
- */
 class StorageTypeLocal extends Subtype
 {
     protected function beforeSave(Entity $entity, array $options = [])

@@ -15,6 +15,9 @@ Espo.define('views/admin/field-manager/fields/relation-name', 'views/fields/varc
         setup() {
             Dep.prototype.setup.call(this);
 
+            this.validations = Espo.utils.clone(this.validations);
+            this.validations.push('relationName');
+
             this.listenTo(this.model, 'change:entityId change:foreignEntityId', () => {
                 if (this.model.get('entityId') && this.model.get('foreignEntityId')) {
                     this.model.set(this.name, this.model.get('entityId') + this.model.get('foreignEntityId'));
@@ -29,6 +32,16 @@ Espo.define('views/admin/field-manager/fields/relation-name', 'views/fields/varc
             if (this.mode === 'detail' && this.model.get(this.name)){
                 this.$el.html(`<a href="/#Entity/view/${this.model.get(this.name)}">${this.model.get(this.name)}</a>`)
             }
+        },
+
+        validateRelationName() {
+            const value = this.model.get(this.name);
+            if (value && !/^[A-Z][A-Za-z0-9]*$/.test(value)) {
+                this.showValidationMessage(this.translate('relationNameIsInvalid', 'exceptions', 'EntityField'));
+                return true;
+            }
+
+            return false;
         },
 
     });

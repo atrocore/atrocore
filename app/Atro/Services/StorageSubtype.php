@@ -16,9 +16,6 @@ namespace Atro\Services;
 use Atro\Core\Templates\Services\Subtype;
 use Espo\ORM\Entity;
 
-/**
- * The service of the storage subtypes.
- */
 class StorageSubtype extends Subtype
 {
     protected function getFieldsThatConflict(Entity $entity, \stdClass $data): array

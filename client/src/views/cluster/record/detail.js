@@ -19,7 +19,6 @@ Espo.define('views/cluster/record/detail', 'views/selection/record/detail', func
         },
 
         prepareAdditionalButtons() {
-            // do nothing
         },
 
     })

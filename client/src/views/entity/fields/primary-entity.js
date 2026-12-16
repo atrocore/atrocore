@@ -13,7 +13,6 @@ Espo.define('views/entity/fields/primary-entity', 'views/fields/link',
 
         createDisabled: true,
 
-        // the primary entity has the same type, the link points to the subtype of this type
         selectBoolFilterList: ['onlyForDerivativeEnabled'],
 
     })

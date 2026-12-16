@@ -113,7 +113,6 @@ Espo.define('views/record/row-actions/default', 'view', function (Dep) {
         },
 
         isActionAvailable: function (action) {
-            // the records of the entity cannot be edited or deleted by anybody
             if (action === 'edit' && this.getMetadata().get(['scopes', this.model.name, 'editDisabled'])) {
                 return false;
             }

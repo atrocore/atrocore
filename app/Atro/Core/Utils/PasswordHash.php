@@ -16,21 +16,10 @@ namespace Atro\Core\Utils;
 
 use Atro\Core\Exceptions\Error;
 
-/**
- * Passwords are stored as argon2id(hmac-sha256(pepper, password)). The per-hash salt and the
- * argon2id parameters live in the hash itself; the pepper is an installation secret kept in
- * config.php, so a database dump alone is not enough to verify or brute-force a password.
- */
 class PasswordHash
 {
     public const PEPPER_CONFIG_KEY = 'passwordPepper';
 
-    /**
-     * Legacy: marks hashes of the old scheme (sha512-crypt of md5(password) with the global
-     * passwordSalt), wrapped by the V2Dot5Dot2 migration as prefix . argon2id(hmac-sha256(pepper,
-     * legacyHash)) because they cannot be converted without the plain password. verify() accepts
-     * them, and needsRehash() reports them, so they are replaced with a regular hash on the next login.
-     */
     private const LEGACY_PREFIX = '$legacy$';
 
     private const ALGO = PASSWORD_ARGON2ID;
@@ -86,11 +75,6 @@ class PasswordHash
         return hash_hmac('sha256', $value, $pepper);
     }
 
-    /**
-     * Legacy: reproduces the old scheme's hash, needed to verify passwords with LEGACY_PREFIX until
-     * their owners log in again. Kept exactly as it was, including the salt
-     * stripping, which is a no-op for salts longer than the 16 characters sha512-crypt keeps.
-     */
     private function legacyHash(string $password): string
     {
         $salt = $this->config->get('passwordSalt');

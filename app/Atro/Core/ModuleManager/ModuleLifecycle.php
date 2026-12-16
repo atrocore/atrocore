@@ -20,10 +20,6 @@ use Doctrine\DBAL\Connection;
 use Espo\ORM\EntityManager;
 use Psr\Container\ContainerInterface;
 
-/**
- * Runs the steps of the core and of the modules: the AfterInstall steps (see AfterInstallInterface) and the
- * AfterDelete steps (see AbstractAfterDelete).
- */
 class ModuleLifecycle
 {
     public const CORE_ID = 'Atro';
@@ -41,9 +37,6 @@ class ModuleLifecycle
     ) {
     }
 
-    /**
-     * Runs the AfterInstall steps of the core and then of every module, in the load order of the modules.
-     */
     public function afterInstallAll(): void
     {
         $this->afterInstall(self::CORE_ID);
@@ -69,9 +62,6 @@ class ModuleLifecycle
         }
     }
 
-    /**
-     * Runs the AfterDelete steps of a module that is already removed, from their copy.
-     */
     public function afterDelete(string $moduleId): void
     {
         $dir = self::AFTER_DELETE_COPY_PATH . '/' . $moduleId . '/' . self::AFTER_DELETE_DIR;
@@ -119,9 +109,6 @@ class ModuleLifecycle
         return $module->getAppPath();
     }
 
-    /**
-     * The steps are not run on behalf of a person, so the records they create are created by the system user.
-     */
     private function setSystemUser(): void
     {
         if ($this->userContext->getUser() !== null) {

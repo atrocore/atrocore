@@ -14,13 +14,6 @@ namespace Atro\Migrations;
 use Atro\Core\Migration\Base;
 use Atro\Services\Variable;
 
-/**
- * Moves user-defined variables out of data/config.php into their own file.
- *
- * In the config each variable occupied a top-level key next to the system
- * parameters, so a variable could collide with a real setting - and every
- * mechanism exposing the config risked exposing the variables with it.
- */
 class V2Dot3Dot18 extends Base
 {
     public function getMigrationDateTime(): ?\DateTime

@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Updates the system and the installed modules to the latest available versions.
- */
 class ComposerAutoUpdate extends AbstractJobAction
 {
     protected function getJobType(): string

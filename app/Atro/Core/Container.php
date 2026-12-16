@@ -28,22 +28,12 @@ final class Container implements ContainerInterface
         $this->smConfig = $smConfig;
     }
 
-    /**
-     * Called by Application after the ServiceManager is fully configured.
-     * Two-phase init: Container is created first (so it can be passed to ContainerAbstractFactory
-     * and registered as SM creationContext), then SM is injected here.
-     */
     public function setSm(ServiceManager $sm): void
     {
         $this->sm = $sm;
     }
 
-    /**
-     * Register a short alias → FQCN mapping so the SM can lazily create that service.
-     *
-     * @deprecated Prefer registering services directly in the ServiceManager. This method
-     *             remains for backwards-compatible module registration via AbstractModule::onLoad().
-     */
+    /** @deprecated */
     public function setClassAlias(string $alias, string $className): void
     {
         $this->smConfig->addClassAlias($alias, $className);

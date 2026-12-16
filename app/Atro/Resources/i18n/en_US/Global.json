@@ -1706,6 +1706,7 @@
       "escapeDoubleQuote": "Escape double quotes in a string",
       "escapeStr": "Escape special characters in a string",
       "backslashNToBr": "Convert \\n to HTML line breaks",
+      "regex_replace": "Replace all matches of a PCRE regular expression \n Params: string pattern, string replacement = '' \n Example: {{ name|regex_replace('/\\\\s+/', ' ') }}",
       "generateBorderColor": "Generate a border color value",
       "generateFontColor": "Generate a font color value"
     }

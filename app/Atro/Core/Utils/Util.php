@@ -605,9 +605,6 @@ class Util
         return IdGenerator::unsortableId();
     }
 
-    /**
-     * The number of the records processed by one job when the records are split between the jobs running at once.
-     */
     public static function getChunkSize(int $total, int $maxChunkSize, int $minChunkSize, int $maxConcurrentJobs): int
     {
         if ($total <= $minChunkSize * $maxConcurrentJobs) {

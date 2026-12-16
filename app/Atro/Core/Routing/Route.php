@@ -35,10 +35,6 @@ class Route
     ) {
     }
 
-    /**
-     * Returns the operationId for the entity: `{entityName}` and `{entityNamePlural}` of the mask of
-     * an EntityTypeHandler are replaced with the entity name and its plural.
-     */
     public function getOperationId(string $entityName = ''): string
     {
         if ($entityName === '') {
@@ -52,10 +48,6 @@ class Route
         );
     }
 
-    /**
-     * English plural of an entity name for a function name, e.g. Address → Addresses, Category → Categories.
-     * A name ending with `s` (except `ss` and `us`) or with `Data` is taken as plural already, e.g. GetMsEmails.
-     */
     private static function pluralize(string $entityName): string
     {
         if (preg_match('/[^aeiou]y$/', $entityName)) {

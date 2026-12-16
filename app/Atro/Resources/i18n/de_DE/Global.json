@@ -1705,6 +1705,7 @@
             "escapeDoubleQuote": "Doppelte Anführungszeichen in einer Zeichenkette entwerten",
             "escapeStr": "Sonderzeichen in einer Zeichenkette ausblenden",
             "backslashNToBr": "\\n in HTML-Zeilenumbrüche umwandeln",
+            "regex_replace": "Alle Treffer eines regulären PCRE-Ausdrucks ersetzen \n Parameter: string pattern, string replacement = '' \n Beispiel: {{ name|regex_replace('/\\\\s+/', ' ') }}",
             "generateBorderColor": "Erzeugen Sie einen Wert für die Randfarbe",
             "generateFontColor": "Erzeugen Sie einen Wert für die Schriftfarbe",
             "prepareEntity": "Entität für die Anzeige oder Verarbeitung vorbereiten"

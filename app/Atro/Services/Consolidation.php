@@ -69,7 +69,6 @@ class Consolidation extends Base
             try {
                 $this->getRecordService($master->getEntityName())->updateEntity($master->get('id'), json_decode(json_encode($payload)));
             } catch (NotModified) {
-                // ignore
             }
         });
 
@@ -256,7 +255,6 @@ class Consolidation extends Base
         $callback();
 
         if ($userChanged) {
-            // auth as current user again
             $this->auth($currentUser);
         }
     }

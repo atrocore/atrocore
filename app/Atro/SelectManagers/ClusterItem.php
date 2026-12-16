@@ -19,6 +19,5 @@ class ClusterItem extends SelectionItem
 {
     public function filterDeletedRecords(QueryBuilder $qb, IEntity $relEntity, array $params, Mapper $mapper): void
     {
-        // Do nothing
     }
 }

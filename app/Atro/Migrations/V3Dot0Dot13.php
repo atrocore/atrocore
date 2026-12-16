@@ -15,10 +15,6 @@ namespace Atro\Migrations;
 
 use Atro\Core\Migration\Base;
 
-/**
- * Moves the system parameters from data/config.php to data/config.system.php. A data/config.system.php that
- * already exists is left as it is: what it defines is only removed from data/config.php, where it is overridden anyway.
- */
 class V3Dot0Dot13 extends Base
 {
     private const string CONFIG_PATH = 'data/config.php';
@@ -50,7 +46,6 @@ class V3Dot0Dot13 extends Base
         $config = self::read(self::CONFIG_PATH);
         $keys = array_flip(self::SYSTEM_KEYS);
 
-        // prepared by the administrator or left by an interrupted migration
         if (file_exists(self::SYSTEM_CONFIG_PATH)) {
             $data = self::removeOverridden($config, array_intersect_key(self::read(self::SYSTEM_CONFIG_PATH), $keys));
             if ($data !== $config) {
@@ -60,14 +55,10 @@ class V3Dot0Dot13 extends Base
             return;
         }
 
-        // the system file first: an interrupted migration leaves the keys in both files, with the same values
         self::write(self::SYSTEM_CONFIG_PATH, array_intersect_key($config, $keys));
         self::write(self::CONFIG_PATH, array_diff_key($config, $keys));
     }
 
-    /**
-     * Associative arrays of data/config.system.php override data/config.php key by key, anything else as a whole
-     */
     private static function removeOverridden(array $data, array $system): array
     {
         foreach ($system as $key => $value) {
@@ -103,9 +94,6 @@ class V3Dot0Dot13 extends Base
         return $data;
     }
 
-    /**
-     * Written through a temporary file that is renamed into place, with the permissions of data/config.php
-     */
     private static function write(string $path, array $data): void
     {
         $tmp = $path . '.' . uniqid('', true) . '.tmp';

@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Updates the currency exchange rates with the rates of the European Central Bank.
- */
 class UpdateCurrencyExchangeViaEcb extends AbstractJobAction
 {
     protected function getJobType(): string

@@ -85,7 +85,6 @@ class Cron extends AbstractConsole
 
         $this->getContainer()->get(CurrentUser::class)->setSystemUser();
 
-        // end the expired sessions of the user interface, remove the expired OAuth tokens and password change requests
         $this->getContainer()->get(BrowserSession::class)->deleteExpired();
         $this->getContainer()->get(TokenRevoker::class)->deleteExpired();
         $this->getContainer()->get(PasswordChangeRequests::class)->deleteExpired();
@@ -134,10 +133,9 @@ class Cron extends AbstractConsole
 
             $exists = $this->getEntityManager()->getRepository('Job')
                 ->where([
-                    'status'      => 'Pending',
-                    'type'        => 'Action',
-                    'executeTime' => $nextDate,
-                    'payload*'    => '%"scheduledJobId":"' . $scheduledJob->get('id') . '"%'
+                    'status'   => ['Pending', 'Running'],
+                    'type'     => 'Action',
+                    'payload*' => '%"scheduledJobId":"' . $scheduledJob->get('id') . '"%'
                 ])
                 ->findOne();
 

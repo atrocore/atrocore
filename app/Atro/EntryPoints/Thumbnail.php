@@ -17,9 +17,6 @@ use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Utils\Thumbnail as ThumbnailCreator;
 use Atro\Entities\File;
 
-/**
- * Serves the thumbnail of a file to a user who has access to the file. The thumbnail is created on the first request.
- */
 class Thumbnail extends AbstractEntryPoint
 {
     private const int MAX_AGE = 31536000;
@@ -33,7 +30,6 @@ class Thumbnail extends AbstractEntryPoint
         $id = (string)($_GET['id'] ?? '');
         $size = (string)($_GET['size'] ?? '');
 
-        // errors are never cached, the headers of a successful response replace it
         header('Cache-Control: no-store');
 
         if (preg_match('/^[a-zA-Z0-9_-]+$/', $id) !== 1) {
@@ -67,7 +63,6 @@ class Thumbnail extends AbstractEntryPoint
             exit;
         }
 
-        // the cache headers are sent after a successful generation only, so a failure is never cached
         $path = $tc->generate($file, $size);
         if ($path === null) {
             if (!$tc->isPending($file, $size)) {

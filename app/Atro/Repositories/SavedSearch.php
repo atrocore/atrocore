@@ -86,10 +86,6 @@ class SavedSearch extends Base
         }
     }
 
-    /**
-     * A filter that is not a field of the entity, but of a group of filters a module describes in
-     * clientDefs.<scope>.queryBuilderFilterGroups.
-     */
     protected function isFilterGroupField(string $scope, string $field): bool
     {
         foreach ($this->getMetadata()->get(['clientDefs', $scope, 'queryBuilderFilterGroups'], []) as $group) {

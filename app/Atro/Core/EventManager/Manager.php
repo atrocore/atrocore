@@ -116,7 +116,6 @@ class Manager
         $data = [];
         foreach ($listeners as $target => $classes) {
             foreach ($classes as $listener) {
-                // skip wrong metadata listener
                 if ($target === 'Metadata' && !is_a($listener, AbstractMetadataListener::class, true)) {
                     continue;
                 }

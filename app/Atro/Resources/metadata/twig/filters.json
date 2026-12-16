@@ -34,5 +34,8 @@
   },
   "toUuid": {
     "handler": "\\Atro\\TwigFilter\\ToUuid"
+  },
+  "regex_replace": {
+    "handler": "\\Atro\\TwigFilter\\RegexReplace"
   }
 }

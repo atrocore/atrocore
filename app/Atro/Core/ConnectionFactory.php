@@ -27,10 +27,6 @@ class ConnectionFactory
         $this->container = $container;
     }
 
-    /**
-     * The connection types work with the subtype record, it contains the settings of the connection. The connection
-     * record is replaced by its subtype record.
-     */
     public function create(Entity $connectionEntity): ConnectionInterface
     {
         if ($connectionEntity->getEntityName() === 'Connection') {

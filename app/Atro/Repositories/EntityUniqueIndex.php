@@ -27,14 +27,8 @@ class EntityUniqueIndex extends ReferenceData
 
     public const NAME_PATTERN = '/^[a-z]([a-z0-9_]*[a-z0-9])?$/';
 
-    /**
-     * The `deleted` column is always the first column of the index.
-     */
     public const DELETED_COLUMN = 'deleted';
 
-    /**
-     * The primary key is unique on its own, so an index containing it makes no sense.
-     */
     public const FORBIDDEN_FIELDS = ['id', 'deleted'];
 
     protected array $ormFieldsCache = [];
@@ -179,15 +173,11 @@ class EntityUniqueIndex extends ReferenceData
         $this->dispatch('beforeSave', $entity, $options);
     }
 
-    /**
-     * The index name is a part of the index name in the database, so it should be unique within the entity.
-     */
     protected function validateNameIsFree(OrmEntity $entity): void
     {
         $entityName = (string)$entity->get('entityId');
         $indexName = (string)$entity->get('name');
 
-        // the entity itself keeps its own name on update
         if (!$entity->isNew() && $entity->get('id') === "{$entityName}_{$indexName}") {
             return;
         }
@@ -200,10 +190,6 @@ class EntityUniqueIndex extends ReferenceData
         }
     }
 
-    /**
-     * The index cannot be created while the table contains records violating it,
-     * so the duplicates are reported before the schema rebuild fails with a raw SQL error.
-     */
     protected function validateNoDuplicates(string $entityName, array $columns): void
     {
         $connection = $this->getEntityManager()->getConnection();
@@ -324,9 +310,6 @@ class EntityUniqueIndex extends ReferenceData
         $this->getDataManager()->rebuild();
     }
 
-    /**
-     * Returns the names of the unique indexes the given field is a part of.
-     */
     public function findIndexesByField(string $entityName, string $field): array
     {
         $column = $this->fieldToColumn($entityName, $field);
@@ -355,10 +338,6 @@ class EntityUniqueIndex extends ReferenceData
         return in_array($scopeDefs['type'] ?? null, self::ALLOWED_ENTITY_TYPES, true);
     }
 
-    /**
-     * Indexes defined in data/metadata are created by the user, so they can be changed and deleted.
-     * Indexes coming from the module code are read-only.
-     */
     protected function getCustomIndexes(string $entityName): array
     {
         if (!isset($this->customIndexesCache[$entityName])) {
@@ -378,9 +357,6 @@ class EntityUniqueIndex extends ReferenceData
         return $this->customIndexesCache[$entityName];
     }
 
-    /**
-     * Only simple field types can be a part of the unique index. See `uniqueIndexAllowed` in the field type metadata.
-     */
     protected function isFieldTypeAllowed(string $entityName, string $field): bool
     {
         $fieldType = $this->getMetadata()->get(['entityDefs', $entityName, 'fields', $field, 'type']);
@@ -401,10 +377,6 @@ class EntityUniqueIndex extends ReferenceData
         return $this->ormFieldsCache[$entityName];
     }
 
-    /**
-     * Converts a field name to the name of the table column, e.g. `classification` => `classification_id`.
-     * Returns null if the field has no own column in the table.
-     */
     protected function fieldToColumn(string $entityName, string $field): ?string
     {
         $ormFields = $this->getOrmFields($entityName);
@@ -422,9 +394,6 @@ class EntityUniqueIndex extends ReferenceData
         return null;
     }
 
-    /**
-     * Converts the name of the table column to a field name, e.g. `classification_id` => `classification`.
-     */
     protected function columnToField(string $entityName, string $column): string
     {
         $ormField = Util::toCamelCase($column);

@@ -8,11 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * Selects fields of a subtype to show on its supertype - for the columns of a layout or of an export, or for the filters
- * of a list, where one field is selected at a time unless "multiple" is given. Sibling subtypes may have fields with the same name, so the subtype is chosen
- * first, then its fields. A field is named on the supertype after its subtype: "<Subtype>_<field>".
- */
 Espo.define('views/modals/select-subtype-field', 'view', Dep => Dep.extend({
 
     _template: '',
@@ -52,7 +47,6 @@ Espo.define('views/modals/select-subtype-field', 'view', Dep => Dep.extend({
             createButton: false,
             massRelateEnabled: false,
             allowSelectAllResult: false,
-            // the caller can narrow the fields further, e.g. to the ones that can be mass updated
             boolFilterList: ['subtypeFieldsShownOnSupertype', ...(this.options.boolFilterList || [])],
             boolFilterData: {
                 subtypeFieldsShownOnSupertype: subtype
@@ -73,14 +67,10 @@ Espo.define('views/modals/select-subtype-field', 'view', Dep => Dep.extend({
         }
     },
 
-    /**
-     * Gives the selected fields as columns of the layout or as a filter, named after the subtype.
-     */
     selectFields(subtype, models) {
         this.fieldsSelected = true;
 
         const items = [];
-        // a single selection gives the model itself
         for (const model of Array.isArray(models) ? models : [models]) {
             const name = `${subtype}_${model.get('code')}`;
             const item = {id: name, name: name, label: this.translate(name, 'fields', this.options.entityName)};

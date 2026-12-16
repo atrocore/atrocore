@@ -19,11 +19,6 @@ use Atro\Core\OAuth\UiClient;
 use Atro\Core\Templates\Repositories\Base;
 use Espo\ORM\Entity;
 
-/**
- * A custom claim of an OAuth client: every access token issued to the client carries it. The claims that the
- * authorization server sets itself cannot be overridden. The client of the user interface has no custom claims: its
- * tokens never leave the server.
- */
 class OauthClientClaim extends Base
 {
     protected function beforeSave(Entity $entity, array $options = [])

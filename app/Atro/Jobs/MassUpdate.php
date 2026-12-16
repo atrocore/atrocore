@@ -28,8 +28,6 @@ class MassUpdate extends AbstractJob implements JobInterface
     {
         $data = $job->getPayload();
 
-        // the job of the action "update" has no input: the values are taken from the action. The job of a mass update
-        // of the API belongs to the execution of the request as well.
         if (!empty($data['actionExecutionId']) && !isset($data['input'])) {
             $this->runForAction($job);
             return;

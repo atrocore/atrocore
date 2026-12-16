@@ -28,7 +28,6 @@ class ExpressionLanguage implements Factory
 
             $className = $data['handler'];
 
-            // handlers are resolved on first use, so registering a function costs nothing
             $resolve = static function () use ($container, $className, $name): FunctionInterface {
                 $handler = $container->get($className);
 

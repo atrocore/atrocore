@@ -38,11 +38,6 @@ use Espo\ORM\EntityCollection;
 use Espo\ORM\IEntity;
 use Atro\Core\Utils\NameField;
 
-/**
- * Base of the services of the entities: reading the records, preparing them for the output and their meta.
- * The other operations are added by the traits of Atro\Core\Services\Traits, the service of each entity type
- * (Atro\Core\Templates\Services) uses the ones its type supports.
- */
 abstract class AbstractRecordService extends AbstractService
 {
     protected array $cachedOptionData = [];
@@ -99,9 +94,6 @@ abstract class AbstractRecordService extends AbstractService
         return $this->entityType;
     }
 
-    /**
-     * The pending entity action executed by the service (see PendingEntityActionManager).
-     */
     public function setPendingEntityActionId(?string $id): void
     {
         $this->pendingEntityActionId = $id;
@@ -243,9 +235,6 @@ abstract class AbstractRecordService extends AbstractService
         return $result;
     }
 
-    /**
-     * The record is read from the database, not from the cache of the request.
-     */
     protected function clearCachedEntity(string $id): void
     {
         $this->getMemoryStorage()->delete($this->getRepository()->getCacheKey($id));
@@ -592,7 +581,6 @@ abstract class AbstractRecordService extends AbstractService
             $selectParams['subtypeFields'] = $this->getReadableSubtypeFields($params['subtypeFields']);
         }
 
-        // a module may pass its own list params to the select
         $selectParams = $this
             ->dispatchEvent('afterPrepareSelectParams', new Event(['params' => $params, 'selectParams' => $selectParams, 'service' => $this]))
             ->getArgument('selectParams');
@@ -667,8 +655,6 @@ abstract class AbstractRecordService extends AbstractService
     }
 
     /**
-     * The requested fields of the subtypes, named "<Subtype>_<field>" or by the field only, that the user may read.
-     *
      * @param string[] $names
      *
      * @return string[]
@@ -683,7 +669,6 @@ abstract class AbstractRecordService extends AbstractService
 
             $subtypeField = $this->getMetadata()->getSubtypeField($this->entityType, (string)$name);
             if ($subtypeField === null) {
-                // a field without the prefix of a subtype stands for the field in each subtype that defines it
                 $subtypes = $this->getMetadata()->getSubtypesWithField($this->entityType, (string)$name);
                 foreach ($subtypes as $subtype) {
                     if (in_array($name, $this->getAcl()->getScopeForbiddenFieldList($subtype, 'read'), true)) {
@@ -723,9 +708,6 @@ abstract class AbstractRecordService extends AbstractService
         return $this->skipSelectTextAttributes;
     }
 
-    /**
-     * The field that keeps the order of the records linked via $link, null if the relation cannot be sorted.
-     */
     public function getRelationSortField(string $link): ?string
     {
         return $this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'links', $link, 'sortField']);
@@ -796,7 +778,6 @@ abstract class AbstractRecordService extends AbstractService
             }
         }
 
-        // the order of a many-to-many relation is a column of the relation table, not a field of the foreign entity
         $relationOrderBy = $this->getRepository()->getRelationSortOrderBy($entity, $link);
         if (!empty($relationOrderBy) && ($params['sortBy'] ?? null) === $relationOrderBy) {
             unset($params['sortBy']);
@@ -805,7 +786,6 @@ abstract class AbstractRecordService extends AbstractService
         $selectParams                   = $this->getSelectManager($foreignEntityName)->getSelectParams($params, true, true);
         $selectParams['collectionOnly'] = true;
 
-        // the records of a sortable relation are shown in their order unless another order is requested
         if (empty($params['sortBy']) && !empty($relationOrderBy)) {
             $selectParams['orderBy'] = $relationOrderBy;
             $selectParams['order']   = 'ASC';
@@ -816,7 +796,6 @@ abstract class AbstractRecordService extends AbstractService
             $selectParams['attributesIds'] = $params['attributesIds'];
         }
 
-        // the records of a reference data entity get the fields of their own subtype
         if (!empty($params['subtypeFields']) && $this->getMetadata()->get(['scopes', $foreignEntityName, 'type']) === 'ReferenceData') {
             $selectParams['subtypeFields'] = $recordService->getReadableSubtypeFields($params['subtypeFields']);
         }
@@ -838,7 +817,6 @@ abstract class AbstractRecordService extends AbstractService
             return ['total' => $this->getRepository()->countRelated($entity, $link, $selectParams)];
         }
 
-        // handle relation filter
         if (!empty($selectParams['select'])) {
             $relationName = $this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links', $link, 'relationName']);
             if (!empty($relationName)) {
@@ -863,7 +841,6 @@ abstract class AbstractRecordService extends AbstractService
                 }
             }
 
-            // load relation entity if needed
             if (!empty($relationIds) && !empty($relationName)) {
                 $relationService    = $this->getServiceFactory()->create($relationName);
                 $params             = [
@@ -956,9 +933,6 @@ abstract class AbstractRecordService extends AbstractService
 
         $entity->set($fieldName . 'AllUnits', $fieldDefs['type'] == 'varchar' ? [] : $measureRepository->convertMeasureUnit($value, $fieldDefs['measureId'], $unitId));
 
-        /**
-         * Set unit name to virtual field for backward compatibility
-         */
         foreach ($measureRepository->getMeasureUnits($fieldDefs['measureId']) as $unit) {
             if ($unit->get('id') === $unitId) {
                 $entity->set($fieldName . 'Unit', $unit->get('name'));
@@ -979,7 +953,6 @@ abstract class AbstractRecordService extends AbstractService
             $this->putMetaColorOptionData($entity);
         }
 
-        // the records of a collection are processed together, after the collection is loaded
         if (empty($entity->_fromCollection)) {
             $this->putMetaLinkedRecords(new EntityCollection([$entity], $entity->getEntityName()));
         }
@@ -1123,9 +1096,6 @@ abstract class AbstractRecordService extends AbstractService
         }
     }
 
-    /**
-     * Puts the record of the relation joining the linked record with the parent one, without its own meta.
-     */
     protected function putMetaRelationRecord(Entity $entity): void
     {
         foreach ($entity->relationEntity->toArray() as $field => $value) {
@@ -1179,7 +1149,6 @@ abstract class AbstractRecordService extends AbstractService
     {
         $this->prepareOutputValues($entity);
 
-        // prepare dates according to provided timezone
         if (!empty($_GET['timezone'])) {
             $this->modifyEntityFieldsByTimezone($entity, $_GET['timezone']);
         }
@@ -1196,9 +1165,6 @@ abstract class AbstractRecordService extends AbstractService
         }
     }
 
-    /**
-     * The values of the record in the language of the request and the listeners of the output.
-     */
     protected function prepareOutputValues(Entity $entity): void
     {
         if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
@@ -1245,7 +1211,6 @@ abstract class AbstractRecordService extends AbstractService
             }
         }
 
-        // modify entity if the header language exists
         if (!empty($language = $this->getHeaderLanguage())) {
             foreach ($this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'fields'], []) as $fieldName => $fieldData) {
                 if (!empty($fieldData['isMultilang']) && $language !== 'main') {
@@ -1380,7 +1345,6 @@ abstract class AbstractRecordService extends AbstractService
                 }
             }
 
-            // the ids of the linked records have to be selected to load the records
             $loader = $this->getLinkedRecordLoader();
             if ($loader->isRequested()) {
                 foreach ($loader->getIdAttributes($seed) as $attribute) {
@@ -1418,16 +1382,12 @@ abstract class AbstractRecordService extends AbstractService
      */
     protected function dispatchEvent(string $action, Event $event): Event
     {
-        // set target
         $event->setArgument('target', $this->entityType . 'Service');
 
-        // dispatch common listener
         $this->container->get('eventManager')->dispatch('Service', $action, $event);
 
-        // dispatch target listener
         $event = $this->container->get('eventManager')->dispatch($event->getArgument('target'), $action, $event);
 
-        // a subtype record is the supertype record, the listeners of the supertype service apply to it as well
         $supertype = $this->getMetadata()->get(['scopes', $this->entityType, 'supertypeId']);
         if (empty($supertype)) {
             return $event;
@@ -1446,9 +1406,6 @@ abstract class AbstractRecordService extends AbstractService
         $this->getPendingEntityActionManager()->runForEntity($this->getEntityType(), $id);
     }
 
-    /**
-     * The change of the record is logged in the Action Execution it belongs to.
-     */
     protected function logActionExecution(string $type, string $id): void
     {
         $this->container->get(ActionExecutionContext::class)->log($type, $this->getEntityType(), $id);
@@ -1474,11 +1431,6 @@ abstract class AbstractRecordService extends AbstractService
         return $this->container->get('condition');
     }
 
-    /**
-     * Resolves $id to the entity's real id in a single query, allowing it to also be looked up by its `isSlug`
-     * field (when the entity type has one). Returns null (leaving $id untouched) when there's no slug field to
-     * fall back on, so the caller's normal id-only lookup path is used as-is.
-     */
     public function resolveIdBySlug(string $id): ?string
     {
         $slugField = $this->getSlugField();
@@ -1516,9 +1468,6 @@ abstract class AbstractRecordService extends AbstractService
         return null;
     }
 
-    /**
-     * Renders the script on the first record of the entity, e.g. to show the preview of a script field.
-     */
     public function previewScript(string $script, string $outputType = 'text'): array
     {
         $entity = $this->getRepository()->order('id', 'ASC')->findOne();
@@ -1627,8 +1576,6 @@ abstract class AbstractRecordService extends AbstractService
                 $collection = $repository->find(array_merge($selectParams, ['select' => ['id']]));
                 $ids        = array_column($collection->toArray(), 'id');
             }
-            // a record is counted when the operation is done for it: it is not failed and not skipped, i.e. the
-            // operation does not return false
             $count = 0;
             foreach ($ids as $id) {
                 try {

@@ -21,18 +21,6 @@ use League\OAuth2\Server\Exception\OAuthServerException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-/**
- * The sign-in by an external identity provider, e.g. single sign-on: the user leaves the login form for the provider
- * and comes back signed in. That approves the authorization request the form was shown for, kept in its cookie
- * (SessionCookie::AUTHORIZATION_REQUEST) meanwhile; without one the user is logged in to the user interface and
- * returns to the route the sign-in started from.
- *
- * start() keeps the data of the provider, e.g. a nonce, in the cookie SessionCookie::EXTERNAL_SIGN_IN under a random
- * state, read() takes it back when the provider returns, complete() logs the user in, fail() returns to the login
- * form with the error. A module that keeps data of the sign-in, e.g. the tokens of the provider, stores it in its own
- * table by the ID of the session of the user interface returned by complete(); the event
- * "OauthSession.beforeRefresh" lets it check the sign-in on every refresh of the session.
- */
 class ExternalSignIn
 {
     use CryptTrait;
@@ -48,12 +36,7 @@ class ExternalSignIn
         $this->setEncryptionKey($keys->getEncryptionKey());
     }
 
-    /**
-     * The state to pass to the provider and the value of the cookie that keeps the data of the provider, e.g. a nonce,
-     * and the route of the user interface (its URL fragment) to return to.
-     *
-     * @return array{state: string, cookie: string}
-     */
+    /** @return array{state: string, cookie: string} */
     public function start(array $data = [], string $returnHash = ''): array
     {
         $state = bin2hex(random_bytes(16));
@@ -69,9 +52,6 @@ class ExternalSignIn
         ];
     }
 
-    /**
-     * The data kept by start(), null when the cookie does not belong to the state or has expired.
-     */
     public function read(string $cookie, string $state): ?array
     {
         $value = $this->decryptCookie($cookie);
@@ -84,13 +64,6 @@ class ExternalSignIn
     }
 
     /**
-     * Logs in the user who came back from the provider (the request has the cookies of the sign-in): approves the
-     * authorization request of the login form, the response leads the user agent to the redirect URI of its client.
-     * When the client requires the consent, the response returns to the login form, where the signed-in user gives it.
-     * Without one the user is logged in to the user interface: the response sets the session cookies and returns to
-     * the route the sign-in started from, "sessionId" is the ID of the session (record), to keep the data of the
-     * sign-in with.
-     *
      * @return array{response: ResponseInterface, sessionId: string|null}
      * @throws OAuthServerException
      */
@@ -103,7 +76,6 @@ class ExternalSignIn
         if ($authorizationRequest !== null) {
             $validatedRequest = $this->authorization->validateQuery($authorizationRequest['query']);
 
-            // the sign-in does not replace the consent: the user gives it on the login form, signed in
             $client = $validatedRequest->getClient();
             if (!$client instanceof ClientEntity || $client->isConsentRequired()) {
                 return [
@@ -139,9 +111,6 @@ class ExternalSignIn
         ];
     }
 
-    /**
-     * Returns to the user interface, whose login form shows the error.
-     */
     public function fail(ServerRequestInterface $request, string $message): ResponseInterface
     {
         $siteUrl = $this->config->getSiteUrl();

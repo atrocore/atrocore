@@ -17,10 +17,6 @@ use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\Utils\Config;
 use Espo\ORM\EntityManager;
 
-/**
- * Creates the actions of the system and the scheduled jobs that execute them. Sending the anonymous error reports is
- * active when it is enabled in the config.
- */
 class CreateScheduledJobs implements AfterInstallInterface
 {
     public function __construct(

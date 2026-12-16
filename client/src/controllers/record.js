@@ -372,10 +372,6 @@ Espo.define('controllers/record', ['controller', 'view'], function (Dep, View) {
             return !!this.getMetadata().get(['scopes', this.name, 'hasSubtypes']);
         },
 
-        /**
-         * A record of an entity with subtypes is shown and edited via the record of its subtype, while the url stays
-         * the url of the record.
-         */
         showSubtypeRecord: function (options, mode) {
             const id = options.id || (options.model && options.model.id);
 
@@ -397,7 +393,6 @@ Espo.define('controllers/record', ['controller', 'view'], function (Dep, View) {
                     const viewOptions = {
                         scope: subtype.entityName,
                         model: model,
-                        // the list the record is opened from, to navigate through its records
                         supertypeCollection: options.model && options.model.collection ? options.model.collection : null,
                         indexOfRecord: options.indexOfRecord,
                         returnUrl: options.returnUrl,
@@ -426,17 +421,12 @@ Espo.define('controllers/record', ['controller', 'view'], function (Dep, View) {
         },
 
         prepareSubtypeModel: function (model, supertypeModel) {
-            // the stream and the history belong to the supertype record
             model.supertypeModel = supertypeModel;
             this.listenTo(model, 'after:save after:inlineEditSave', () => {
                 supertypeModel.fetch();
             });
         },
 
-        /**
-         * Each record of an entity with subtypes belongs to one of them, so the subtype is chosen first and the record
-         * is created via the subtype.
-         */
         createSubtypeRecord: function (options) {
             let selected = false;
 

@@ -15,10 +15,6 @@ namespace Atro\Core\LanguageResolvers;
 
 use Atro\DTOs\TranslationKeyDTO;
 
-/**
- * A field of a subtype on its supertype, e.g. "ExportFeed.fields.ExportFeedTypeSimple_fileNameMask", is labelled by the
- * type of the subtype and the label of the field: "Simple: File Name Mask". Its options are the ones of the field.
- */
 class SubtypeField extends AbstractLanguageResolver
 {
     public function supports(TranslationKeyDTO $key): bool
@@ -77,9 +73,6 @@ class SubtypeField extends AbstractLanguageResolver
         }
     }
 
-    /**
-     * The field of the subtype the key is about. A name of an attribute of the field is not a label of its own.
-     */
     private function getSubtypeField(TranslationKeyDTO $key): ?array
     {
         if ($key->scope === 'Global' || !str_contains($key->name, '_')) {

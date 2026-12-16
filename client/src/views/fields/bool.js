@@ -84,8 +84,6 @@ Espo.define('views/fields/bool', ['views/fields/base', 'lib!Selectize'], functio
 
             this.removeSvelteComponent();
 
-            // For search mode derive the correct boolean initial value from searchParams
-            // rather than the string set on the model by setupSearch.
             let initialValue;
             if (this.mode === 'search') {
                 const type = this.searchParams?.type;
@@ -136,7 +134,6 @@ Espo.define('views/fields/bool', ['views/fields/base', 'lib!Selectize'], functio
         },
 
         clearSearch() {
-            // Original only reset the checkbox (notNull=true case).
             if (this.svelteComponent && this.notNull) {
                 this.svelteComponent.$set({ value: true });
             }

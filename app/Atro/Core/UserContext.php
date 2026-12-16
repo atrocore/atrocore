@@ -17,10 +17,6 @@ use Atro\Entities\User;
 use Espo\Core\Acl;
 use Espo\Core\AclManager;
 
-/**
- * Holds the currently authenticated user for the duration of the request or job.
- * Register the current user via set(); retrieve it via getUser().
- */
 class UserContext
 {
     private ?User $user = null;

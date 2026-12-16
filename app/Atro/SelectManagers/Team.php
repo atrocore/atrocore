@@ -18,9 +18,6 @@ use Atro\Core\Utils\IdGenerator;
 
 class Team extends Base
 {
-    /**
-     * The teams of the current user.
-     */
     protected function boolFilterOnlyMy(&$result): void
     {
         $uid = IdGenerator::unsortableId();
@@ -35,9 +32,6 @@ class Team extends Base
         ];
     }
 
-    /**
-     * The access level "team" gives access to the teams of the user.
-     */
     protected function accessOnlyTeam(&$result): void
     {
         $this->boolFilterOnlyMy($result);

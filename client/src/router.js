@@ -263,9 +263,6 @@ if (isIOS9UIWebView()) {
     };
 
     Backbone.history.navigate =
-        // Attempt to load the current URL fragment. If a route succeeds with a
-        // match, returns `true`. If no defined routes matches the fragment,
-        // returns `false`.
         function (fragment, options) {
             var pathStripper = /#.*$/;
             if (!Backbone.History.started) return false;

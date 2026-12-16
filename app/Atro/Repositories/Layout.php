@@ -247,12 +247,7 @@ class Layout extends Base
         return md5('atrocore_salt' . $text);
     }
 
-    /**
-     * The keys an item of a list layout keeps - the only place they are listed. A module adds a key of its own by
-     * a listener of Layout.getListItemKeys, the key has to be a field of LayoutListItem.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
     public function getListItemKeys(string $viewType): array
     {
         $keys = $viewType === 'kanban'

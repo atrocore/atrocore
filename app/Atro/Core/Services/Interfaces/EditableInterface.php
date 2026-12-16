@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The records of the entity can be created and updated. Implemented by Atro\Core\Services\Traits\EditableTrait.
- */
 interface EditableInterface
 {
     public function createEntity(\stdClass $attachment): string;

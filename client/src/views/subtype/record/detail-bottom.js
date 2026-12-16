@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * A subtype record has no stream of its own: the stream of the supertype record is shown instead.
- */
 Espo.define('views/subtype/record/detail-bottom', 'views/record/detail-bottom', Dep => Dep.extend({
 
     setupOptionalPanels() {

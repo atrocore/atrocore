@@ -195,10 +195,6 @@ class DataManager
         return $result;
     }
 
-    /**
-     * The queries that synchronize the database schema with the metadata. There is nothing to rebuild when there are
-     * none, so the notification about the needed rebuild of the database is removed.
-     */
     public function getSchemaDiff(): array
     {
         $queries = $this->getSchema()->getDiffQueries();

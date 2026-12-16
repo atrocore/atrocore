@@ -149,7 +149,6 @@ class ConnectionSmtp extends AbstractConnection implements ConnectionInterface
             'isHtml'  => false,
             'to'      => $toEmail
         ],
-            // the sender works with the connection record, the subtype record contains only its settings
             $this->getEntityManager()->getEntity('Connection', $connectionEntity->get('id'))
         );
         return true;

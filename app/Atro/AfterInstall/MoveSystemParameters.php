@@ -17,13 +17,6 @@ use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\OAuth\Keys;
 use Atro\Core\Utils\PasswordHash;
 
-/**
- * Moves the system parameters the installer has written to data/config.php to data/config.system.php.
- *
- * A data/config.system.php prepared by hand is never written, as writing it would replace its expressions,
- * e.g. getenv(), with their values: what it defines is only removed from data/config.php, where it is
- * overridden anyway.
- */
 class MoveSystemParameters implements AfterInstallInterface
 {
     private const string CONFIG_PATH = 'data/config.php';
@@ -56,13 +49,11 @@ class MoveSystemParameters implements AfterInstallInterface
         $keys = array_flip(self::SYSTEM_KEYS);
 
         if (self::isGenerated($system)) {
-            // the values of data/config.php are the latest ones: the installer has just written them
             $moved = array_intersect_key($config, $keys);
             if (empty($moved)) {
                 return;
             }
 
-            // the system file first: an interruption leaves the parameters in both files, with the same values
             self::write(self::SYSTEM_CONFIG_PATH, array_merge($system, $moved));
             self::write(self::CONFIG_PATH, array_diff_key($config, $moved));
 
@@ -75,10 +66,6 @@ class MoveSystemParameters implements AfterInstallInterface
         }
     }
 
-    /**
-     * Whether data/config.system.php is missing or exactly what writing its values gives, i.e. holds plain values
-     * only. Anything else - an expression, a comment, another formatting - means the file is prepared by hand.
-     */
     private static function isGenerated(array $system): bool
     {
         if (!file_exists(self::SYSTEM_CONFIG_PATH)) {
@@ -88,9 +75,6 @@ class MoveSystemParameters implements AfterInstallInterface
         return file_get_contents(self::SYSTEM_CONFIG_PATH) === self::render($system);
     }
 
-    /**
-     * Associative arrays of data/config.system.php override data/config.php key by key, anything else as a whole
-     */
     private static function removeOverridden(array $data, array $system): array
     {
         foreach ($system as $key => $value) {
@@ -126,9 +110,6 @@ class MoveSystemParameters implements AfterInstallInterface
         return $data;
     }
 
-    /**
-     * Written through a temporary file that is renamed into place, with the permissions of data/config.php
-     */
     private static function write(string $path, array $data): void
     {
         $tmp = $path . '.' . uniqid('', true) . '.tmp';

@@ -40,7 +40,6 @@ Espo.define('views/stream/notes/cluster-note', 'views/stream/note', function (De
                 this.messageData['user'] = this.buildUserHtml(auditMeta);
             }
 
-            // Bulk-move note (movedToCluster / movedFromCluster)
             if (data.stagingRecords !== undefined || data.masterRecords !== undefined) {
                 var allRecords = (data.stagingRecords || []).concat(data.masterRecords || []);
                 if (!allRecords.length) { return; }

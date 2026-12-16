@@ -16,9 +16,6 @@ namespace Atro\Core\OAuth\Entities;
 use League\OAuth2\Server\Entities\Traits\EntityTrait;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 
-/**
- * The user who approves an authorization request.
- */
 class UserEntity implements UserEntityInterface
 {
     use EntityTrait;

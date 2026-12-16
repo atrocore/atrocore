@@ -24,7 +24,6 @@ class V2Dot6Dot5 extends Base
 
     public function up(): void
     {
-        // the tables already exist where the PIM module is installed
         if ($this->isPgSQL()) {
             $this->exec("CREATE TABLE brand (id VARCHAR(36) NOT NULL, name VARCHAR(255) DEFAULT NULL, deleted BOOLEAN DEFAULT 'false', description TEXT DEFAULT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, modified_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, code VARCHAR(255) DEFAULT NULL, is_active BOOLEAN DEFAULT 'false' NOT NULL, created_by_id VARCHAR(36) DEFAULT NULL, modified_by_id VARCHAR(36) DEFAULT NULL, PRIMARY KEY(id))");
             $this->exec("CREATE INDEX IDX_BRAND_NAME ON brand (name, deleted)");

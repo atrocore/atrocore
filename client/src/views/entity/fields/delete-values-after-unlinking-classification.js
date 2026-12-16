@@ -15,7 +15,6 @@ Espo.define('views/entity/fields/delete-values-after-unlinking-classification', 
         setup() {
             Dep.prototype.setup.call(this);
 
-            // the visibility is defined by the conditional properties of the field: without classifications the option is unchecked
             this.listenTo(this.model, 'change:hasClassification', () => {
                 if (!this.model.get('hasClassification')) {
                     this.model.set(this.name, false);

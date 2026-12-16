@@ -32,7 +32,6 @@ class V2Dot2Dot30 extends Base
             $this->exec("ALTER TABLE team ADD language_restricted TINYINT(1) DEFAULT '0' NOT NULL;");
         }
 
-        // extensibleEnumOption
         if ($this->isPgSQL()) {
             $this->exec("ALTER TABLE extensible_enum_option ALTER name TYPE VARCHAR(255)");
             $this->exec("ALTER TABLE extensible_enum_option ALTER name DROP DEFAULT");
@@ -49,7 +48,6 @@ class V2Dot2Dot30 extends Base
             }
         }
 
-        //delegatorId and actorId
         $this->getDbal()->createQueryBuilder()
             ->update($this->getDbal()->quoteIdentifier('user'))
             ->set('actor_id', 'id')

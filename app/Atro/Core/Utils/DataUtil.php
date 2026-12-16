@@ -15,17 +15,8 @@ namespace Atro\Core\Utils;
 
 class DataUtil
 {
-    /**
-     * Array item which means "append items to the existing list" instead of replacing it.
-     */
     public const APPEND_MARKER = '__APPEND__';
 
-    /**
-     * Deep merges $overrideData into $data:
-     * - associative arrays are merged key by key, an empty array leaves an associative array as is;
-     * - lists are replaced, unless the override list contains APPEND_MARKER, then its items are appended;
-     * - scalars are replaced.
-     */
     public static function merge(mixed $data, mixed $overrideData): mixed
     {
         if (is_array($overrideData)) {

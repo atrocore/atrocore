@@ -418,9 +418,6 @@ class User extends Base
         return true;
     }
 
-    /**
-     * The sessions of the user interface and the OAuth tokens of the user end.
-     */
     private function invalidateUserTokens(string $userId): void
     {
         $this->container->get(BrowserSession::class)->endUserSessions($userId);

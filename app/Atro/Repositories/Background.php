@@ -19,9 +19,6 @@ use Espo\ORM\Entity;
 
 class Background extends ReferenceData
 {
-    /**
-     * The fields of this entity that the config exposes.
-     */
     public static function getConfigData(): array
     {
         $path = self::DIR_PATH . '/Background.json';

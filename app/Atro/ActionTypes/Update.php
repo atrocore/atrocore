@@ -118,7 +118,6 @@ class Update extends AbstractAction
                     $this->getEntityManager()->saveEntity($jobEntity);
                 }
 
-                // the records are updated by jobs, the execution stays "running" until they are done
                 return ActionResultDTO::queued();
             }
 
@@ -197,7 +196,6 @@ class Update extends AbstractAction
         }
 
         if (empty($inputData)) {
-            // Skip for empty payload
             return true;
         }
 
@@ -206,7 +204,6 @@ class Update extends AbstractAction
         /** @var AbstractRecordService $service */
         $service = $this->getServiceFactory()->create($entity->getEntityType());
 
-        // the services are shared: the mark of the pending step is restored after the update
         $previousPendingEntityActionId = null;
         if ($service instanceof AbstractRecordService) {
             $previousPendingEntityActionId = $service->getPendingEntityActionId();
@@ -243,9 +240,6 @@ class Update extends AbstractAction
             return false;
         }
 
-        // if the where clause references the triggering entity (e.g. {{ entity.id }}), it's computed
-        // differently for every selected source record, so each one must be processed individually
-        // rather than resolving target records via a single combined query
         return (bool)preg_match('/\{\{\s*entity\b/', json_encode($where));
     }
 }

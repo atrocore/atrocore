@@ -22,7 +22,6 @@ class EntityUniqueIndex extends ReferenceData
     {
         parent::putAclMeta($entity);
 
-        // indexes coming from the module code are read-only
         if (empty($entity->get('isCustom'))) {
             $entity->setAvailableAction('edit', false);
             $entity->setAvailableAction('delete', false);

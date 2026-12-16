@@ -147,9 +147,6 @@ class WhereHandler extends AbstractHandler
         ]);
     }
 
-    /**
-     * The subtype of the entity field the filter belongs to.
-     */
     protected function getFieldEntityName(): string
     {
         return 'EntityFieldTypeLink';

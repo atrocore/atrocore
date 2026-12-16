@@ -20,10 +20,6 @@ use Espo\ORM\Entity;
 
 class Style extends ReferenceData
 {
-    /**
-     * Styles are exposed in full: ThemeManager::getParam() and its client-side
-     * counterpart look up arbitrary fields by name.
-     */
     public static function getConfigData(): array
     {
         $path = self::DIR_PATH . '/Style.json';

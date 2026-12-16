@@ -17,10 +17,6 @@ use Atro\Core\Utils\Config;
 use Atro\Core\Utils\IdGenerator;
 use Doctrine\DBAL\Connection;
 
-/**
- * The requests to change the password by the link sent to the email of the user. Only the hash of the token is stored:
- * the token itself is known only to the owner of the email.
- */
 class PasswordChangeRequests
 {
     public const TABLE = 'password_change_request';
@@ -31,9 +27,6 @@ class PasswordChangeRequests
     {
     }
 
-    /**
-     * Replaces the previous requests of the user with a new one and returns its token.
-     */
     public function create(string $userId): string
     {
         $token = bin2hex(random_bytes(32));
@@ -60,9 +53,6 @@ class PasswordChangeRequests
         return $token;
     }
 
-    /**
-     * The user of the request that has not expired yet.
-     */
     public function findUserId(string $token): ?string
     {
         if ($token === '') {
@@ -81,9 +71,6 @@ class PasswordChangeRequests
         return $userId === false ? null : (string)$userId;
     }
 
-    /**
-     * A new request is not sent until the resend interval has passed since the previous one.
-     */
     public function isResendAllowed(string $userId): bool
     {
         $createdAfter = (new \DateTime())->modify('-' . $this->getResendInterval() . ' minutes');
@@ -109,9 +96,6 @@ class PasswordChangeRequests
             ->executeStatement();
     }
 
-    /**
-     * An expired request is kept while it is needed to check the resend interval.
-     */
     public function deleteExpired(): void
     {
         $createdBefore = (new \DateTime())->modify('-' . $this->getResendInterval() . ' minutes');

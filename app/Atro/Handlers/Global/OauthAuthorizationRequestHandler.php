@@ -95,9 +95,6 @@ class OauthAuthorizationRequestHandler extends AbstractHandler
         ]);
     }
 
-    /**
-     * The active user who signed in at an external identity provider for the authorization request.
-     */
     private function getSignedInUser(?string $userId): ?User
     {
         $user = $userId !== null ? $this->getEntityManager()->getEntity('User', $userId) : null;

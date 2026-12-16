@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * A subtype record is a part of its supertype record: it is deleted together with the supertype record.
- */
 Espo.define('models/subtype', 'model', Dep => Dep.extend({
 
     getSupertype() {

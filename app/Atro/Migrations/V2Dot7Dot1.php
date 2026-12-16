@@ -16,10 +16,6 @@ namespace Atro\Migrations;
 use Atro\Core\Migration\Base;
 use Atro\Core\Utils\Util;
 
-/**
- * V2Dot6Dot4 and V2Dot6Dot6 added the gtin column and its index to the product table only. The entities that
- * are derivatives of Product have the same fields, so they get the column and the index too.
- */
 class V2Dot7Dot1 extends Base
 {
     public function getMigrationDateTime(): ?\DateTime
@@ -55,10 +51,6 @@ class V2Dot7Dot1 extends Base
         }
     }
 
-    /**
-     * The name the system gives to the index of a field: IDX_ and the table and field name in upper case, the
-     * md5 of them when they are too long for the identifier limit of the database.
-     */
     protected function getIndexName(string $tableName, string $fieldName): string
     {
         $name = $tableName . '_' . $fieldName;

@@ -133,7 +133,6 @@ class MassDeleteAsyncHandler extends AbstractHandler
             $params['permanently'] = $data->permanently;
         }
 
-        // the jobs of the mass delete belong to the execution: it is done when they are done
         $context = $this->startActionExecution('massDeleteRecords', $entityName);
         try {
             $result = $this->getRecordServiceWith($entityName, MassActionsInterface::class)->massRemove($params);

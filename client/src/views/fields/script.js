@@ -20,8 +20,7 @@ Espo.define('views/fields/script', 'views/fields/base', Dep => {
             return this.svelteComponent ? this.svelteComponent.fetch() : {};
         },
 
-        // Prevent reRender on visibility/required condition changes to avoid destroying Monaco.
-        // toggleReadOnlyViaConditions() handles mode/readOnly changes with reRender when needed.
+        // Prevent reRender on condition changes to avoid destroying Monaco.
         reRenderByConditionalProperties: function () {
             this.toggleReadOnlyViaConditions();
             if (this.getConditions('visible')) {

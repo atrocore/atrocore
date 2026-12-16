@@ -1677,6 +1677,7 @@
             "escapeDoubleQuote": "Échapper aux doubles guillemets dans une chaîne de caractères",
             "escapeStr": "Échapper aux caractères spéciaux dans une chaîne de caractères",
             "backslashNToBr": "Convertir \\n en saut de ligne HTML",
+            "regex_replace": "Remplacer toutes les correspondances d'une expression régulière PCRE \n Paramètres : string pattern, string replacement = '' \n Exemple : {{ name|regex_replace('/\\\\s+/', ' ') }}",
             "generateBorderColor": "Générer une valeur de couleur de bordure",
             "generateFontColor": "Générer une valeur de couleur de police"
         }

@@ -29,9 +29,6 @@ use Atro\Core\Services\Traits\SoftDeletableTrait;
 use Atro\Core\Services\Traits\MassActionsTrait;
 use Atro\Core\Services\Traits\PersonalDataErasableTrait;
 
-/**
- * The service of the entities of type Relation: the records linking the records of two entities.
- */
 class Relation extends AbstractRecordService implements
     EditableInterface,
     DeletableInterface,

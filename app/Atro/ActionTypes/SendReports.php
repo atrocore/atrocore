@@ -15,9 +15,6 @@ namespace Atro\ActionTypes;
 
 use Atro\Core\ActionTypes\AbstractJobAction;
 
-/**
- * Sends the anonymous error reports to AtroCore.
- */
 class SendReports extends AbstractJobAction
 {
     protected function getJobType(): string

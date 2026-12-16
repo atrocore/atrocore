@@ -22,16 +22,8 @@ class V2Dot4Dot2 extends Base
 
     public function up(): void
     {
-        // auditableEnabled was renamed to isAuditableRelation. It's a field-definition metadata flag,
-        // not a real DB column, so module-shipped defaults are handled by plain source edits - only this
-        // installation's own data/metadata/entityDefs overrides need to be carried forward.
-        // The flag is only ever read for linkMultiple fields, so on any other field type it is dropped.
         $this->renameAuditableEnabledInDataMetadata();
 
-        // Classification.code is no longer shipped by the core. An installation that actually filled it
-        // keeps it as its own field so that the data and the unique index over release + code survive the
-        // rebuild that follows this migration. Where the column was left empty it is dropped along with
-        // everybody else's; fresh installations never run migrations and therefore never get the field.
         $this->keepClassificationCodeAsCustomField();
     }
 

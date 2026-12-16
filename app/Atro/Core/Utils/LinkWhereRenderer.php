@@ -16,16 +16,6 @@ namespace Atro\Core\Utils;
 use Atro\Core\Twig\Twig;
 use Espo\ORM\Entity;
 
-/**
- * Renders the Twig expressions of the `where` filter of a link field. The saved record is available as `entity`, and the
- * current values of the form, which are not saved, as `uiRecord`: the same variables as in the expressions of the
- * actions.
- *
- * The filter is rendered at once, as one template. A string that is one expression, e.g. `"{{ uiRecord.name }}"`, is
- * replaced by the value of the expression as JSON, so the value can be a list, a number or null, and a text with quotes
- * does not change the structure of the filter. In a string with a text around its expressions, the expressions are
- * replaced as text. A filter that cannot be rendered is returned as it is.
- */
 class LinkWhereRenderer
 {
     public function __construct(private readonly Twig $twig)

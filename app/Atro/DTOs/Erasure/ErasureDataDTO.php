@@ -15,9 +15,6 @@ namespace Atro\DTOs\Erasure;
 
 use Espo\ORM\Entity;
 
-/**
- * The data of the record whose personal data are erased.
- */
 class ErasureDataDTO
 {
     /**
@@ -31,9 +28,6 @@ class ErasureDataDTO
     ) {
     }
 
-    /**
-     * The data of the linked record within the same erasure
-     */
     public function forEntity(Entity $entity): self
     {
         return new self($entity, $this->automatically, $this->processed);

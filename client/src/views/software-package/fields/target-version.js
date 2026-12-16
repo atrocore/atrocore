@@ -19,8 +19,6 @@ Espo.define('views/software-package/fields/target-version', 'views/fields/enum',
         prepareOptionsList() {
             let value = this.model.get(this.name);
 
-            // a constraint like '>=2.1.3-rc8 <=2.1.6' is set by us to keep the system working, so it has to be
-            // kept as a value, but for the user it means exactly the same as '*'
             let latestValue = value && !this.isExactVersion(value) ? value : '*';
 
             this.params.options = [latestValue];

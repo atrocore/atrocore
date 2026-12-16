@@ -51,7 +51,6 @@ class Set extends AbstractAction
 
         $result = $this->runAction($linker, $input);
 
-        // the set only waits for the jobs, its execution is done
         if ($result->inBackground !== false) {
             $this->markExecutionDone($execution);
         }
@@ -64,12 +63,6 @@ class Set extends AbstractAction
         return $this->runAction($current, $input)->toBool();
     }
 
-    /**
-     * Executes the action of the given step and, when the step did not hand its work over to background jobs,
-     * the following steps. When a step did, the set continues from Set::checkJob once the jobs are finished.
-     *
-     * The result is the result of the last step that ran: "in background" means the set is waiting for jobs.
-     */
     public function runAction(Entity $current, \stdClass $input): ActionResultDTO
     {
         if ($current->getEntityName() != 'ActionSetLinker') {
@@ -88,7 +81,6 @@ class Set extends AbstractAction
             unset($input->actionSetLinkerId);
         }
 
-        // the selection the set was started with, every action of the set has to be able to start from it
         if (empty($input->actionSetInitialInput)) {
             $input->actionSetInitialInput = $this->prepareInitialInput($input);
         }
@@ -100,12 +92,10 @@ class Set extends AbstractAction
         if (!$this->waitsForJobs($result) && !empty($next = $this->getNextAction($current))) {
             $nextResult = $this->runAction($next, $input);
 
-            // nothing ran after this step => the result of this step is the result of the set
             if (!$nextResult->executed) {
                 return $result;
             }
 
-            // a failed step must not be hidden by the steps that ran after it
             $success = (!$result->executed || $result->success) && $nextResult->success;
 
             return new ActionResultDTO(true, $nextResult->inBackground, $success, $nextResult->message ?? $result->message);
@@ -114,10 +104,6 @@ class Set extends AbstractAction
         return $result;
     }
 
-    /**
-     * True when the step handed its work over to background jobs, the next step has to wait for them.
-     * An action type that does not report it (inBackground is null) is considered as finished.
-     */
     protected function waitsForJobs(ActionResultDTO $result): bool
     {
         return $result->executed && $result->inBackground === true;
@@ -147,7 +133,6 @@ class Set extends AbstractAction
             return;
         }
 
-        // the step of the set is somewhere in the payload, e.g. in the feed data of an export job
         $payload = json_decode(json_encode($entity->get('payload') ?? []), true);
         $linkerId = $this->searchValueByKey($payload, 'actionSetLinkerId');
         if (!is_string($linkerId) || $linkerId === '') {
@@ -172,13 +157,10 @@ class Set extends AbstractAction
             $data = $entity->get('payload');
             $data = empty($data) ? [] : json_decode(json_encode($data), true);
 
-            // continue with the selection the set was started with, an action can have its own filter (where) in the payload
             $initialInput = $this->searchValueByKey($data, 'actionSetInitialInput');
             if (!empty($initialInput)) {
                 $this->executeAction($next, (object)$initialInput);
             } else {
-                // without the initial input, the selection of the set is the "where" at the top of the payload; a
-                // "where" nested in the payload is not a selection, e.g. the filter of the feed of an export job
                 $input = new \stdClass();
                 if (!empty($data['where'])) {
                     $input->where = $data['where'];

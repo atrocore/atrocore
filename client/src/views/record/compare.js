@@ -36,7 +36,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
 
         disableModelFetch: true,
 
-        // the comparison cannot be done without the data loaded by the entityCompare request, nothing is requested instead
         compareDataRequired: false,
 
         showOverlay: true,
@@ -117,7 +116,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
             this.fetchCompareData(() => {
                 this.setupFieldPanels();
                 this.prepareFieldsData(() => {
-                    // when the view is rendered by releasing the wait, its after render renders the panels
                     const rendered = this.isFullyRendered();
                     this.wait(false);
                     if (rendered) {
@@ -164,10 +162,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
             });
         },
 
-        /**
-         * The compared records and the data of all their relations are loaded with a single request, instead of one
-         * request per record and relation. The comparison works the same way without it.
-         */
         isCompareDataEnabled() {
             return !!this.options.compareDataEnabled
                 && !this.instanceComparison
@@ -176,14 +170,10 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                 && (this.options.derivativeComparison || this.getModels().every(model => model.name === this.scope));
         },
 
-        // the records to load, in the order of the models
         getCompareRecords() {
             return this.getModels().map(model => ({ entityName: model.name, id: model.id }));
         },
 
-        /**
-         * The records are loaded by the comparison itself when the opener only provides their ids.
-         */
         loadCompareModels(done) {
             Promise.all(this.getModels().map(model => new Promise(resolve => {
                 model.fetch({ success: resolve, error: resolve });
@@ -196,7 +186,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
             const modelsLoaded = this.options.modelsLoaded !== false;
 
             const done = () => {
-                // without the permission to merge the records, they are only compared
                 if (!modelsLoaded && this.options.onCompareModelsLoaded?.() === false) {
                     this.merging = false;
                 }
@@ -217,7 +206,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                 }).done(res => {
                     this.compareData = res.list || [];
                     if (!modelsLoaded || !this.disableModelFetch) {
-                        // the records are not fetched one by one, the model of a version keeps the id of the version
                         this.compareData.forEach((item, key) => {
                             this.getModels()[key]?.set(item.versionId ? { ...item.record, id: item.versionId } : item.record, { silent: true });
                         });
@@ -225,17 +213,14 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                     done();
                 }).fail(xhr => {
                     if (this.compareDataRequired) {
-                        // the error is shown, there is nothing to compare
                         this.options.closeModal?.();
                         return;
                     }
 
-                    // the records and the relations are requested one by one
                     xhr.errorIsHandled = true;
                     loadModels();
                 });
 
-                // requested after the data of the comparison, the browser runs only a few requests at once
                 panelList.forEach(panel => {
                     this.getHelper().layoutManager.get(panel.scope, 'list', this.scope + '.' + panel.name, null, () => {});
                 });
@@ -617,7 +602,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                     view.render(() => {
                         count++;
                         if (count === this.fieldPanels.length) {
-                            // the fields can be selected without waiting for the relationship panels
                             this.handleRadioButtonsDisableState(false);
                             this.trigger('all-fields-panel-rendered')
                         }
@@ -643,12 +627,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
             return this.getModels()[0].id;
         },
 
-        /**
-         * Per-field default model id for merge mode. Returns null when there is no default
-         * (e.g. a conflict that must be explicitly resolved by the user) - no column is
-         * pre-selected in that case. Falls back to the single whole-column default so every
-         * other consumer of this generic compare view is unaffected.
-         */
         getDefaultModelIdForField(field) {
             return this.getDefaultModelId();
         },
@@ -1164,7 +1142,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                     this.getParentView().$el.find('.modal-body').prepend(anchorContainer)
                 }
 
-                // only the last call builds the navigation, so it is never shown twice
                 clearTimeout(this.anchorNavigationTimeout);
                 this.anchorNavigationTimeout = setTimeout(() => {
                     if (this.anchorNavigation) {
@@ -1283,7 +1260,6 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
             }
 
             models.forEach(model => {
-                // the records are loaded with the data of the comparison
                 if (!this.disableModelFetch && !this.compareData) {
                     model.fetch({ async: false })
                 }

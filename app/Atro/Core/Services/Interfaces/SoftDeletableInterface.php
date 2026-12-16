@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The deleted records of the entity can be restored or deleted permanently. Implemented by Atro\Core\Services\Traits\SoftDeletableTrait.
- */
 interface SoftDeletableInterface
 {
     public function restoreEntity($id);

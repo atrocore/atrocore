@@ -41,7 +41,6 @@ class ClassificationAttribute extends Base
         $attribute = $this->getEntityManager()->getRepository('Attribute')->get($entity->get('attributeId'));
 
         if (!empty($attribute)) {
-            // the settings of the attribute type are stored in its subtype record
             $settings = $attribute->getSubtype();
 
             $entity->set('attributeData', $this->getEntityManager()->getRepository('Attribute')->getAttributeData($attribute));
@@ -176,7 +175,6 @@ class ClassificationAttribute extends Base
             return;
         }
 
-        // the settings of the attribute type are stored in its subtype record
         $settings = $attribute->getSubtype();
         foreach (['maxLength', 'isRequired', 'countBytesInsteadOfCharacters', 'min', 'max'] as $field) {
             if (!property_exists($data, $field)) {

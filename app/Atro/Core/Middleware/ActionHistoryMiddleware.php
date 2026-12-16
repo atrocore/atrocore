@@ -127,7 +127,6 @@ class ActionHistoryMiddleware implements MiddlewareInterface
         $entityName = $this->resolveEntityName($request);
         $method     = $request->getMethod();
 
-        // Skip GET requests for layout/i18n/settings endpoints
         if ($method === 'GET') {
             if (in_array($entityName, ['Layout', 'I18n', 'Settings'])) {
                 return false;
@@ -198,7 +197,6 @@ class ActionHistoryMiddleware implements MiddlewareInterface
             return null;
         }
 
-        // Match the attribute whose path corresponds to the current route
         $path = $routeResult->getMatchedRouteName();
         foreach ($attributes as $attr) {
             /** @var RouteAttribute $routeAttr */
@@ -249,10 +247,6 @@ class ActionHistoryMiddleware implements MiddlewareInterface
         return $data;
     }
 
-    /**
-     * Resolves the entity/scope name from the matched route options (EntityType-expanded routes)
-     * or falls back to the first URL segment after /api/.
-     */
     private function resolveEntityName(ServerRequestInterface $request): string
     {
         /** @var RouteResult|null $routeResult */
@@ -265,7 +259,6 @@ class ActionHistoryMiddleware implements MiddlewareInterface
             }
         }
 
-        // Fallback: extract first path segment after /api/
         $path     = $request->getUri()->getPath();
         $stripped = preg_replace('#^/api/v\d+/#', '', $path);
         $parts    = explode('/', $stripped);

@@ -17,10 +17,6 @@ use Atro\Core\PendingEntityActionManager;
 use Atro\Entities\Job;
 use Atro\ORM\DB\RDB\Mapper;
 
-/**
- * Executes the groups of pending entity actions given to the job by the factory, together with the steps pushed by
- * their execution. A step left for a retry stops the job: its group is given to the next executor by the factory.
- */
 class PendingEntityAction extends AbstractJob implements JobInterface
 {
     public function run(Job $job): void

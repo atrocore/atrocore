@@ -26,7 +26,6 @@ class ActionExecution extends Base
     {
         parent::prepareEntityForOutput($entity);
 
-        // the created and the updated records are listed by the entity of the execution, the others by the logs
         if (!empty($entity->get('listScope'))) {
             $this->getRepository()->prepareCount($entity, 'createdCount');
             $this->getRepository()->prepareCount($entity, 'updatedCount');

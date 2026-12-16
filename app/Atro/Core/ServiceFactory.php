@@ -16,11 +16,6 @@ namespace Atro\Core;
 use Atro\Core\Exceptions\Error;
 use Atro\Core\Services\AbstractRecordService;
 
-/**
- * Creates the services: the class set in app.services, then the service of the module of the entity, then the service
- * of the core, then the template of the entity type. A derivative entity uses the service of its primary entity.
- * A service is created once per request.
- */
 class ServiceFactory
 {
     private array $services = [];

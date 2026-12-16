@@ -17,10 +17,6 @@ use Atro\Core\Utils\Config;
 use Defuse\Crypto\Key;
 use League\OAuth2\Server\CryptKey;
 
-/**
- * The keys of the OAuth server: the RSA key pair that signs the access tokens and the key that encrypts
- * the refresh tokens and the authorization codes.
- */
 class Keys
 {
     public const DIR = 'data/keys';
@@ -60,9 +56,6 @@ class Keys
         return Key::loadFromAsciiSafeString($key);
     }
 
-    /**
-     * Creates the RSA key pair, when it does not exist yet.
-     */
     public function createKeyPair(): void
     {
         if (file_exists(self::PRIVATE_KEY_PATH) && file_exists(self::PUBLIC_KEY_PATH)) {

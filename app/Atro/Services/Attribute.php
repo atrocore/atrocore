@@ -242,9 +242,6 @@ class Attribute extends Base
             ->getArgument('entity');
     }
 
-    /**
-     * The names of the owners and of the assigned users of a multilingual attribute in each input language.
-     */
     public function loadLocaleUserNames(Entity $entity, bool $isMultilang): void
     {
         if (!$isMultilang || !$this->getConfig()->get('isMultilangActive', false)) {

@@ -34,7 +34,6 @@ class V2Dot3Dot0 extends Base
 
         $this->migrateExtensibleEnumOptionSortOrder();
 
-        // set bool attribute with notNull true to false if they are null
         $this->setNotNullBoolAttributeToFalse();
 
         if ($this->isPgSQL()) {
@@ -54,8 +53,6 @@ class V2Dot3Dot0 extends Base
 
     public function migrateExtensibleEnumOptionSortOrder(): void
     {
-        // migrate sorting from extensible_enum_extensible_enum_option to extensible_enum_option.sort_order
-        // the subquery picks the first (MIN) extensible_enum_id per option so each option appears only once
         $subQuery = 'SELECT sub.extensible_enum_option_id, MIN(sub.extensible_enum_id) AS first_enum_id'
             . ' FROM extensible_enum_extensible_enum_option sub'
             . ' INNER JOIN extensible_enum e ON e.id = sub.extensible_enum_id AND e.deleted = false'
@@ -156,8 +153,6 @@ class V2Dot3Dot0 extends Base
 
     public function backfillMasterDataEntities(): void
     {
-        // collect staging entities (those with primaryEntityId in scopes metadata)
-        // map: stagingEntityName => masterEntityName
         $stagingEntities = [];
         $dir = 'data/metadata/scopes';
         if (file_exists($dir) && is_dir($dir)) {
@@ -178,7 +173,6 @@ class V2Dot3Dot0 extends Base
             return;
         }
 
-        // find distinct entities from matchings of type duplicate
         $rows = $this->getDbal()->createQueryBuilder()
             ->select('DISTINCT m.entity')
             ->from('matching', 'm')

@@ -8,9 +8,6 @@
  * @license    GPLv3 (https://www.gnu.org/licenses/)
  */
 
-/**
- * The record of an action type, the action is executed as the action record, it is the supertype record.
- */
 Espo.define('views/action/record/detail', ['views/subtype/record/detail', 'views/record/panels/entity-filter-result'],
     (Dep, EntityFilter) => Dep.extend({
 
@@ -40,7 +37,6 @@ Espo.define('views/action/record/detail', ['views/subtype/record/detail', 'views
 
             this.confirm(this.translate('executeNow', 'messages', 'Action'), () => {
                 this.notify('Please wait...');
-                // a custom action is executed by the route of its handler
                 const type = this.model.get('type') === 'custom' ? `custom${this.model.get('handler')}` : this.model.get('type');
                 const inBackground = this.model.get('inBackground');
                 const urlSuffix = inBackground ? `${type}Async` : type;

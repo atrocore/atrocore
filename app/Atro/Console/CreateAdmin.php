@@ -15,10 +15,7 @@ namespace Atro\Console;
 
 use Atro\Core\Utils\PasswordHash;
 
-/**
- * Creates an administrator. The password is read from the standard input, so that it is not visible in the
- * list of the processes and in the shell history: `echo "$PASSWORD" | php console.php create admin john`.
- */
+/** The password is read from stdin so that it is not visible in the process list and the shell history. */
 class CreateAdmin extends AbstractConsole
 {
     public static function getDescription(): string
@@ -60,7 +57,6 @@ class CreateAdmin extends AbstractConsole
             self::show('The administrator is not created: ' . $e->getMessage(), self::ERROR, true);
         }
 
-        // an administrator created outside of the user interface must leave a trace
         $GLOBALS['log']->warning("Administrator '$userName' created from the console.");
 
         self::show("The administrator '$userName' is created.", self::SUCCESS);

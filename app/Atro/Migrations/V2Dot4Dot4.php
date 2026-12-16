@@ -34,10 +34,8 @@ class V2Dot4Dot4 extends Base
 
     public function up(): void
     {
-        // migrate files based avatars
         $this->migrateFileBasedAvatars();
 
-        // drop avatar column
         $this->dropAvatarColumn();
     }
 

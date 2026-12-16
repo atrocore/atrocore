@@ -16,9 +16,6 @@ namespace Atro\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity as OrmEntity;
 
-/**
- * The min of a number field is not greater than its max, the default value is within them.
- */
 class EntityFieldTypeInt extends EntityField
 {
     protected function validateDefaultValue(OrmEntity $entity): void

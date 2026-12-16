@@ -27,9 +27,6 @@ use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
-/**
- * Linking and unlinking the records of the relations.
- */
 trait LinkableTrait
 {
     public function linkEntity($id, $link, $foreignId)
@@ -38,24 +35,17 @@ trait LinkableTrait
             throw new Forbidden();
         }
 
-        /**
-         * Delegate to Update if ManyToOne or OneToOne relation
-         */
         if ($this->getMetadata()->get(['entityDefs', $this->entityName, 'links', $link, 'type']) === 'belongsTo') {
             $data                = new \stdClass();
             $data->{"{$link}Id"} = $foreignId;
             try {
                 $this->updateEntity($id, $data);
             } catch (NotModified $e) {
-                // ignore
             }
 
             return true;
         }
 
-        /**
-         * Delegate to Update if OneToMany relation
-         */
         if (!empty($linkData = $this->getOneToManyRelationData($link))) {
             $this->handleLinkOneToManyRelation($id, $link, $foreignId, $linkData);
             return true;
@@ -107,8 +97,6 @@ trait LinkableTrait
 
     public function duplicateAndLinkEntity($id, $link, $foreignId): bool
     {
-        // Link entity with duplicate only support oneToMany Relation
-
         if (!empty($linkData = $this->getOneToManyRelationData($link))) {
             $this->handleLinkOneToManyRelation($id, $link, $foreignId, $linkData, true);
             return true;
@@ -123,31 +111,23 @@ trait LinkableTrait
             throw new Forbidden();
         }
 
-        /**
-         * Delegate to Update if ManyToOne or OneToOne relation
-         */
         if ($this->getMetadata()->get(['entityDefs', $this->entityName, 'links', $link, 'type']) === 'belongsTo') {
             $data                = new \stdClass();
             $data->{"{$link}Id"} = null;
             try {
                 $this->updateEntity($id, $data);
             } catch (NotModified $e) {
-                // ignore
             }
 
             return true;
         }
 
-        /**
-         * Delegate to Update if OneToMany relation
-         */
         if (!empty($linkData = $this->getOneToManyRelationData($link))) {
             $data                               = new \stdClass();
             $data->{"{$linkData['foreign']}Id"} = null;
             try {
                 $this->getServiceFactory()->create($linkData['entity'])->updateEntity($foreignId, $data);
             } catch (NotModified $e) {
-                // ignore
             }
 
             return true;
@@ -227,7 +207,6 @@ trait LinkableTrait
                     try {
                         $this->linkEntity($id, $link, $foreignId);
                     } catch (NotUnique $e) {
-                        // ignore
                     } catch (\Throwable $e) {
                         $errorData['entity']               = $this->getMetadata()->get(['entityDefs', $this->entityName, 'links', $link, 'entity']);
                         $errorData['messages'][$foreignId] = $e->getMessage();
@@ -287,11 +266,6 @@ trait LinkableTrait
             throw new Forbidden();
         }
 
-        /**
-         * A one-to-one relation has no link multiple id list. Both its sides keep the id of the single
-         * related record in the `<link>Id` attribute: a real column on the `belongsTo` side and a foreign
-         * attribute taken from the joined table on the `hasOne` side.
-         */
         if (in_array($entity->getRelationParam($link, 'type'), [IEntity::BELONGS_TO, IEntity::HAS_ONE])) {
             $foreignIds = array_values(array_filter([$entity->get("{$link}Id")]));
         } else {
@@ -381,7 +355,6 @@ trait LinkableTrait
                 $foreignService->updateEntity($foreignId, $data);
             }
         } catch (NotModified $e) {
-            // ignore
         } catch (BadRequest $e) {
             $createLinkData['entity']               = $linkData['entity'];
             $createLinkData['messages'][$foreignId] = $e->getMessage();
@@ -438,9 +411,6 @@ trait LinkableTrait
         return $this->dispatchEvent('afterLinkEntityMass', new Event(['entity' => $entity, 'service' => $this, 'link' => $link, 'result' => $result]))->getArgument('result');
     }
 
-    /**
-     * Relates the records to the foreign records by the link, in bulk.
-     */
     public function addRelation(array $ids, array $foreignIds, string $link, ?array $relationData = null): array
     {
         $entityType = $this->entityName;
@@ -449,25 +419,20 @@ trait LinkableTrait
         if (!empty($this->getMetadata()->get(['entityDefs', $entityType, 'links', $link, 'isMainAssociateRelation']))) {
             return $this->addAssociateRecords($ids, $foreignIds, $entityType, $relationData);
         }
-        // prepare service
         $service = $this->getRecordService($entityType);
         $methodName = 'massRelate' . ucfirst($link);
 
-        // if method exists
         if (method_exists($service, $methodName)) {
             return $service->$methodName($ids, $foreignIds);
         }
 
-        // prepare repository
         $repository = $this->getEntityManager()->getRepository($entityType);
 
-        // find entities
         $entities = $repository->where(['id' => $ids])->find();
 
         /** @var string $foreignEntityType */
         $foreignEntityType = $this->getForeignEntityType($entityType, $link);
 
-        // find foreign entities
         $foreignEntities = $this->getEntityManager()->getRepository($foreignEntityType)
             ->where(['id' => $foreignIds])
             ->find();
@@ -499,9 +464,6 @@ trait LinkableTrait
         return ['message' => $this->createRelationMessage($related, $notRelated, $entityType, $foreignEntityType)];
     }
 
-    /**
-     * Unrelates the records from the foreign records by the link, in bulk.
-     */
     public function removeRelation(array $ids, array $foreignIds, string $link, ?array $relationData = null): array
     {
         $entityType = $this->entityName;
@@ -511,25 +473,20 @@ trait LinkableTrait
             return $this->removeAssociateRecords($ids, $foreignIds, $entityType, $relationData);
         }
 
-        // prepare service
         $service = $this->getRecordService($entityType);
         $methodName = 'massUnrelate' . ucfirst($link);
 
-        // if method exists
         if (method_exists($service, $methodName)) {
             return $service->$methodName($ids, $foreignIds);
         }
 
-        // prepare repository
         $repository = $this->getEntityManager()->getRepository($entityType);
 
-        // find entities
         $entities = $repository->where(['id' => $ids])->find();
 
         /** @var string $foreignEntityType */
         $foreignEntityType = $this->getForeignEntityType($entityType, $link);
 
-        // find foreign entities
         $foreignEntities = $this->getEntityManager()->getRepository($foreignEntityType)
             ->where(['id' => $foreignIds])
             ->find();
@@ -559,9 +516,6 @@ trait LinkableTrait
         return ['message' => $this->createRelationMessage($unRelated, $notUnRelated, $entityType, $foreignEntityType, false)];
     }
 
-    /**
-     * The relations of the supertype shown by a subtype are served by the supertype records.
-     */
     protected function resolveSupertypeLink(array $ids, string $entityType, string $link): array
     {
         if (
@@ -571,7 +525,6 @@ trait LinkableTrait
             return [$ids, $entityType];
         }
 
-        // a subtype record has the id of its supertype record
         return [$ids, $this->getMetadata()->get(['scopes', $entityType, 'supertypeId'])];
     }
 
@@ -581,7 +534,6 @@ trait LinkableTrait
             throw new BadRequest("Associate is not set on " . $entityType);
         }
 
-        // input data validation
         if (empty($relationData['associationId'])) {
             throw new BadRequest($this->container->get('language')->translate('wrongInputData', 'exceptions'));
         }
@@ -592,9 +544,6 @@ trait LinkableTrait
             throw new BadRequest($this->container->get('language')->translate('noSuchAssociation', 'exceptions'));
         }
 
-        /**
-         * Collect entities for saving
-         */
         $toSave = [];
         foreach ($ids as $mainRecordId) {
             foreach ($foreignIds as $relatedRecordId) {

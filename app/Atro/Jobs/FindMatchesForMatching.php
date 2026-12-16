@@ -43,9 +43,6 @@ class FindMatchesForMatching extends AbstractJob implements JobInterface
         $limit      = $count > 20000 ? $this->getConfig()->get('findMatchesMaxChunkSize', 2000) : 100;
         $allChunks  = (int)ceil($count / $limit);
 
-        // Phase 1: create all jobs as Awaiting so no FindMatchesForRecords job starts
-        // running while we are still paginating — that would shift the offset and cause
-        // duplicates or missed records.
         $jobs        = [];
         $offset      = 0;
         $chunkNumber = 1;
@@ -83,7 +80,6 @@ class FindMatchesForMatching extends AbstractJob implements JobInterface
             $chunkNumber++;
         }
 
-        // Phase 2: flip all to Pending so the daemon can pick them up
         foreach ($jobs as $jobEntity) {
             $jobEntity->set('status', 'Pending');
             $jobEntity->set('executeTime', (new \DateTime())->format('Y-m-d H:i:s'));

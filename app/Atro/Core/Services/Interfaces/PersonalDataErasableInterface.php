@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Interfaces;
 
-/**
- * The personal data of the records of the entity can be erased. Implemented by Atro\Core\Services\Traits\PersonalDataErasableTrait.
- */
 interface PersonalDataErasableInterface
 {
     public function massErasePersonalData(array $params): array;
