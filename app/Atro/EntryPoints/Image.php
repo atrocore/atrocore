@@ -78,7 +78,7 @@ class Image extends AbstractEntryPoint
 
     protected function checkFile(File $file): bool
     {
-        return $this->getAcl()->checkEntity($file);
+        return $this->checkFileRead($file);
     }
 
     protected function getImageSize(string $type): ?array

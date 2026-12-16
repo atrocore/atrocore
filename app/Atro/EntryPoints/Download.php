@@ -35,7 +35,7 @@ class Download extends AbstractEntryPoint
             throw new NotFound();
         }
 
-        if (!$this->getAcl()->checkEntity($file)) {
+        if (!$this->checkFileRead($file)) {
             throw new Forbidden();
         }
 

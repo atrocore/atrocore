@@ -62,9 +62,9 @@ class File extends Base
         return $this->getEntityManager()->getRepository($this->entityType)->getLargeThumbnailUrl($this);
     }
 
-    public function getPathsData(): array
+    public function getPathsData(?string $entityName = null, ?string $entityRecordId = null): array
     {
-        return $this->getEntityManager()->getRepository($this->entityType)->getPathsData($this);
+        return $this->getEntityManager()->getRepository($this->entityType)->getPathsData($this, $entityName, $entityRecordId);
     }
 
     public function findOrCreateLocalFilePath(string $tmpDir): string

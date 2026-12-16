@@ -40,7 +40,7 @@ class Thumbnail extends AbstractEntryPoint
         $file = $this->getEntityManager()->getEntity('File', $id);
 
         // a file the user has no access to is reported the same way as a missing one
-        if (empty($file) || !$this->getAcl()->checkEntity($file)) {
+        if (empty($file) || !$this->checkFileRead($file)) {
             throw new NotFound();
         }
 

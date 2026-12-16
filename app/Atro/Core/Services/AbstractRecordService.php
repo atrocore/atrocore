@@ -464,10 +464,7 @@ abstract class AbstractRecordService extends AbstractService
         }
 
         foreach ($this->getEntityManager()->getRepository('File')->where(['id' => $ids])->find(["withDeleted" => true]) as $file) {
-            $files[$file->get('id')] = [
-                'name'      => $file->get('name'),
-                'pathsData' => $file->getPathsData(),
-            ];
+            $files[$file->get('id')] = $file;
         }
 
         foreach ($fields as $field) {
@@ -475,8 +472,8 @@ abstract class AbstractRecordService extends AbstractService
                 $fileId = $entity->get("{$field}Id");
                 if (isset($files[$fileId])) {
                     $entity->set("{$field}Id", $fileId);
-                    $entity->set("{$field}Name", $files[$fileId]['name']);
-                    $entity->set("{$field}PathsData", $files[$fileId]['pathsData']);
+                    $entity->set("{$field}Name", $files[$fileId]->get('name'));
+                    $entity->set("{$field}PathsData", $files[$fileId]->getPathsData($entity->getEntityType(), $entity->get('id')));
                 } else {
                     $entity->set("{$field}Id", null);
                     $entity->set("{$field}Name", null);
@@ -516,7 +513,7 @@ abstract class AbstractRecordService extends AbstractService
                 if ($file->id == $fileId) {
                     $entity->set("{$field}Id", $file->get('id'));
                     $entity->set("{$field}Name", $file->get('name'));
-                    $entity->set("{$field}PathsData", $file->getPathsData());
+                    $entity->set("{$field}PathsData", $file->getPathsData($entity->getEntityType(), $entity->get('id')));
                 }
             }
         }

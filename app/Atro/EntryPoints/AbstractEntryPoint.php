@@ -11,12 +11,14 @@
 
 namespace Atro\EntryPoints;
 
+use Atro\Acl\File as FileAcl;
 use Espo\Core\Acl;
 use Atro\Core\ServiceFactory;
 use Atro\Core\Utils\ClientManager;
 use Atro\Core\Utils\Config;
 use Atro\Core\Utils\Language;
 use Atro\Core\Utils\Metadata;
+use Atro\Entities\File;
 use Atro\Entities\User;
 use Espo\ORM\EntityManager;
 use Psr\Container\ContainerInterface;
@@ -57,6 +59,21 @@ abstract class AbstractEntryPoint
     protected function getAcl(): Acl
     {
         return $this->container->get('acl');
+    }
+
+    protected function checkFileRead(File $file): bool
+    {
+        $fileAcl = $this->container->get('aclManager')->getImplementation('File');
+        if (!$fileAcl instanceof FileAcl) {
+            return $this->getAcl()->checkEntity($file);
+        }
+
+        return $fileAcl->checkEntityReadInContext(
+            $this->getUser(),
+            $file,
+            (string)($_GET['entityName'] ?? ''),
+            (string)($_GET['entityRecordId'] ?? '')
+        );
     }
 
     protected function getEntityManager(): EntityManager

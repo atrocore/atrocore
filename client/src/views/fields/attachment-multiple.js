@@ -243,7 +243,16 @@ Espo.define('views/fields/attachment-multiple', 'views/fields/base', function (D
             }
         },
 
+        getPathsData: function (id) {
+            return (this.model.get(this.pathsDatasName) || {})[id] || null;
+        },
+
         getImageUrl: function (id, size) {
+            const pathsData = this.getPathsData(id);
+            if (pathsData) {
+                return (size ? pathsData.thumbnails?.[size] : null) || pathsData.download;
+            }
+
             var url = this.getBasePath() + '?entryPoint=image&id=' + id;
             if (size) {
                 url += '&size=' + size;
@@ -252,7 +261,7 @@ Espo.define('views/fields/attachment-multiple', 'views/fields/base', function (D
         },
 
         getDownloadUrl: function (id) {
-            return this.getBasePath() + '?entryPoint=download&id=' + id;
+            return this.getPathsData(id)?.download || this.getBasePath() + '?entryPoint=download&id=' + id;
         },
 
         removeId: function (id) {
@@ -320,7 +329,7 @@ Espo.define('views/fields/attachment-multiple', 'views/fields/base', function (D
             }
 
             if (link && preview === name) {
-                preview = '<a href="' + this.getBasePath() + '?entryPoint=download&id=' + id + '" target="_BLANK">' + preview + '</a>';
+                preview = '<a href="' + this.getDownloadUrl(id) + '" target="_BLANK">' + preview + '</a>';
             }
 
             var $att = $('<div>').addClass('gray-box')

@@ -19,6 +19,8 @@ use Espo\ORM\Entity;
 
 class File extends Base
 {
+    public const array FILE_FIELD_TYPES = ['asset', 'image', 'file'];
+
     public function checkEntity(User $user, Entity $entity, $data, $action)
     {
         if ($user->isAdmin()) {
@@ -46,5 +48,69 @@ class File extends Base
         }
 
         return parent::checkEntity($user, $entity, $data, $action);
+    }
+
+    public function checkEntityReadInContext(User $user, Entity $file, string $entityName, string $entityRecordId): bool
+    {
+        if ($this->getAclManager()->checkEntity($user, $file, 'read')) {
+            return true;
+        }
+
+        if ($entityName === '' || $entityRecordId === '' || in_array($entityName, ['File', 'Note'], true)) {
+            return false;
+        }
+
+        if (empty($this->getMetadata()->get(['scopes', $entityName, 'entity']))) {
+            return false;
+        }
+
+        $record = $this->getEntityManager()->getEntity($entityName, $entityRecordId);
+        if (empty($record) || !$this->getAclManager()->checkEntity($user, $record, 'read')) {
+            return false;
+        }
+
+        return $this->isInFileField($user, $file, $record) || $this->isAttachedToStream($file, $record);
+    }
+
+    protected function isInFileField(User $user, Entity $file, Entity $record): bool
+    {
+        $forbiddenFields = $this->getAclManager()->getScopeForbiddenFieldList($user, $record->getEntityType(), 'read');
+
+        foreach ($this->getMetadata()->get(['entityDefs', $record->getEntityType(), 'fields'], []) as $field => $defs) {
+            if (
+                in_array($defs['type'] ?? null, self::FILE_FIELD_TYPES, true)
+                && !in_array($field, $forbiddenFields, true)
+                && $record->get("{$field}Id") === $file->get('id')
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function isAttachedToStream(Entity $file, Entity $record): bool
+    {
+        $notes = $this->getEntityManager()->getRepository('Note')
+            ->where([
+                'parentType' => $record->getEntityType(),
+                'parentId'   => $record->get('id'),
+                'data*'      => '%"' . $file->get('id') . '"%',
+            ])
+            ->find();
+
+        foreach ($notes as $note) {
+            $attachmentsIds = ((array)($note->get('data') ?? []))['attachmentsIds'] ?? [];
+            if (is_array($attachmentsIds) && in_array($file->get('id'), $attachmentsIds, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function getMetadata()
+    {
+        return $this->container->get('metadata');
     }
 }
