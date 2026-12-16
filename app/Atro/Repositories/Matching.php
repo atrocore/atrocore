@@ -70,6 +70,16 @@ class Matching extends Base
                 $entity->set('masterEntity', $this->getMetadata()->get("scopes.{$entity->get('entity')}.primaryEntityId"));
             }
 
+            $consolidation = $this->getEntityManager()->getRepository('Consolidation')->getByEntityName($entity->get('masterEntity'));
+            if (!empty($consolidation) && $consolidation->get('grouping') === 'byKey') {
+                throw new BadRequest(
+                    sprintf(
+                        $this->getLanguage()->translate('matchingNotAllowedForKeyGrouping', 'exceptions', 'Matching'),
+                        (string)$entity->get('masterEntity')
+                    )
+                );
+            }
+
             $exists = $this->where([
                 'entity' => $entity->get('entity'),
                 'type'   => $entity->get('type')

@@ -28,6 +28,227 @@ use Espo\ORM\EntityCollection;
 
 class Consolidation extends Base
 {
+    public const string GROUPING_BY_MATCHING = 'byMatching';
+
+    public const string GROUPING_BY_KEY = 'byKey';
+
+    private const int KEY_GROUPS_PAGE_SIZE = 500;
+
+    public function putAclMeta(Entity $entity): void
+    {
+        parent::putAclMeta($entity);
+
+        $entity->setAvailableAction('consolidateByKey', $this->isKeyGrouping($entity) && $this->getAcl()->check($entity, 'edit'));
+    }
+
+    public function isKeyGrouping(Entity $consolidation): bool
+    {
+        return $consolidation->get('grouping') === self::GROUPING_BY_KEY;
+    }
+
+    public function isRelationEntity(string $entityName): bool
+    {
+        return $this->getMetadata()->get(['scopes', $entityName, 'type']) === 'Relation';
+    }
+
+    public function getGroupingOptions(string $entityName): array
+    {
+        $options = [self::GROUPING_BY_MATCHING];
+        if ($this->isRelationEntity($entityName)) {
+            $options[] = self::GROUPING_BY_KEY;
+        }
+
+        $result = [];
+        foreach ($options as $option) {
+            $result[] = [
+                'id'   => $option,
+                'name' => $this->getLanguage()->translateOption($option, 'grouping', 'Consolidation'),
+            ];
+        }
+
+        return $result;
+    }
+
+    public function getKeyFields(string $masterEntityName): array
+    {
+        $fields = [];
+        foreach ($this->getMetadata()->get(['entityDefs', $masterEntityName, 'fields'], []) as $name => $defs) {
+            if (($defs['type'] ?? null) === 'link' && !empty($defs['relationField'])) {
+                $fields[] = $name;
+            }
+        }
+
+        return $fields;
+    }
+
+    public function consolidateByKeyForContributor(Entity $contributor): void
+    {
+        $masterEntity  = (string)$this->getMetadata()->get(['scopes', $contributor->getEntityName(), 'primaryEntityId']);
+        $consolidation = $this->getRepository()->getByEntityName($masterEntity);
+
+        if (empty($consolidation) || !$this->isKeyGrouping($consolidation) || empty($consolidation->get('consolidateAutomatically'))) {
+            return;
+        }
+
+        $keyFields = $this->getKeyFields($masterEntity);
+
+        $keyChanged = $contributor->isNew();
+        foreach ($keyFields as $field) {
+            $keyChanged = $keyChanged || $contributor->isAttributeChanged($field . 'Id');
+        }
+
+        if (!$keyChanged) {
+            return;
+        }
+
+        $this->releaseFromMaster($consolidation, $contributor, $keyFields);
+
+        $keyValues = $this->getKeyValues($contributor, $keyFields);
+        if ($keyValues !== null) {
+            $this->consolidateKeyGroup($consolidation, $keyValues);
+        }
+    }
+
+    public function consolidateKeyGroup(Entity $consolidation, array $keyValues): ?Entity
+    {
+        $masterEntity          = (string)$consolidation->get('entityId');
+        $contributorEntityName = (string)$this->getRepository()->getContributorEntityName($masterEntity);
+
+        $where = [];
+        foreach ($keyValues as $field => $value) {
+            $where[$field . 'Id'] = $value;
+        }
+
+        $candidates = new EntityCollection([], $contributorEntityName);
+        foreach ($this->getEntityManager()->getRepository($contributorEntityName)->where($where)->find() as $contributor) {
+            $candidates->append($contributor);
+        }
+
+        $candidates = $this->filterSkippedCandidates($consolidation, $candidates, null);
+        if (count($candidates) === 0) {
+            return null;
+        }
+
+        $master = $this->getEntityManager()->getRepository($masterEntity)->where($where)->findOne();
+
+        if (empty($master)) {
+            $master = $this->createMasterRecord($candidates);
+        } else {
+            $this->updateMasterRecord($master, $candidates);
+        }
+
+        if (empty($master)) {
+            return null;
+        }
+
+        foreach ($candidates as $contributor) {
+            if ($contributor->get('masterRecordId') === $master->get('id')) {
+                continue;
+            }
+
+            $contributor->set('masterRecordId', $master->get('id'));
+            $this->getEntityManager()->saveEntity($contributor, ['skipUpdateMasterRecord' => true]);
+        }
+
+        return $master;
+    }
+
+    public function consolidateAllByKey(Entity $consolidation): int
+    {
+        if (!$this->isKeyGrouping($consolidation)) {
+            throw new BadRequest($this->translate('groupingByKeyRequired', 'exceptions', 'Consolidation'));
+        }
+
+        $keyFields = $this->getKeyFields((string)$consolidation->get('entityId'));
+
+        $count  = 0;
+        $offset = 0;
+        do {
+            $groups = $this->getRepository()->getKeyGroupsPage($consolidation, $keyFields, $offset, self::KEY_GROUPS_PAGE_SIZE);
+            foreach ($groups as $keyValues) {
+                if (!empty($this->consolidateKeyGroup($consolidation, $keyValues))) {
+                    $count++;
+                }
+            }
+            $offset += self::KEY_GROUPS_PAGE_SIZE;
+        } while (count($groups) === self::KEY_GROUPS_PAGE_SIZE);
+
+        return $count;
+    }
+
+    public function consolidateByKeyViaJob(Entity $consolidation): string
+    {
+        if (!$this->getAcl()->check($consolidation, 'edit')) {
+            throw new Forbidden();
+        }
+
+        if (!$this->isKeyGrouping($consolidation)) {
+            throw new BadRequest($this->translate('groupingByKeyRequired', 'exceptions', 'Consolidation'));
+        }
+
+        $job = $this->getEntityManager()->getEntity('Job');
+        $job->set([
+            'name'        => 'Consolidate by key [' . $consolidation->get('entityId') . ']',
+            'type'        => 'ConsolidateByKey',
+            'status'      => 'Pending',
+            'priority'    => 100,
+            'ownerUserId' => $this->getUser()->id,
+            'executeTime' => (new \DateTime())->format('Y-m-d H:i:s'),
+            'payload'     => ['consolidationId' => $consolidation->get('id')],
+        ]);
+        $this->getEntityManager()->saveEntity($job);
+
+        return (string)$job->get('id');
+    }
+
+    protected function getKeyValues(Entity $contributor, array $keyFields): ?array
+    {
+        $keyValues = [];
+        foreach ($keyFields as $field) {
+            $value = $contributor->get($field . 'Id');
+            if (empty($value)) {
+                return null;
+            }
+            $keyValues[$field] = $value;
+        }
+
+        return empty($keyValues) ? null : $keyValues;
+    }
+
+    protected function releaseFromMaster(Entity $consolidation, Entity $contributor, array $keyFields): void
+    {
+        $masterId = $contributor->get('masterRecordId');
+        if (empty($masterId)) {
+            return;
+        }
+
+        $masterEntity = (string)$consolidation->get('entityId');
+        $master       = $this->getEntityManager()->getEntity($masterEntity, $masterId);
+        if (empty($master)) {
+            return;
+        }
+
+        $keyValues = $this->getKeyValues($contributor, $keyFields);
+        $sameKey   = $keyValues !== null;
+        foreach ($keyValues ?? [] as $field => $value) {
+            $sameKey = $sameKey && $master->get($field . 'Id') === $value;
+        }
+
+        if ($sameKey) {
+            return;
+        }
+
+        $contributor->set('masterRecordId', null);
+        $this->getEntityManager()->saveEntity($contributor, ['skipUpdateMasterRecord' => true]);
+
+        $remaining = $this->getEntityManager()->getRepository($contributor->getEntityName())->where(['masterRecordId' => $masterId])->count();
+        if ($remaining === 0 && !empty($consolidation->get('deleteInvalidMastersAutomatically'))) {
+            $this->getEntityManager()->removeEntity($master);
+        } elseif ($remaining > 0) {
+            $this->refreshMasterRecord($master);
+        }
+    }
+
     public function updateMasterForContributor(Entity $contributor): bool
     {
         $master = $contributor->get('masterRecord');
@@ -106,7 +327,10 @@ class Consolidation extends Base
 
     public function buildMasterRecordPayload(Entity $consolidation, EntityCollection $candidates, ?Entity $master, string $consolidationScript): ?array
     {
-        if (empty($consolidationScript)) {
+        $isKeyGrouping = $this->isKeyGrouping($consolidation);
+        $useScript     = !$isKeyGrouping || !empty($consolidation->get('useConsolidationScript'));
+
+        if ($useScript && empty($consolidationScript)) {
             throw new BadRequest($this->translate('consolidationScriptIsMissing', 'exceptions', 'Consolidation'));
         }
 
@@ -119,27 +343,47 @@ class Consolidation extends Base
 
         $candidates = $filteredCandidates;
 
-        $templateData = [
-            'candidates'   => $candidates,
-            'contributors' => $master !== null
-                ? $master->get("derived{$contributorEntityName}Records", ['noCache' => true])
-                : new EntityCollection([], $contributorEntityName),
-            'masterRecord' => $master,
-        ];
+        $masterRecordData = [];
 
-        $res = $this->getTwig()->renderTemplate($consolidationScript, $templateData);
-        $masterRecordData = json_decode((string)$res, true);
+        if ($useScript) {
+            $templateData = [
+                'candidates'   => $candidates,
+                'contributors' => $master !== null
+                    ? $master->get("derived{$contributorEntityName}Records", ['noCache' => true])
+                    : new EntityCollection([], $contributorEntityName),
+                'masterRecord' => $master,
+            ];
 
-        if (!is_array($masterRecordData)) {
-            throw new BadRequest(sprintf($this->translate('consolidationScriptIsNotValid', 'exceptions', 'Consolidation'), $res));
+            $res = $this->getTwig()->renderTemplate($consolidationScript, $templateData);
+            $masterRecordData = json_decode((string)$res, true);
+
+            if (!is_array($masterRecordData)) {
+                throw new BadRequest(sprintf($this->translate('consolidationScriptIsNotValid', 'exceptions', 'Consolidation'), $res));
+            }
+        }
+
+        if ($isKeyGrouping && count($candidates) > 0) {
+            $masterRecordData = array_merge($masterRecordData, $this->buildKeyPayload($consolidation, $candidates));
         }
 
         return $masterRecordData;
     }
 
+    protected function buildKeyPayload(Entity $consolidation, EntityCollection $candidates): array
+    {
+        $first = $candidates[0];
+
+        $payload = [];
+        foreach ($this->getKeyFields((string)$consolidation->get('entityId')) as $field) {
+            $payload[$field . 'Id'] = $first->get($field . 'Id');
+        }
+
+        return $payload;
+    }
+
     public function filterSkippedCandidates(Entity $consolidation, EntityCollection $candidates, ?Entity $master): EntityCollection
     {
-        $skipUnresolvedLinks = !empty($consolidation->get('skipUnresolvedLinks'));
+        $skipUnresolvedLinks = !empty($consolidation->get('skipUnresolvedLinks')) || $this->isKeyGrouping($consolidation);
 
         if (empty($consolidation->get('skipCondition')) && !$skipUnresolvedLinks) {
             return $candidates;

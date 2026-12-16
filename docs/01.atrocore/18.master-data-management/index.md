@@ -171,6 +171,8 @@ The consolidation of contributor records into master records is configured via *
 - **Consolidate Automatically** – when enabled, cluster items are consolidated automatically by the `Create Clusters` scheduled job. When checked, the **Minimum Matching Score** field becomes required and defines the consolidation threshold.
 - **Delete Invalid Masters Automatically** – when enabled, excess master records in invalid clusters are deleted automatically.
 - **Skip Records With Unresolved Links** – when enabled, contributor records whose [link is not resolved yet](#link-resolution) are excluded from `candidates`, in addition to the Skip Condition.
+- **Grouping** – `By Matching` (default) groups the contributor records into [clusters](./19.clusters/index.md). `By Key` is available for [relation entities](#many-to-many-relations) only.
+- **Use Consolidation Script** – available for the grouping `By Key`. When disabled, the master record only gets the values of the key links.
 
 See [Clusters](./19.clusters/index.md) for details on how these settings are applied during the clustering and consolidation workflow.
 
@@ -251,6 +253,22 @@ The **Resolve Links** [action type](../03.administration/06.actions/index.md) re
 Large sets of records are split into several background jobs.
 
 Because the Create Clusters job consolidates the master entities independently of each other, a link may be unresolved the first time a record is consolidated. Enable **Skip Records With Unresolved Links** in the [Consolidation](#consolidation) of the master entity to postpone such records until their links are resolved. This setting applies only to the consolidation. The consolidation script copies the resolved link like any other field, e.g. `"machineTypeId": "{{ (candidates|last).machineTypeId }}"`, and **Update Master Automatically** updates the master record when the resolved link changes.
+
+## Many-to-Many Relations
+
+A relation entity, which stores a many-to-many relation between two entities (e.g. `Product Category`), can be consolidated like any other entity. Its contributor entity is created like [any other contributor entity](#create-contributor-entity), with the relation entity as the primary entity. The contributor entity has a link to each of the two related master entities, e.g. `Product` and `Category`, and the fields of the relation entity.
+
+The records of the relation entity are loaded by their own [Data Pipelines](#data-pipelines) from a source entity that references the source records of both related entities. The two links of the contributor entity are resolved with two [Link Resolutions](#link-resolution), one for each link, e.g. `Product Category Contributor.Product` with the Source Link Field `Product Source` and `Product Category Contributor.Category` with the Source Link Field `Category Source`.
+
+The relation is consolidated by **key** instead of by clusters. Set the **Grouping** of the [Consolidation](#consolidation) of the relation entity to `By Key`:
+
+- no clusters are created, and no matchings are needed;
+- all contributor records that have the same value in both links are consolidated into one master record, e.g. all contributor records of one product and one category;
+- contributor records with an unresolved link are always skipped, so a master record of the relation is created only when the master records of both related entities exist;
+- the **Consolidation Script** receives all contributor records of the group in `candidates` and defines the other fields of the master record, e.g. `{"active": {{ candidates|filter(c => c.active)|length > 0 ? "true" : "false" }}}`. The values of the two links are always set by the system. If **Use Consolidation Script** is disabled, the master record contains only these values;
+- when **Consolidate Automatically** is enabled, a contributor record is consolidated as soon as it is saved with both links resolved and again when one of its links changes. A contributor record whose key changes leaves its master record, which is deleted when it has no contributor records left and **Delete Invalid Masters Automatically** is enabled;
+- the **Consolidate By Key** action of the Consolidation creates a background job that consolidates all existing contributor records. The `Create Clusters` scheduled job creates the same job for every Consolidation with the grouping `By Key` and **Consolidate Automatically** enabled, so records that were not consolidated yet are caught up. This job waits until all cluster jobs are finished, because the related master records may be created by them;
+- matchings cannot be created for an entity that is consolidated by key, and the grouping `By Key` cannot be selected while matchings exist for the entity.
 
 ## Data Lineage Panel
 

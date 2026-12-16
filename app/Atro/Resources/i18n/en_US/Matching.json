@@ -29,6 +29,7 @@
   "exceptions": {
     "noRules": "Activation is blocked. No matching rules have been defined for this matching.",
     "masterRecordEntityInvalid": "The entity %s cannot be used for a Master Record matching. Only a derived entity with the Staging role is allowed.",
-    "noBlockingRules": "Activation is blocked. No blocking rules have been defined for this matching."
+    "noBlockingRules": "Activation is blocked. No blocking rules have been defined for this matching.",
+    "matchingNotAllowedForKeyGrouping": "The entity %s is consolidated by key, matchings cannot be created for it"
   }
 }

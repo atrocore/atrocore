@@ -389,15 +389,31 @@ class Base extends RDB
     {
         parent::afterSave($entity, $options);
 
+        if (empty($options['skipUpdateMasterRecord'])) {
+            $this->consolidateByKey($entity);
+        }
+
         if ($entity->has('modifiedAt') && $entity->isAttributeChanged('modifiedAt') && empty($options['skipUpdateMasterRecord'])) {
             $this->updateMasterRecord($entity);
+        }
+    }
+
+    protected function consolidateByKey(Entity $entity): void
+    {
+        if (empty($this->getMetadata()->get(['scopes', $entity->getEntityName(), 'keyGroupingConsolidation']))) {
+            return;
+        }
+
+        try {
+            $this->container->get('serviceFactory')->create('Consolidation')->consolidateByKeyForContributor($entity);
+        } catch (Forbidden|BadRequest $e) {
         }
     }
 
     protected function updateMasterRecord(Entity $entity): void
     {
         $masterEntityName = $this->getMetadata()->get("scopes.{$entity->getEntityName()}.primaryEntityId");
-        if (!$masterEntityName) {
+        if (!$masterEntityName || $this->getMetadata()->get(['scopes', $entity->getEntityName(), 'keyGroupingConsolidation'])) {
             return;
         }
 

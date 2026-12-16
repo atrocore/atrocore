@@ -13,6 +13,14 @@
       ],
       [
         {
+          "name": "grouping"
+        },
+        {
+          "name": "useConsolidationScript"
+        }
+      ],
+      [
+        {
           "name": "skipCondition",
           "fullWidth": true
         }

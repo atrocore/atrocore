@@ -68,6 +68,8 @@ class Metadata extends AbstractMetadataListener
 
         $this->prepareLinkResolutions($data);
 
+        $this->prepareKeyGroupingConsolidations($data);
+
         $this->addAttributesToEntity($data);
 
         $data = $this->prepareMultiLang($data);
@@ -308,6 +310,37 @@ class Metadata extends AbstractMetadataListener
         sort($contributorEntities);
 
         $data['entityDefs']['ActionTypeResolveLink']['fields']['sourceEntity']['options'] = $contributorEntities;
+    }
+
+    protected function prepareKeyGroupingConsolidations(array &$data): void
+    {
+        if (!$this->getConfig()->get('isInstalled', false)) {
+            return;
+        }
+
+        $masterEntities = $this->getDataManager()->getCacheData('key_grouping_consolidations');
+        if ($masterEntities === null) {
+            try {
+                $masterEntities = $this->getDbal()->createQueryBuilder()
+                    ->select('entity_id')
+                    ->from('consolidation')
+                    ->where('deleted = :false')
+                    ->andWhere('grouping = :grouping')
+                    ->andWhere('entity_id IS NOT NULL')
+                    ->setParameter('false', false, ParameterType::BOOLEAN)
+                    ->setParameter('grouping', 'byKey')
+                    ->fetchFirstColumn();
+            } catch (\Throwable $e) {
+                $masterEntities = [];
+            }
+            $this->getDataManager()->setCacheData('key_grouping_consolidations', $masterEntities);
+        }
+
+        foreach ($data['scopes'] ?? [] as $scope => $scopeDefs) {
+            if (($scopeDefs['role'] ?? null) === 'contributor' && in_array($scopeDefs['primaryEntityId'] ?? null, $masterEntities, true)) {
+                $data['scopes'][$scope]['keyGroupingConsolidation'] = true;
+            }
+        }
     }
 
     protected function prepareDataPipeline(array &$data): void
@@ -2850,6 +2883,11 @@ class Metadata extends AbstractMetadataListener
             $primaryEntity  = $scopeDefs['primaryEntityId'];
             $excludedFields = [];
             $usedForeigns   = [];
+            $relationSides  = $this->getRelationEntitySides($data, $primaryEntity);
+
+            if (!empty($relationSides)) {
+                $this->prepareRelationDerivativeDefs($data, $scope, $relationSides);
+            }
 
             // clone entity defs
             foreach ($data['entityDefs'][$primaryEntity]['fields'] ?? [] as $fieldName => $fieldDefs) {
@@ -3038,7 +3076,10 @@ class Metadata extends AbstractMetadataListener
             foreach ($data['app']['derivativeEntityFields'] ?? [] as $field) {
                 $derivativeOverride[$field] = $scopeDefs[$field] ?? null;
             }
-            $data['scopes'][$scope] = array_merge($data['scopes'][$primaryEntity], $derivativeOverride);
+            $data['scopes'][$scope] = array_merge(
+                empty($relationSides) ? $data['scopes'][$primaryEntity] : $this->getRelationDerivativeScopeDefs($data['scopes'][$primaryEntity] ?? []),
+                $derivativeOverride
+            );
 
             if (array_key_exists('module', $data['scopes'][$scope])) {
                 unset($data['scopes'][$scope]['module']);
@@ -3062,7 +3103,9 @@ class Metadata extends AbstractMetadataListener
                 unset($data['scopes'][$scope]['dataPipelineTargets']);
             }
 
-            $data['clientDefs'][$scope] = array_merge($data['clientDefs'][$primaryEntity] ?? [], [
+            $primaryClientDefs = empty($relationSides) ? ($data['clientDefs'][$primaryEntity] ?? []) : $this->getRelationTemplate('clientDefs');
+
+            $data['clientDefs'][$scope] = array_merge($primaryClientDefs, [
                 'iconClass' => $data['clientDefs'][$scope]['iconClass'] ?? null,
             ]);
 
@@ -3119,6 +3162,65 @@ class Metadata extends AbstractMetadataListener
                 'notMergeable' => true
             ];
         }
+    }
+
+    protected function getRelationEntitySides(array $data, string $relationEntity): array
+    {
+        if (($data['scopes'][$relationEntity]['type'] ?? 'Relation') !== 'Relation') {
+            return [];
+        }
+
+        $sides = [];
+        foreach ($data['entityDefs'] ?? [] as $entityName => $entityDefs) {
+            foreach ($entityDefs['links'] ?? [] as $linkDefs) {
+                if (!empty($linkDefs['relationName']) && !empty($linkDefs['entity']) && ucfirst($linkDefs['relationName']) === $relationEntity) {
+                    $sides[$entityName]         = true;
+                    $sides[$linkDefs['entity']] = true;
+                }
+            }
+        }
+
+        return count($sides) === 2 ? array_keys($sides) : [];
+    }
+
+    protected function prepareRelationDerivativeDefs(array &$data, string $scope, array $sides): void
+    {
+        $template = $this->getRelationTemplate('entityDefs');
+
+        $data['entityDefs'][$scope] = Util::merge($template, $data['entityDefs'][$scope] ?? []);
+
+        foreach ($sides as $sideEntity) {
+            $fieldName = lcfirst($sideEntity);
+
+            $data['entityDefs'][$scope]['fields'][$fieldName] = array_merge([
+                'type'     => 'link',
+                'required' => false,
+            ], $data['entityDefs'][$scope]['fields'][$fieldName] ?? []);
+
+            $data['entityDefs'][$scope]['links'][$fieldName] = array_merge([
+                'type'   => 'belongsTo',
+                'entity' => $sideEntity,
+            ], $data['entityDefs'][$scope]['links'][$fieldName] ?? []);
+        }
+    }
+
+    protected function getRelationDerivativeScopeDefs(array $primaryScopeDefs): array
+    {
+        $template = $this->getRelationTemplate('scopes');
+
+        return array_merge($template, $primaryScopeDefs, [
+            'type'            => 'Base',
+            'hasOwner'        => false,
+            'hasAssignedUser' => false,
+            'hasTeam'         => false,
+        ]);
+    }
+
+    protected function getRelationTemplate(string $type): array
+    {
+        $file = dirname(__DIR__) . ($type === 'scopes' ? '/Core/Templates/Metadata/Base/scopes.json' : "/Core/Templates/Metadata/Relation/{$type}.json");
+
+        return json_decode(file_get_contents($file), true) ?? [];
     }
 
     protected function getDerivativeIndexes(array $indexes, array $excludedFields): array

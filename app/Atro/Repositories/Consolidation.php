@@ -16,6 +16,7 @@ namespace Atro\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\ExpressionLanguage\Compiled\CompiledExpression;
 use Atro\Core\Templates\Repositories\Base;
+use Atro\Core\Utils\Util;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
@@ -52,6 +53,43 @@ class Consolidation extends Base
         return null;
     }
 
+    protected function hasMatchings(string $masterEntityName): bool
+    {
+        return !empty($this->getEntityManager()->getRepository('Matching')->where(['masterEntity' => $masterEntityName])->findOne());
+    }
+
+    public function getKeyGroupsPage(Entity $consolidation, array $keyFields, int $offset, int $limit): array
+    {
+        $contributorEntityName = (string)$this->getContributorEntityName((string)$consolidation->get('entityId'));
+
+        $columns = array_map(fn($field) => Util::toUnderScore($field . 'Id'), $keyFields);
+
+        $qb = $this->getDbal()->createQueryBuilder()
+            ->select(implode(', ', $columns))
+            ->from(Util::toUnderScore(lcfirst($contributorEntityName)))
+            ->where('deleted = :false')
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->groupBy(implode(', ', $columns))
+            ->setFirstResult($offset)
+            ->setMaxResults($limit);
+
+        foreach ($columns as $column) {
+            $qb->andWhere("$column IS NOT NULL");
+            $qb->addOrderBy($column);
+        }
+
+        $groups = [];
+        foreach ($qb->fetchAllAssociative() as $row) {
+            $keyValues = [];
+            foreach ($keyFields as $index => $field) {
+                $keyValues[$field] = $row[$columns[$index]];
+            }
+            $groups[] = $keyValues;
+        }
+
+        return $groups;
+    }
+
     protected function beforeSave(Entity $entity, array $options = [])
     {
         if ($entity->isNew()) {
@@ -84,6 +122,14 @@ class Consolidation extends Base
                 ->executeQuery();
         }
 
+        if ($entity->get('grouping') === 'byKey' && $this->getMetadata()->get(['scopes', $entity->get('entityId'), 'type']) !== 'Relation') {
+            throw new BadRequest($this->getLanguage()->translate('groupingByKeyNotAllowed', 'exceptions', 'Consolidation'));
+        }
+
+        if ($entity->get('grouping') === 'byKey' && ($entity->isNew() || $entity->isAttributeChanged('grouping')) && $this->hasMatchings((string)$entity->get('entityId'))) {
+            throw new BadRequest($this->getLanguage()->translate('groupingByKeyWithMatchings', 'exceptions', 'Consolidation'));
+        }
+
         if ($entity->isAttributeChanged('skipCondition') && !empty($entity->get('skipCondition'))) {
             try {
                 $this->getExpressionLanguage()->lint($entity->get('skipCondition'), self::SKIP_CONDITION_EXPRESSION_NAMES);
@@ -98,6 +144,10 @@ class Consolidation extends Base
     protected function afterSave(Entity $entity, array $options = [])
     {
         parent::afterSave($entity, $options);
+
+        if ($entity->isNew() || $entity->isAttributeChanged('grouping')) {
+            $this->container->get('dataManager')->clearCache();
+        }
 
         if (!$entity->isAttributeChanged('skipCondition')) {
             return;
@@ -166,6 +216,10 @@ class Consolidation extends Base
         parent::afterRemove($entity, $options);
 
         $this->deleteSkipCondition($entity);
+
+        if ($entity->get('grouping') === 'byKey') {
+            $this->container->get('dataManager')->clearCache();
+        }
     }
 
     protected function deleteSkipCondition(Entity $entity): void
