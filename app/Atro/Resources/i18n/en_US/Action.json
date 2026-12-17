@@ -77,6 +77,7 @@
       "composerAutoUpdate": "Update System",
       "updateCurrencyExchangeViaEcb": "Update Currency Exchange via ECB",
       "findMatches": "Find Matches",
+      "resolveLink": "Resolve Links",
       "createClusters": "Create Clusters",
       "calculateScriptFields": "Calculate Script Fields",
       "sendReports": "Send Anonymous Error Reports",
@@ -99,7 +100,8 @@
   "tooltips": {
     "inBackground": "Action will be executed in background with no direct success/error message. Use it, if the action's execution till take more than 30 seconds.",
     "usage": "Usage prescribes placement of the action. A Record Action requires the effected records to be preselected.",
-    "executeAs": "Specify which user the system will use to perform the action"
+    "executeAs": "Specify which user the system will use to perform the action",
+    "linkResolution": "If empty, all links of the contributor entity are resolved."
   },
   "exceptions": {
     "expressionCannotBeEmpty": "Expression cannot be empty.",
@@ -125,6 +127,7 @@
     "dataProcessing": "Data Processing",
     "personalData": "Personal Data",
     "storage": "Storage",
+    "linkResolution": "Link Resolution",
     "system": "System",
     "advanced": "Advanced"
   }

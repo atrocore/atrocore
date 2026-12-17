@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Services;
 
+use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\LinkResolution\PipelineGraph;
@@ -151,6 +152,35 @@ class LinkResolution extends Base
         }
 
         return $count;
+    }
+
+    public function resolveContributorRecord(Entity $contributor, ?string $linkResolutionId = null): bool
+    {
+        $definitions = $this->getContributorDefinitions($contributor->getEntityName(), $linkResolutionId);
+
+        foreach ($definitions as $definition) {
+            $this->applyDefinition($definition, $contributor);
+        }
+
+        return !empty($definitions);
+    }
+
+    public function resolveRecordLinksById(string $entityName, string $id): void
+    {
+        if (empty($this->getMetadata()->get(['scopes', $entityName, 'linkResolutionContributorOf']))) {
+            throw new BadRequest(sprintf($this->container->get('language')->translate('contributorEntityInvalid', 'exceptions', 'LinkResolution'), $entityName));
+        }
+
+        $contributor = $this->getEntityManager()->getRepository($entityName)->get($id);
+        if (empty($contributor)) {
+            throw new NotFound();
+        }
+
+        if (!$this->getUser()->isAdmin() && !$this->getAcl()->check($contributor, 'edit')) {
+            throw new Forbidden();
+        }
+
+        $this->resolveContributorRecord($contributor);
     }
 
     public function resolveFromOriginal(Entity $original): void
@@ -322,6 +352,23 @@ class LinkResolution extends Base
         }
 
         return $record;
+    }
+
+    protected function getContributorDefinitions(string $entityName, ?string $linkResolutionId): array
+    {
+        $result = [];
+        foreach ($this->getMetadata()->get(['scopes', $entityName, 'linkResolutionContributorOf'], []) as $id) {
+            if (!empty($linkResolutionId) && $id !== $linkResolutionId) {
+                continue;
+            }
+
+            $definition = $this->getDefinition($id);
+            if (!empty($definition)) {
+                $result[] = $definition;
+            }
+        }
+
+        return $result;
     }
 
     protected function getDefinitions(string $scopeKey, string $entityName): array

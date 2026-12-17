@@ -3967,7 +3967,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             let runAction = (extraData) => {
                 this.notify(this.translate('Loading...'));
-                const data = Object.assign({ action: name, scope: scope, id: id }, extraData || {});
+                const data = Object.assign({ action: name, scope: scope, entityName: scope, id: id }, extraData || {});
                 this.ajaxRequest(url, actionDefs.method || 'POST', JSON.stringify(data))
                     .then(response => {
                         if (actionDefs.resultField && response && response[actionDefs.resultField]) {

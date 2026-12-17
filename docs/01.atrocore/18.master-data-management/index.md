@@ -238,6 +238,18 @@ The resolution runs automatically:
 
 The **Resolve Links** action of a Link Resolution creates a background job that resolves the links of all existing contributor records. The job is also created when a Link Resolution is created or its configuration is changed.
 
+### Resolving links on demand
+
+The **Resolve Links** button on the detail page and in the row actions of a contributor record resolves all its links immediately, for every Link Resolution of its entity. It requires edit access to the record.
+
+The **Resolve Links** [action type](../03.administration/06.actions/index.md) resolves the links of many records. Its settings are:
+
+- **Contributor Entity** - the contributor entity whose records are processed.
+- **Link Resolution** - optional, must belong to the contributor entity. If it is empty, all Link Resolutions of the contributor entity are resolved.
+- **Apply to preselected records** - available for the usage `Record`. If it is enabled, the action works on the records selected in the list or on the record in the detail page. If it is disabled, it works on all records found by the filter of the action.
+
+Large sets of records are split into several background jobs.
+
 Because the Create Clusters job consolidates the master entities independently of each other, a link may be unresolved the first time a record is consolidated. Enable **Skip Records With Unresolved Links** in the [Consolidation](#consolidation) of the master entity to postpone such records until their links are resolved. This setting applies only to the consolidation. The consolidation script copies the resolved link like any other field, e.g. `"machineTypeId": "{{ (candidates|last).machineTypeId }}"`, and **Update Master Automatically** updates the master record when the resolved link changes.
 
 ## Data Lineage Panel

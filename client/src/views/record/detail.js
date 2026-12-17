@@ -494,6 +494,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                 this.ajaxRequest(url, actionDefs.method || 'POST', JSON.stringify({
                     action: name,
                     scope: scope,
+                    entityName: scope,
                     id: id
                 }))
                     .then(response => {

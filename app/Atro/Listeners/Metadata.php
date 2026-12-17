@@ -250,6 +250,8 @@ class Metadata extends AbstractMetadataListener
         }
         $this->getDataManager()->setCacheData('link_resolution', $rows);
 
+        $contributorEntities = [];
+
         foreach ($rows as $row) {
             try {
                 $definition = Definition::build(
@@ -270,7 +272,18 @@ class Metadata extends AbstractMetadataListener
 
             $data['app']['linkResolutions'][$id] = $definition;
 
+            $contributorEntities[$definition['contributorEntity']] = $definition['contributorEntity'];
+
             $data['scopes'][$definition['contributorEntity']]['linkResolutionContributorOf'][] = $id;
+            $data['clientDefs'][$definition['contributorEntity']]['detailActions']['resolveLinks'] = [
+                'url'       => 'contributorLinkResolution',
+                'refresh'   => true,
+                'sortOrder' => 240,
+            ];
+            $data['clientDefs'][$definition['contributorEntity']]['listActions']['resolveLinks']   = [
+                'url'       => 'contributorLinkResolution',
+                'sortOrder' => 240,
+            ];
             $data['scopes'][$definition['originalLinkEntity']]['linkResolutionOriginalOf'][]   = $id;
             $data['scopes'][$definition['linkedContributorEntity']]['linkResolutionLinkedOf'][] = $id;
             $data['scopes'][$definition['masterEntity']]['linkResolutionMasterOf'][]            = $id;
@@ -291,6 +304,10 @@ class Metadata extends AbstractMetadataListener
                 'entity' => $definition['originalLinkTargetEntity'],
             ];
         }
+
+        sort($contributorEntities);
+
+        $data['entityDefs']['ActionTypeResolveLink']['fields']['sourceEntity']['options'] = $contributorEntities;
     }
 
     protected function prepareDataPipeline(array &$data): void
@@ -3045,7 +3062,7 @@ class Metadata extends AbstractMetadataListener
                 unset($data['scopes'][$scope]['dataPipelineTargets']);
             }
 
-            $data['clientDefs'][$scope] = array_merge($data['clientDefs'][$primaryEntity], [
+            $data['clientDefs'][$scope] = array_merge($data['clientDefs'][$primaryEntity] ?? [], [
                 'iconClass' => $data['clientDefs'][$scope]['iconClass'] ?? null,
             ]);
 
