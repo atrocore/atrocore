@@ -19,7 +19,7 @@
   },
   "actions": {
     "unlinkRelatedAttribute": "Delete and retain for records",
-    "cascadeUnlinkRelatedAttribute": "Delete and from records"
+    "cascadeUnlinkRelatedAttribute": "Delete and remove from records"
   },
   "exceptions": {
     "entityCannotBeChanged": "Entity cannot be changed.",

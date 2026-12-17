@@ -25,6 +25,8 @@ Espo.define('views/record/panels/associated-records', ['views/record/panels/reco
 
         showMore: true,
 
+        massActionsEnabled: true,
+
         getCreateLink() {
             return 'associatedItemRelations';
         },
@@ -34,11 +36,11 @@ Espo.define('views/record/panels/associated-records', ['views/record/panels/reco
         },
 
         setup() {
+            this.defs.recordListView = this.getMetadata().get('clientDefs.' + this.model.name + '.recordViews.list') || "views/record/list"
+
             Dep.prototype.setup.call(this);
 
             this.scope = this.model.name
-
-            this.defs.recordListView = this.getMetadata().get('clientDefs.' + this.scope + '.recordViews.list') || "views/record/list"
 
             this.listenTo(this, 'groups-rendered', () => {
                 setTimeout(() => this.regulateTableSizes(), 500)
@@ -69,20 +71,16 @@ Espo.define('views/record/panels/associated-records', ['views/record/panels/reco
 
         updateCollectionTotal() {
             let total = 0
+            const relationModels = []
             this.groups.forEach(group => {
                 const groupCollection = this.getView(group.key)?.collection;
                 if (!groupCollection) return;
 
                 total += groupCollection.total;
-                groupCollection.forEach(item => {
-                    item = item.relationModel
-                    if (this.collection.get(item.get('id'))) {
-                        this.collection.remove(item.get('id'));
-                    }
-                    this.collection.add(item);
-                });
+                groupCollection.forEach(item => relationModels.push(item.relationModel));
             })
 
+            this.collection.reset(relationModels)
             this.collection.total = total
             this.collection.trigger('update-total', this.collection)
         },
@@ -181,6 +179,32 @@ Espo.define('views/record/panels/associated-records', ['views/record/panels/reco
                     this.notify('Removed', 'success');
                     this.model.trigger('after:unrelate');
                 });
+        },
+
+        getExtraMassActions() {
+            return this.getAcl().check(this.getAclScope(), 'delete') ? ['unlink'] : [];
+        },
+
+        massActionUnlink(data, items) {
+            items = items.filter(item => item.model.relationModel);
+            if (!items.length) {
+                return;
+            }
+
+            this.confirm({
+                message: this.translate('removeSelectedAssociationsConfirmation', 'messages'),
+                confirmText: this.translate('Unlink')
+            }, () => {
+                this.notify('removing');
+                this.ajaxPostRequest('entityMassDelete', {
+                    entityName: items[0].model.relationModel.name,
+                    ids: items.map(item => String(item.model.relationModel.get('id')))
+                }).done(() => {
+                    this.notify(false);
+                    this.notify('Unlinked', 'success');
+                    this.afterMassAction();
+                });
+            }, this);
         },
 
         actionDeleteAllRelationshipEntities(data) {

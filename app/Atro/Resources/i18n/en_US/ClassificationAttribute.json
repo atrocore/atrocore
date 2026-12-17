@@ -48,6 +48,10 @@
     "removeRelatedAttributeGroup": "Are you sure you want to delete all Attributes for the selected Attribute Group from the selected Classification? All related records will retain these Attributes.",
     "removeRelatedAttributeGroupCascade": "Are you sure you want to delete all attributes for the selected Attribute Group from the selected Classification and their related records? All related Attribute Values will be also removed."
   },
+  "massActions": {
+    "remove": "Delete and retain for records",
+    "removeWithValues": "Delete and remove from records"
+  },
   "exceptions": {
     "attributeEntityMismatch": "Attribute \"%s\" belongs to %s, whereas the classification is for %s."
   }
