@@ -65,6 +65,7 @@
   "ActionTypeComposerAutoUpdate": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeUpdateCurrencyExchangeViaEcb": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeFindMatches": "\\Atro\\Services\\ActionSubtype",
+  "ActionTypeResolveLink": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeCreateClusters": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeCalculateScriptFields": "\\Atro\\Services\\ActionSubtype",
   "ActionTypeSendReports": "\\Atro\\Services\\ActionSubtype",

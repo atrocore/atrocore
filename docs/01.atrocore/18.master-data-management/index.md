@@ -170,6 +170,7 @@ The consolidation of contributor records into master records is configured via *
 - **Update Master Automatically** – when enabled, any update to a contributor record and any deconsolidation of contributor records automatically trigger an update of the linked master record according to the Consolidation Script.
 - **Consolidate Automatically** – when enabled, cluster items are consolidated automatically by the `Create Clusters` scheduled job. When checked, the **Minimum Matching Score** field becomes required and defines the consolidation threshold.
 - **Delete Invalid Masters Automatically** – when enabled, excess master records in invalid clusters are deleted automatically.
+- **Skip Records With Unresolved Links** – when enabled, contributor records whose [link is not resolved yet](#link-resolution) are excluded from `candidates`, in addition to the Skip Condition.
 
 See [Clusters](./19.clusters/index.md) for details on how these settings are applied during the clustering and consolidation workflow.
 
@@ -200,10 +201,56 @@ The script is rendered once per consolidation, regardless of how many cluster it
 
 The Skip Condition is an expression that is evaluated for each candidate. Two variables are available in it: `candidate` and `masterRecord`. Candidates for which the expression returns `true` are excluded from `candidates`, e.g. `candidate.get('name') == null`.
 
-If the Skip Condition excludes all candidates, the consolidation script is not rendered and the master record is neither created nor updated:
+If the Skip Condition (or the **Skip Records With Unresolved Links** setting) excludes all candidates, the consolidation script is not rendered and the master record is neither created nor updated:
 
 - If the master record does not exist yet, nothing is consolidated.
 - If the master record already exists, the selected contributor records are still linked to it, but its field values remain unchanged.
+
+## Link Resolution
+
+Contributor records often reference other records, for example a machine that references its machine type. In the source system the reference points to a source record, but a master record must reference the master record of the referenced entity. **Link Resolution** calculates this reference automatically. It is configured under `Administration / Link Resolutions` in the Master Data Management section.
+
+A Link Resolution record contains the following settings:
+
+- **Contributor Entity** – the contributor entity whose link is resolved, e.g. `Machine Contributor`.
+- **Original Link Entity** – the entity that holds the original link. It is the contributor entity itself or an entity from which the data reaches the contributor entity through one or more [Data Pipelines](#data-pipelines), e.g. `Machine Source`.
+- **Source Link Field** – the link of the Original Link Entity to the entity of the referenced records, e.g. `Machine Type Source`. Leave it empty when the referenced records are created from the same source records as the records of the contributor entity.
+- **Resolved Link Field** – the link of the contributor entity to the master entity, e.g. `Machine Type`. It is filled with the master record of the referenced record.
+
+The data pipeline chain from the Original Link Entity to the contributor entity, and the chain to the contributor entity of the referenced records, must be unique.
+
+### Original link
+
+For every Link Resolution the system creates a read-only unidirectional link on the contributor entity, named `Original <Resolved Link Field>`, and shows it in the [Data Lineage panel](#data-lineage-panel). It has no reverse link on the referenced entity. It points to:
+
+- the referenced source record, when a **Source Link Field** is set;
+- the contributor record of the referenced entity, when the **Source Link Field** is empty.
+
+### How links are resolved
+
+The resolved link is calculated by following the original link to the referenced record, then through the data pipelines to its contributor record, and finally to the master record of that contributor record. If any record of this chain does not exist yet, the resolved link stays unchanged.
+
+The resolution runs automatically:
+
+- when a record of the Original Link Entity is saved, which includes the execution of its data pipelines;
+- when the contributor record of the referenced entity is linked to a master record or unlinked from it;
+- when the master record is deleted, which empties the resolved links that reference it.
+
+The **Resolve Links** action of a Link Resolution creates a background job that resolves the links of all existing contributor records. The job is also created when a Link Resolution is created or its configuration is changed.
+
+### Resolving links on demand
+
+The **Resolve Links** button on the detail page and in the row actions of a contributor record resolves all its links immediately, for every Link Resolution of its entity. It requires edit access to the record.
+
+The **Resolve Links** [action type](../03.administration/06.actions/index.md) resolves the links of many records. Its settings are:
+
+- **Contributor Entity** - the contributor entity whose records are processed.
+- **Link Resolution** - optional, must belong to the contributor entity. If it is empty, all Link Resolutions of the contributor entity are resolved.
+- **Apply to preselected records** - available for the usage `Record`. If it is enabled, the action works on the records selected in the list or on the record in the detail page. If it is disabled, it works on all records found by the filter of the action.
+
+Large sets of records are split into several background jobs.
+
+Because the Create Clusters job consolidates the master entities independently of each other, a link may be unresolved the first time a record is consolidated. Enable **Skip Records With Unresolved Links** in the [Consolidation](#consolidation) of the master entity to postpone such records until their links are resolved. This setting applies only to the consolidation. The consolidation script copies the resolved link like any other field, e.g. `"machineTypeId": "{{ (candidates|last).machineTypeId }}"`, and **Update Master Automatically** updates the master record when the resolved link changes.
 
 ## Data Lineage Panel
 

@@ -86,6 +86,10 @@ Espo.define('views/record/panels/entity-filter-result', ['views/record/panels/re
                     this.trigger('panel:rebuild', this.options.defs)
                 });
 
+                if (this.defs.hiddenWhenField) {
+                    this.listenTo(this.model, `change:${this.defs.hiddenWhenField}`, () => this.toggleVisibility());
+                }
+
                 this.listenTo(this.model, 'change:prefixEnabled', () => {
                     const newScope = this.resolveScope();
                     this.scope = newScope;
@@ -191,6 +195,10 @@ Espo.define('views/record/panels/entity-filter-result', ['views/record/panels/re
                 $('.panel-entityFilterResult button[data-action="openSearchFilter"]').html(this.getFilterButtonHtml());
             }
 
+            this.toggleVisibility();
+        },
+
+        toggleVisibility() {
             if (this.panelVisible()) {
                 this.$el.parent().show();
             } else {
@@ -222,6 +230,10 @@ Espo.define('views/record/panels/entity-filter-result', ['views/record/panels/re
         },
 
         panelVisible() {
+            if (this.defs.hiddenWhenField && this.model.get(this.defs.hiddenWhenField)) {
+                return false;
+            }
+
             return !!(this.model.get('prefixEnabled') || this.model.get(this.entityField));
         },
 

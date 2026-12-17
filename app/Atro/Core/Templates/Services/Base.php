@@ -85,6 +85,10 @@ class Base extends AbstractRecordService implements
                 }
             }
         }
+
+        if (!empty($this->getMetadata()->get("scopes.{$entity->getEntityName()}.linkResolutionContributorOf"))) {
+            $entity->setAvailableAction('resolveLinks', $this->getUser()->isAdmin() || $this->getAcl()->check($entity, 'edit'));
+        }
     }
 
     public function loadAdditionalFields(Entity $entity, bool $skipLinkMultiple = false)

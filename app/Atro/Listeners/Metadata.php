@@ -19,6 +19,8 @@ use Atro\ConditionTypes\AbstractConditionType;
 use Atro\Console\CreateAction;
 use Atro\Console\CreateConditionType;
 use Atro\Core\EventManager\Event;
+use Atro\Core\LinkResolution\Definition;
+use Atro\Core\LinkResolution\Exceptions\InvalidDefinition;
 use Atro\Core\Templates\Repositories\ReferenceData;
 use Atro\Entities\File;
 use Atro\Repositories\NotificationRule;
@@ -63,6 +65,8 @@ class Metadata extends AbstractMetadataListener
         $this->prepareSubtypes($data);
 
         $this->prepareDerivatives($data);
+
+        $this->prepareLinkResolutions($data);
 
         $this->addAttributesToEntity($data);
 
@@ -220,6 +224,90 @@ class Metadata extends AbstractMetadataListener
                 ];
             }
         }
+    }
+
+    protected function prepareLinkResolutions(array &$data): void
+    {
+        if (!$this->getConfig()->get('isInstalled', false)) {
+            return;
+        }
+
+        $rows = $this->getDataManager()->getCacheData('link_resolution');
+        if ($rows === null) {
+            try {
+                $rows = $this->getDbal()->createQueryBuilder()
+                    ->select('id, contributor_entity_id, original_link_entity_id, source_link_field, resolved_link_field')
+                    ->from('link_resolution')
+                    ->where('deleted = :false')
+                    ->andWhere('contributor_entity_id IS NOT NULL')
+                    ->andWhere('original_link_entity_id IS NOT NULL')
+                    ->andWhere('resolved_link_field IS NOT NULL')
+                    ->setParameter('false', false, ParameterType::BOOLEAN)
+                    ->fetchAllAssociative();
+            } catch (\Throwable $e) {
+                $rows = [];
+            }
+        }
+        $this->getDataManager()->setCacheData('link_resolution', $rows);
+
+        $contributorEntities = [];
+
+        foreach ($rows as $row) {
+            try {
+                $definition = Definition::build(
+                    [
+                        'contributorEntityId'  => $row['contributor_entity_id'],
+                        'originalLinkEntityId' => $row['original_link_entity_id'],
+                        'sourceLinkField'      => $row['source_link_field'],
+                        'resolvedLinkField'    => $row['resolved_link_field'],
+                    ],
+                    $data['scopes'] ?? [],
+                    $data['entityDefs'] ?? []
+                );
+            } catch (InvalidDefinition $e) {
+                continue;
+            }
+
+            $id = $row['id'];
+
+            $data['app']['linkResolutions'][$id] = $definition;
+
+            $contributorEntities[$definition['contributorEntity']] = $definition['contributorEntity'];
+
+            $data['scopes'][$definition['contributorEntity']]['linkResolutionContributorOf'][] = $id;
+            $data['clientDefs'][$definition['contributorEntity']]['detailActions']['resolveLinks'] = [
+                'url'       => 'contributorLinkResolution',
+                'refresh'   => true,
+                'sortOrder' => 240,
+            ];
+            $data['clientDefs'][$definition['contributorEntity']]['listActions']['resolveLinks']   = [
+                'url'       => 'contributorLinkResolution',
+                'sortOrder' => 240,
+            ];
+            $data['scopes'][$definition['originalLinkEntity']]['linkResolutionOriginalOf'][]   = $id;
+            $data['scopes'][$definition['linkedContributorEntity']]['linkResolutionLinkedOf'][] = $id;
+            $data['scopes'][$definition['masterEntity']]['linkResolutionMasterOf'][]            = $id;
+
+            $field = $definition['originalLinkField'];
+            $data['entityDefs'][$definition['contributorEntity']]['fields'][$field] = [
+                'type'               => 'link',
+                'labelKey'           => "Global.scopeNames.{$definition['originalLinkTargetEntity']}",
+                'readOnly'           => true,
+                'importDisabled'     => true,
+                'massUpdateDisabled' => true,
+                'dataLineage'        => true,
+                'duplicateIgnore'    => true,
+                'customizable'       => false,
+            ];
+            $data['entityDefs'][$definition['contributorEntity']]['links'][$field]  = [
+                'type'   => 'belongsTo',
+                'entity' => $definition['originalLinkTargetEntity'],
+            ];
+        }
+
+        sort($contributorEntities);
+
+        $data['entityDefs']['ActionTypeResolveLink']['fields']['sourceEntity']['options'] = $contributorEntities;
     }
 
     protected function prepareDataPipeline(array &$data): void
@@ -2974,7 +3062,7 @@ class Metadata extends AbstractMetadataListener
                 unset($data['scopes'][$scope]['dataPipelineTargets']);
             }
 
-            $data['clientDefs'][$scope] = array_merge($data['clientDefs'][$primaryEntity], [
+            $data['clientDefs'][$scope] = array_merge($data['clientDefs'][$primaryEntity] ?? [], [
                 'iconClass' => $data['clientDefs'][$scope]['iconClass'] ?? null,
             ]);
 

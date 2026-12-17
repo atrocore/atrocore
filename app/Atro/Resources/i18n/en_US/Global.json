@@ -5,6 +5,7 @@
     "ClusterItem": "Matching Cluster Item",
     "Consolidation": "Consolidation",
     "DataPipeline": "Data Pipeline",
+    "LinkResolution": "Link Resolution",
     "MatchedRecord": "Matched Record",
     "Matching": "Matching",
     "ThumbnailType": "Thumbnail Type",
@@ -184,6 +185,7 @@
     "ActionTypeComposerAutoUpdate": "Action: Update System",
     "ActionTypeUpdateCurrencyExchangeViaEcb": "Action: Update Currency Exchange via ECB",
     "ActionTypeFindMatches": "Action: Find Matches",
+    "ActionTypeResolveLink": "Action: Resolve Links",
     "ActionTypeCreateClusters": "Action: Create Clusters",
     "ActionTypeCalculateScriptFields": "Action: Calculate Script Fields",
     "ActionTypeSendReports": "Action: Send Anonymous Error Reports",
@@ -196,6 +198,7 @@
     "ClusterItem": "Matching Cluster Items",
     "Consolidation": "Consolidations",
     "DataPipeline": "Data Pipelines",
+    "LinkResolution": "Link Resolutions",
     "MatchedRecord": "Matched Records",
     "Matching": "Matchings",
     "ThumbnailType": "Thumbnail Types",
@@ -362,6 +365,7 @@
     "ActionTypeComposerAutoUpdate": "Action: Update System",
     "ActionTypeUpdateCurrencyExchangeViaEcb": "Action: Update Currency Exchange via ECB",
     "ActionTypeFindMatches": "Action: Find Matches",
+    "ActionTypeResolveLink": "Action: Resolve Links",
     "ActionTypeCreateClusters": "Action: Create Clusters",
     "ActionTypeCalculateScriptFields": "Action: Calculate Script Fields",
     "ActionTypeSendReports": "Action: Send Anonymous Error Reports",
@@ -372,6 +376,7 @@
     "previewTemplate": "Manage HTML/CSS templates for automatic data preview"
   },
   "actions": {
+    "resolveLinks": "Resolve Links",
     "updateMasterRecord": "Update Master Record"
   },
   "labels": {
@@ -1826,6 +1831,7 @@
     "ActionTypeComposerAutoUpdate": "Updates the system and the installed modules to the latest available versions.",
     "ActionTypeUpdateCurrencyExchangeViaEcb": "Updates the currency exchange rates with the rates of the European Central Bank.",
     "ActionTypeFindMatches": "Finds the matching records by the active matching rules.",
+    "ActionTypeResolveLink": "Resolves the links of the contributor records to the master records, for one link resolution or for all link resolutions of the contributor entity.",
     "ActionTypeCreateClusters": "Groups the matched records into clusters.",
     "ActionTypeCalculateScriptFields": "Recalculates the values of the script fields of all records.",
     "ActionTypeSendReports": "Sends the anonymous error reports to AtroCore. The reports are collected while the action is active.",

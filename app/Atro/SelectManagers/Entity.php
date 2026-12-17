@@ -81,6 +81,13 @@ class Entity extends Base
         ];
     }
 
+    protected function boolFilterOnlyContributorDerivative(&$result)
+    {
+        $result['whereClause'][] = [
+            'onlyContributorDerivative' => true
+        ];
+    }
+
     protected function boolFilterCanBeSupertype(&$result)
     {
         $result['whereClause'][] = [

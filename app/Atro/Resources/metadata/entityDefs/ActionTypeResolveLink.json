@@ -1,0 +1,50 @@
+{
+  "fields": {
+    "sourceEntity": {
+      "view": "views/fields/enum",
+      "translation": "Global.scopeNames",
+      "options": []
+    },
+    "linkResolution": {
+      "type": "link",
+      "foreignFilterFields": {
+        "contributorEntityId": "sourceEntity"
+      },
+      "tooltip": true,
+      "filterDisabled": true,
+      "massUpdateDisabled": true,
+      "importDisabled": true
+    },
+    "applyToPreselectedRecords": {
+      "type": "bool",
+      "filterDisabled": true,
+      "massUpdateDisabled": true,
+      "importDisabled": true,
+      "view": "views/action/fields/apply-to-preselected-records",
+      "openApiEnabled": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "in",
+              "attribute": "usage",
+              "value": [
+                "record"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "searchEntity": {
+      "type": "varchar",
+      "readOnly": true
+    }
+  },
+  "links": {
+    "linkResolution": {
+      "type": "belongsTo",
+      "entity": "LinkResolution"
+    }
+  }
+}

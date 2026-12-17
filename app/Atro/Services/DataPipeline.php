@@ -282,6 +282,7 @@ class DataPipeline extends Base
         }
 
         $preview->set($targetRecordData);
+        $preview->set($this->getRecordService('LinkResolution')->previewLinks($sourceRecord, $targetEntityType));
 
         return $preview;
     }

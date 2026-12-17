@@ -44,6 +44,9 @@
     "workflowExecutionDisabled": true,
     "uniqueKey": "updateCurrencyExchangeViaEcb"
   },
+  "resolveLink": {
+    "className": "\\Atro\\ActionTypes\\ResolveLink"
+  },
   "findMatches": {
     "className": "\\Atro\\ActionTypes\\FindMatches",
     "workflowExecutionDisabled": true,

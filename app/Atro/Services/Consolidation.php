@@ -139,21 +139,32 @@ class Consolidation extends Base
 
     public function filterSkippedCandidates(Entity $consolidation, EntityCollection $candidates, ?Entity $master): EntityCollection
     {
-        if (empty($consolidation->get('skipCondition'))) {
+        $skipUnresolvedLinks = !empty($consolidation->get('skipUnresolvedLinks'));
+
+        if (empty($consolidation->get('skipCondition')) && !$skipUnresolvedLinks) {
             return $candidates;
         }
 
-        $className = ConsolidationRepository::getCompiledSkipConditionClassName($consolidation);
-        if (!is_a($className, CompiledConsolidationSkipCondition::class, true)) {
-            throw new Error("'$className' must be an instance of " . CompiledConsolidationSkipCondition::class);
+        $skipCondition = null;
+        if (!empty($consolidation->get('skipCondition'))) {
+            $className = ConsolidationRepository::getCompiledSkipConditionClassName($consolidation);
+            if (!is_a($className, CompiledConsolidationSkipCondition::class, true)) {
+                throw new Error("'$className' must be an instance of " . CompiledConsolidationSkipCondition::class);
+            }
+
+            $skipCondition = $this->container->get($className);
         }
 
-        $skipCondition = $this->container->get($className);
+        $linkResolutionService = $skipUnresolvedLinks ? $this->getRecordService('LinkResolution') : null;
 
         $filteredCandidates = new EntityCollection([], $candidates->getEntityName());
         foreach ($candidates as $candidate) {
+            if ($linkResolutionService !== null && $linkResolutionService->hasUnresolvedLinks($candidate)) {
+                continue;
+            }
+
             try {
-                $skipped = $skipCondition->eval(new ConsolidationSkipConditionContext($candidate, $master));
+                $skipped = $skipCondition !== null && $skipCondition->eval(new ConsolidationSkipConditionContext($candidate, $master));
             } catch (\Throwable $e) {
                 throw new BadRequest(sprintf($this->translate('skipConditionFailed', 'exceptions', 'Consolidation'), $e->getMessage()));
             }

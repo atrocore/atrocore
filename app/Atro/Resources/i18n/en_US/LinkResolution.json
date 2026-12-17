@@ -1,0 +1,36 @@
+{
+  "fields": {
+    "contributorEntity": "Contributor Entity",
+    "originalLinkEntity": "Original Link Entity",
+    "sourceLinkField": "Source Link Field",
+    "resolvedLinkField": "Resolved Link Field",
+    "originalLinkField": "Original Link",
+    "originalLinkTargetEntity": "Original Link Entity Target"
+  },
+  "tooltips": {
+    "originalLinkEntity": "The entity that holds the original link. It must be the contributor entity itself or an entity from which the data reaches the contributor entity through data pipelines.",
+    "sourceLinkField": "The link of the Original Link Entity to the entity of the linked records. Leave it empty if the linked records are created from the same source records as the records of the contributor entity.",
+    "resolvedLinkField": "The link of the contributor entity to the master entity. It is filled with the master record in which the linked record is consolidated.",
+    "originalLinkField": "The read-only link created on the contributor entity. It points to the record the resolved link is calculated from."
+  },
+  "labels": {
+    "linksResolved": "Links resolved"
+  },
+  "exceptions": {
+    "contributorEntityInvalid": "Entity '%s' is not a contributor entity.",
+    "resolvedLinkFieldInvalid": "Field '%s' cannot be used as a resolved link: it must be a link of the contributor entity to a master entity that has a contributor entity.",
+    "sourceLinkFieldInvalid": "Field '%s' cannot be used as a source link: it must be a link of the original link entity to another entity.",
+    "originalLinkEntityHasNoPipeline": "No data pipeline chain leads from entity '%s' to entity '%s'.",
+    "originalLinkEntityHasSeveralPipelines": "Several data pipeline chains lead from entity '%s' to entity '%s'. Only one chain is allowed.",
+    "linkedEntityHasNoPipeline": "No data pipeline chain leads from entity '%s' to entity '%s'.",
+    "linkedEntityHasSeveralPipelines": "Several data pipeline chains lead from entity '%s' to entity '%s'. Only one chain is allowed.",
+    "linkResolutionAlreadyExists": "A link resolution for this contributor entity and resolved link already exists.",
+    "originalLinkColumnCreationFailed": "The column '%s' of the table '%s' cannot be created: %s"
+  },
+  "actions": {
+    "resolveLinks": "Resolve Links"
+  },
+  "actionConfirms": {
+    "resolveLinks": "The links of all records of the contributor entity will be resolved in the background. Continue?"
+  }
+}
