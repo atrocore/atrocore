@@ -134,6 +134,8 @@ This file defines the entity's overall behavior, permissions, and system integra
 | `hasActive`       | boolean | Enable active/inactive status                                                          | Adds `isActive` boolean field                                                                          |
 | `hasAttribute`    | boolean | Enable  support for attribute values                                                   |
 | `hasAssociate`    | boolean | Enable support for associated table (for relation between itself)                      | Create companion entity Associated{Entity} of Type Relation with a foreign field to entity Association
+| `hasActiveLanguages` | boolean | Limit the multilingual fields and attribute values of a record to its active languages | Adds the read-only computed field `activeLanguages` (locale codes, main language always included). Values of inactive languages are hidden in the user interface, left out of API responses and dropped from API input |
+| `activeLanguagesLink` | string | Link path that defines the active languages, e.g. `languages` or `channels.languages` | The last link must lead to `Language`; the first link may lead to a related entity. Without a path only the main language is active |
 | `streamDisabled`  | boolean | Disable the activities about fields updates  and the subscriptions feature (following) | Create relevant tables in the databases
 
 ---

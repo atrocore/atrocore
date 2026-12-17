@@ -113,3 +113,15 @@ class {EntityName} extends Base
     }
 }
 ```
+
+### Replacing an ACL Class
+
+The ACL class of an entity is the class set for it in `app.acl`, otherwise `{Module}\Acl\{EntityName}` of the module of the entity, otherwise `Atro\Acl\{EntityName}`, otherwise `Espo\Core\Acl\Base`. To replace the ACL class of an existing entity without changing the module of the entity, create (or change) the `app/Resources/metadata/app/acl.json` file in your module:
+
+```json
+{
+  "Product": "\\CustomModule\\Acl\\Product"
+}
+```
+
+The class extends the ACL class it replaces, or `Espo\Core\Acl\Base` when the entity has none.

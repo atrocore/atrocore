@@ -34,6 +34,7 @@ use Atro\Core\Services\Interfaces\SortableInterface;
 use Atro\Core\Services\Traits\AssignmentTrait;
 use Atro\Core\Services\Traits\ComparableTrait;
 use Atro\Core\Services\Traits\DeletableTrait;
+use Atro\Core\ActiveLanguages\Resolver;
 use Atro\Core\Services\Traits\EditableTrait;
 use Atro\Core\Services\Traits\LinkableTrait;
 use Atro\Core\Services\Traits\MassActionsTrait;
@@ -158,6 +159,10 @@ class Base extends AbstractRecordService implements
     public function prepareEntityForOutput(Entity $entity)
     {
         parent::prepareEntityForOutput($entity);
+
+        if ($this->container->get(Resolver::class)->isEnabled($entity->getEntityName())) {
+            $entity->set('activeLanguages', $entity->get('activeLanguages'));
+        }
 
         if (empty($entity->_fromCollection)
             && !empty($this->getMetadata()->get(['entityDefs', $entity->getEntityName(), 'fields', 'cluster']))

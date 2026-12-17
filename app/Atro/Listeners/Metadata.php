@@ -109,6 +109,8 @@ class Metadata extends AbstractMetadataListener
 
         $this->addAssociateToEntity($data);
 
+        $this->addActiveLanguagesToEntity($data);
+
         $data = $this->prepareClassificationAttributeMetadata($data);
 
         $this->addClassificationToEntity($data);
@@ -2286,6 +2288,28 @@ class Metadata extends AbstractMetadataListener
                     "emHidden"             => true
                 ];
             }
+        }
+    }
+
+    protected function addActiveLanguagesToEntity(array &$data): void
+    {
+        foreach ($data['scopes'] ?? [] as $scope => $scopeDefs) {
+            if (empty($scopeDefs['hasActiveLanguages'])) {
+                continue;
+            }
+
+            $data['entityDefs'][$scope]['fields']['activeLanguages'] = [
+                'type'                      => 'array',
+                'notStorable'               => true,
+                'readOnly'                  => true,
+                'layoutDetailDisabled'      => true,
+                'layoutListDisabled'        => true,
+                'layoutListSmallDisabled'   => true,
+                'layoutDetailSmallDisabled' => true,
+                'massUpdateDisabled'        => true,
+                'importDisabled'            => true,
+                'exportDisabled'            => true,
+            ];
         }
     }
 

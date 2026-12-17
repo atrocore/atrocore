@@ -595,6 +595,54 @@
         }
       }
     },
+    "hasActiveLanguages": {
+      "type": "bool",
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isTrue",
+              "attribute": "customizable"
+            },
+            {
+              "type": "isEmpty",
+              "attribute": "primaryEntityId"
+            }
+          ]
+        }
+      }
+    },
+    "activeLanguagesLink": {
+      "type": "varchar",
+      "view": "views/fields/enum",
+      "optionsRequest": {
+        "url": "Entity/activeLanguagesLinks",
+        "method": "GET",
+        "params": {
+          "entityName": "code"
+        }
+      },
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isTrue",
+              "attribute": "hasActiveLanguages"
+            },
+            {
+              "type": "isNotEmpty",
+              "attribute": "id"
+            },
+            {
+              "type": "isEmpty",
+              "attribute": "primaryEntityId"
+            }
+          ]
+        }
+      }
+    },
     "hasAttribute": {
       "type": "bool",
       "conditionalProperties": {
