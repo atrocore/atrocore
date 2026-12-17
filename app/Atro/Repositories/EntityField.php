@@ -44,6 +44,8 @@ class EntityField extends ReferenceData
         'foreignCode',
         'relationName',
         'linkMultipleField',
+        'dragDropSorting',
+        'dragDropSortingLocked',
         'withoutForeignField',
         'isNonComparable',
         'isDuplicatableRelation',
@@ -185,6 +187,9 @@ class EntityField extends ReferenceData
                 $fieldDefs['relationType']      = !empty($linkDefs['relationName']) ? 'manyToMany' : 'oneToMany';
                 $fieldDefs['relationName']      = $linkDefs['relationName'] ?? null;
                 $fieldDefs['linkMultipleField'] = empty($fieldDefs['noLoad']);
+
+                $fieldDefs['dragDropSorting']       = !empty($linkDefs['sortField']);
+                $fieldDefs['dragDropSortingLocked'] = !$this->isDragDropSortingChangeable($entityName, $fieldName, $linkDefs);
             }
             if ($fieldDefs['type'] === 'link') {
                 $fieldDefs['relationType'] = ($linkDefs['type'] ?? null) === 'hasOne'
@@ -1272,6 +1277,10 @@ class EntityField extends ReferenceData
             $saveMetadata = true;
         }
 
+        if ($entity->get('type') === 'linkMultiple' && $entity->isAttributeChanged('dragDropSorting') && $this->updateDragDropSorting($entity)) {
+            $saveMetadata = true;
+        }
+
         $conditionalProperties = $this->getMetadata()->get("entityDefs.{$entity->get('entityId')}.fields.{$entity->get('code')}.conditionalProperties") ?? [];
 
         $conditionalPropertiesChanged = false;
@@ -1407,6 +1416,95 @@ class EntityField extends ReferenceData
         }
     }
 
+    protected function getDragDropSortField(string $entityName, string $link, array $linkDefs): string
+    {
+        if (!empty($linkDefs['relationName'])) {
+            return $link . 'SortOrder';
+        }
+
+        return lcfirst($entityName) . ucfirst($link) . 'SortOrder';
+    }
+
+    protected function getDragDropSortEntity(array $linkDefs): ?string
+    {
+        if (($linkDefs['type'] ?? null) !== 'hasMany' || empty($linkDefs['entity'])) {
+            return null;
+        }
+
+        if (!empty($linkDefs['relationName'])) {
+            return ucfirst($linkDefs['relationName']);
+        }
+
+        return !empty($linkDefs['foreign']) ? $linkDefs['entity'] : null;
+    }
+
+    protected function isDragDropSortingChangeable(string $entityName, string $link, array $linkDefs): bool
+    {
+        if ($this->getDragDropSortEntity($linkDefs) === null) {
+            return false;
+        }
+
+        return empty($linkDefs['sortField']) || $linkDefs['sortField'] === $this->getDragDropSortField($entityName, $link, $linkDefs);
+    }
+
+    protected function updateDragDropSorting(OrmEntity $entity): bool
+    {
+        $entityName = (string)$entity->get('entityId');
+        $link       = (string)$entity->get('code');
+        $linkDefs   = $this->getMetadata()->get(['entityDefs', $entityName, 'links', $link], []);
+        $enabled    = !empty($entity->get('dragDropSorting'));
+
+        if ($enabled === !empty($linkDefs['sortField'])) {
+            return false;
+        }
+
+        if (!$this->isDragDropSortingChangeable($entityName, $link, $linkDefs)) {
+            throw new BadRequest(sprintf($this->getLanguage()->translate('dragDropSortingCannotBeChanged', 'exceptions', 'EntityField'), $link));
+        }
+
+        $sortEntity = $this->getDragDropSortEntity($linkDefs);
+        $sortField  = $this->getDragDropSortField($entityName, $link, $linkDefs);
+
+        if (!$enabled) {
+            $this->getMetadata()->delete('entityDefs', $sortEntity, ["fields.$sortField"]);
+            $this->getMetadata()->delete('entityDefs', $entityName, ["links.$link.sortField"]);
+
+            return true;
+        }
+
+        if (!empty($this->getMetadata()->get(['entityDefs', $sortEntity, 'fields', $sortField]))) {
+            throw new BadRequest(sprintf($this->getLanguage()->translate('dragDropSortingFieldIsUsed', 'exceptions', 'EntityField'), $sortField, $sortEntity));
+        }
+
+        $this->getMetadata()->set('entityDefs', $sortEntity, [
+            'fields' => [
+                $sortField => [
+                    'type'                      => 'int',
+                    'relationSortOrder'         => [
+                        'entity' => $entityName,
+                        'link'   => $link
+                    ],
+                    'layoutListDisabled'        => true,
+                    'layoutListSmallDisabled'   => true,
+                    'layoutDetailDisabled'      => true,
+                    'layoutDetailSmallDisabled' => true,
+                    'massUpdateDisabled'        => true,
+                    'emHidden'                  => true,
+                    'isCustom'                  => true
+                ]
+            ]
+        ]);
+        $this->getMetadata()->set('entityDefs', $entityName, [
+            'links' => [
+                $link => [
+                    'sortField' => $sortField
+                ]
+            ]
+        ]);
+
+        return true;
+    }
+
     public function deleteEntity(OrmEntity $entity): bool
     {
         $this->deleteFromMetadata($entity);
@@ -1420,6 +1518,11 @@ class EntityField extends ReferenceData
     {
         $scope = $entity->get('entityId');
         $name  = $entity->get('code');
+
+        $linkDefs = $this->getMetadata()->get(['entityDefs', $scope, 'links', $name], []);
+        if (!empty($linkDefs['sortField']) && $this->isDragDropSortingChangeable($scope, $name, $linkDefs)) {
+            $this->getMetadata()->delete('entityDefs', $this->getDragDropSortEntity($linkDefs), ["fields.{$linkDefs['sortField']}"]);
+        }
 
         $foreignScope = $this->getMetadata()->get("entityDefs.$scope.links.$name.entity");
         if (!empty($foreignScope)) {

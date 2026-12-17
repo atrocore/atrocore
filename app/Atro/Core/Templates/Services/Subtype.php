@@ -128,13 +128,13 @@ class Subtype extends AbstractRecordService implements
         return $this->doDuplicateAndLinkEntityMass($id, $link, $where, $selectData);
     }
 
-    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0): bool
+    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0, array $relationWhere = []): bool
     {
         if ($this->isSupertypeLink($link)) {
-            return $this->getSupertypeService()->updateRelationSortOrder($id, $link, $ids, $offset);
+            return $this->getSupertypeService()->updateRelationSortOrder($id, $link, $ids, $offset, $relationWhere);
         }
 
-        return $this->doUpdateRelationSortOrder($id, $link, $ids, $offset);
+        return $this->doUpdateRelationSortOrder($id, $link, $ids, $offset, $relationWhere);
     }
 
     public function unlinkAll(string $id, string $link): bool

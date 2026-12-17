@@ -15,7 +15,7 @@ namespace Atro\Core\Services\Interfaces;
 
 interface SortableInterface
 {
-    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0): bool;
+    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0, array $relationWhere = []): bool;
 
     public function updateSortOrder(array $ids, int $offset = 0): bool;
 }
