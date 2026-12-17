@@ -674,6 +674,7 @@ class RDB extends \Espo\ORM\Repositories\RDB implements Injectable
         parent::beforeSave($entity, $options);
 
         $this->prepareFieldsByType($entity);
+        $this->prepareRelationSortOrderFields($entity);
 
         if (empty($options['skipAll'])) {
             $this->validateFieldsByType($entity);
@@ -982,9 +983,138 @@ class RDB extends \Espo\ORM\Repositories\RDB implements Injectable
                                 $this->updateRelation($entity, $name, $id, $data);
                             }
                         }
+
+                        $sortField = $this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links', $name, 'sortField']);
+                        if (!empty($sortField)) {
+                            $this->saveRelationSortOrder($entity, $name, $sortField, array_values($specifiedIds));
+                        }
                     }
                 }
             }
+        }
+    }
+
+    public function findRelated(Entity $entity, $relationName, array $params = [])
+    {
+        if (empty($params['orderBy'])) {
+            $sortField = $this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links', $relationName, 'sortField']);
+            if (!empty($sortField)) {
+                $params['orderBy'] = $entity->getRelationType($relationName) === Entity::MANY_MANY
+                    ? Util::toUnderScore(lcfirst($entity->getRelationParam($relationName, 'relationName'))) . '_mm.' . $sortField
+                    : $sortField;
+                $params['order'] = 'ASC';
+            }
+        }
+
+        return parent::findRelated($entity, $relationName, $params);
+    }
+
+    protected function prepareRelationSortOrderFields(Entity $entity): void
+    {
+        foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $fieldDefs) {
+            if (empty($fieldDefs['relationSortOrder']['entity']) || empty($fieldDefs['relationSortOrder']['link'])) {
+                continue;
+            }
+
+            $key = $this->getRelationSortOrderKey($fieldDefs['relationSortOrder']['entity'], $fieldDefs['relationSortOrder']['link']);
+            if ($key === null || empty($entity->get($key))) {
+                continue;
+            }
+
+            if ($entity->isNew()) {
+                if ($entity->get($field) !== null) {
+                    continue;
+                }
+            } elseif (!$entity->isAttributeChanged($key) || $entity->isAttributeChanged($field)) {
+                continue;
+            }
+
+            $last = $this
+                ->select(['id', $field])
+                ->where([$key => $entity->get($key), "$field!=" => null])
+                ->order($field, 'DESC')
+                ->findOne();
+
+            $entity->set($field, empty($last) ? 10 : (int)$last->get($field) + 10);
+        }
+    }
+
+    protected function getRelationSortOrderKey(string $entityName, string $link): ?string
+    {
+        $seed = $this->getEntityManager()->getEntity($entityName);
+        if (empty($seed) || !$seed->hasRelation($link)) {
+            return null;
+        }
+
+        switch ($seed->getRelationType($link)) {
+            case Entity::MANY_MANY:
+                return $seed->getRelationParam($link, 'midKeys')[0] ?? null;
+            case Entity::HAS_MANY:
+                return $seed->getRelationParam($link, 'foreignKey') ?? $seed->getRelationParam($link, 'foreign') . 'Id';
+        }
+
+        return null;
+    }
+
+    protected function saveRelationSortOrder(Entity $entity, string $link, string $sortField, array $ids): void
+    {
+        switch ($entity->getRelationType($link)) {
+            case Entity::MANY_MANY:
+                [$nearKey, $distantKey] = $entity->getRelationParam($link, 'midKeys');
+
+                $collection = $this->getEntityManager()
+                    ->getRepository(ucfirst($entity->getRelationParam($link, 'relationName')))
+                    ->where(array_merge(
+                        $entity->getRelationParam($link, 'conditions') ?? [],
+                        [$nearKey => $entity->get($entity->getRelationParam($link, 'key') ?? 'id')]
+                    ))
+                    ->order($sortField)
+                    ->find();
+                break;
+            case Entity::HAS_MANY:
+                $distantKey = 'id';
+                $foreignKey = $entity->getRelationParam($link, 'foreignKey') ?? $entity->getRelationParam($link, 'foreign') . 'Id';
+
+                $collection = $this->getEntityManager()
+                    ->getRepository($entity->getRelationParam($link, 'entity'))
+                    ->where([$foreignKey => $entity->get('id')])
+                    ->order($sortField)
+                    ->find();
+                break;
+            default:
+                return;
+        }
+
+        $records    = [];
+        $currentIds = [];
+        foreach ($collection as $record) {
+            $id = (string)$record->get($distantKey);
+            if (isset($records[$id])) {
+                return;
+            }
+            $records[$id] = $record;
+            $currentIds[] = $id;
+        }
+
+        $sortedIds = [];
+        foreach ($ids as $id) {
+            if (isset($records[(string)$id])) {
+                $sortedIds[] = (string)$id;
+            }
+        }
+
+        if ($sortedIds === $currentIds) {
+            return;
+        }
+
+        foreach ($sortedIds as $k => $id) {
+            $sortOrder = ($k + 1) * 10;
+            if ($records[$id]->get($sortField) === $sortOrder) {
+                continue;
+            }
+
+            $records[$id]->set($sortField, $sortOrder);
+            $this->getEntityManager()->saveEntity($records[$id]);
         }
     }
 

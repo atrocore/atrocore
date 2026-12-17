@@ -91,9 +91,10 @@ Espo.define('views/record/panels/associated-records', ['views/record/panels/reco
             return `${this.scope}.associatedItems`
         },
 
-        getAdditionalListOptions() {
+        getAdditionalListOptions(group) {
             return {
-                useRelationModelOnEdit: true
+                useRelationModelOnEdit: true,
+                sortOrderRelationWhere: group ? {associationId: group.id} : null
             }
         },
 

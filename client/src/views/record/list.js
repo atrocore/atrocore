@@ -272,9 +272,23 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             const mainScope = params.get('entityName');
             this.relationName = params.get('link');
 
+            this.relationSortOrderRequest = null;
             if (mainScope && this.relationName) {
                 const dragDropDefs = this.getMetadata().get(['clientDefs', mainScope, 'relationshipPanels', this.relationName, 'dragDrop']);
-                if (dragDropDefs && (this.dragableListRows || typeof this.dragableListRows === 'undefined')) {
+                const linkDefs = this.getMetadata().get(['entityDefs', mainScope, 'links', this.relationName]) || {};
+                if (!dragDropDefs && linkDefs.sortField && (this.dragableListRows || typeof this.dragableListRows === 'undefined')) {
+                    this.dragableListRows = true;
+                    this.dragableSortField = linkDefs.relationName
+                        ? linkDefs.relationName.replace(/(?!^)[A-Z]/g, '_$&').toLowerCase() + '_mm.' + linkDefs.sortField
+                        : linkDefs.sortField;
+                    this.dragableSortAsc = true;
+                    this.collection.sortBy = this.collection.defaultSortBy = this.dragableSortField;
+                    this.collection.asc = this.collection.defaultAsc = true;
+                    this.relationSortOrderRequest = {entityName: mainScope, id: params.get('id'), link: this.relationName};
+                    if (this.options.sortOrderRelationWhere) {
+                        this.relationSortOrderRequest.relationWhere = this.options.sortOrderRelationWhere;
+                    }
+                } else if (dragDropDefs && (this.dragableListRows || typeof this.dragableListRows === 'undefined')) {
                     this.dragableListRows = dragDropDefs.isActive;
                     this.dragableSortField = dragDropDefs.sortField;
                     if (this.dragableSortField) {
@@ -1959,7 +1973,14 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 }
             }
 
-            if (this.dragableSortField) {
+            if (this.relationSortOrderRequest) {
+                url = 'entityRelationSortOrder';
+                link = this.relationName;
+                data = Object.assign({}, this.relationSortOrderRequest, {
+                    ids: this.getIdsFromDom(),
+                    offset: this.collection.offset || 0
+                });
+            } else if (this.dragableSortField) {
                 const itemId = this.getItemId(ui);
                 if (itemId && parentModel) {
                     const sortFieldValue = this.getSortFieldValue(itemId);

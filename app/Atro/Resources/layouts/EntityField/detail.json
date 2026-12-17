@@ -342,6 +342,12 @@
         {
           "name": "linkMultipleField"
         }
+      ],
+      [
+        {
+          "name": "dragDropSorting"
+        },
+        false
       ]
     ]
   },

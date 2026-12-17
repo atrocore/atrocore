@@ -2372,6 +2372,7 @@ class Metadata extends AbstractMetadataListener
                             "relationName"        => $relationName,
                             "entity"              => $scope,
                             "isAssociateRelation" => true,
+                            "sortField"           => "sorting",
                             "midKeys"             => [
                                 "associatingItemId",
                                 "associatedItemId"
