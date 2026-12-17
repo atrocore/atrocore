@@ -30,7 +30,6 @@
     },
     "entityId": {
       "type": "varchar",
-      "len": 36,
       "protected": true
     },
     "message": {
