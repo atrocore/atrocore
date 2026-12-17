@@ -455,6 +455,7 @@ Espo.define('views/fields/link', ['views/fields/base', 'views/fields/colored-enu
                 whereAdditional: this.getWhereAdditional(),
                 createAttributes: (this.mode === 'edit') ? this.getCreateAttributes() : null,
                 mandatorySelectAttributeList: this.mandatorySelectAttributeList,
+                subtypeFields: this.subtypeFields,
                 forceSelectAllAttributes: this.forceSelectAllAttributes,
                 sortBy: this.sortBy,
                 sortAsc: this.sortAsc,
