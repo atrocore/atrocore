@@ -51,6 +51,10 @@ class ActionHistoryMiddleware implements MiddlewareInterface
             $historyRecord->set('oauthClientId', $request->getAttribute('oauth_client_id'));
             $historyRecord->set('ipAddress', $user->get('ipAddress'));
 
+            if ($request->hasHeader('Entity-History')) {
+                $historyRecord->set('navigationTab', $request->getHeaderLine('Entity-History'));
+            }
+
             $id = (string) $request->getAttribute('id');
             if ($id !== '') {
                 $historyRecord->set('targetId', $id);

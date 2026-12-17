@@ -44,6 +44,14 @@
       "type": "link",
       "protected": true
     },
+    "navigationTab": {
+      "type": "varchar",
+      "protected": true,
+      "massUpdateDisabled": true,
+      "filterDisabled": true,
+      "importDisabled": true,
+      "exportDisabled": true
+    },
     "ipAddress": {
       "type": "varchar",
       "protected": true,
@@ -68,5 +76,14 @@
   "collection": {
     "sortBy": "id",
     "asc": false
+  },
+  "indexes": {
+    "userNavigationTab": {
+      "columns": [
+        "userId",
+        "navigationTab",
+        "createdAt"
+      ]
+    }
   }
 }
