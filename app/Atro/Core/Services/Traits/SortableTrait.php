@@ -21,7 +21,7 @@ use Espo\ORM\IEntity;
 
 trait SortableTrait
 {
-    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0): bool
+    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0, array $relationWhere = []): bool
     {
         $sortField = $this->getRelationSortField($link);
         if ($sortField === null) {
@@ -37,7 +37,7 @@ trait SortableTrait
             throw new Forbidden();
         }
 
-        $this->applySortOrder($this->getRelationSortRecords($entity, $link, $sortField), $sortField, $ids, $offset);
+        $this->applySortOrder($this->getRelationSortRecords($entity, $link, $sortField, $relationWhere), $sortField, $ids, $offset);
 
         return true;
     }
@@ -92,24 +92,40 @@ trait SortableTrait
     }
 
     /** @return Entity[] */
-    protected function getRelationSortRecords(Entity $entity, string $link, string $sortField): array
+    protected function getRelationSortRecords(Entity $entity, string $link, string $sortField, array $relationWhere = []): array
     {
         switch ($entity->getRelationType($link)) {
             case IEntity::MANY_MANY:
                 [$nearKey, $distantKey] = $entity->getRelationParam($link, 'midKeys');
 
+                $relationEntityName = ucfirst($entity->getRelationParam($link, 'relationName'));
+                foreach ($relationWhere as $field => $value) {
+                    if (
+                        !is_string($field)
+                        || !is_scalar($value)
+                        || empty($this->getMetadata()->get(['entityDefs', $relationEntityName, 'fields', preg_replace('/Id$/', '', $field)]))
+                    ) {
+                        throw new BadRequest("The relation condition '$field' is invalid.");
+                    }
+                }
+
                 $where = array_merge(
+                    $relationWhere,
                     $entity->getRelationParam($link, 'conditions') ?? [],
                     [$nearKey => $entity->get($entity->getRelationParam($link, 'key') ?? 'id')]
                 );
 
                 $collection = $this->getEntityManager()
-                    ->getRepository(ucfirst($entity->getRelationParam($link, 'relationName')))
+                    ->getRepository($relationEntityName)
                     ->where($where)
                     ->order($sortField)
                     ->find();
                 break;
             case IEntity::HAS_MANY:
+                if (!empty($relationWhere)) {
+                    throw new BadRequest("The relation conditions are not supported for the relation '$link'.");
+                }
+
                 $distantKey = 'id';
                 $foreignKey = $entity->getRelationParam($link, 'foreignKey') ?? $entity->getRelationParam($link, 'foreign') . 'Id';
                 $collection = $this->getEntityManager()
@@ -124,7 +140,11 @@ trait SortableTrait
 
         $records = [];
         foreach ($collection as $record) {
-            $records[(string)$record->get($distantKey)] = $record;
+            $key = (string)$record->get($distantKey);
+            if (isset($records[$key])) {
+                throw new BadRequest("The records linked via the relation '$link' are ambiguous, specify the relation conditions.");
+            }
+            $records[$key] = $record;
         }
 
         return $records;

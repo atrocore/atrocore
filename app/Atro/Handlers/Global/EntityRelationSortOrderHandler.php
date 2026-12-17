@@ -37,7 +37,8 @@ use Atro\Core\Services\Interfaces\SortableInterface;
 - `id` — the ID of the record.
 - `link` — the relation name as defined in `entityDefs.{entityName}.links` (e.g. `products`). The relation has to define the `sortField` parameter.
 - `ids` — the IDs of the linked records in the new order.
-- `offset` — the position of the first record of `ids` among all linked records, `0` by default. The other linked records keep their order around the sorted ones.',
+- `offset` — the position of the first record of `ids` among all linked records, `0` by default. The other linked records keep their order around the sorted ones.
+- `relationWhere` — the values of the fields of the relation entity that limit the sorted records, e.g. `{"associationId": "..."}` to sort the associated records of one association. Only for the many-to-many relations.',
     tag: 'Global',
     operationId: 'sortRelatedRecords',
     requestBody: [
@@ -53,27 +54,36 @@ use Atro\Core\Services\Interfaces\SortableInterface;
                         'ids',
                     ],
                     'properties' => [
-                        'entityName' => [
+                        'entityName'    => [
                             'type'    => 'string',
                             'example' => 'Category',
                         ],
-                        'id'         => [
+                        'id'            => [
                             'type' => 'string',
                         ],
-                        'link'       => [
+                        'link'          => [
                             'type'    => 'string',
                             'example' => 'products',
                         ],
-                        'ids'        => [
+                        'ids'           => [
                             'type'  => 'array',
                             'items' => [
                                 'type' => 'string',
                             ],
                         ],
-                        'offset'     => [
+                        'offset'        => [
                             'type'    => 'integer',
                             'minimum' => 0,
                             'default' => 0,
+                        ],
+                        'relationWhere' => [
+                            'type'                 => 'object',
+                            'additionalProperties' => [
+                                'type' => 'string',
+                            ],
+                            'example'              => [
+                                'associationId' => 'a01jz1n0t4sr8sx7msv5gf2ecmk',
+                            ],
                         ],
                     ],
                 ],
@@ -106,6 +116,10 @@ class EntityRelationSortOrderHandler extends AbstractHandler
             throw new BadRequest();
         }
 
+        if (isset($data->relationWhere) && !is_object($data->relationWhere)) {
+            throw new BadRequest();
+        }
+
         if (!$this->getAcl()->check($entityName, 'edit')) {
             throw new Forbidden();
         }
@@ -113,6 +127,8 @@ class EntityRelationSortOrderHandler extends AbstractHandler
         /** @var AbstractRecordService $service */
         $service = $this->getRecordServiceWith($entityName, SortableInterface::class);
 
-        return new BoolResponse($service->updateRelationSortOrder($id, $link, $data->ids, (int)($data->offset ?? 0)));
+        return new BoolResponse(
+            $service->updateRelationSortOrder($id, $link, $data->ids, (int)($data->offset ?? 0), (array)($data->relationWhere ?? []))
+        );
     }
 }
