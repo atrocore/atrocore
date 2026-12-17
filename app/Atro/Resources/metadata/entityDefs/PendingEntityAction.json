@@ -19,7 +19,6 @@
     },
     "entityId": {
       "type": "varchar",
-      "len": 36,
       "readOnly": true
     },
     "action": {
