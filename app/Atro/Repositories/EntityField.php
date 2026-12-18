@@ -19,6 +19,7 @@ use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Utils\RegexUtil;
 use Atro\Core\Exceptions\Conflict;
 use Atro\Core\Exceptions\Forbidden;
+use Atro\Core\ORM\Repositories\RDB;
 use Atro\Core\Templates\Repositories\ReferenceData;
 use Atro\Core\DataManager;
 use Atro\Core\Utils\Util;
@@ -1413,6 +1414,27 @@ class EntityField extends ReferenceData
         if ($saveMetadata) {
             $this->getMetadata()->save();
             $this->getDataManager()->rebuild();
+        }
+
+        if ($entity->get('type') === 'linkMultiple' && $entity->isAttributeChanged('dragDropSorting') && !empty($entity->get('dragDropSorting'))) {
+            $this->fillDragDropSortOrder($entity);
+        }
+    }
+
+    protected function fillDragDropSortOrder(OrmEntity $entity): void
+    {
+        $entityName = (string)$entity->get('entityId');
+        $link       = (string)$entity->get('code');
+        $linkDefs   = $this->getMetadata()->get(['entityDefs', $entityName, 'links', $link], []);
+        $sortEntity = $this->getDragDropSortEntity($linkDefs);
+
+        if (empty($sortEntity) || empty($linkDefs['sortField'])) {
+            return;
+        }
+
+        $repository = $this->getEntityManager()->getRepository($sortEntity);
+        if ($repository instanceof RDB) {
+            $repository->fillEmptyRelationSortOrder($entityName, $link, $linkDefs['sortField']);
         }
     }
 
