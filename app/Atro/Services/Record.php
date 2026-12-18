@@ -981,4 +981,144 @@ class Record extends RecordService
 
         return $attributes;
     }
+
+    protected function isEntityUpdated(Entity $entity, \stdClass $data): bool
+    {
+        $sortedLinkIds = $this->getSortedLinkIds($data);
+
+        $result = parent::isEntityUpdated($entity, $data);
+
+        foreach ($sortedLinkIds as $field => $ids) {
+            $data->$field = $ids;
+        }
+
+        return $result || $this->isLinkOrderChanged($entity, $sortedLinkIds);
+    }
+
+    protected function getSortedLinkIds(\stdClass $data): array
+    {
+        $result = [];
+        foreach ($this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'links'], []) as $link => $linkDefs) {
+            $field = $link . 'Ids';
+            if (!empty($linkDefs['sortField']) && property_exists($data, $field) && is_array($data->$field)) {
+                $result[$field] = array_values(array_unique($data->$field));
+            }
+        }
+
+        return $result;
+    }
+
+    protected function isLinkOrderChanged(Entity $entity, array $sortedLinkIds): bool
+    {
+        foreach ($sortedLinkIds as $field => $ids) {
+            $collection = $entity->get(substr($field, 0, -3));
+            $currentIds = empty($collection) ? [] : array_column($collection->toArray(), 'id');
+            if ($currentIds !== $ids) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0, array $relationWhere = []): bool
+    {
+        $sortField = $this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'links', $link, 'sortField']);
+        if (empty($sortField)) {
+            throw new BadRequest("The relation '$link' cannot be sorted.");
+        }
+
+        $entity = $this->getRepository()->get($id);
+        if (empty($entity)) {
+            throw new NotFound();
+        }
+
+        if (!$this->getAcl()->check($entity, 'edit')) {
+            throw new Forbidden();
+        }
+
+        $this->applySortOrder($this->getRelationSortRecords($entity, $link, $sortField, $relationWhere), $sortField, $ids, $offset);
+
+        return true;
+    }
+
+    protected function applySortOrder(array $records, string $sortField, array $ids, int $offset): void
+    {
+        $ids = array_values(array_unique(array_map('strval', $ids)));
+        if (!empty(array_diff($ids, array_keys($records)))) {
+            throw new BadRequest('Some of the records to sort do not exist.');
+        }
+
+        $sortedIds = array_values(array_diff(array_keys($records), $ids));
+        array_splice($sortedIds, max(0, $offset), 0, $ids);
+
+        foreach ($sortedIds as $k => $id) {
+            $record = $records[$id];
+            $sortOrder = ($k + 1) * 10;
+            if ($record->get($sortField) === $sortOrder) {
+                continue;
+            }
+
+            $record->set($sortField, $sortOrder);
+            $this->getEntityManager()->saveEntity($record);
+        }
+    }
+
+    protected function getRelationSortRecords(Entity $entity, string $link, string $sortField, array $relationWhere = []): array
+    {
+        switch ($entity->getRelationType($link)) {
+            case IEntity::MANY_MANY:
+                [$nearKey, $distantKey] = $entity->getRelationParam($link, 'midKeys');
+
+                $relationEntityName = ucfirst($entity->getRelationParam($link, 'relationName'));
+                foreach ($relationWhere as $field => $value) {
+                    if (
+                        !is_string($field)
+                        || !is_scalar($value)
+                        || empty($this->getMetadata()->get(['entityDefs', $relationEntityName, 'fields', preg_replace('/Id$/', '', $field)]))
+                    ) {
+                        throw new BadRequest("The relation condition '$field' is invalid.");
+                    }
+                }
+
+                $where = array_merge(
+                    $relationWhere,
+                    $entity->getRelationParam($link, 'conditions') ?? [],
+                    [$nearKey => $entity->get($entity->getRelationParam($link, 'key') ?? 'id')]
+                );
+
+                $collection = $this->getEntityManager()
+                    ->getRepository($relationEntityName)
+                    ->where($where)
+                    ->order($sortField)
+                    ->find();
+                break;
+            case IEntity::HAS_MANY:
+                if (!empty($relationWhere)) {
+                    throw new BadRequest("The relation conditions are not supported for the relation '$link'.");
+                }
+
+                $distantKey = 'id';
+                $foreignKey = $entity->getRelationParam($link, 'foreignKey') ?? $entity->getRelationParam($link, 'foreign') . 'Id';
+                $collection = $this->getEntityManager()
+                    ->getRepository($entity->getRelationParam($link, 'entity'))
+                    ->where([$foreignKey => $entity->get('id')])
+                    ->order($sortField)
+                    ->find();
+                break;
+            default:
+                throw new BadRequest("The relation '$link' cannot be sorted.");
+        }
+
+        $records = [];
+        foreach ($collection as $record) {
+            $key = (string)$record->get($distantKey);
+            if (isset($records[$key])) {
+                throw new BadRequest("The records linked via the relation '$link' are ambiguous, specify the relation conditions.");
+            }
+            $records[$key] = $record;
+        }
+
+        return $records;
+    }
 }

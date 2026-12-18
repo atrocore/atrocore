@@ -222,7 +222,9 @@
         {
           "name": "dropdown"
         },
-        false
+        {
+          "name": "dragDropSorting"
+        }
       ],
       [
         {

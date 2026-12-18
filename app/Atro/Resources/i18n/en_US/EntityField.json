@@ -79,7 +79,8 @@
     "specialCategory": "Special Category",
     "specialPersonDataCategory": "Special Personal Data Category",
     "erasureMode": "Erasure Mode",
-    "relevantForAccessRequest": "Relevant for Access Request"
+    "relevantForAccessRequest": "Relevant for Access Request",
+    "dragDropSorting": "Drag and Drop Sorting"
   },
   "tooltips": {
     "foreignCode": "This code name is used for the field created in the related entity for the backward relationship.",
@@ -106,7 +107,8 @@
     "modifiedExtendedDisabled": "If set the changes in this field will not update the \"Modified At\" timestamp.",
     "isAuditableRelation": "Changes in this relation are displayed as Activity.",
     "auditableDisabled": "Changes in this field are not displayed as Activity.",
-    "selectPageSize": "Number of records shown per page in the selection dialog. Avoid setting this value too high, as it may slow down or freeze the user's browser."
+    "selectPageSize": "Number of records shown per page in the selection dialog. Avoid setting this value too high, as it may slow down or freeze the user's browser.",
+    "dragDropSorting": "Allows to sort the related records by drag and drop in the relationship panel and in the field. The sort order is stored in a separate field, which is created automatically: in the relation entity for a many-to-many relation, in the related entity for a one-to-many relation. Disabling the option deletes this field together with the sort order."
   },
   "options": {
     "outputType": {
@@ -182,6 +184,11 @@
     "optionCodeUsedInDisabledOptionsRulesDelete": "Option '%s' is used in Disabled Options rules and cannot be deleted.",
     "onlyOneSlugFieldAllowed": "Only one field can be marked as slug for this entity. Field '%s' is already marked as slug.",
     "slugFieldMustBeUnique": "Field must be unique to be used as slug.",
-    "invalidSlugFieldType": "Only varchar, int or autoincrement fields can be marked as slug."
+    "invalidSlugFieldType": "Only varchar, int or autoincrement fields can be marked as slug.",
+    "dragDropSortingCannotBeChanged": "The drag and drop sorting of the field \"%s\" is provided by the system or a module and cannot be changed.",
+    "dragDropSortingFieldIsUsed": "The field \"%s\" already exists in the entity \"%s\", so the drag and drop sorting cannot be enabled."
+  },
+  "messages": {
+    "dragDropSortingDisableConfirmation": "Disabling the drag and drop sorting deletes the current sort order of the related records. Continue?"
   }
 }
