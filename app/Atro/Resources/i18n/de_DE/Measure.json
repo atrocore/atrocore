@@ -15,6 +15,7 @@
     "setDefault": "Als Default setzen"
   },
   "exceptions": {
-    "measureIsUsed": "Das Maß '%s' wird im Feld '%s' aus der Entität '%s' verwendet."
+    "measureIsUsed": "Das Maß '%s' wird im Feld '%s' aus der Entität '%s' verwendet.",
+    "measureIsUsedOnAttribute": "Das Maß '%s' wird im Attribut '%s' verwendet."
   }
 }
