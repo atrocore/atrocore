@@ -55,146 +55,42 @@ class Metadata
         return $this->dataManager->isCacheExist('metadata');
     }
 
-    private const FULL_CACHE_NAME = 'metadata_full';
-
-    private const DEPENDENCY_DIRS = [
-        'data/reference-data',
-        'data/metadata',
-        'data/custom-code/CustomActions',
-        'data/custom-code/CustomConditionTypes',
-    ];
-
-    private const IGNORED_CONFIG_KEYS = ['cacheTimestamp' => true];
-
     public function init(bool $reload = false): void
     {
         $this->dataHash = null;
 
-        if (!$reload) {
-            $cached = $this->loadFullCache();
-            if ($cached !== null) {
-                $this->data = $cached['data'];
-                $this->dataHash = $cached['hash'] ?? null;
-                return;
-            }
-        }
-
-        $configFingerprint = $this->getConfigFingerprint();
-        $directoriesFingerprint = $this->getDirectoriesFingerprint();
-        $this->dataManager->startRecording();
-
-        try {
-            $data = $reload ? null : $this->dataManager->getCacheData('metadata');
-            if ($data === null) {
-                $data = $this
-                    ->getEventManager()
-                    ->dispatch('Metadata', 'loadData', new Event(['data' => $this->loadData()]))
-                    ->getArgument('data');
-
-                $this->dataManager->setCacheData('metadata', $data);
-            }
-
+        $data = $reload ? null : $this->dataManager->getCacheData('metadata');
+        if ($data === null) {
             $data = $this
                 ->getEventManager()
-                ->dispatch('Metadata', 'modify', new Event(['data' => $data]))
+                ->dispatch('Metadata', 'loadData', new Event(['data' => $this->loadData()]))
                 ->getArgument('data');
 
-            $data = $this
-                ->getEventManager()
-                ->dispatch('Metadata', 'afterInit', new Event(['data' => $data]))
-                ->getArgument('data');
-
-            $this->clearMetadata($data);
-        } finally {
-            $caches = $this->dataManager->stopRecording();
+            $this->dataManager->setCacheData('metadata', $data);
         }
+
+        $data = $this
+            ->getEventManager()
+            ->dispatch('Metadata', 'modify', new Event(['data' => $data]))
+            ->getArgument('data');
+
+        $data = $this
+            ->getEventManager()
+            ->dispatch('Metadata', 'afterInit', new Event(['data' => $data]))
+            ->getArgument('data');
+
+        $this->clearMetadata($data);
 
         $this->data = $data;
-
-        $this->storeFullCache($data, $caches, $configFingerprint, $directoriesFingerprint);
-    }
-
-    private function loadFullCache(): ?array
-    {
-        if (!$this->dataManager->isUseCache(self::FULL_CACHE_NAME)) {
-            return null;
-        }
-
-        $cached = $this->dataManager->getPhpCache(self::FULL_CACHE_NAME);
-        if ($cached === null || !$this->isFullCacheValid($cached['dependencies'])) {
-            return null;
-        }
-
-        return $cached;
     }
 
     public function getDataHash(): string
     {
-        $data = $this->getData();
-
         if ($this->dataHash === null) {
-            $this->dataHash = $this->computeDataHash($data);
+            $this->dataHash = hash('xxh3', serialize($this->getData()));
         }
 
         return $this->dataHash;
-    }
-
-    private function computeDataHash(array $data): string
-    {
-        return hash('xxh3', serialize($data));
-    }
-
-    private function isFullCacheValid(array $dependencies): bool
-    {
-        foreach ($dependencies['caches'] as $name => $hash) {
-            if ($this->dataManager->getCacheFingerprint($name) !== $hash) {
-                return false;
-            }
-        }
-
-        return $this->getConfigFingerprint() === $dependencies['config']
-            && $this->getDirectoriesFingerprint() === $dependencies['directories'];
-    }
-
-    private function storeFullCache(array $data, ?array $caches, string $configFingerprint, string $directoriesFingerprint): void
-    {
-        if ($caches === null || !$this->dataManager->isCacheWritable(self::FULL_CACHE_NAME) || !$this->container->get('config')->get('isInstalled', false)) {
-            return;
-        }
-
-        $this->dataHash = $this->computeDataHash($data);
-
-        $this->dataManager->setPhpCache(self::FULL_CACHE_NAME, [
-            'dependencies' => [
-                'caches'      => $caches,
-                'config'      => $configFingerprint,
-                'directories' => $directoriesFingerprint,
-            ],
-            'hash'         => $this->dataHash,
-            'data'         => $data,
-        ]);
-    }
-
-    private function getConfigFingerprint(): string
-    {
-        return hash('xxh3', serialize(array_diff_key($this->container->get('config')->getData(), self::IGNORED_CONFIG_KEYS)));
-    }
-
-    private function getDirectoriesFingerprint(): string
-    {
-        $entries = [];
-        foreach (self::DEPENDENCY_DIRS as $dir) {
-            if (!is_dir($dir)) {
-                continue;
-            }
-            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
-            foreach ($iterator as $file) {
-                $entries[] = $file->getPathname() . ':' . $file->getMTime() . ':' . $file->getSize();
-            }
-        }
-        sort($entries);
-
-        return hash('xxh3', implode('|', $entries));
     }
 
     public function getFieldList(string $scope, string $field): array

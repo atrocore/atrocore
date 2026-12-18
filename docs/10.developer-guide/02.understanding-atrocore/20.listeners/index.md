@@ -81,7 +81,7 @@ $image1 = $metadata->get(['examples', 'images', 'image1']);
 
 ### Reading the Database
 
-A metadata listener that extends `Atro\Listeners\AbstractMetadataListener` has no direct access to the database connection. It reads data through `remember()`, which caches the result, so that the metadata can be cached as a whole:
+A metadata listener that extends `Atro\Listeners\AbstractMetadataListener` has no direct access to the database connection. It reads data through `remember()`, which caches the result, so that the listener does not query the database on every request:
 
 ```php
 $settings = $this->remember('my_module_settings', function (\Doctrine\DBAL\Connection $dbal) {
