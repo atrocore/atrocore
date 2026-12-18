@@ -69,3 +69,5 @@ It is also possible to remove or edit associations - as usual related records - 
 Additionally, it is possible to:
 - Delete all associations of some type - by the arrow button on the level of the type and **Delete**
 - Delete all associations - by the panel menu item button **Delete All**
+
+Change the order of the associated records by drag and drop within each association type in the **Associated Items** panel. A newly associated record is placed at the end.
