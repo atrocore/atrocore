@@ -58,7 +58,9 @@
         {
           "name": "dropdown"
         },
-        false
+        {
+          "name": "dragDropSorting"
+        }
       ],
       [
         {
@@ -144,12 +146,6 @@
         {
           "name": "linkMultipleField"
         }
-      ],
-      [
-        {
-          "name": "dragDropSorting"
-        },
-        false
       ]
     ]
   },
