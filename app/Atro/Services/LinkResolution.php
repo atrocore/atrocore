@@ -227,6 +227,7 @@ class LinkResolution extends Base
                 ->find();
 
             foreach ($contributors as $contributor) {
+                $contributor->setFetched($definition['resolvedLinkField'] . 'Id', $master->get('id'));
                 $contributor->set($definition['resolvedLinkField'] . 'Id', null);
                 $this->getEntityManager()->saveEntity($contributor);
             }

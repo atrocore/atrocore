@@ -15,6 +15,7 @@
   "MassDataPipelineTransformSource": "\\Atro\\Jobs\\MassDataPipelineTransformSource",
   "MassDataPipelineUpdateFromSource": "\\Atro\\Jobs\\MassDataPipelineUpdateFromSource",
   "ResolveLinks": "\\Atro\\Jobs\\ResolveLinks",
+  "ConsolidateByKey": "\\Atro\\Jobs\\ConsolidateByKey",
   "Upsert": "\\Atro\\Jobs\\Upsert",
   "EntityRelationBulkAddAction": "\\Atro\\Jobs\\EntityRelationBulkAddAction",
   "EntityRelationBulkRemoveAction": "\\Atro\\Jobs\\EntityRelationBulkRemoveAction",

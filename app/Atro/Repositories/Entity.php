@@ -303,7 +303,7 @@ class Entity extends ReferenceData
                 continue;
             }
 
-            if ($onlyForDerivativeEnabled && ((empty($row['isCustom']) && empty($row['derivativeEnabled'])) || !empty($row['primaryEntityId']) || ($row['type'] ?? null) === 'Subtype')) {
+            if ($onlyForDerivativeEnabled && ((empty($row['isCustom']) && empty($row['derivativeEnabled']) && !$this->isRelationOfDerivativeEnabledEntities($code, $row)) || !empty($row['primaryEntityId']) || ($row['type'] ?? null) === 'Subtype')) {
                 continue;
             }
 
@@ -339,6 +339,26 @@ class Entity extends ReferenceData
         }
 
         return $items;
+    }
+
+    protected function isRelationOfDerivativeEnabledEntities(string $code, array $scopeDefs): bool
+    {
+        if (($scopeDefs['type'] ?? null) !== 'Relation' || !empty($scopeDefs['derivativeForRelation'])) {
+            return false;
+        }
+
+        foreach ($this->getMetadata()->get(['entityDefs', $code, 'links'], []) as $linkDefs) {
+            if (($linkDefs['type'] ?? null) !== 'belongsTo' || empty($linkDefs['entity'])) {
+                continue;
+            }
+
+            $foreignScope = $this->getMetadata()->get(['scopes', $linkDefs['entity']], []);
+            if (!empty($foreignScope['isCustom']) || !empty($foreignScope['derivativeEnabled'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function insertEntity(OrmEntity $entity): bool

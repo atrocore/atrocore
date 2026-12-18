@@ -1,6 +1,8 @@
 {
   "labels": {
-    "sourceEntities": "Source-to-Staging Pipelines"
+    "sourceEntities": "Source-to-Staging Pipelines",
+    "recordsConsolidated": "Records consolidated",
+    "postponedUntilClustersAreCreated": "Postponed until the clusters are created"
   },
   "fields": {
     "consolidationScript": "Consolidation Script",
@@ -10,19 +12,27 @@
     "deleteInvalidMastersAutomatically": "Delete Invalid Masters Automatically",
     "executeConsolidationAs": "Execute Consolidation As",
     "skipCondition": "Skip Condition",
-    "skipUnresolvedLinks": "Skip Records With Unresolved Links"
+    "skipUnresolvedLinks": "Skip Records With Unresolved Links",
+    "grouping": "Grouping",
+    "useConsolidationScript": "Use Consolidation Script"
   },
   "tooltips": {
     "name": "Only master entities that already have a derivative with the Contributor role can be selected.",
     "consolidationScript": "Configure how source data is transformed, unified, and mapped to the master record. The script must return a JSON object with the field values of the master record.",
     "executeConsolidationAs": "The user account that will be used to execute the Consolidation Script.",
     "skipUnresolvedLinks": "If checked, contributor records that have an original link but no resolved link are excluded from the candidates of the consolidation, the same way as by the Skip Condition.",
-    "skipCondition": "An ExpressionLanguage expression evaluated for each candidate with access to `candidate` and `masterRecord` (empty while the master record is not created yet). Candidates for which it returns true are excluded from `candidates` of the consolidation script. If no candidates remain, the master record is neither created nor updated - e.g. candidate.get('name') == null."
+    "skipCondition": "An ExpressionLanguage expression evaluated for each candidate with access to `candidate` and `masterRecord` (empty while the master record is not created yet). Candidates for which it returns true are excluded from `candidates` of the consolidation script. If no candidates remain, the master record is neither created nor updated - e.g. candidate.get('name') == null.",
+    "grouping": "By Matching: contributor records are grouped into clusters by the matchings. By Key: no clusters are created, all contributor records with the same values in the two links of the relation entity are consolidated into one master record. Records with an unresolved link are skipped, so a relation master record is created only when both related master records exist.",
+    "useConsolidationScript": "If checked, the Consolidation Script defines the field values of the master record. If not, the master record only gets the values of the two links of the relation entity."
   },
   "options": {
     "executeConsolidationAs": {
       "system": "System",
       "sameUser": "Same User"
+    },
+    "grouping": {
+      "byMatching": "By Matching",
+      "byKey": "By Key"
     }
   },
   "exceptions": {
@@ -32,6 +42,15 @@
     "entityTypeInvalid": "Entity type \"%s\" cannot be used for consolidation",
     "consolidationAlreadyExists": "Consolidation for \"%s\" already exists",
     "skipConditionFailed": "Skip condition failed: %s",
-    "allCandidatesSkipped": "All candidates are skipped by the skip condition, there is nothing to consolidate"
+    "allCandidatesSkipped": "All candidates are skipped by the skip condition, there is nothing to consolidate",
+    "groupingByKeyNotAllowed": "Grouping by key is possible only for relation entities",
+    "groupingByKeyRequired": "The records can be consolidated by key only if the grouping of the consolidation is \"By Key\"",
+    "groupingByKeyWithMatchings": "Grouping by key is not possible, because matchings exist for this entity"
+  },
+  "actions": {
+    "consolidateByKey": "Consolidate By Key"
+  },
+  "actionConfirms": {
+    "consolidateByKey": "Are you sure you want to consolidate all contributor records by key?"
   }
 }

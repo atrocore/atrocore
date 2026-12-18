@@ -23,5 +23,14 @@
         }
       }
     }
+  },
+  "detailActions": {
+    "consolidateByKey": {
+      "name": "consolidateByKey",
+      "url": "Consolidation/{{id}}/consolidateByKey",
+      "confirm": true,
+      "refresh": true,
+      "sortOrder": 100
+    }
   }
 }

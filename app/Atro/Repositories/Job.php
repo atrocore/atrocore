@@ -23,6 +23,20 @@ use Espo\ORM\Entity;
 
 class Job extends Base
 {
+    public function hasActiveJobs(array $types, ?string $excludeId = null): bool
+    {
+        $where = [
+            'type'   => $types,
+            'status' => ['Pending', 'Running', 'Awaiting'],
+        ];
+
+        if (!empty($excludeId)) {
+            $where['id!='] = $excludeId;
+        }
+
+        return $this->where($where)->count() > 0;
+    }
+
     protected function beforeSave(Entity $entity, array $options = [])
     {
         parent::beforeSave($entity, $options);

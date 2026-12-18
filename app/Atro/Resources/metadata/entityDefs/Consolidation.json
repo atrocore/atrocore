@@ -23,6 +23,44 @@
         }
       }
     },
+    "grouping": {
+      "type": "varchar",
+      "view": "views/fields/enum",
+      "options": [],
+      "translation": "Consolidation.options.grouping",
+      "default": "byMatching",
+      "optionsRequest": {
+        "url": "Consolidation/groupingOptions",
+        "method": "GET",
+        "params": {
+          "entityName": "entityId"
+        },
+        "reloadOn": [
+          "entityId"
+        ]
+      },
+      "customizable": false,
+      "layoutRemoveDisabled": true,
+      "tooltip": true
+    },
+    "useConsolidationScript": {
+      "type": "bool",
+      "default": true,
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "in",
+              "attribute": "grouping",
+              "value": [
+                "byKey"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "updateMasterAutomatically": {
       "type": "bool",
       "default": false
@@ -70,12 +108,47 @@
       ],
       "customizable": false,
       "layoutRemoveDisabled": true,
-      "tooltip": true
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "or",
+              "value": [
+                {
+                  "type": "notIn",
+                  "attribute": "grouping",
+                  "value": [
+                    "byKey"
+                  ]
+                },
+                {
+                  "type": "isTrue",
+                  "attribute": "useConsolidationScript"
+                }
+              ]
+            }
+          ]
+        }
+      }
     },
     "skipUnresolvedLinks": {
       "type": "bool",
       "default": false,
-      "tooltip": true
+      "tooltip": true,
+      "conditionalProperties": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "notIn",
+              "attribute": "grouping",
+              "value": [
+                "byKey"
+              ]
+            }
+          ]
+        }
+      }
     },
     "consolidateAutomatically": {
       "type": "bool"
@@ -94,6 +167,13 @@
             {
               "type": "isTrue",
               "attribute": "consolidateAutomatically"
+            },
+            {
+              "type": "notIn",
+              "attribute": "grouping",
+              "value": [
+                "byKey"
+              ]
             }
           ]
         },
@@ -102,6 +182,13 @@
             {
               "type": "isTrue",
               "attribute": "consolidateAutomatically"
+            },
+            {
+              "type": "notIn",
+              "attribute": "grouping",
+              "value": [
+                "byKey"
+              ]
             }
           ]
         }
