@@ -433,6 +433,12 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                     collection.fetch();
                 }, this);
 
+                this.listenTo(this.model, 'after:dragDrop', function (link, options) {
+                    if (link === this.link && options?.fromField) {
+                        collection.fetch();
+                    }
+                }, this);
+
                 this.listenTo(this, 'refresh', () => {
                     collection.fetch();
                 });

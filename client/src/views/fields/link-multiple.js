@@ -369,7 +369,9 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
                 this.colorHash = Object.assign(this.getColorHash(), this.colorHash);
             }, this);
 
-            this.sortable = this.sortable || this.params.sortable;
+            this.sortable = this.sortable || this.params.sortable || this.hasRelationSortField();
+
+            this.listenTo(this.model, 'after:dragDrop', this.onRelationDragDrop);
 
             this.iconHtml = this.getHelper().getScopeColorIconHtml(this.foreignScope);
 
@@ -749,11 +751,23 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
 
                 this.$element.selectize(selectizeOptions);
 
+                if (this.mode === 'edit' && this.sortable) {
+                    this.makeSelectizeSortableHorizontal();
+                }
+
                 if (this.mode === 'search') {
                     this.addLinkSubQuery(this.searchData.subQuery);
                     const type = this.$el.find('select.search-type').val();
                     this.handleSearchType(type);
                 }
+            }
+
+            if (this.isDetailDragDropAllowed()) {
+                this.$el.find('.value-container').sortable({
+                    items: '> span[data-id]',
+                    delay: 150,
+                    update: this.saveDetailSortOrder.bind(this)
+                });
             }
 
             if (!this.model.has(this.idsName)) {
@@ -766,6 +780,88 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
         toggleVisibility(name) {
             Dep.prototype.toggleVisibility.call(this, name);
             Dep.prototype.toggleVisibility.call(this, name + 'Ids');
+        },
+
+        makeSelectizeSortableHorizontal() {
+            const sortable = this.$element[0].selectize?.$control?.data('ui-sortable');
+            if (!sortable) {
+                return;
+            }
+
+            sortable.floating = true;
+            sortable._isFloating = this.isSortableItemFloating;
+        },
+
+        isSortableItemFloating() {
+            return true;
+        },
+
+        hasRelationSortField() {
+            return !!this.getMetadata().get(['entityDefs', this.model.name, 'links', this.name, 'sortField']);
+        },
+
+        isDetailDragDropAllowed() {
+            return this.mode === 'detail'
+                && this.hasRelationSortField()
+                && !this.readOnly
+                && !this.params.readOnly
+                && (this.ids || []).length > 1
+                && this.getAcl().checkModel(this.model, 'edit') !== false;
+        },
+
+        saveDetailSortOrder() {
+            const ids = [];
+            for (const item of this.$el.find('.value-container > span[data-id]').toArray()) {
+                ids.push($(item).attr('data-id'));
+            }
+
+            this.ajaxPatchRequest('entityRelationSortOrder', {
+                entityName: this.model.name,
+                id: this.model.id,
+                link: this.name,
+                ids: ids
+            })
+                .done(this.afterDetailSortOrderSaved.bind(this, ids))
+                .fail(this.reRender.bind(this));
+        },
+
+        afterDetailSortOrderSaved(ids) {
+            this.notify('Saved', 'success', 3000);
+            this.model.set(this.idsName, ids);
+            this.reRender();
+            this.model.trigger('after:dragDrop', this.name, {fromField: true});
+        },
+
+        onRelationDragDrop(link, options) {
+            if (link !== this.name || options?.fromField || this.mode !== 'detail' || !(this.ids || []).length) {
+                return;
+            }
+
+            this.ajaxGetRequest('entityRelation', {
+                select: `id, ${this.getForeignName()}`,
+                entityName: this.model.name,
+                id: this.model.id,
+                link: this.name,
+                maxSize: this.ids.length
+            }).success(this.applyRelationOrder.bind(this));
+        },
+
+        applyRelationOrder(res) {
+            const ids = [];
+            for (const item of res.list || []) {
+                if (this.ids.includes(item.id)) {
+                    ids.push(item.id);
+                }
+            }
+
+            for (const id of this.ids) {
+                if (!ids.includes(id)) {
+                    ids.push(id);
+                }
+            }
+
+            this.model.set(this.idsName, ids);
+            this.reRender();
         },
 
         renderLinks: function () {
@@ -891,10 +987,10 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
             if (this.mode == 'detail' || this.mode == 'list') {
                 var names = [];
                 this.ids.forEach(function (id) {
-                    names.push(this.getDetailLinkHtml(id));
+                    names.push('<span data-id="' + Handlebars.Utils.escapeExpression(id) + '">' + this.getDetailLinkHtml(id) + '</span>');
                 }, this);
                 if (names.length) {
-                    return '<div class="value-container"><span>' + names.join('</span>, <span>') + '</span></div>';
+                    return '<div class="value-container">' + names.join(', ') + '</div>';
                 }
             }
         },

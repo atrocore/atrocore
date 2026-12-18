@@ -309,7 +309,7 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
                             disableRefreshLayout: true,
                             disableRefreshOnLanguageChange: true,
                             listInlineEditModeEnabled: this.listInlineEditModeEnabled,
-                            ...this.getAdditionalListOptions()
+                            ...this.getAdditionalListOptions(group)
                         };
 
                         this.createView(group.key, viewName, options, view => {
