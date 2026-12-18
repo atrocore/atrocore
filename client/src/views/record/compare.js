@@ -220,7 +220,7 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
                     }
                     done();
                 }).fail(xhr => {
-                    if (this.compareDataRequired || xhr.status === 404) {
+                    if (this.compareDataRequired) {
                         this.options.closeModal?.();
                         return;
                     }
