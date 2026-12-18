@@ -15,11 +15,11 @@ namespace Atro\Migrations;
 
 use Atro\Core\Migration\Base;
 
-class V3Dot1Dot1 extends Base
+class V3Dot1Dot2 extends Base
 {
     public function getMigrationDateTime(): ?\DateTime
     {
-        return new \DateTime('2026-12-16 12:00:00');
+        return new \DateTime('2026-12-18 15:00:00');
     }
 
     public function up(): void
