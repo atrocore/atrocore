@@ -241,6 +241,32 @@
         }
       }
     },
+    "dragDropSorting": {
+      "type": "bool",
+      "tooltip": true,
+      "view": "views/admin/field-manager/fields/drag-drop-sorting",
+      "conditionalProperties": {
+        "readOnly": {
+          "conditionGroup": [
+            {
+              "type": "isTrue",
+              "attribute": "dragDropSortingLocked"
+            }
+          ]
+        }
+      }
+    },
+    "dragDropSortingLocked": {
+      "type": "bool",
+      "notStorable": true,
+      "readOnly": true,
+      "layoutListDisabled": true,
+      "layoutDetailDisabled": true,
+      "massUpdateDisabled": true,
+      "filterDisabled": true,
+      "exportDisabled": true,
+      "importDisabled": true
+    },
     "fileTypes": {
       "type": "array",
       "view": "views/admin/field-manager/fields/file-types"

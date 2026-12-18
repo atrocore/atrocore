@@ -79,15 +79,25 @@
         "visible": {
           "conditionGroup": [
             {
-              "type": "in",
-              "attribute": "usage",
+              "type": "or",
               "value": [
-                "entity",
-                "record",
-                "field",
-                "onFieldFocus",
-                "onFieldChange",
-                "onRecordLoad"
+                {
+                  "type": "in",
+                  "attribute": "usage",
+                  "value": [
+                    "entity",
+                    "record",
+                    "field",
+                    "onFieldFocus",
+                    "onFieldChange",
+                    "onRecordLoad"
+                  ]
+                },
+                {
+                  "type": "equals",
+                  "attribute": "type",
+                  "value": "resolveLink"
+                }
               ]
             }
           ]
@@ -95,15 +105,25 @@
         "required": {
           "conditionGroup": [
             {
-              "type": "in",
-              "attribute": "usage",
+              "type": "or",
               "value": [
-                "entity",
-                "record",
-                "field",
-                "onFieldFocus",
-                "onFieldChange",
-                "onRecordLoad"
+                {
+                  "type": "in",
+                  "attribute": "usage",
+                  "value": [
+                    "entity",
+                    "record",
+                    "field",
+                    "onFieldFocus",
+                    "onFieldChange",
+                    "onRecordLoad"
+                  ]
+                },
+                {
+                  "type": "equals",
+                  "attribute": "type",
+                  "value": "resolveLink"
+                }
               ]
             }
           ]

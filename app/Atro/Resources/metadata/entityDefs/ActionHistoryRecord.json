@@ -34,8 +34,7 @@
     },
     "targetId": {
       "type": "varchar",
-      "protected": true,
-      "len": 61
+      "protected": true
     },
     "createdAt": {
       "type": "datetime"

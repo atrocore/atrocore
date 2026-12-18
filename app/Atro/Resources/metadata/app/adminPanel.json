@@ -147,6 +147,13 @@
         "label": "dataPipeline",
         "description": "dataPipeline",
         "icon": "ph ph-line-segment"
+      },
+      {
+        "url": "#LinkResolution",
+        "scope": "LinkResolution",
+        "label": "linkResolution",
+        "description": "linkResolution",
+        "icon": "ph ph-link"
       }
     ]
   },

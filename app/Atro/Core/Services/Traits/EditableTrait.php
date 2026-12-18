@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Core\Services\Traits;
 
+use Atro\Core\ActiveLanguages\Resolver;
 use Atro\Core\AttributeFieldConverter;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
@@ -546,6 +547,38 @@ trait EditableTrait
                 unset($data->$field, $data->{$field . 'Id'}, $data->{$field . 'Ids'});
             }
         }
+
+        $this->dropInactiveLanguagesInput($data, $entity);
+    }
+
+    protected function dropInactiveLanguagesInput($data, ?Entity $entity): void
+    {
+        $resolver = $this->container->get(Resolver::class);
+        if (!$resolver->isEnabled($this->entityType)) {
+            return;
+        }
+
+        $activeLanguages = $this->resolveActiveLanguagesForInput($resolver, $data, $entity);
+        foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $defs) {
+            if (!empty($defs['multilangLocale']) && !in_array($defs['multilangLocale'], $activeLanguages, true)) {
+                unset($data->$field);
+            }
+        }
+    }
+
+    protected function resolveActiveLanguagesForInput(Resolver $resolver, $data, ?Entity $entity): array
+    {
+        foreach ($resolver->getFirstLinkInputKeys($this->entityType) as $key) {
+            if (property_exists($data, $key)) {
+                return $resolver->resolveForRelatedIds($this->entityType, array_values(array_filter((array)$data->$key)));
+            }
+        }
+
+        if (!empty($entity) && !empty($entity->get('id'))) {
+            return $resolver->resolveMany($this->entityType, [$entity->get('id')])[$entity->get('id')];
+        }
+
+        return $resolver->resolveForRelatedIds($this->entityType, []);
     }
 
     protected function modifyEnumValue(?string $value, string $field, bool $validate = true): ?string
@@ -1524,11 +1557,20 @@ trait EditableTrait
                     $value = [];
                 }
 
-                $value = array_unique($value);
-                sort($value);
+                $value        = array_values(array_unique($value));
+                $data->$field = array_values(array_unique($data->$field));
 
-                $data->$field = array_unique($data->$field);
-                sort($data->$field);
+                if (!$this->isLinkSortable(substr($field, 0, -3))) {
+                    $sortedValue = $data->$field;
+                    sort($value);
+                    sort($sortedValue);
+
+                    if (!$this->areValuesEqual($entity, $field, $sortedValue, $value)) {
+                        return true;
+                    }
+
+                    continue;
+                }
             } elseif (isset($entity->_technicalFieldValues[$field])) {
                 $value = $entity->_technicalFieldValues[$field];
             } else {
@@ -1545,6 +1587,11 @@ trait EditableTrait
         }
 
         return false;
+    }
+
+    protected function isLinkSortable(string $link): bool
+    {
+        return !empty($this->getMetadata()->get(['entityDefs', $this->entityType, 'links', $link, 'sortField']));
     }
 
     protected function areValuesEqual(Entity $entity, string $field, $value1, $value2): bool

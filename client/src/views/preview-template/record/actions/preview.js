@@ -18,6 +18,7 @@ Espo.define('views/preview-template/record/actions/preview', 'view',
             this.createView('htmlPreviewModal' + previewTemplateId, 'views/preview-template/record/modals/preview', {
                 previewTemplateId: previewTemplateId,
                 entityId: this.model.get('id'),
+                entityType: this.model.name,
                 modalTitle: this.options.label || null
             }, view => {
                 view.render();

@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "sourceEntity": "Contributor Entity"
+  },
+  "exceptions": {
+    "linkResolutionIsNotValid": "The selected link resolution is not valid.",
+    "linkResolutionOfAnotherContributor": "The selected link resolution belongs to the entity \"%s\".",
+    "sourceEntityIsRequired": "Contributor Entity is required.",
+    "sourceEntityIsNotContributor": "The entity \"%s\" is not a contributor of any link resolution."
+  }
+}

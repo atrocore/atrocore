@@ -284,6 +284,9 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                         url: 'entityRelationSortOrder',
                         data: {entityName: mainScope, id: params.get('id'), link: this.relationName}
                     };
+                    if (this.options.sortOrderRelationWhere) {
+                        this.sortOrderRequest.data.relationWhere = this.options.sortOrderRelationWhere;
+                    }
                 }
             } else if (this.dragableListRows) {
                 const scope = this.options.scope || this.collection.name;
@@ -3967,7 +3970,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
             let runAction = (extraData) => {
                 this.notify(this.translate('Loading...'));
-                const data = Object.assign({ action: name, scope: scope, id: id }, extraData || {});
+                const data = Object.assign({ action: name, scope: scope, entityName: scope, id: id }, extraData || {});
                 this.ajaxRequest(url, actionDefs.method || 'POST', JSON.stringify(data))
                     .then(response => {
                         if (actionDefs.resultField && response && response[actionDefs.resultField]) {

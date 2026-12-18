@@ -100,3 +100,40 @@ Configure:
 Example of Relation Management settings for Classification field in Product:
 
 ![Many-to-many field configuration](./_assets/many-to-many.png)
+
+## Sort Order of Related Records
+
+Enable **Drag and Drop Sorting** for a Multiple Link field to keep the related records in a manual order. The option is in the field configuration next to **Dropdown** and is set separately for each side of a relation.
+
+When the option is enabled, the system creates a hidden integer field that stores the order:
+
+| Relation Type | Where the field is created | Field name | Example |
+|---|---|---|---|
+| Many-to-Many | Relation entity | `<field>SortOrder` | `categories` of `Product` → `ProductCategory.categoriesSortOrder` |
+| One-to-Many | Related entity | `<entity><Field>SortOrder` | `products` of `Brand` → `Product.brandProductsSortOrder` |
+
+The related records are ordered by this field everywhere: in the relationship panel, in the Multiple Link field and in the API. A newly linked record is placed at the end.
+
+Change the order by drag and drop:
+
+- in the relationship panel - drag a row; the drag and drop is not available while the panel is sorted by another column;
+- in the Multiple Link field in the detail view - drag a value; the order is saved immediately;
+- in the Multiple Link field in the edit view - drag a value; the order is saved with the record.
+
+Via the API, send the IDs in the new order:
+
+```http
+PATCH /api/entityRelationSortOrder
+Content-Type: application/json
+
+{
+  "entityName": "Product",
+  "id": "01a22c0f-da14-708e-9345-f5dfcc852eb7",
+  "link": "categories",
+  "ids": ["01a187dc-d3d2-7010-85e2-cf576358fea9", "01a187dc-b1c2-7105-b2a1-edcac84e3bf9"]
+}
+```
+
+Updating the record with the `<field>Ids` array, e.g. `categoriesIds`, saves the order of the IDs as well.
+
+Disabling the option deletes the sort field together with the stored order. Relations sorted by the system or a module show the option as enabled and read-only.

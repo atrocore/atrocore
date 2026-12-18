@@ -1,0 +1,40 @@
+[
+  {
+    "label": "Details",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "number"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      [
+        {
+          "name": "contributorEntity"
+        },
+        {
+          "name": "resolvedLinkField"
+        }
+      ],
+      [
+        {
+          "name": "originalLinkEntity"
+        },
+        {
+          "name": "sourceLinkField"
+        }
+      ],
+      [
+        {
+          "name": "originalLinkField"
+        },
+        {
+          "name": "originalLinkTargetEntity"
+        }
+      ]
+    ]
+  }
+]

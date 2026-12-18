@@ -9,12 +9,14 @@
     "consolidateAutomatically": "Consolidate Automatically",
     "deleteInvalidMastersAutomatically": "Delete Invalid Masters Automatically",
     "executeConsolidationAs": "Execute Consolidation As",
-    "skipCondition": "Skip Condition"
+    "skipCondition": "Skip Condition",
+    "skipUnresolvedLinks": "Skip Records With Unresolved Links"
   },
   "tooltips": {
     "name": "Only master entities that already have a derivative with the Contributor role can be selected.",
     "consolidationScript": "Configure how source data is transformed, unified, and mapped to the master record. The script must return a JSON object with the field values of the master record.",
     "executeConsolidationAs": "The user account that will be used to execute the Consolidation Script.",
+    "skipUnresolvedLinks": "If checked, contributor records that have an original link but no resolved link are excluded from the candidates of the consolidation, the same way as by the Skip Condition.",
     "skipCondition": "An ExpressionLanguage expression evaluated for each candidate with access to `candidate` and `masterRecord` (empty while the master record is not created yet). Candidates for which it returns true are excluded from `candidates` of the consolidation script. If no candidates remain, the master record is neither created nor updated - e.g. candidate.get('name') == null."
   },
   "options": {

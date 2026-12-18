@@ -19,6 +19,10 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
 
         checkboxes: false,
 
+        massActionsEnabled: false,
+
+        massActions: [],
+
         showMore: false,
 
         data() {
@@ -156,6 +160,11 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
 
                 this.setFilter(this.filter);
 
+                if (this.massActionsEnabled) {
+                    this.wait(true);
+                    this.setupMassActionRunner(() => this.wait(false));
+                }
+
                 this.listenTo(this.model, 'change:classificationId update-all after:relate after:unrelate', link => {
                     if (!link || this.getLinksForRefresh().includes(link)) {
                         this.getCollectionFactory().create(this.scope, collection => {
@@ -216,29 +225,151 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
                 return;
             }
 
-            this.svelteCounterToolbar = new Svelte.PaginationToolbar({
-                target: container,
-                props: {
+            const getProps = () => {
+                const withMassActions = !!this.massActionsEnabled;
+                const checkedItems = withMassActions ? this.getCheckedItems() : [];
+                const shownCount = this.collection.length;
+
+                return {
                     showPagination: false,
                     loading: this.collection.total === null,
-                    shownCount: this.collection.length,
+                    shownCount: shownCount,
                     totalCount: this.collection.total,
+                    selectedCount: checkedItems.length > 0 ? checkedItems.length : null,
+                    scope: this.scope,
+                    massActions: withMassActions ? this.massActions : [],
+                    selected: checkedItems.length > 0 && checkedItems.length >= shownCount ? true : checkedItems.map(item => item.group.key + ':' + item.model.id),
+                    hasSelectAllCheckbox: withMassActions && !!this.checkboxes,
+                    executeMassAction: (action, data) => this.executeMassAction(action, data),
+                    handleSelectAll: e => this.handleSelectAll(e)
+                };
+            };
+
+            this.refreshCounterToolbar = () => {
+                if (!this.svelteCounterToolbar) {
+                    return;
                 }
+
+                this.svelteCounterToolbar.$set(getProps());
+
+                $(container).toggleClass('hidden', !this.collection.length);
+            };
+
+            this.svelteCounterToolbar = new Svelte.PaginationToolbar({
+                target: container,
+                props: getProps()
             });
 
             $(container).toggleClass('hidden', !this.collection.length);
 
-            this.listenTo(this.collection, 'update update-total', () => {
-                if (this.svelteCounterToolbar) {
-                    this.svelteCounterToolbar.$set({
-                        loading: this.collection.total === null,
-                        shownCount: this.collection.length,
-                        totalCount: this.collection.total,
-                    });
+            this.listenTo(this.collection, 'update update-total', () => this.refreshCounterToolbar());
+        },
 
-                    $(container).toggleClass('hidden', !this.collection.length);
+        updateCounterToolbar() {
+            if (this.refreshCounterToolbar) {
+                this.refreshCounterToolbar();
+            }
+        },
+
+        setupMassActionRunner(callback) {
+            this.getCollectionFactory().create(this.scope, runnerCollection => {
+                runnerCollection.fetch = () => {
+                    runnerCollection.trigger('sync', runnerCollection, {}, {noRebuild: () => true});
+                    this.afterMassAction();
+                };
+
+                this.massActionRunnerCollection = runnerCollection;
+
+                this.createView('massActionRunner', this.defs.recordListView || 'views/record/list-in-groups', {
+                    collection: runnerCollection,
+                    scope: this.scope,
+                    layoutName: this.layoutName,
+                    listLayout: this.listLayout,
+                    layoutRelatedScope: this.model.name + '.' + this.link,
+                    checkboxes: true,
+                    skipBuildRows: true,
+                    pagination: false,
+                    disableRefreshLayout: true,
+                    disableRefreshOnLanguageChange: true,
+                    ...(typeof this.getAdditionalListOptions === 'function' ? this.getAdditionalListOptions() : {})
+                }, runner => {
+                    const actions = [...this.getExtraMassActions(), ...runner.getMassActions()];
+                    this.massActions = typeof this.filterMassActions === 'function' ? this.filterMassActions(actions) : actions;
+                    this.checkboxes = this.massActions.length > 0;
+                    callback();
+                });
+            });
+        },
+
+        getExtraMassActions() {
+            return [];
+        },
+
+        filterMassActions(actions) {
+            const panelActions = this.getMetadata().get(['clientDefs', this.model.name, 'relationshipPanels', this.link, 'actions']) || {};
+            const rowActions = {remove: 'removeRelated', unlink: 'unlinkRelated'};
+
+            return actions.filter(action => !(action in rowActions && (panelActions[rowActions[action]] || {}).disabled === true));
+        },
+
+        getCheckedItems() {
+            const items = [];
+
+            (this.groups || []).forEach(group => {
+                const groupView = this.getView(group.key);
+                if (!groupView || !groupView.checkedList) {
+                    return;
+                }
+
+                groupView.checkedList.forEach(id => {
+                    const model = groupView.collection.get(id);
+                    if (model) {
+                        items.push({ group: group, model: model });
+                    }
+                });
+            });
+
+            return items;
+        },
+
+        handleSelectAll(e) {
+            const checked = $(e.currentTarget).prop('checked');
+
+            (this.groups || []).forEach(group => {
+                const groupView = this.getView(group.key);
+                if (groupView && typeof groupView.selectAllHandler === 'function') {
+                    groupView.selectAllHandler(checked);
                 }
             });
+
+            this.updateCounterToolbar();
+        },
+
+        executeMassAction(action, data) {
+            const items = this.getCheckedItems();
+            if (!items.length) {
+                return;
+            }
+
+            const method = 'massAction' + Espo.Utils.upperCaseFirst(action);
+            if (typeof this[method] === 'function') {
+                this[method](data, items);
+                return;
+            }
+
+            const runner = this.getView('massActionRunner');
+            this.massActionRunnerCollection.reset(items.map(item => item.model), {silent: true});
+            this.massActionRunnerCollection.total = items.length;
+            runner.allResultIsChecked = false;
+            runner.checkedList = items.map(item => item.model.id);
+            runner.executeMassAction(action, data);
+        },
+
+        afterMassAction() {
+            this.model.trigger('after:unrelate', this.link, this.defs);
+            if (!this.getLinksForRefresh().includes(this.link)) {
+                this.actionRefresh();
+            }
         },
 
         getLinksForRefresh() {
@@ -309,12 +440,14 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
                             disableRefreshLayout: true,
                             disableRefreshOnLanguageChange: true,
                             listInlineEditModeEnabled: this.listInlineEditModeEnabled,
-                            ...this.getAdditionalListOptions()
+                            ...this.getAdditionalListOptions(group)
                         };
 
                         this.createView(group.key, viewName, options, view => {
                             view.listenTo(view, 'remove-group', (data) => this.unlinkGroup(data));
                             view.listenTo(view, 'remove-group-hierarchically', (data) => this.unlinkGroupHierarchy(data));
+                            view.listenTo(view, 'check', () => this.updateCounterToolbar());
+                            view.handleSelectAll = e => view.selectAllHandler($(e.currentTarget).prop('checked'));
                             view.render(() => {
                                 count++;
                                 if (typeof view.getEditableFields === 'function') {

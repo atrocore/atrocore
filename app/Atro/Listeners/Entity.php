@@ -61,6 +61,8 @@ class Entity extends AbstractListener
             $this->syncTargetFromSource($entity);
             $this->syncTargetSourcesAfterMasterChange($entity);
         }
+
+        $this->resolveLinks($entity);
     }
 
     public function beforeRemove(Event $event): void
@@ -76,6 +78,7 @@ class Entity extends AbstractListener
 
         $this->getNotificationManager()->afterEntityDeleted($event->getArgument('entity'));
 
+        $this->clearResolvedLinksOfRemovedMaster($event->getArgument('entity'));
     }
 
     public function beforeMassRelate(Event $event): void
@@ -218,6 +221,45 @@ class Entity extends AbstractListener
         $attributeRepository = $this->getEntityManager()->getRepository('Attribute');
         foreach ($attributeIds as $attributeId) {
             $attributeRepository->removeAttributeValue($entityName, $entityId, $attributeId);
+        }
+    }
+
+    private function resolveLinks(OrmEntity $entity): void
+    {
+        $scopeDefs = $this->getMetadata()->get(['scopes', $entity->getEntityName()]) ?? [];
+
+        $isOriginal = !empty($scopeDefs['linkResolutionOriginalOf']);
+        $isLinked   = !empty($scopeDefs['linkResolutionLinkedOf']) && ($entity->isNew() || $entity->isAttributeChanged('masterRecordId'));
+
+        if (!$isOriginal && !$isLinked) {
+            return;
+        }
+
+        try {
+            $service = $this->getService('LinkResolution');
+
+            if ($isOriginal) {
+                $service->resolveFromOriginal($entity);
+            }
+
+            if ($isLinked) {
+                $service->resolveForLinkedContributor($entity);
+            }
+        } catch (\Throwable $e) {
+            $GLOBALS['log']->error("Link resolution failed for {$entity->getEntityName()} '{$entity->get('id')}': " . $e->getMessage());
+        }
+    }
+
+    private function clearResolvedLinksOfRemovedMaster(OrmEntity $entity): void
+    {
+        if (empty($this->getMetadata()->get(['scopes', $entity->getEntityName(), 'linkResolutionMasterOf']))) {
+            return;
+        }
+
+        try {
+            $this->getService('LinkResolution')->clearForRemovedMaster($entity);
+        } catch (\Throwable $e) {
+            $GLOBALS['log']->error("Clearing resolved links failed for {$entity->getEntityName()} '{$entity->get('id')}': " . $e->getMessage());
         }
     }
 

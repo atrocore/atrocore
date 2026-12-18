@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Atro\Services;
 
+use Atro\Core\ActiveLanguages\Resolver;
 use Atro\Core\Exceptions\BadRequest;
+use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\DataManager;
 use Atro\Core\Templates\Services\ReferenceData;
@@ -21,6 +23,50 @@ use Espo\ORM\Entity as OrmEntity;
 
 class Entity extends ReferenceData
 {
+    public function getActiveLanguagesLinks(string $entityName): array
+    {
+        if (!$this->getUser()->isAdmin()) {
+            throw new Forbidden();
+        }
+
+        if ($entityName === '') {
+            return [];
+        }
+
+        if (empty($this->getRepository()->get($entityName))) {
+            throw new NotFound();
+        }
+
+        $items = [];
+        foreach ($this->container->get(Resolver::class)->getLinkPathOptions($entityName) as $path) {
+            $items[] = ['id' => $path, 'name' => $this->getActiveLanguagesLinkLabel($entityName, $path)];
+        }
+
+        usort($items, fn(array $a, array $b) => strcmp($a['name'], $b['name']));
+
+        return $items;
+    }
+
+    protected function getActiveLanguagesLinkLabel(string $entityName, string $path): string
+    {
+        $labels = [];
+        $scope = $entityName;
+        foreach (explode('.', $path) as $link) {
+            $labels[] = $this->translateLink($scope, $link);
+            $scope = (string)$this->getMetadata()->get(['entityDefs', $scope, 'links', $link, 'entity']);
+        }
+
+        return implode('.', $labels);
+    }
+
+    protected function translateLink(string $scope, string $link): string
+    {
+        $language = $this->container->get('language');
+        $label = $language->translate($link, 'fields', $scope);
+
+        return $label !== $link ? $label : $language->translate($link, 'links', $scope);
+    }
+
     public function resetToDefault(string $scope): bool
     {
         if (empty($this->getRepository()->get($scope))) {

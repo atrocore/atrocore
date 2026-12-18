@@ -870,6 +870,10 @@ class Base
 
     public function getSelectParams(array $params, bool $withAcl = false, bool $checkWherePermission = false): array
     {
+        if (!empty($params['where']) && is_array($params['where'])) {
+            $params['where'] = $this->sanitizeWhereCondition($params['where']);
+        }
+
         $params = $this
             ->dispatch('Entity', 'beforeGetSelectParams', new Event(['params' => $params, 'entityType' => $this->entityType]))
             ->getArgument('params');
@@ -909,7 +913,6 @@ class Base
         }
 
         if (!empty($params['where']) && is_array($params['where'])) {
-            $params['where'] = $this->sanitizeWhereCondition($params['where']);
             $this->mutateWhereQuery($params['where'], $result);
             if ($checkWherePermission) {
                 $this->checkWhere($params['where']);

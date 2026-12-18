@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Repositories;
 
+use Atro\Core\ActiveLanguages\Resolver;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Conflict;
@@ -203,6 +204,7 @@ class Entity extends ReferenceData
         $onlyBaseAndHierarchyTypes               = false;
         $notPrimaryOfContributorDerivative       = false;
         $onlyConsolidation       = false;
+        $onlyContributorDerivative = false;
         $canBeSupertype          = false;
         foreach ($params['whereClause'] ?? [] as $item) {
             if (!empty($item['canHasAttributes'])) {
@@ -235,6 +237,10 @@ class Entity extends ReferenceData
 
             if (!empty($item['onlyConsolidation'])) {
                 $onlyConsolidation = true;
+            }
+
+            if (!empty($item['onlyContributorDerivative'])) {
+                $onlyContributorDerivative = true;
             }
 
             if (!empty($item['notPrimaryOfContributorDerivative'])) {
@@ -320,6 +326,10 @@ class Entity extends ReferenceData
             }
 
             if ($onlyConsolidation && !isset($primaryOfContributorDerivative[$code])) {
+                continue;
+            }
+
+            if ($onlyContributorDerivative && (empty($row['primaryEntityId']) || ($row['role'] ?? null) !== 'contributor')) {
                 continue;
             }
 
@@ -590,6 +600,8 @@ class Entity extends ReferenceData
 
         $this->validateTree($entity);
 
+        $this->validateActiveLanguages($entity);
+
         if ($entity->isAttributeChanged('containsPersonalData') && !$entity->get('containsPersonalData')) {
             $entity->set('isPerson', false);
         }
@@ -643,6 +655,23 @@ class Entity extends ReferenceData
         }
 
         return $result;
+    }
+
+    protected function validateActiveLanguages(OrmEntity $entity): void
+    {
+        if (empty($entity->get('hasActiveLanguages'))) {
+            $entity->set('activeLanguagesLink', null);
+            return;
+        }
+
+        $path = (string)$entity->get('activeLanguagesLink');
+        if ($path === '' || !$entity->isAttributeChanged('activeLanguagesLink')) {
+            return;
+        }
+
+        if (!$this->container->get(Resolver::class)->isValidLinkPath($entity->get('code'), $path)) {
+            throw new BadRequest(sprintf($this->getLanguage()->translate('activeLanguagesLinkIsInvalid', 'exceptions', 'Entity'), $path));
+        }
     }
 
     protected function validateTree(OrmEntity $entity): void
