@@ -15,6 +15,7 @@
     "setDefault": "Establecer como predeterminado"
   },
   "exceptions": {
-    "measureIsUsed": "La medida '%s' es utilizada por el campo '%s' en la Entidad '%s'."
+    "measureIsUsed": "La medida '%s' es utilizada por el campo '%s' en la Entidad '%s'.",
+    "measureIsUsedOnAttribute": "La medida '%s' es utilizada por el Atributo '%s'."
   }
 }

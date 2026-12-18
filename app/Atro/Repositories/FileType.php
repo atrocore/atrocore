@@ -16,6 +16,7 @@ namespace Atro\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\FileValidation\Items\Ratio;
 use Atro\Core\Templates\Repositories\Base;
+use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
 
 class FileType extends Base
@@ -52,6 +53,39 @@ class FileType extends Base
             }
         }
 
+        $this->validateIsUsedInAttributes($entity);
+
         parent::beforeRemove($entity, $options);
+    }
+
+    protected function validateIsUsedInAttributes(Entity $entity): void
+    {
+        $conn = $this->getDbal();
+        $attribute = null;
+        foreach ($this->getMetadata()->getSubtypesWithField('Attribute', 'fileType') as $subtype) {
+            $attribute = $conn->createQueryBuilder()
+                ->select('a.id', 'a.name')
+                ->from($conn->quoteIdentifier($this->getMapper()->toDb($subtype)), 's')
+                ->innerJoin('s', $conn->quoteIdentifier('attribute'), 'a', 'a.id = s.id')
+                ->where('s.file_type_id = :id')
+                ->andWhere('a.deleted = :false')
+                ->setParameter('id', $entity->get('id'))
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->setMaxResults(1)
+                ->fetchAssociative();
+
+            if (!empty($attribute)) {
+                break;
+            }
+        }
+
+        if (!empty($attribute)) {
+            throw new BadRequest(
+                sprintf(
+                    $this->getLanguage()->translate('fileTypeCannotBeDeleted', 'exceptions', 'Attribute'),
+                    $attribute['name'] ?? $attribute['id']
+                )
+            );
+        }
     }
 }
