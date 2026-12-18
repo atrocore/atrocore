@@ -16,6 +16,7 @@ namespace Atro\Repositories;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Templates\Repositories\Base;
+use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
 use Espo\ORM\IEntity;
 
@@ -147,6 +148,40 @@ class Measure extends Base
                     );
                 }
             }
+        }
+
+        $this->validateIsUsedInAttributes($entity);
+    }
+
+    protected function validateIsUsedInAttributes(Entity $entity): void
+    {
+        $conn = $this->getDbal();
+        $attribute = null;
+        foreach ($this->getMetadata()->getSubtypesWithField('Attribute', 'measure') as $subtype) {
+            $attribute = $conn->createQueryBuilder()
+                ->select('a.id', 'a.name')
+                ->from($conn->quoteIdentifier($this->getMapper()->toDb($subtype)), 's')
+                ->innerJoin('s', $conn->quoteIdentifier('attribute'), 'a', 'a.id = s.id')
+                ->where('s.measure_id = :id')
+                ->andWhere('a.deleted = :false')
+                ->setParameter('id', $entity->get('id'))
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->setMaxResults(1)
+                ->fetchAssociative();
+
+            if (!empty($attribute)) {
+                break;
+            }
+        }
+
+        if (!empty($attribute)) {
+            throw new BadRequest(
+                sprintf(
+                    $this->getLanguage()->translate('measureIsUsedOnAttribute', 'exceptions', 'Measure'),
+                    $entity->get('name') ?? $entity->get('id'),
+                    $attribute['name'] ?? $attribute['id']
+                )
+            );
         }
     }
 

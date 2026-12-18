@@ -15,6 +15,7 @@
         "setDefault": "Beállítás alapértelmezettként"
     },
     "exceptions": {
-        "measureIsUsed": "A(z) '%s' mértéket a(z) '%s' mező használja a(z) '%s' Entitásban."
+        "measureIsUsed": "A(z) '%s' mértéket a(z) '%s' mező használja a(z) '%s' Entitásban.",
+        "measureIsUsedOnAttribute": "A(z) „%s” mértékegységet a(z) „%s” Attribútum használja."
     }
 }

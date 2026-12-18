@@ -51,6 +51,8 @@ class Unit extends Base
             }
         }
 
+        $this->getRepository()->setUnitAsDefaultForAttributes($unit);
+
         if ($needToSave) {
             $this->getMetadata()->save();
             $this->container->get('dataManager')->clearCache();

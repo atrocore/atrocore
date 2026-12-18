@@ -15,6 +15,7 @@
     "setDefault": "Nastavit jako výchozí"
   },
   "exceptions": {
-    "measureIsUsed": "Měřítko \"%s\" je použito polem \"%s\" v entitě \"%s\"."
+    "measureIsUsed": "Měřítko \"%s\" je použito polem \"%s\" v entitě \"%s\".",
+    "measureIsUsedOnAttribute": "Měřítko \"%s\" je použito atributem \"%s\"."
   }
 }
