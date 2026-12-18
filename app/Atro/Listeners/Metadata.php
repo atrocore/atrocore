@@ -128,6 +128,8 @@ class Metadata extends AbstractMetadataListener
 
         $this->prepareRelationEntities($data);
 
+        $this->prepareRelationSortOrder($data);
+
         $this->prepareEntityMethods($data);
 
         foreach ($data['scopes'] as $scope => $scopeDefs) {
@@ -1314,6 +1316,23 @@ class Metadata extends AbstractMetadataListener
             }
             $data['scopes'][$entityName]['customizable']  = false;
             $data['scopes'][$entityName]['mergeDisabled'] = true;
+        }
+    }
+
+    protected function prepareRelationSortOrder(array &$data): void
+    {
+        foreach ($data['entityDefs'] as $entityName => $entityDefs) {
+            foreach ($entityDefs['links'] ?? [] as $link => $linkDefs) {
+                $fieldDefs = $entityDefs['fields'][$link] ?? [];
+                if (empty($linkDefs['sortField']) || ($fieldDefs['type'] ?? null) !== 'linkMultiple' || isset($fieldDefs['orderBy'])) {
+                    continue;
+                }
+
+                $data['entityDefs'][$entityName]['fields'][$link]['orderBy'] = !empty($linkDefs['relationName'])
+                    ? Util::toUnderScore(lcfirst($linkDefs['relationName'])) . '_mm.' . $linkDefs['sortField']
+                    : $linkDefs['sortField'];
+                $data['entityDefs'][$entityName]['fields'][$link]['orderDirection'] = 'ASC';
+            }
         }
     }
 
