@@ -21,22 +21,18 @@ use Atro\Core\Middleware\RateLimitMiddleware;
 use Atro\Core\Middleware\ErrorHandlerMiddleware;
 use Atro\Core\Middleware\NotFoundMiddleware;
 use Atro\Core\ModuleManager\Manager as ModuleManager;
-use Atro\Core\Routing\RouteCompiler;
+use Atro\Core\Routing\CachedRouter;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\Stratigility\MiddlewarePipe;
-use Mezzio\Router\FastRouteRouter;
 use Mezzio\Router\Middleware\DispatchMiddleware;
 use Mezzio\Router\Middleware\RouteMiddleware;
-use Mezzio\Router\Route;
 use Psr\Container\ContainerInterface;
 
 class HttpPipeline implements FactoryInterface
 {
     public function __invoke(ContainerInterface $container, string $requestedName, ?array $options = null): MiddlewarePipe
     {
-        $router = new FastRouteRouter();
-
-        $this->registerAllRoutes($router, $container);
+        $router = new CachedRouter($container);
 
         $pipe = new MiddlewarePipe();
         $pipe->pipe(new CorsMiddleware($container));
@@ -72,81 +68,5 @@ class HttpPipeline implements FactoryInterface
         }
 
         return $middlewares;
-    }
-
-    /**
-     * Sorted by specificity so that FastRoute never sees a variable route before a static one with the same regex.
-     */
-    private function registerAllRoutes(FastRouteRouter $router, ContainerInterface $container): void
-    {
-        $entries = $container->get(RouteCompiler::class)->getCompiledRoutes();
-
-        usort($entries, function (array $a, array $b): int {
-            $cmp = $this->pathSpecificity($b['path']) <=> $this->pathSpecificity($a['path']);
-            if ($cmp !== 0) {
-                return $cmp;
-            }
-            return $this->routePriority($a) <=> $this->routePriority($b);
-        });
-
-        $registered = [];
-
-        foreach ($entries as $entry) {
-            $skip = false;
-            foreach ($entry['methods'] as $method) {
-                if (isset($registered[$entry['path'] . '|' . $method])) {
-                    $skip = true;
-                    break;
-                }
-            }
-            if ($skip) {
-                continue;
-            }
-
-            foreach ($entry['methods'] as $method) {
-                $registered[$entry['path'] . '|' . $method] = true;
-            }
-
-            $handler = $container->get($entry['handlerClass']);
-            $route   = new Route($entry['path'], $handler, $entry['methods']);
-
-            $options = [];
-            if (!$entry['auth']) {
-                $options['conditions'] = ['auth' => false];
-            }
-            if (!empty($entry['openapi'])) {
-                $options['openapi'] = $entry['openapi'];
-            }
-            if (!empty($entry['entityName'])) {
-                $options['entityName'] = $entry['entityName'];
-            }
-            if (!empty($entry['skipActionHistory'])) {
-                $options['skipActionHistory'] = true;
-            }
-            if (isset($entry['rateLimit'])) {
-                $options['rateLimit'] = $entry['rateLimit'];
-            }
-            if (!empty($options)) {
-                $route->setOptions($options);
-            }
-
-            $router->addRoute($route);
-        }
-    }
-
-    private function pathSpecificity(string $path): int
-    {
-        $score = 0;
-        foreach (explode('/', trim($path, '/')) as $segment) {
-            if ($segment !== '' && !str_starts_with($segment, '{')) {
-                $score++;
-            }
-        }
-        return $score;
-    }
-
-    private function routePriority(array $entry): int
-    {
-        return empty($entry['entityName']) ? 1 : 2;
     }
 }

@@ -67,22 +67,9 @@ class Manager
             return true;
         }
 
-        // load listeners
         foreach ($this->getClassNames() as $action => $rows) {
             foreach ($rows as $row) {
-                try {
-                    $object = $this->createListener($row[0]);
-                } catch (\Throwable $e) {
-                    $GLOBALS['log']->error('Failed to create listener: ' . $row[0] . ' - ' . $e->getMessage());
-                    continue;
-                }
-
-                // set container
-                if (\method_exists($object, 'setContainer')) {
-                    $object->setContainer($this->container);
-                }
-
-                $this->addListener($action, [$object, $row[1]]);
+                $this->addListener($action, $this->createLazyListener($row[0], $row[1]));
             }
         }
 
@@ -160,6 +147,35 @@ class Manager
                 }
             }
         }
+    }
+
+    private function createLazyListener(string $className, string $method): \Closure
+    {
+        $object = null;
+        $failed = false;
+
+        return function (...$arguments) use ($className, $method, &$object, &$failed) {
+            if ($failed) {
+                return null;
+            }
+
+            if ($object === null) {
+                try {
+                    $object = $this->createListener($className);
+                } catch (\Throwable $e) {
+                    $failed = true;
+                    $GLOBALS['log']->error('Failed to create listener: ' . $className . ' - ' . $e->getMessage());
+
+                    return null;
+                }
+
+                if (\method_exists($object, 'setContainer')) {
+                    $object->setContainer($this->container);
+                }
+            }
+
+            return $object->$method(...$arguments);
+        };
     }
 
     private function createListener(string $className)

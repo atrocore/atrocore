@@ -37,6 +37,7 @@ class Metadata
     private DataManager $dataManager;
 
     private $data = null;
+    private ?string $dataHash = null;
     private string $customPath = 'data/metadata';
     private array $deletedData = [];
     private array $changedData = [];
@@ -56,6 +57,8 @@ class Metadata
 
     public function init(bool $reload = false): void
     {
+        $this->dataHash = null;
+
         $data = $reload ? null : $this->dataManager->getCacheData('metadata');
         if ($data === null) {
             $data = $this
@@ -79,6 +82,15 @@ class Metadata
         $this->clearMetadata($data);
 
         $this->data = $data;
+    }
+
+    public function getDataHash(): string
+    {
+        if ($this->dataHash === null) {
+            $this->dataHash = hash('xxh3', serialize($this->getData()));
+        }
+
+        return $this->dataHash;
     }
 
     public function getFieldList(string $scope, string $field): array
@@ -367,6 +379,7 @@ class Metadata
 
         $this->changedData = Util::merge($this->changedData, $newData);
         $this->data        = Util::merge($this->getData(), $newData);
+        $this->dataHash    = null;
 
         $this->undelete($key1, $key2, $data);
     }
@@ -425,6 +438,7 @@ class Metadata
         $this->deletedData = Util::unsetInArrayByValue('__APPEND__', $this->deletedData, true);
 
         $this->data = Util::unsetInArray($this->getData(), $metadataUnsetData, true);
+        $this->dataHash = null;
     }
 
     /**
@@ -738,20 +752,22 @@ class Metadata
         ];
 
         foreach ($data['entityDefs'] as $entityType => $entityDefs) {
-            if (!empty($entityDefs['fields'])) {
-                foreach ($entityDefs['fields'] as $field => $fieldDefs) {
-                    if (!isset($fieldDefs['type'])) {
-                        unset($data['entityDefs'][$entityType]['fields'][$field]);
-                        continue;
-                    }
+            if (empty($entityDefs['fields'])) {
+                continue;
+            }
 
-                    foreach ($fieldDefs as $param => $paramValue) {
-                        if (in_array($param, $boolParameters) && $paramValue === false) {
-                            if (!empty($fieldDefs['type']) && $fieldDefs['type'] === 'bool' && $param === 'notNull') {
-                                continue;
-                            }
-                            unset($data['entityDefs'][$entityType]['fields'][$field][$param]);
+            foreach ($entityDefs['fields'] as $field => $fieldDefs) {
+                if (!isset($fieldDefs['type'])) {
+                    unset($data['entityDefs'][$entityType]['fields'][$field]);
+                    continue;
+                }
+
+                foreach ($boolParameters as $param) {
+                    if (isset($fieldDefs[$param]) && $fieldDefs[$param] === false) {
+                        if ($fieldDefs['type'] === 'bool' && $param === 'notNull') {
+                            continue;
                         }
+                        unset($data['entityDefs'][$entityType]['fields'][$field][$param]);
                     }
                 }
             }

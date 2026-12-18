@@ -25,20 +25,24 @@ class SoftwarePackage extends ReferenceData
 {
     const string CHECK_UP_FILE = 'data/composer-check-up.log';
 
+    private static ?string $coreVersion = null;
+
     public static function getCoreVersion(): string
     {
-        if (file_exists('composer.lock')) {
-            $data = json_decode(file_get_contents('composer.lock'), true);
-            if (!empty($data['packages'])) {
-                foreach ($data['packages'] as $package) {
+        if (self::$coreVersion === null) {
+            self::$coreVersion = '-';
+            if (file_exists('composer.lock')) {
+                $data = json_decode(file_get_contents('composer.lock'), true);
+                foreach ($data['packages'] ?? [] as $package) {
                     if ($package['name'] == 'atrocore/core') {
-                        return $package['version'];
+                        self::$coreVersion = $package['version'];
+                        break;
                     }
                 }
             }
         }
 
-        return '-';
+        return self::$coreVersion;
     }
 
     public function putAclMeta(Entity $entity): void

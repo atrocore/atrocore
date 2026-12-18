@@ -148,22 +148,24 @@ class Manager
         }
     }
 
+    private static ?array $lockPackages = null;
+
     private function getPackage(string $id): array
     {
-        if (file_exists('composer.lock')) {
-            $data = json_decode(file_get_contents('composer.lock'), true);
-            if (!empty($data['packages'])) {
-                foreach ($data['packages'] as $package) {
-                    if (!empty($package['extra']['atroId']) && $package['extra']['atroId'] == $id) {
-                        return $package;
-                    }
-                    if (!empty($package['extra']['treoId']) && $package['extra']['treoId'] == $id) {
-                        return $package;
+        if (self::$lockPackages === null) {
+            self::$lockPackages = [];
+            if (file_exists('composer.lock')) {
+                $data = json_decode(file_get_contents('composer.lock'), true);
+                foreach ($data['packages'] ?? [] as $package) {
+                    foreach (['atroId', 'treoId'] as $key) {
+                        if (!empty($package['extra'][$key])) {
+                            self::$lockPackages[$package['extra'][$key]] ??= $package;
+                        }
                     }
                 }
             }
         }
 
-        return [];
+        return self::$lockPackages[$id] ?? [];
     }
 }

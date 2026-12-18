@@ -97,6 +97,46 @@ class DataManager
         return true;
     }
 
+    public function getPhpCache(string $name): ?array
+    {
+        $file = self::CACHE_DIR_PATH . "/{$name}.php";
+        if (!is_file($file)) {
+            return null;
+        }
+
+        $data = @include $file;
+
+        return is_array($data) ? $data : null;
+    }
+
+    public function setPhpCache(string $name, array $data, ?string $removePrefix = null): void
+    {
+        self::createCacheDir();
+
+        if ($removePrefix !== null) {
+            foreach (glob(self::CACHE_DIR_PATH . "/{$removePrefix}*.php") ?: [] as $old) {
+                @unlink($old);
+            }
+        }
+
+        $file = self::CACHE_DIR_PATH . "/{$name}.php";
+        $tmp = $file . '.' . getmypid() . '.tmp';
+
+        if (@file_put_contents($tmp, '<?php return ' . var_export($data, true) . ';') === false) {
+            return;
+        }
+
+        @chmod($tmp, 0666);
+        if (!@rename($tmp, $file)) {
+            @unlink($tmp);
+            return;
+        }
+
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
+    }
+
     public function removeCacheData(string $name): void
     {
         unlink(self::CACHE_DIR_PATH . "/{$name}.json");
@@ -126,7 +166,7 @@ class DataManager
             return true;
         }
 
-        if (substr(php_sapi_name(), 0, 3) == 'cli') {
+        if (php_sapi_name() === 'cli') {
             return false;
         }
 
