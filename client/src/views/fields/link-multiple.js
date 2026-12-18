@@ -731,6 +731,10 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
 
                 this.$element.selectize(selectizeOptions);
 
+                if (this.mode === 'edit' && this.sortable) {
+                    this.makeSelectizeSortableHorizontal();
+                }
+
                 if (this.mode === 'search') {
                     this.addLinkSubQuery(this.searchData.subQuery);
                     const type = this.$el.find('select.search-type').val();
@@ -756,6 +760,20 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
         toggleVisibility(name) {
             Dep.prototype.toggleVisibility.call(this, name);
             Dep.prototype.toggleVisibility.call(this, name + 'Ids');
+        },
+
+        makeSelectizeSortableHorizontal() {
+            const sortable = this.$element[0].selectize?.$control?.data('ui-sortable');
+            if (!sortable) {
+                return;
+            }
+
+            sortable.floating = true;
+            sortable._isFloating = this.isSortableItemFloating;
+        },
+
+        isSortableItemFloating() {
+            return true;
         },
 
         hasRelationSortField() {

@@ -982,6 +982,45 @@ class Record extends RecordService
         return $attributes;
     }
 
+    protected function isEntityUpdated(Entity $entity, \stdClass $data): bool
+    {
+        $sortedLinkIds = $this->getSortedLinkIds($data);
+
+        $result = parent::isEntityUpdated($entity, $data);
+
+        foreach ($sortedLinkIds as $field => $ids) {
+            $data->$field = $ids;
+        }
+
+        return $result || $this->isLinkOrderChanged($entity, $sortedLinkIds);
+    }
+
+    protected function getSortedLinkIds(\stdClass $data): array
+    {
+        $result = [];
+        foreach ($this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'links'], []) as $link => $linkDefs) {
+            $field = $link . 'Ids';
+            if (!empty($linkDefs['sortField']) && property_exists($data, $field) && is_array($data->$field)) {
+                $result[$field] = array_values(array_unique($data->$field));
+            }
+        }
+
+        return $result;
+    }
+
+    protected function isLinkOrderChanged(Entity $entity, array $sortedLinkIds): bool
+    {
+        foreach ($sortedLinkIds as $field => $ids) {
+            $collection = $entity->get(substr($field, 0, -3));
+            $currentIds = empty($collection) ? [] : array_column($collection->toArray(), 'id');
+            if ($currentIds !== $ids) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function updateRelationSortOrder(string $id, string $link, array $ids, int $offset = 0, array $relationWhere = []): bool
     {
         $sortField = $this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'links', $link, 'sortField']);
