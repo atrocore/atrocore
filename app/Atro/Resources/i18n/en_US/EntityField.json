@@ -85,7 +85,8 @@
     "specialCategory": "Special Category",
     "specialPersonDataCategory": "Special Personal Data Category",
     "erasureMode": "Erasure Mode",
-    "relevantForAccessRequest": "Relevant for Access Request"
+    "relevantForAccessRequest": "Relevant for Access Request",
+    "dragDropSorting": "Drag and Drop Sorting"
   },
   "tooltips": {
     "excludeFromDerivatives": "The field is not available in the derivative entities. The data of the field in the derivative entities is deleted.",
@@ -117,7 +118,8 @@
     "modifiedExtendedDisabled": "If set the changes in this field will not update the \"Modified At\" timestamp.",
     "isAuditableRelation": "Changes in this relation are displayed as Activity.",
     "auditableDisabled": "Changes in this field are not displayed as Activity.",
-    "selectPageSize": "Number of records shown per page in the selection dialog. Avoid setting this value too high, as it may slow down or freeze the user's browser."
+    "selectPageSize": "Number of records shown per page in the selection dialog. Avoid setting this value too high, as it may slow down or freeze the user's browser.",
+    "dragDropSorting": "Allows to sort the related records by drag and drop in the relationship panel and in the field. The sort order is stored in a separate field, which is created automatically: in the relation entity for a many-to-many relation, in the related entity for a one-to-many relation. Disabling the option deletes this field together with the sort order."
   },
   "options": {
     "type": {
@@ -235,12 +237,17 @@
     "invalidSlugFieldType": "Only varchar, int or autoincrement fields can be marked as slug.",
     "fieldNameConflictsWithSupertype": "The name \"%s\" is already used in the supertype \"%s\".",
     "fieldNameConflictsWithSubtype": "The name \"%s\" is already used in the subtype \"%s\".",
-    "subtypeFieldIsReserved": "The name \"%s\" is reserved for subtypes."
+    "subtypeFieldIsReserved": "The name \"%s\" is reserved for subtypes.",
+    "dragDropSortingCannotBeChanged": "The drag and drop sorting of the field \"%s\" is provided by the system or a module and cannot be changed.",
+    "dragDropSortingFieldIsUsed": "The field \"%s\" already exists in the entity \"%s\", so the drag and drop sorting cannot be enabled."
   },
   "actions": {
     "resetToDefault": "Reset to default"
   },
   "actionConfirms": {
     "resetToDefault": "Are you sure you want to reset configuration to default?"
+  },
+  "messages": {
+    "dragDropSortingDisableConfirmation": "Disabling the drag and drop sorting deletes the current sort order of the related records. Continue?"
   }
 }

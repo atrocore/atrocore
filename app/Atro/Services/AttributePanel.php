@@ -77,7 +77,7 @@ class AttributePanel extends ReferenceData
         throw new BadRequest();
     }
 
-    protected function getRelationSortRecords(Entity $entity, string $link, string $sortField): array
+    protected function getRelationSortRecords(Entity $entity, string $link, string $sortField, array $relationWhere = []): array
     {
         if ($link === 'attributes') {
             $collection = $this->getEntityManager()->getRepository('Attribute')
@@ -93,6 +93,6 @@ class AttributePanel extends ReferenceData
             return $records;
         }
 
-        return parent::getRelationSortRecords($entity, $link, $sortField);
+        return parent::getRelationSortRecords($entity, $link, $sortField, $relationWhere);
     }
 }

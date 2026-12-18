@@ -1557,11 +1557,20 @@ trait EditableTrait
                     $value = [];
                 }
 
-                $value = array_unique($value);
-                sort($value);
+                $value        = array_values(array_unique($value));
+                $data->$field = array_values(array_unique($data->$field));
 
-                $data->$field = array_unique($data->$field);
-                sort($data->$field);
+                if (!$this->isLinkSortable(substr($field, 0, -3))) {
+                    $sortedValue = $data->$field;
+                    sort($value);
+                    sort($sortedValue);
+
+                    if (!$this->areValuesEqual($entity, $field, $sortedValue, $value)) {
+                        return true;
+                    }
+
+                    continue;
+                }
             } elseif (isset($entity->_technicalFieldValues[$field])) {
                 $value = $entity->_technicalFieldValues[$field];
             } else {
@@ -1578,6 +1587,11 @@ trait EditableTrait
         }
 
         return false;
+    }
+
+    protected function isLinkSortable(string $link): bool
+    {
+        return !empty($this->getMetadata()->get(['entityDefs', $this->entityType, 'links', $link, 'sortField']));
     }
 
     protected function areValuesEqual(Entity $entity, string $field, $value1, $value2): bool

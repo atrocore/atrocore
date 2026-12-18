@@ -284,6 +284,9 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                         url: 'entityRelationSortOrder',
                         data: {entityName: mainScope, id: params.get('id'), link: this.relationName}
                     };
+                    if (this.options.sortOrderRelationWhere) {
+                        this.sortOrderRequest.data.relationWhere = this.options.sortOrderRelationWhere;
+                    }
                 }
             } else if (this.dragableListRows) {
                 const scope = this.options.scope || this.collection.name;
