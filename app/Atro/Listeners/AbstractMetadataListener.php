@@ -22,7 +22,7 @@ abstract class AbstractMetadataListener
 {
     public function __construct(
         protected readonly Config $config,
-        private readonly Connection $dbal,
+        protected readonly Connection $dbal,
         protected readonly DataManager $dataManager,
         protected readonly StorageInterface $memoryStorage
     ) {
@@ -31,6 +31,11 @@ abstract class AbstractMetadataListener
     protected function getConfig(): Config
     {
         return $this->config;
+    }
+
+    protected function getDbal(): Connection
+    {
+        return $this->dbal;
     }
 
     protected function getDataManager(): DataManager
@@ -43,16 +48,11 @@ abstract class AbstractMetadataListener
         return $this->memoryStorage;
     }
 
-    protected function remember(string $cacheName, callable $loader): mixed
+    /**
+     * @deprecated Use getDbal() instead
+     */
+    protected function getConnection(): Connection
     {
-        $data = $this->dataManager->getCacheData($cacheName);
-        if ($data === null) {
-            $data = $loader($this->dbal);
-            if ($data !== null) {
-                $this->dataManager->setCacheData($cacheName, $data);
-            }
-        }
-
-        return $data;
+        return $this->getDbal();
     }
 }

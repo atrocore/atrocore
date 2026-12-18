@@ -79,23 +79,6 @@ $image1 = $metadata->get(['examples', 'images', 'image1']);
 // Result: 'modify-programmatically'
 ```
 
-### Reading the Database
-
-A metadata listener that extends `Atro\Listeners\AbstractMetadataListener` has no direct access to the database connection. It reads data through `remember()`, which caches the result, so that the listener does not query the database on every request:
-
-```php
-$settings = $this->remember('my_module_settings', function (\Doctrine\DBAL\Connection $dbal) {
-    return $dbal->createQueryBuilder()
-        ->select('id, name')
-        ->from('my_setting')
-        ->fetchAllAssociative();
-});
-```
-
-- The closure runs only when the cache `my_module_settings` does not exist. Its result is stored and returned.
-- A closure that returns `null` stores nothing.
-- The code that changes the records, e.g. an `afterSave` listener of the entity, removes the cache with `$dataManager->removeCacheData('my_module_settings')`.
-
 ### Real-World Example
 Check out a production implementation: [Metadata.php in AtroPim module](https://github.com/atrocore/atropim/-/tree/1.14.26/app/Listeners/Metadata.php)
 
