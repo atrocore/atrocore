@@ -92,9 +92,51 @@ class DataManager
         }
 
         self::createCacheDir();
-        file_put_contents(self::CACHE_DIR_PATH . "/{$name}.json", json_encode($data));
+        $content = json_encode($data);
+        file_put_contents(self::CACHE_DIR_PATH . "/{$name}.json", $content);
+        $this->recordCacheUse($name, hash('xxh3', $content), true);
 
         return true;
+    }
+
+    public function getPhpCache(string $name): ?array
+    {
+        $file = self::CACHE_DIR_PATH . "/{$name}.php";
+        if (!is_file($file)) {
+            return null;
+        }
+
+        $data = @include $file;
+
+        return is_array($data) ? $data : null;
+    }
+
+    public function setPhpCache(string $name, array $data, ?string $removePrefix = null): void
+    {
+        self::createCacheDir();
+
+        if ($removePrefix !== null) {
+            foreach (glob(self::CACHE_DIR_PATH . "/{$removePrefix}*.php") ?: [] as $old) {
+                @unlink($old);
+            }
+        }
+
+        $file = self::CACHE_DIR_PATH . "/{$name}.php";
+        $tmp = $file . '.' . getmypid() . '.tmp';
+
+        if (@file_put_contents($tmp, '<?php return ' . var_export($data, true) . ';') === false) {
+            return;
+        }
+
+        @chmod($tmp, 0666);
+        if (!@rename($tmp, $file)) {
+            @unlink($tmp);
+            return;
+        }
+
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
     }
 
     public function removeCacheData(string $name): void
@@ -126,22 +168,79 @@ class DataManager
             return true;
         }
 
-        if (substr(php_sapi_name(), 0, 3) == 'cli') {
+        if (php_sapi_name() === 'cli') {
             return false;
         }
 
         return $this->getConfig()->get('useCache', false);
     }
 
+    private ?array $recordedCaches = null;
+
+    private array $cacheHashes = [];
+
+    public function startRecording(): void
+    {
+        $this->recordedCaches = [];
+    }
+
+    public function stopRecording(): ?array
+    {
+        $recorded = $this->recordedCaches ?? [];
+        $this->recordedCaches = null;
+
+        foreach ($recorded as $hash) {
+            if (!is_string($hash)) {
+                return null;
+            }
+        }
+
+        return $recorded;
+    }
+
+    public function getCacheFingerprint(string $name): ?string
+    {
+        $hash = @hash_file('xxh3', self::CACHE_DIR_PATH . "/{$name}.json");
+
+        return $hash === false ? null : $hash;
+    }
+
+    private function recordCacheUse(string $name, string|bool|null $hash, bool $isWrite): void
+    {
+        if ($this->recordedCaches === null) {
+            return;
+        }
+
+        if (!array_key_exists($name, $this->recordedCaches) || ($isWrite && $this->recordedCaches[$name] === null)) {
+            $this->recordedCaches[$name] = $hash;
+            return;
+        }
+
+        if ($this->recordedCaches[$name] !== $hash) {
+            $this->recordedCaches[$name] = false;
+        }
+    }
+
+    public function isCacheWritable(string $name): bool
+    {
+        return $this->isUseCache($name) && $this->getModuleManager()->isLoaded();
+    }
+
     public function getCacheData(string $name, $isArray = true)
     {
         if (!$this->isUseCache($name) || !$this->isCacheExist($name)) {
+            $this->recordCacheUse($name, null, false);
+
             return null;
         }
 
         if (!$this->getMemoryStorage()->has($name)) {
-            $this->getMemoryStorage()->set($name, @json_decode(file_get_contents(self::CACHE_DIR_PATH . "/{$name}.json"), $isArray));
+            $content = (string)file_get_contents(self::CACHE_DIR_PATH . "/{$name}.json");
+            $this->cacheHashes[$name] = hash('xxh3', $content);
+            $this->getMemoryStorage()->set($name, @json_decode($content, $isArray));
         }
+
+        $this->recordCacheUse($name, $this->cacheHashes[$name] ?? false, false);
 
         return $this->getMemoryStorage()->get($name);
     }

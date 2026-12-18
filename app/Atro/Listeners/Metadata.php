@@ -25,6 +25,7 @@ use Atro\Core\Templates\Repositories\ReferenceData;
 use Atro\Entities\File;
 use Atro\Repositories\NotificationRule;
 use Atro\Repositories\PreviewTemplate;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Espo\Core\Utils\Database\Orm\RelationManager;
 use Atro\Core\Utils\Metadata as MetadataUtil;
@@ -234,10 +235,9 @@ class Metadata extends AbstractMetadataListener
             return;
         }
 
-        $rows = $this->getDataManager()->getCacheData('link_resolution');
-        if ($rows === null) {
+        $rows = $this->remember('link_resolution', function (Connection $dbal) {
             try {
-                $rows = $this->getDbal()->createQueryBuilder()
+                return $dbal->createQueryBuilder()
                     ->select('id, contributor_entity_id, original_link_entity_id, source_link_field, resolved_link_field')
                     ->from('link_resolution')
                     ->where('deleted = :false')
@@ -247,10 +247,9 @@ class Metadata extends AbstractMetadataListener
                     ->setParameter('false', false, ParameterType::BOOLEAN)
                     ->fetchAllAssociative();
             } catch (\Throwable $e) {
-                $rows = [];
+                return [];
             }
-        }
-        $this->getDataManager()->setCacheData('link_resolution', $rows);
+        });
 
         $contributorEntities = [];
 
@@ -318,10 +317,9 @@ class Metadata extends AbstractMetadataListener
             return;
         }
 
-        $res = $this->getDataManager()->getCacheData('data_pipeline');
-        if ($res === null) {
+        $res = $this->remember('data_pipeline', function (Connection $dbal) {
             try {
-                $res = $this->getDbal()->createQueryBuilder()
+                return $dbal->createQueryBuilder()
                     ->select('id, source_entity_id, target_entity_id')
                     ->from('data_pipeline')
                     ->where('deleted = :false')
@@ -330,10 +328,9 @@ class Metadata extends AbstractMetadataListener
                     ->setParameter('false', false, ParameterType::BOOLEAN)
                     ->fetchAllAssociative();
             } catch (\Throwable $e) {
-                $res = [];
+                return [];
             }
-        }
-        $this->getDataManager()->setCacheData('data_pipeline', $res);
+        });
 
         foreach ($res as $item) {
             if (empty($item['target_entity_id']) || empty($item['source_entity_id'])) {
@@ -612,13 +609,9 @@ class Metadata extends AbstractMetadataListener
             return;
         }
 
-        $dataManager = $this->getDataManager();
-
-        $actions = $dataManager->getCacheData('dynamic_action');
-        if ($actions === null) {
-            $connection = $this->getDbal();
+        $actions = $this->remember('dynamic_action', function (Connection $connection) {
             try {
-                $actions = $connection->createQueryBuilder()
+                return $connection->createQueryBuilder()
                     ->select('a.*, COALESCE(tc.target_entity, tu.target_entity, tcu.target_entity, td.target_entity) AS target_entity, te.show_email_preview, te.email_template_id, tcs.handler')
                     ->from($connection->quoteIdentifier('action'), 'a')
                     ->leftJoin('a', 'action_type_create', 'tc', 'tc.id = a.id')
@@ -633,11 +626,9 @@ class Metadata extends AbstractMetadataListener
                     ->setParameter('false', false, ParameterType::BOOLEAN)
                     ->fetchAllAssociative();
             } catch (\Throwable $e) {
-                $actions = [];
+                return [];
             }
-
-            $dataManager->setCacheData('dynamic_action', $actions);
-        }
+        });
 
         $this->getMemoryStorage()->set('dynamic_action', $actions);
 
@@ -2106,11 +2097,9 @@ class Metadata extends AbstractMetadataListener
             return;
         }
 
-        $dataManager      = $this->getDataManager();
-        $previewTemplates = $dataManager->getCacheData(PreviewTemplate::CACHE_NAME);
-        if ($previewTemplates === null) {
+        $previewTemplates = $this->remember(PreviewTemplate::CACHE_NAME, function (Connection $dbal) {
             try {
-                $previewTemplates = $this->getDbal()->createQueryBuilder()
+                return $dbal->createQueryBuilder()
                     ->select('id, name, entity_type, data')
                     ->from('preview_template')
                     ->where('is_active = :true')
@@ -2119,11 +2108,9 @@ class Metadata extends AbstractMetadataListener
                     ->setParameter('false', false, ParameterType::BOOLEAN)
                     ->fetchAllAssociative();
             } catch (\Throwable $e) {
-                $previewTemplates = [];
+                return [];
             }
-
-            $dataManager->setCacheData(PreviewTemplate::CACHE_NAME, $previewTemplates);
-        }
+        });
 
         foreach ($previewTemplates as $previewTemplate) {
             $data['clientDefs'][$previewTemplate['entity_type']]['dynamicRecordActions'][] = [
@@ -2188,11 +2175,8 @@ class Metadata extends AbstractMetadataListener
             return;
         }
 
-        $dataManager = $this->getDataManager();
-        $cachedData  = $dataManager->getCacheData(NotificationRule::CACHE_NAME);
-        if (!isset($cachedData['notificationRules']) || !isset($cachedData['users']) || !isset($cachedData['notificationProfilesIds'])) {
+        $cachedData = $this->remember(NotificationRule::CACHE_NAME, function (Connection $connection) {
             $notificationProfilesIds = [];
-            $connection              = $this->getConnection();
             try {
                 $notificationRules = $connection->createQueryBuilder()
                     ->select('nr.*')
@@ -2220,7 +2204,7 @@ class Metadata extends AbstractMetadataListener
                     try {
                         $users[$notificationProfileId] = NotificationRule::getNotificationProfileUsers(
                             $notificationProfileId,
-                            $this->getConfig(), $this->getConnection()
+                            $this->getConfig(), $connection
                         );
 
                         if (!empty($users[$notificationProfileId])) {
@@ -2232,14 +2216,12 @@ class Metadata extends AbstractMetadataListener
                 }
             }
 
-            $dataManager->setCacheData(
-                NotificationRule::CACHE_NAME, $cachedData = [
+            return [
                 "notificationProfilesIds" => $notificationProfilesIds,
                 "notificationRules"       => $notificationRules,
                 "users"                   => $users
-            ]
-            );
-        }
+            ];
+        });
 
         $data['app']['activeNotificationProfilesIds'] = $cachedData['notificationProfilesIds'];
 
@@ -3180,10 +3162,9 @@ class Metadata extends AbstractMetadataListener
             return;
         }
 
-        $matchings = $this->getDataManager()->getCacheData('matchings');
-        if ($matchings === null) {
+        $matchings = $this->remember('matchings', function (Connection $dbal) {
             try {
-                $matchings = $this->getDbal()->createQueryBuilder()
+                return $dbal->createQueryBuilder()
                     ->select('id, number, type, entity, master_entity, is_active')
                     ->from('matching')
                     ->where('deleted=:false')
@@ -3194,10 +3175,9 @@ class Metadata extends AbstractMetadataListener
                     ->setParameter('false', false, ParameterType::BOOLEAN)
                     ->fetchAllAssociative();
             } catch (\Throwable) {
-                $matchings = [];
+                return [];
             }
-            $this->getDataManager()->setCacheData('matchings', $matchings);
-        }
+        });
 
         foreach ($matchings as $matching) {
             $data['app']['matchings'][$matching['id']] = [

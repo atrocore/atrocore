@@ -102,6 +102,11 @@ final class Config
         return array_values(array_unique($keys));
     }
 
+    public function getData(): array
+    {
+        return $this->loadConfig();
+    }
+
     public function get(string $name, mixed $default = null): mixed
     {
         $keys = explode('.', $name);
