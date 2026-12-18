@@ -171,7 +171,15 @@ Espo.define('views/record/compare', ['view', 'views/record/list', 'collection'],
         },
 
         getCompareRecords() {
-            return this.getModels().map(model => ({ entityName: model.name, id: model.id }));
+            const versionModel = this.options.versionModel;
+
+            return this.getModels().map(model => {
+                if (versionModel && model === versionModel) {
+                    return { entityName: this.scope, id: this.model.id, versionId: model.id };
+                }
+
+                return { entityName: model.name, id: model.id };
+            });
         },
 
         loadCompareModels(done) {
