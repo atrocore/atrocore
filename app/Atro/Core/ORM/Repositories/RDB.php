@@ -984,6 +984,69 @@ class RDB extends \Espo\ORM\Repositories\RDB
         }
     }
 
+    public function fillEmptyRelationSortOrder(string $entityName, string $link, string $sortField): void
+    {
+        $key = $this->getRelationSortOrderKey($entityName, $link);
+        if ($key === null) {
+            return;
+        }
+
+        $connection = $this->getConnection();
+        $table      = $connection->quoteIdentifier($this->getMapper()->toDb($this->entityType));
+        $keyColumn  = $connection->quoteIdentifier($this->getMapper()->toDb($key));
+        $sortColumn = $connection->quoteIdentifier($this->getMapper()->toDb($sortField));
+
+        $qb = $connection->createQueryBuilder()
+            ->select('id', "$keyColumn AS group_id", "$sortColumn AS sort_order")
+            ->from($table)
+            ->where('deleted = :false')
+            ->andWhere("$keyColumn IS NOT NULL")
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->orderBy($keyColumn)
+            ->addOrderBy('id');
+
+        foreach ($this->getRelationConditions($entityName, $link) as $field => $value) {
+            $parameter = 'condition' . ucfirst($field);
+            $qb->andWhere($connection->quoteIdentifier($this->getMapper()->toDb($field)) . " = :$parameter")
+                ->setParameter($parameter, $value);
+        }
+
+        $rows = $qb->fetchAllAssociative();
+
+        $positions = [];
+        foreach ($rows as $row) {
+            $group = (string)$row['group_id'];
+            $positions[$group] = max($positions[$group] ?? 0, (int)$row['sort_order']);
+        }
+
+        foreach ($rows as $row) {
+            if ($row['sort_order'] !== null) {
+                continue;
+            }
+
+            $group = (string)$row['group_id'];
+            $positions[$group] += 10;
+
+            $connection->createQueryBuilder()
+                ->update($table)
+                ->set($sortColumn, ':sortOrder')
+                ->where('id = :id')
+                ->setParameter('sortOrder', $positions[$group], ParameterType::INTEGER)
+                ->setParameter('id', $row['id'])
+                ->executeStatement();
+        }
+    }
+
+    protected function getRelationConditions(string $entityName, string $link): array
+    {
+        $seed = $this->getEntityManager()->getEntity($entityName);
+        if (empty($seed) || !$seed->hasRelation($link) || $seed->getRelationType($link) !== Entity::MANY_MANY) {
+            return [];
+        }
+
+        return $seed->getRelationParam($link, 'conditions') ?? [];
+    }
+
     protected function getRelationSortOrderKey(string $entityName, string $link): ?string
     {
         $seed = $this->getEntityManager()->getEntity($entityName);
