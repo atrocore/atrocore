@@ -15,6 +15,7 @@
     "setDefault": "Set as default"
   },
   "exceptions": {
-    "measureIsUsed": "The measure '%s' is used by the field '%s' in the Entity '%s'."
+    "measureIsUsed": "The measure '%s' is used by the field '%s' in the Entity '%s'.",
+    "measureIsUsedOnAttribute": "The measure '%s' is used by the Attribute '%s'."
   }
 }

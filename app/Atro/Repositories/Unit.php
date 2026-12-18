@@ -182,6 +182,26 @@ class Unit extends Base
         }
     }
 
+    public function setUnitAsDefaultForAttributes(Entity $unit): void
+    {
+        $conn = $this->getDbal();
+        foreach ($this->getMetadata()->getSubtypesWithField('Attribute', 'measure') as $subtype) {
+            if (!$this->getMetadata()->isSubtypeFieldSupported($subtype, 'defaultUnit')) {
+                continue;
+            }
+
+            $conn->createQueryBuilder()
+                ->update($conn->quoteIdentifier($this->getMapper()->toDb($subtype)))
+                ->set('default_unit', ':unitId')
+                ->where('measure_id = :measureId')
+                ->andWhere('id IN (SELECT a.id FROM ' . $conn->quoteIdentifier('attribute') . ' a WHERE a.deleted = :false)')
+                ->setParameter('unitId', $unit->get('id'))
+                ->setParameter('measureId', $unit->get('measureId'))
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->executeStatement();
+        }
+    }
+
     protected function afterRemove(Entity $entity, array $options = [])
     {
         parent::afterRemove($entity, $options);

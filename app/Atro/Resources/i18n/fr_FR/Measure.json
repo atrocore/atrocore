@@ -9,7 +9,8 @@
     "setDefault": "Défini comme valeur par défaut"
   },
   "exceptions": {
-    "measureIsUsed": "La mesure \"%s\" est utilisée par le champ \"%s\" dans l'entité \"%s\"."
+    "measureIsUsed": "La mesure \"%s\" est utilisée par le champ \"%s\" dans l'entité \"%s\".",
+    "measureIsUsedOnAttribute": "La mesure \"%s\" est utilisée par l'attribut \"%s\"."
   },
   "options": {
     "displayFormat": {
