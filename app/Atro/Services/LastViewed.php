@@ -96,8 +96,14 @@ class LastViewed extends AbstractService
                 ->from('action_history_record', 'a')
                 ->where('a.user_id = :userId')
                 ->andWhere('a.deleted = :false')
-                ->andWhere('a.controller_name IN (:targetTypeList)')
-                ->andWhere('LOWER(a.data) LIKE :data_history');
+                ->andWhere('a.controller_name IN (:targetTypeList)');
+
+            if (!empty($tabId)) {
+                $subQb->andWhere('a.navigation_tab = :navigationTab');
+                $qb->setParameter('navigationTab', $tabId);
+            } else {
+                $subQb->andWhere('a.navigation_tab IS NOT NULL');
+            }
 
             if ($entityName && $entityId) {
                 $subQb->andWhere('(a.controller_name <> :entityName OR a.target_id <> :entityId OR a.target_id IS NULL)');
@@ -110,13 +116,9 @@ class LastViewed extends AbstractService
                 }
             }
 
-            // the name of the header is stored as the web server received it, which depends on the HTTP version
-            $queryHeader = strtolower($tabId ? '%"Entity-History":["' . $tabId . '"]%' : '%"Entity-History":%');
-
             $qb->join($t, "({$subQb->getSQL()})", 'sub', "sub.id = $t.id AND sub.rn = 1")
                 ->setParameter('userId', $this->getUser()->id)
                 ->setParameter('targetTypeList', $targetTypeList, \Doctrine\DBAL\Connection::PARAM_STR_ARRAY)
-                ->setParameter('data_history', $queryHeader)
                 ->setParameter('false', false, \Doctrine\DBAL\ParameterType::BOOLEAN);
         };
 

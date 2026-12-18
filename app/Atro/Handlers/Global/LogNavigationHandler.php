@@ -78,6 +78,7 @@ class LogNavigationHandler extends AbstractHandler
         $record->set('userId', $this->getUser()->id);
         $record->set('oauthClientId', $request->getAttribute('oauth_client_id'));
         $record->set('ipAddress', $this->getUser()->get('ipAddress'));
+        $record->set('navigationTab', $request->getHeaderLine('Entity-History'));
         $record->set('data', [
             'request' => [
                 'headers' => ['Entity-History' => [$request->getHeaderLine('Entity-History')]],
