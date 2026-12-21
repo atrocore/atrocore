@@ -186,6 +186,8 @@ class Base extends AbstractRecordService implements
     {
         parent::prepareCollectionForOutput($collection, $selectParams);
 
+        $this->container->get(Resolver::class)->preload($collection);
+
         $selectFields    = $selectParams['select'] ?? [];
         $clusterSelected = empty($selectFields) || in_array('clusterId', $selectFields);
 

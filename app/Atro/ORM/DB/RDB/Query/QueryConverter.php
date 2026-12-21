@@ -25,6 +25,7 @@ class QueryConverter
 {
     public const TABLE_ALIAS = 't1';
     public const AGGREGATE_VALUE = 'aggregate_value';
+    public const MAX_LOOKUP_SUBQUERY_ROWS = 1000;
 
     protected static array $selectParamList
         = [
@@ -45,6 +46,7 @@ class QueryConverter
             'skipTextColumns',
             'maxTextColumnsLength',
             'skipBelongsToJoins',
+            'lookupSubqueries',
         ];
 
     public static array $sqlOperators
@@ -209,7 +211,11 @@ class QueryConverter
         if (!empty($joinsPart)) {
             $uniqueJoinsPart = [];
             foreach ($joinsPart as $join) {
-                $uniqueJoinsPart[md5(json_encode($join))] = $join;
+                $hash = md5(json_encode(array_diff_key($join, ['lookup' => true])));
+                if (isset($uniqueJoinsPart[$hash]) && empty($uniqueJoinsPart[$hash]['lookup'])) {
+                    continue;
+                }
+                $uniqueJoinsPart[$hash] = $join;
             }
             $joinsPart = array_values($uniqueJoinsPart);
         }
@@ -217,6 +223,17 @@ class QueryConverter
         if (!empty($params['customJoin'])) {
             throw new \Error('CustomJoin does not supporting. Use callbacks instead.');
         }
+
+        $lookupSubqueries = $this->isLookupSubqueriesAllowed($params, $whereClause);
+        $lookupJoins = [];
+        foreach ($joinsPart as $k => $join) {
+            unset($joinsPart[$k]['lookup']);
+            if ($lookupSubqueries && !empty($join['lookup'])) {
+                $lookupJoins[$join['alias']] = $joinsPart[$k];
+                unset($joinsPart[$k]);
+            }
+        }
+        $joinsPart = array_values($joinsPart);
 
         $groupByPart = null;
         if (!empty($params['groupBy']) && is_array($params['groupBy'])) {
@@ -243,10 +260,12 @@ class QueryConverter
             'groupBy'     => $groupByPart,
             'having'      => $havingPart,
             'parameters'  => $this->parameters,
+            'lookupJoins' => $lookupJoins,
+            'lookupSubqueries' => $lookupSubqueries,
         ];
 
         if (empty($params['aggregation'])) {
-            $result['order']    = $orderPart;
+            $result['order']    = $this->addIdTiebreaker($entity, $orderPart, $groupByPart);
             $result['offset']   = $params['offset'];
             $result['limit']    = $params['limit'];
             $result['distinct'] = $params['distinct'];
@@ -255,6 +274,29 @@ class QueryConverter
         }
 
         return $result;
+    }
+
+    protected function isLookupSubqueriesAllowed(array $params, array $whereClause): bool
+    {
+        if (!empty($params['aggregation']) || !empty($params['groupBy'])) {
+            return false;
+        }
+
+        if (isset($params['lookupSubqueries'])) {
+            return (bool)$params['lookupSubqueries'];
+        }
+
+        if (!empty($params['limit'])) {
+            return (int)$params['limit'] <= self::MAX_LOOKUP_SUBQUERY_ROWS;
+        }
+
+        foreach (['id', 'id='] as $key) {
+            if (array_key_exists($key, $whereClause)) {
+                return !is_array($whereClause[$key]) || count($whereClause[$key]) <= self::MAX_LOOKUP_SUBQUERY_ROWS;
+            }
+        }
+
+        return false;
     }
 
     protected function getFunctionPart($function, $part, $entityType, $distinct = false)
@@ -540,7 +582,10 @@ class QueryConverter
 
                 $join = $this->getBelongsToJoin($entity, $relationName, $r, null, $withDeleted);
                 if ($join) {
-                    $joinsArr[] = array_merge($join, ['type' => 'left']);
+                    $joinsArr[] = array_merge($join, [
+                        'type'   => 'left',
+                        'lookup' => $r['type'] === IEntity::BELONGS_TO && empty($r['alwaysJoin']) && ($join['alias'] ?? '') !== '',
+                    ]);
                 }
             }
         }
@@ -587,6 +632,28 @@ class QueryConverter
                 return !empty($fieldPath) && is_string($fieldPath) ? "$fieldPath $order" : false;
             }
         }
+    }
+
+    protected function addIdTiebreaker(IEntity $entity, $orderPart, ?string $groupByPart)
+    {
+        $items = array_values(array_filter(is_array($orderPart) ? $orderPart : [$orderPart]));
+        if (empty($items) || !empty($groupByPart) || !$entity->hasAttribute('id')) {
+            return $orderPart;
+        }
+
+        $idColumn = self::TABLE_ALIAS . '.id';
+        foreach ($items as $item) {
+            if (preg_match('/(?<![\w.])' . preg_quote($idColumn, '/') . '\b/', (string)$item)) {
+                return $orderPart;
+            }
+        }
+
+        preg_match_all('/\b(ASC|DESC)\b/i', (string)end($items), $directions);
+        $direction = strtoupper(end($directions[1]) ?: 'ASC');
+
+        $items[] = "$idColumn $direction";
+
+        return $items;
     }
 
     protected function prepareOrderParameter($order): string

@@ -155,6 +155,8 @@ class Mapper implements MapperInterface
             $qb->groupBy($queryData['groupBy']);
         }
 
+        $deferredSelects = [];
+
         // select parent_id if single parent hierarchy
         if ($this->isSingleParentHierarchy($entity) && empty($params['aggregation']) && empty($params['disableParentLoad']) && !$innerSql) {
             $tableName = $this->getQueryConverter()->toDb($entity->getEntityType());
@@ -162,10 +164,16 @@ class Mapper implements MapperInterface
             $relAlias1 = 'hierarchy_alias_' . Util::generateUniqueHash();
             $relAlias2 = 'alias_' . Util::generateUniqueHash();
 
-            $qb->addSelect("$relAlias1.parent_id AS " . $this->getQueryConverter()->fieldToAlias('parentId'));                     // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-            $qb->addSelect("$relAlias2.name AS " . $this->getQueryConverter()->fieldToAlias('parentName'));                        // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-            $qb->leftJoin($ta, "{$tableName}_hierarchy", $relAlias1, "$ta.id=$relAlias1.entity_id AND $relAlias1.deleted=:false"); // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-            $qb->leftJoin($relAlias1, $tableName, $relAlias2, "$relAlias2.id=$relAlias1.parent_id AND $relAlias1.deleted=:false"); // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
+            if (!empty($queryData['lookupSubqueries'])) {
+                $parentFilter = "FROM {$tableName}_hierarchy $relAlias1 WHERE $relAlias1.entity_id=$ta.id AND $relAlias1.deleted=:false";
+                $deferredSelects[] = "(SELECT $relAlias1.parent_id $parentFilter ORDER BY $relAlias1.parent_id LIMIT 1) AS " . $this->getQueryConverter()->fieldToAlias('parentId');
+                $deferredSelects[] = "(SELECT $relAlias2.name FROM {$tableName}_hierarchy $relAlias1 INNER JOIN $tableName $relAlias2 ON $relAlias2.id=$relAlias1.parent_id WHERE $relAlias1.entity_id=$ta.id AND $relAlias1.deleted=:false ORDER BY $relAlias1.parent_id LIMIT 1) AS " . $this->getQueryConverter()->fieldToAlias('parentName');
+            } else {
+                $qb->addSelect("$relAlias1.parent_id AS " . $this->getQueryConverter()->fieldToAlias('parentId'));                     // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
+                $qb->addSelect("$relAlias2.name AS " . $this->getQueryConverter()->fieldToAlias('parentName'));                        // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
+                $qb->leftJoin($ta, "{$tableName}_hierarchy", $relAlias1, "$ta.id=$relAlias1.entity_id AND $relAlias1.deleted=:false"); // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
+                $qb->leftJoin($relAlias1, $tableName, $relAlias2, "$relAlias2.id=$relAlias1.parent_id AND $relAlias1.deleted=:false"); // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
+            }
             $qb->setParameter('false', false, ParameterType::BOOLEAN);
         }
 
@@ -173,6 +181,14 @@ class Mapper implements MapperInterface
             foreach ($params['callbacks'] as $callback) {
                 call_user_func($callback, $qb, $entity, $params, $this);
             }
+        }
+
+        if (!empty($queryData['lookupJoins'])) {
+            $deferredSelects = array_merge($deferredSelects, $this->applyLookupJoins($qb, $queryData['lookupJoins']));
+        }
+
+        if (!empty($deferredSelects)) {
+            $this->addDeferredSelects($qb, $deferredSelects, $innerSql);
         }
 
         if (!empty($params['subQueryCallbacks']) && empty($params['aggregation'])) {
@@ -201,6 +217,175 @@ class Mapper implements MapperInterface
         }
 
         return $qb;
+    }
+
+    protected function addDeferredSelects(QueryBuilder $qb, array $deferredSelects, bool $inline): void
+    {
+        if (!$inline && $this->isPageLookupAllowed($qb)) {
+            $this->restrictToPage($qb);
+        }
+
+        foreach ($deferredSelects as $item) {
+            $qb->addSelect($item);
+        }
+    }
+
+    protected function isPageLookupAllowed(QueryBuilder $qb): bool
+    {
+        return $qb->getFirstResult() > 0
+            && $qb->getMaxResults() !== null
+            && !$qb->getQueryPart('distinct')
+            && empty($qb->getQueryPart('groupBy'))
+            && $qb->getQueryPart('having') === null;
+    }
+
+    protected function restrictToPage(QueryBuilder $qb): void
+    {
+        $ta = QueryConverter::TABLE_ALIAS;
+        $orderBy = implode(' ', $qb->getQueryPart('orderBy'));
+
+        $pageSelects = ["$ta.id AS atro_page_id"];
+        foreach ($qb->getQueryPart('select') as $item) {
+            $label = $this->splitSelectItem($item)[1] ?? null;
+            if ($label !== null && preg_match('/(?<![\w.])' . preg_quote($label, '/') . '\b/', $orderBy)) {
+                $pageSelects[] = $item;
+            }
+        }
+
+        $pageQb = clone $qb;
+        $pageQb->select($pageSelects);
+        $pageCondition = "$ta.id IN (SELECT atro_page.atro_page_id FROM ({$pageQb->getSQL()}) atro_page)";
+
+        $qb->setFirstResult(0);
+        $qb->setMaxResults(null);
+
+        $joinParts = $qb->getQueryPart('join');
+        $usedJoins = $this->getUsedJoinAliases($joinParts, implode(' ', $qb->getQueryPart('select')) . ' ' . $orderBy);
+        $where = (string)$qb->getQueryPart('where');
+        if (!empty(array_intersect_key($this->getReferencedAliases($where), $usedJoins))) {
+            $qb->andWhere($pageCondition);
+            return;
+        }
+
+        $qb->where($pageCondition);
+        $qb->resetQueryPart('join');
+        foreach ($joinParts as $fromAlias => $fromJoins) {
+            foreach ($fromJoins as $join) {
+                if (isset($usedJoins[$join['joinAlias']])) {
+                    $qb->add('join', [$fromAlias => $join], true);
+                }
+            }
+        }
+    }
+
+    protected function getUsedJoinAliases(array $joinParts, string $sql): array
+    {
+        $joins = [];
+        foreach ($joinParts as $fromAlias => $fromJoins) {
+            foreach ($fromJoins as $join) {
+                $joins[$join['joinAlias']] = array_merge($this->getReferencedAliases((string)$join['joinCondition']), [$fromAlias => true]);
+            }
+        }
+
+        $used = [];
+        $pending = array_keys(array_intersect_key($this->getReferencedAliases($sql), $joins));
+        while (($alias = array_pop($pending)) !== null) {
+            if (isset($used[$alias])) {
+                continue;
+            }
+            $used[$alias] = true;
+            array_push($pending, ...array_keys(array_intersect_key($joins[$alias], $joins)));
+        }
+
+        return $used;
+    }
+
+    protected function applyLookupJoins(QueryBuilder $qb, array $lookupJoins): array
+    {
+        $joinParts = $qb->getQueryPart('join');
+
+        $context = (string)$qb->getQueryPart('where') . ' ' . (string)$qb->getQueryPart('having') . ' '
+            . implode(' ', $qb->getQueryPart('orderBy')) . ' ' . implode(' ', $qb->getQueryPart('groupBy'));
+
+        $knownAliases = array_fill_keys(array_merge([QueryConverter::TABLE_ALIAS], array_keys($lookupJoins)), true);
+        foreach ($joinParts as $fromJoins) {
+            foreach ($fromJoins as $join) {
+                $knownAliases[$join['joinAlias']] = true;
+                $context .= ' ' . $join['joinCondition'];
+            }
+        }
+
+        $kept = array_intersect_key($this->getReferencedAliases($context), $lookupJoins);
+
+        $selects = $qb->getQueryPart('select');
+        $selectAliases = [];
+        foreach ($selects as $i => $item) {
+            $aliases = array_intersect_key($this->getReferencedAliases($item), $knownAliases);
+            $itemLookupAliases = array_intersect_key($aliases, $lookupJoins);
+            if (empty($itemLookupAliases)) {
+                continue;
+            }
+
+            if (count($aliases) !== 1 || $this->splitSelectItem($item) === null) {
+                $kept += $itemLookupAliases;
+                continue;
+            }
+
+            $selectAliases[$i] = array_key_first($aliases);
+        }
+
+        $subqueries = [];
+        foreach ($selectAliases as $i => $alias) {
+            if (isset($kept[$alias])) {
+                continue;
+            }
+
+            $join = $lookupJoins[$alias];
+            [$expression, $label] = $this->splitSelectItem($selects[$i]);
+            $subqueries[] = "(SELECT $expression FROM {$join['table']} $alias WHERE {$join['condition']}) AS $label";
+            unset($selects[$i]);
+        }
+        $qb->select(array_values($selects));
+
+        if (empty($kept)) {
+            return $subqueries;
+        }
+
+        $qb->resetQueryPart('join');
+        foreach (array_keys($kept) as $alias) {
+            $join = $lookupJoins[$alias];
+            $qb->add('join', [
+                $join['fromAlias'] => [
+                    'joinType'      => $join['type'],
+                    'joinTable'     => $join['table'],
+                    'joinAlias'     => $join['alias'],
+                    'joinCondition' => $join['condition'],
+                ],
+            ], true);
+        }
+        foreach ($joinParts as $fromAlias => $fromJoins) {
+            foreach ($fromJoins as $join) {
+                $qb->add('join', [$fromAlias => $join], true);
+            }
+        }
+
+        return $subqueries;
+    }
+
+    protected function splitSelectItem(string $item): ?array
+    {
+        if (!preg_match('/^(.*\S)\s+AS\s+(\w+)\s*$/is', $item, $matches)) {
+            return null;
+        }
+
+        return [$matches[1], $matches[2]];
+    }
+
+    protected function getReferencedAliases(string $sql): array
+    {
+        preg_match_all('/(?<![\w.])([A-Za-z_][\w]*)\./', $sql, $matches);
+
+        return array_fill_keys($matches[1], true);
     }
 
     protected function isSingleParentHierarchy(IEntity $entity): bool

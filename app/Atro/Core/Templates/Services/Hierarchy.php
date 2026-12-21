@@ -1369,12 +1369,19 @@ class Hierarchy extends Base
             }
         }
 
-        $routeEntities = [];
-        foreach ($this->getRepository()->where(['id' => $routesItemsIds])->find() as $item) {
-            $routeEntities[$item->get('id')] = $item;
-        }
-
         $name = Language::getLocalizedFieldName($this->container, $collection->getEntityName(), 'name');
+
+        $routeEntities = [];
+        if (!empty($routesItemsIds)) {
+            $routeItems = $this->getRepository()
+                ->select(array_values(array_unique(['id', 'name', $name])))
+                ->where(['id' => array_values(array_unique($routesItemsIds))])
+                ->find(['disableParentLoad' => true]);
+
+            foreach ($routeItems as $item) {
+                $routeEntities[$item->get('id')] = $item;
+            }
+        }
 
         foreach ($collection as $entity) {
             $routesNames = [];
@@ -1749,7 +1756,7 @@ class Hierarchy extends Base
         $parents = $this->getRepository()
             ->join('children')
             ->where(['children.id' => $entity->get('id')])
-            ->find();
+            ->find(['lookupSubqueries' => true]);
 
         if (empty($parents[0])) {
             return [];
