@@ -15,11 +15,12 @@ use Atro\Core\Twig\AbstractTwigFunction;
 use Atro\Core\Utils\Language;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityCollection;
+use Espo\ORM\EntityManager;
 
 class FormatField extends AbstractTwigFunction
 {
 
-    public function __construct(private readonly Language $language)
+    public function __construct(private readonly Language $language, private readonly EntityManager $entityManager)
     {
     }
 
@@ -50,8 +51,16 @@ class FormatField extends AbstractTwigFunction
             };
 
             if (is_array($attributeValue)) {
-                $value = array_map(fn($v) => $attributeValueName->{$v} ?? $attributeValueName[$v] ?? $v, $attributeValue);
+                $names = (array)$attributeValueName;
+                $missingIds = array_values(array_filter($attributeValue, fn($v) => empty($names[$v])));
+                if (!empty($missingIds)) {
+                    $names = array_replace($names, $this->loadNames($metadata, $missingIds));
+                }
+                $value = array_map(fn($v) => $names[$v] ?? $v, $attributeValue);
             } else {
+                if (empty($attributeValueName) && !empty($attributeValue)) {
+                    $attributeValueName = $this->loadNames($metadata, [$attributeValue])[$attributeValue] ?? null;
+                }
                 $value = $attributeValueName ?: $attributeValue;
             }
         } else if ($metadata['type'] == 'markdown') {
@@ -73,5 +82,21 @@ class FormatField extends AbstractTwigFunction
         }
 
         return $value;
+    }
+
+    private function loadNames(array $metadata, array $ids): array
+    {
+        if (empty($metadata['entity']) || empty($ids)) {
+            return [];
+        }
+
+        $foreignName = $metadata['foreignName'] ?? 'name';
+
+        $names = [];
+        foreach ($this->entityManager->getRepository($metadata['entity'])->where(['id' => $ids])->find() as $item) {
+            $names[$item->get('id')] = $item->get($foreignName);
+        }
+
+        return $names;
     }
 }
