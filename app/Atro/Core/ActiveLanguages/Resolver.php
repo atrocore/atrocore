@@ -19,12 +19,15 @@ use Atro\Core\Utils\Util;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
+use Espo\ORM\EntityCollection;
 use Espo\ORM\EntityManager;
 use Espo\ORM\IEntity;
 
 class Resolver
 {
     private ?array $languages = null;
+
+    private array $preloaded = [];
 
     public function __construct(private readonly Container $container)
     {
@@ -92,7 +95,47 @@ class Resolver
             return $this->toCodes([]);
         }
 
+        $preloaded = $this->takePreloaded($entity->getEntityName(), (string)$entity->get('id'));
+        if ($preloaded !== null) {
+            return $preloaded;
+        }
+
         return $this->resolveMany($entity->getEntityName(), [$entity->get('id')])[$entity->get('id')];
+    }
+
+    public function preload(EntityCollection $collection): void
+    {
+        $entityName = $collection->getEntityName();
+        if (!$this->isEnabled($entityName) || empty($this->getLinkPath($entityName))) {
+            return;
+        }
+
+        $recordIds = [];
+        foreach ($collection as $entity) {
+            if (!$entity->isNew() && $this->getLoadedRelatedIds($entity) === null) {
+                $recordIds[] = (string)$entity->get('id');
+            }
+        }
+
+        if (count($recordIds) < 2) {
+            return;
+        }
+
+        foreach ($this->resolveMany($entityName, $recordIds) as $recordId => $codes) {
+            $this->preloaded[$entityName][$recordId] = $codes;
+        }
+    }
+
+    private function takePreloaded(string $entityName, string $recordId): ?array
+    {
+        if (!isset($this->preloaded[$entityName][$recordId])) {
+            return null;
+        }
+
+        $codes = $this->preloaded[$entityName][$recordId];
+        unset($this->preloaded[$entityName][$recordId]);
+
+        return $codes;
     }
 
     public function resolveMany(string $entityName, array $recordIds): array
