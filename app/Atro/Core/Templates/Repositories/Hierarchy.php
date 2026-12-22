@@ -19,6 +19,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Atro\Core\Utils\Util;
 use Espo\ORM\Entity;
+use Espo\ORM\EntityCollection;
 
 class Hierarchy extends Base
 {
@@ -31,6 +32,58 @@ class Hierarchy extends Base
 
         $this->tableName = $this->getEntityManager()->getMapper()->toDb($this->entityType);
         $this->hierarchyTableName = $this->tableName . '_hierarchy';
+    }
+
+    public function isMultiParents(): bool
+    {
+        return !empty($this->getMetadata()->get(['scopes', $this->entityType, 'multiParents']));
+    }
+
+    public function getParentsIds(Entity $entity): array
+    {
+        if ($this->isMultiParents()) {
+            return $entity->getLinkMultipleIdList('parents');
+        }
+
+        if ($entity->has('parentId')) {
+            return empty($entity->get('parentId')) ? [] : [$entity->get('parentId')];
+        }
+
+        return $this->getEntitiesParents([$entity->get('id')])[$entity->get('id')] ?? [];
+    }
+
+    public function getParents(Entity $entity): EntityCollection
+    {
+        $parentsIds = $this->getParentsIds($entity);
+        if (empty($parentsIds)) {
+            return new EntityCollection([], $this->entityType);
+        }
+
+        return $this->where(['id' => $parentsIds])->find();
+    }
+
+    public function hasRecordsWithParent(): bool
+    {
+        if ($this->isMultiParents()) {
+            $id = $this->getConnection()->createQueryBuilder()
+                ->select('entity_id')
+                ->from($this->hierarchyTableName)
+                ->where('deleted = :false')
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->setMaxResults(1)
+                ->fetchOne();
+        } else {
+            $id = $this->getConnection()->createQueryBuilder()
+                ->select('id')
+                ->from($this->tableName)
+                ->where('parent_id IS NOT NULL')
+                ->andWhere('deleted = :false')
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->setMaxResults(1)
+                ->fetchOne();
+        }
+
+        return !empty($id);
     }
 
     public function getRoutes(Entity $entity): array
@@ -95,25 +148,59 @@ class Hierarchy extends Base
             ->setParameter('id', $id)
             ->executeQuery();
 
-        // build routes for children
-        $children = $this->getConnection()->createQueryBuilder()
-            ->select('*')
-            ->from($this->hierarchyTableName, 'h')
-            ->where('h.parent_id=:id')
-            ->setParameter('id', $id)
-            ->fetchAllAssociative();
-
-        foreach ($children as $child) {
-            $this->buildRoutes($child['entity_id']);
+        foreach ($this->getChildrenIds($id) as $childId) {
+            $this->buildRoutes($childId);
         }
 
         return $routes;
     }
 
+    protected function getChildrenIds(string $id): array
+    {
+        if ($this->isMultiParents()) {
+            return $this->getConnection()->createQueryBuilder()
+                ->select('entity_id')
+                ->from($this->hierarchyTableName)
+                ->where('parent_id = :id')
+                ->setParameter('id', $id)
+                ->fetchFirstColumn();
+        }
+
+        return $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from($this->tableName)
+            ->where('parent_id = :id')
+            ->setParameter('id', $id)
+            ->fetchFirstColumn();
+    }
+
+    protected function getParentRows(string $id): array
+    {
+        if ($this->isMultiParents()) {
+            return $this->getConnection()->createQueryBuilder()
+                ->select('t.id, t.deleted')
+                ->from($this->hierarchyTableName, 'h')
+                ->innerJoin('h', $this->tableName, 't', 't.id = h.parent_id')
+                ->where('h.entity_id = :id')
+                ->andWhere('h.deleted = :false')
+                ->setParameter('id', $id)
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->fetchAllAssociative();
+        }
+
+        return $this->getConnection()->createQueryBuilder()
+            ->select('p.id, p.deleted')
+            ->from($this->tableName, 't')
+            ->innerJoin('t', $this->tableName, 'p', 'p.id = t.parent_id')
+            ->where('t.id = :id')
+            ->setParameter('id', $id)
+            ->fetchAllAssociative();
+    }
+
     public function findRelated(Entity $entity, $relationName, array $params = [])
     {
         if ($relationName === 'children') {
-            $params['orderBy'] = $this->hierarchyTableName . '_mm.hierarchy_sort_order';
+            $params['orderBy'] = $this->isMultiParents() ? $this->hierarchyTableName . '_mm.hierarchy_sort_order' : 'sortOrder';
             $params['order'] = "ASC";
         }
 
@@ -124,19 +211,13 @@ class Hierarchy extends Base
     {
         parent::beforeRestore($id);
 
-        $res = $this->getConnection()->createQueryBuilder()
-            ->select('h.parent_id, t.deleted')
-            ->from($this->hierarchyTableName, 'h')
-            ->leftJoin('h', $this->tableName, 't', 't.id=h.parent_id')
-            ->where('h.entity_id=:id')
-            ->setParameter('id', $id)
-            ->fetchAssociative();
+        $res = $this->getParentRows((string)$id)[0] ?? [];
 
-        if (!empty($res['parent_id']) && !empty($res['deleted'])) {
-            if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'multiParents']))) {
+        if (!empty($res['id']) && !empty($res['deleted'])) {
+            if ($this->isMultiParents()) {
                 throw new BadRequest('Restore prohibited for entity with possible multiple parents.');
             }
-            $this->container->get('serviceFactory')->create($this->entityType)->restoreEntity($res['parent_id']);
+            $this->container->get('serviceFactory')->create($this->entityType)->restoreEntity($res['id']);
         }
     }
 
@@ -174,11 +255,18 @@ class Hierarchy extends Base
         $secondarySortBy = Util::toUnderScore(!empty($secondarySortBy) ? $secondarySortBy : 'name');
 
         if (empty($parentId)) {
+            $rootCondition = $this->isMultiParents() ? 't.routes= :emptyRoutes' : 't.parent_id IS NULL';
             $query = "SELECT x.position
                       FROM (SELECT t.id, ROW_NUMBER() OVER (ORDER BY t.$primarySortBy $sortOrder, t.$secondarySortBy $sortOrder, t.id ASC) AS position
                             FROM $quotedTableName t
-                            WHERE t.deleted=:deleted AND t.routes= :emptyRoutes) x
+                            WHERE t.deleted=:deleted AND $rootCondition) x
                       WHERE x.id= :id";
+        } elseif (!$this->isMultiParents()) {
+            $query = "SELECT x.position
+                      FROM (SELECT t.id, ROW_NUMBER() OVER (ORDER BY t.$primarySortBy $sortOrder, t.$secondarySortBy $sortOrder, t.id ASC) AS position
+                            FROM $quotedTableName t
+                            WHERE t.parent_id=:parentId AND t.deleted=:deleted) x
+                      WHERE x.id=:id";
         } else {
             $primarySortBy = $primarySortBy === 'sort_order' ? 'h.hierarchy_sort_order' : 't.' . $primarySortBy;
             $query = "SELECT x.position
@@ -196,7 +284,7 @@ class Hierarchy extends Base
 
         if (!empty($parentId)) {
             $sth->bindValue(':parentId', $parentId, \PDO::PARAM_STR);
-        } else {
+        } elseif ($this->isMultiParents()) {
             $sth->bindValue(':emptyRoutes', '[]', \PDO::PARAM_STR);
         }
 
@@ -214,6 +302,10 @@ class Hierarchy extends Base
         }
 
         parent::clearDeletedRecords();
+
+        if (!$this->isMultiParents()) {
+            return;
+        }
 
         $tableName = $this->getEntityManager()->getMapper()->toDb($this->entityName);
 
@@ -339,20 +431,29 @@ class Hierarchy extends Base
 
     public function updatePositionInTree(string $entityId, string $position, string $target, string $parentId, bool $sortAsc = true): void
     {
-        /** @var Relation $relationRepository */
-        $relationRepository = $this->getEntityManager()->getRepository(ucfirst(Util::toCamelCase($this->hierarchyTableName)));
+        $relationRepository = null;
+        if ($this->isMultiParents()) {
+            /** @var Relation $relationRepository */
+            $relationRepository = $this->getEntityManager()->getRepository(ucfirst(Util::toCamelCase($this->hierarchyTableName)));
 
-        $entity = $relationRepository->where(['entityId' => $entityId])->findOne();
+            $entity = $relationRepository->where(['entityId' => $entityId])->findOne();
 
-        if (!empty($parentId)) {
-            if (empty($entity)) {
-                $entity = $relationRepository->get();
-                $entity->set('entityId', $entityId);
+            if (!empty($parentId)) {
+                if (empty($entity)) {
+                    $entity = $relationRepository->get();
+                    $entity->set('entityId', $entityId);
+                }
+                $entity->set('parentId', $parentId);
+                $this->getEntityManager()->saveEntity($entity);
+            } elseif (!empty($entity)) {
+                $this->getEntityManager()->removeEntity($entity, ['move' => true]);
             }
-            $entity->set('parentId', $parentId);
-            $this->getEntityManager()->saveEntity($entity);
-        } elseif (!empty($entity)) {
-            $this->getEntityManager()->removeEntity($entity, ['move' => true]);
+        } else {
+            $entity = $this->get($entityId);
+            if (!empty($entity) && $entity->get('parentId') !== ($parentId === '' ? null : $parentId)) {
+                $entity->set('parentId', $parentId === '' ? null : $parentId);
+                $this->getEntityManager()->saveEntity($entity);
+            }
         }
 
         $ids = array_column($this->getChildrenArray($parentId, false), 'id');
@@ -383,7 +484,7 @@ class Hierarchy extends Base
         }
 
         $collection = [];
-        if (empty($parentId)) {
+        if (empty($relationRepository) || empty($parentId)) {
             $field = 'sortOrder';
             foreach ($this->where(['id' => $sortedIds])->find() as $v) {
                 $collection[$v->get('id')] = $v;
@@ -433,21 +534,8 @@ class Hierarchy extends Base
     public function getLeafChildren(string $id): array
     {
         $children = $this->getChildrenRecursivelyArray($id);
-        $qb = $this->getConnection()->createQueryBuilder();
-        $query = $qb->select('r.parent_id')
-            ->distinct()
-            ->from($this->hierarchyTableName, 'r')
-            ->leftJoin('r', $this->tableName, 'm', 'r.entity_id = m.id')
-            ->where('r.deleted = :false')
-            ->andWhere('m.deleted = :false')
-            ->andWhere($qb->expr()->in('r.parent_id', ':ids'))
-            ->setParameter('ids', $children, Connection::PARAM_STR_ARRAY)
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->executeQuery();
 
-        $parentNodes = $query->fetchFirstColumn();
-
-        return array_diff($children, $parentNodes);
+        return array_values(array_diff($children, array_keys(array_filter($this->hasChildrenByIds($children)))));
     }
 
     public function getChildrenArray(string $parentId, bool $withChildrenCount = true, array $params = []): array
@@ -455,19 +543,7 @@ class Hierarchy extends Base
         $countParams = json_decode(json_encode($params), true);
         $mapper = $this->getMapper();
 
-        if (empty($parentId)) {
-            $params['where'][] = [
-                'attribute' => 'routes',
-                'type'      => 'equals',
-                'value'     => '[]'
-            ];
-        } else {
-            $params['where'][] = [
-                'attribute' => 'routes',
-                'type'      => 'like',
-                'value'     => '%|' . $parentId . '|"%'
-            ];
-        }
+        $params['where'][] = $this->getChildrenWhere($parentId);
 
         $mtAlias = $this->getMapper()->getQueryConverter()->getMainTableAlias();
         $sp = $this->convertToSelectParams($params);
@@ -475,7 +551,14 @@ class Hierarchy extends Base
 
         $qb->select("$mtAlias.*");
 
-        if (!empty($parentId)) {
+        if (!empty($parentId) && !$this->isMultiParents()) {
+            $primarySortBy = !empty($sp['orderBy']) ? $this->getTreeSortColumn($sp['orderBy']) : 'sort_order';
+            $sortOrder = $sp['order'] ?? (!empty($this->getMetadata()->get(['entityDefs', $this->entityType, 'collection', 'asc'])) ? 'ASC' : 'DESC');
+            $secondarySortBy = $this->getMetadata()->get(['entityDefs', $this->entityType, 'collection', 'sortBy']);
+            $secondarySortBy = Util::toUnderScore(!empty($secondarySortBy) ? $secondarySortBy : 'name');
+
+            $qb->orderBy("$mtAlias.$primarySortBy", $sortOrder)->addOrderBy("$mtAlias.$secondarySortBy", $sortOrder);
+        } elseif (!empty($parentId)) {
             if (!empty($sp['orderBy'])) {
                 $primarySortBy = $this->getTreeSortColumn($sp['orderBy']);
             } else {
@@ -508,7 +591,11 @@ class Hierarchy extends Base
             $sp['aggregationBy'] = 'id';
             $sp['skipBelongsToJoins'] = true;
             $selectCountQuery = $mapper->createSelectQueryBuilder($this->get(), $sp, true);
-            $selectCountQuery->andWhere("{$mtAlias}.routes LIKE CONCAT('%|', mt_alias.id, '|\"%')");
+            if ($this->isMultiParents()) {
+                $selectCountQuery->andWhere("{$mtAlias}.routes LIKE CONCAT('%|', mt_alias.id, '|\"%')");
+            } else {
+                $selectCountQuery->andWhere("{$mtAlias}.parent_id = mt_alias.id");
+            }
             $selectCountQuery->select("COUNT({$mtAlias}.id)");
 
             $countSql = str_replace([$mtAlias, 'mt_alias'], [$mtAlias . '_count', 'main'], $selectCountQuery->getSQL());
@@ -534,71 +621,151 @@ class Hierarchy extends Base
 
     public function getChildrenCount(string $parentId, array $params = []): int
     {
-        if (empty($parentId)) {
-            $params['where'][] = [
-                'attribute' => 'routes',
-                'type'      => 'equals',
-                'value'     => '[]'
-            ];
-        } else {
-            $params['where'][] = [
-                'attribute' => 'routes',
-                'type'      => 'like',
-                'value'     => '%|' . $parentId . '|"%'
-            ];
-        }
+        $params['where'][] = $this->getChildrenWhere($parentId);
 
         $sp = $this->convertToSelectParams($params);
         return $this->getMapper()->count($this->get(), $sp);
     }
 
+    protected function getChildrenWhere(string $parentId): array
+    {
+        if (!$this->isMultiParents()) {
+            if (empty($parentId)) {
+                return [
+                    'attribute' => 'parentId',
+                    'type'      => 'isNull'
+                ];
+            }
+
+            return [
+                'attribute' => 'parentId',
+                'type'      => 'equals',
+                'value'     => $parentId
+            ];
+        }
+
+        if (empty($parentId)) {
+            return [
+                'attribute' => 'routes',
+                'type'      => 'equals',
+                'value'     => '[]'
+            ];
+        }
+
+        return [
+            'attribute' => 'routes',
+            'type'      => 'like',
+            'value'     => '%|' . $parentId . '|"%'
+        ];
+    }
+
     public function hasChildren(string $id): bool
     {
-        $res = $this->getDbal()->createQueryBuilder()
-            ->select('id')
-            ->from($this->tableName)
-            ->where('routes LIKE :like')
-            ->andWhere('deleted = :false')
-            ->setParameter('like', "%|$id|%")
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchOne();
-
-        return !empty($res);
+        return $this->hasChildrenByIds([$id])[$id];
     }
 
     public function hasChildrenByIds(array $ids): array
     {
-        $res = $this->getConnection()->createQueryBuilder()
-            ->select('id, parent_id')
-            ->from($this->hierarchyTableName)
-            ->where('parent_id IN (:ids)')
-            ->andWhere('deleted = :false')
-            ->setParameter('ids', $ids, Connection::PARAM_STR_ARRAY)
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchAllAssociative();
-
-        $result = [];
-        foreach ($ids as $id) {
-            $result[$id] = false;
+        $result = array_fill_keys($ids, false);
+        if (empty($ids)) {
+            return $result;
         }
 
-        foreach ($res as $record) {
-            $result[$record['parent_id']] = true;
+        $qb = $this->getConnection()->createQueryBuilder();
+        if ($this->isMultiParents()) {
+            $qb->select('DISTINCT h.parent_id')
+                ->from($this->hierarchyTableName, 'h')
+                ->innerJoin('h', $this->tableName, 't', 't.id = h.entity_id AND t.deleted = :false')
+                ->where('h.parent_id IN (:ids)')
+                ->andWhere('h.deleted = :false');
+        } else {
+            $qb->select('DISTINCT parent_id')
+                ->from($this->tableName)
+                ->where('parent_id IN (:ids)')
+                ->andWhere('deleted = :false');
+        }
+
+        $parentsIds = $qb
+            ->setParameter('ids', $ids, Connection::PARAM_STR_ARRAY)
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchFirstColumn();
+
+        foreach ($parentsIds as $parentId) {
+            $result[$parentId] = true;
         }
 
         return $result;
     }
 
+    public function getIdsWithChildren(): array
+    {
+        $qb = $this->getConnection()->createQueryBuilder();
+        if ($this->isMultiParents()) {
+            $qb->select('DISTINCT h.parent_id')
+                ->from($this->hierarchyTableName, 'h')
+                ->innerJoin('h', $this->tableName, 't', 't.id = h.entity_id AND t.deleted = :false')
+                ->where('h.deleted = :false');
+        } else {
+            $qb->select('DISTINCT parent_id')
+                ->from($this->tableName)
+                ->where('parent_id IS NOT NULL')
+                ->andWhere('deleted = :false');
+        }
+
+        return $qb->setParameter('false', false, ParameterType::BOOLEAN)->fetchFirstColumn();
+    }
+
+    public function getIdsWithParent(): array
+    {
+        if ($this->isMultiParents()) {
+            return $this->getConnection()->createQueryBuilder()
+                ->select('DISTINCT entity_id')
+                ->from($this->hierarchyTableName)
+                ->where('deleted = :false')
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->fetchFirstColumn();
+        }
+
+        return $this->getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from($this->tableName)
+            ->where('parent_id IS NOT NULL')
+            ->andWhere('deleted = :false')
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchFirstColumn();
+    }
+
+    public function getChildrenCountSql(string $tableAlias): string
+    {
+        $table = $this->getConnection()->quoteIdentifier($this->isMultiParents() ? $this->hierarchyTableName : $this->tableName);
+
+        return "SELECT COUNT(c1.id) FROM $table c1 WHERE c1.parent_id = $tableAlias.id AND c1.deleted = :false";
+    }
+
     public function getEntitiesParents(array $ids): array
     {
-        $records = $this->getConnection()->createQueryBuilder()
-            ->select('h.entity_id, h.parent_id')
-            ->from($this->hierarchyTableName, 'h')
-            ->where('h.deleted = :false')
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->andWhere('h.entity_id IN (:entityIds)')
-            ->setParameter('entityIds', $ids, Connection::PARAM_STR_ARRAY)
-            ->fetchAllAssociative();
+        if (empty($ids)) {
+            return [];
+        }
+
+        if ($this->isMultiParents()) {
+            $records = $this->getConnection()->createQueryBuilder()
+                ->select('entity_id, parent_id')
+                ->from($this->hierarchyTableName)
+                ->where('deleted = :false')
+                ->andWhere('entity_id IN (:ids)')
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->setParameter('ids', $ids, Connection::PARAM_STR_ARRAY)
+                ->fetchAllAssociative();
+        } else {
+            $records = $this->getConnection()->createQueryBuilder()
+                ->select('id AS entity_id, parent_id')
+                ->from($this->tableName)
+                ->where('parent_id IS NOT NULL')
+                ->andWhere('id IN (:ids)')
+                ->setParameter('ids', $ids, Connection::PARAM_STR_ARRAY)
+                ->fetchAllAssociative();
+        }
 
         $result = [];
         foreach ($records as $record) {
@@ -610,15 +777,23 @@ class Hierarchy extends Base
 
     public function getParentRecord(string $id): array
     {
-        $record = $this->getConnection()->createQueryBuilder()
-            ->select('t.*')
-            ->from($this->hierarchyTableName, 'h')
-            ->leftJoin('h', $this->tableName, 't', 't.id = h.parent_id')
-            ->where('h.deleted = :false')
-            ->andWhere('t.deleted = :false')
+        $qb = $this->getConnection()->createQueryBuilder()->select('p.*');
+
+        if ($this->isMultiParents()) {
+            $qb->from($this->hierarchyTableName, 'h')
+                ->innerJoin('h', $this->tableName, 'p', 'p.id = h.parent_id')
+                ->where('h.entity_id = :id')
+                ->andWhere('h.deleted = :false');
+        } else {
+            $qb->from($this->tableName, 't')
+                ->innerJoin('t', $this->tableName, 'p', 'p.id = t.parent_id')
+                ->where('t.id = :id');
+        }
+
+        $record = $qb
+            ->andWhere('p.deleted = :false')
+            ->setParameter('id', $id)
             ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->andWhere('h.entity_id = :entityId')
-            ->setParameter('entityId', $id)
             ->fetchAssociative();
 
         return empty($record) ? [] : $record;
@@ -653,12 +828,16 @@ class Hierarchy extends Base
 
     protected function beforeSave(Entity $entity, array $options = [])
     {
-        if (!empty($entity->get('parentsIds'))) {
-            foreach ($entity->get('parentsIds') as $parentId) {
-                $ids = array_merge($this->getParentsRecursivelyArray($parentId), [$parentId]);
-                if (in_array($entity->get('id'), $ids)) {
-                    throw new BadRequest("Child record cannot be chosen as a parent.");
-                }
+        if ($this->isMultiParents()) {
+            $parentsIds = $entity->get('parentsIds') ?? [];
+        } else {
+            $parentsIds = $entity->isAttributeChanged('parentId') && !empty($entity->get('parentId')) ? [$entity->get('parentId')] : [];
+        }
+
+        foreach ($parentsIds as $parentId) {
+            $ids = array_merge($this->getParentsRecursivelyArray($parentId), [$parentId]);
+            if (in_array($entity->get('id'), $ids)) {
+                throw new BadRequest("Child record cannot be chosen as a parent.");
             }
         }
 
@@ -676,6 +855,11 @@ class Hierarchy extends Base
         }
 
         $this->prepareSortOrder($entity);
+
+        if ($entity->isNew()) {
+            $routes = $this->calculateRoutes($parentsIds);
+            $entity->set('routes', $routes === [''] ? [] : $routes);
+        }
 
         parent::beforeSave($entity, $options);
     }
@@ -695,19 +879,8 @@ class Hierarchy extends Base
     {
         parent::afterSave($entity, $options);
 
-        if (
-            !$this->getMetadata()->get(['scopes', $entity->getEntityName(), 'multiParents'], false)
-            && $entity->isAttributeChanged('sortOrder')
-            && $entity->get('sortOrder') !== null
-        ) {
-            $this->getDbal()->createQueryBuilder()
-                ->update($this->hierarchyTableName)
-                ->set('hierarchy_sort_order', ':sortOrder')
-                ->where('entity_id = :entityId AND deleted = :false')
-                ->setParameter('sortOrder', $entity->get('sortOrder'))
-                ->setParameter('entityId', $entity->get('id'))
-                ->setParameter('false', false, ParameterType::BOOLEAN)
-                ->executeQuery();
+        if (!$entity->isNew() && !$this->isMultiParents() && $entity->isAttributeChanged('parentId')) {
+            $this->buildRoutes($entity->get('id'));
         }
     }
 
@@ -738,26 +911,26 @@ class Hierarchy extends Base
 
     protected function prepareRoutes(string $id): array
     {
-        $parents = $this->getConnection()->createQueryBuilder()
-            ->select('*')
-            ->from($this->hierarchyTableName, 'h')
-            ->innerJoin('h', $this->tableName, 't', 't.id=h.parent_id AND t.deleted = :false')
-            ->where('h.entity_id=:id')
-            ->andWhere('h.deleted = :false')
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->setParameter('id', $id)
-            ->fetchAllAssociative();
+        $parentsIds = [];
+        foreach ($this->getParentRows($id) as $row) {
+            if (empty($row['deleted'])) {
+                $parentsIds[] = $row['id'];
+            }
+        }
 
-        if (empty($parents)) {
+        return $this->calculateRoutes($parentsIds);
+    }
+
+    protected function calculateRoutes(array $parentsIds): array
+    {
+        if (empty($parentsIds)) {
             return [""];
         }
 
         $routes = [];
-
-        foreach ($parents as $parent) {
-            $parentRoutes = $this->prepareRoutes($parent['parent_id']);
-            foreach ($parentRoutes as $route) {
-                $routes[] = substr($route, 0, -1) . "|{$parent['parent_id']}|";
+        foreach ($parentsIds as $parentId) {
+            foreach ($this->prepareRoutes($parentId) as $route) {
+                $routes[] = substr($route, 0, -1) . "|{$parentId}|";
             }
         }
 

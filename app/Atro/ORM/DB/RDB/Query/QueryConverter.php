@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Atro\ORM\DB\RDB\Query;
 
-use Atro\Core\Utils\IdGenerator;
 use Atro\Core\Utils\Language;
 use Doctrine\DBAL\Connection;
 use Atro\Core\Utils\Util;
@@ -893,36 +892,6 @@ class QueryConverter
                                 }
                             }
                         }
-                    }
-
-                    if ($field === 'parentId' && $entity instanceof \Atro\Core\Templates\Entities\Hierarchy) {
-                        $hierarchyTable = $this->toDb($entity->getEntityName() . 'Hierarchy');
-                        $ta             = self::TABLE_ALIAS;
-                        switch ($operatorModified) {
-                            case 'IS NULL':
-                                $whereParts[] = "NOT EXISTS(SELECT 1 FROM $hierarchyTable ht WHERE ht.entity_id = $ta.id AND ht.deleted = :false)"; // nosemgrep
-                                break;
-                            case 'IS NOT NULL':
-                                $whereParts[] = "EXISTS(SELECT 1 FROM $hierarchyTable ht WHERE ht.entity_id = $ta.id AND ht.deleted = :false)"; // nosemgrep
-                                break;
-                            case 'IN':
-                                $paramName                    = 'parentIds_' . IdGenerator::unsortableId();
-                                $whereParts[]                 = "EXISTS(SELECT 1 FROM $hierarchyTable ht WHERE ht.parent_id IN (:$paramName) AND ht.entity_id = $ta.id AND ht.deleted = :false)"; // nosemgrep
-                                $this->parameters[$paramName] = $value;
-                                break;
-                            case 'NOT IN':
-                                $paramName                    = 'parentIds_' . IdGenerator::unsortableId();
-                                $whereParts[]                 = "NOT EXISTS(SELECT 1 FROM $hierarchyTable ht WHERE ht.parent_id IN (:$paramName) AND ht.entity_id = $ta.id AND ht.deleted = :false)"; // nosemgrep
-                                $this->parameters[$paramName] = $value;
-                                break;
-                            default:
-                                $paramName                    = 'parentId_' . IdGenerator::unsortableId();
-                                $neg                          = $operatorModified === '<>' ? 'NOT ' : '';
-                                $whereParts[]                 = "{$neg}EXISTS(SELECT 1 FROM $hierarchyTable ht WHERE ht.parent_id = :$paramName AND ht.entity_id = $ta.id AND ht.deleted = :false)"; // nosemgrep
-                                $this->parameters[$paramName] = $value;
-                        }
-                        $this->parameters['false'] = false;
-                        continue;
                     }
 
                     if ($fieldDefs['type'] == IEntity::FOREIGN) {

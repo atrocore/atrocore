@@ -31,18 +31,6 @@
       "layoutDetailDisabled": true,
       "massUpdateDisabled": true
     },
-    "children": {
-      "type": "linkMultiple",
-      "layoutDetailDisabled": true,
-      "layoutNavigationDisabled": true,
-      "noLoad": true
-    },
-    "parents": {
-      "type": "linkMultiple",
-      "view": "views/fields/hierarchy-parents",
-      "layoutNavigationDisabled": true,
-      "noLoad": true
-    },
     "sortOrder": {
       "type": "int",
       "default": null
@@ -71,26 +59,6 @@
       "type": "hasMany",
       "foreign": "productGroup",
       "entity": "Product"
-    },
-    "children": {
-      "type": "hasMany",
-      "relationName": "ProductGroupHierarchy",
-      "foreign": "parents",
-      "entity": "ProductGroup",
-      "midKeys": [
-        "entityId",
-        "parentId"
-      ]
-    },
-    "parents": {
-      "type": "hasMany",
-      "relationName": "ProductGroupHierarchy",
-      "foreign": "children",
-      "entity": "ProductGroup",
-      "midKeys": [
-        "parentId",
-        "entityId"
-      ]
     },
     "createdBy": {
       "type": "belongsTo",

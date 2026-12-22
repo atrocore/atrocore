@@ -123,7 +123,8 @@
         "subtypeParamCannotBeChanged": "No se puede cambiar el parámetro \"%s\" para una entidad de tipo \"Subtipo\". Solo se pueden añadir campos y relaciones a un subtipo.",
         "derivativeFromSubtypeNotSupporting": "No se puede crear una entidad derivada a partir de un subtipo.",
         "treeFieldIsReserved": "No se puede habilitar el árbol porque la entidad \"%s\" ya tiene el campo o la relación \"%s\".",
-        "treeIsAllowedOnlyForBase": "El árbol solo se puede habilitar para entidades de tipo \"Base\"."
+        "treeIsAllowedOnlyForBase": "El árbol solo se puede habilitar para entidades de tipo \"Base\".",
+        "multiParentsCannotBeChanged": "No se puede cambiar «Varios padres» porque al menos un registro ya tiene un padre."
     },
     "actions": {
         "resetToDefault": "Restablecer a (por defecto)"

@@ -1255,7 +1255,6 @@ class Base
     protected function modifyPartForHierarchy(array &$item): void
     {
         $this->modifyRoutesField($item);
-        $this->modifyParentField($item);
     }
 
     protected function modifyRoutesField(array &$item): void
@@ -1304,58 +1303,6 @@ class Base
                         'attribute' => 'routes'
                     ];
                     break;
-            }
-        }
-    }
-
-    protected function modifyParentField(array &$item): void
-    {
-        if (isset($item['attribute']) && $item['attribute'] === 'parentId') {
-            $subQuery = $item['subQuery'] ?? null;
-            switch ($item['type']) {
-                case 'equals':
-                    $item = [
-                        'type'      => 'linkedWith',
-                        'attribute' => 'parents',
-                        'value'     => [$item['value']],
-                    ];
-                    break;
-                case 'in':
-                    $item = [
-                        'type'      => 'linkedWith',
-                        'attribute' => 'parents',
-                        'value'     => $item['value']
-                    ];
-                    break;
-                case 'notEquals':
-                    $item = [
-                        'type'      => 'notLinkedWith',
-                        'attribute' => 'parents',
-                        'value'     => [$item['value']]
-                    ];
-                    break;
-                case 'notIn':
-                    $item = [
-                        'type'      => 'notLinkedWith',
-                        'attribute' => 'parents',
-                        'value'     => $item['value']
-                    ];
-                    break;
-                case 'isNull':
-                    $item = [
-                        'type'      => 'isNotLinked',
-                        'attribute' => 'parents'
-                    ];
-                    break;
-                case 'isNotNull':
-                    $item = [
-                        'type'      => 'isLinked',
-                        'attribute' => 'parents'
-                    ];
-                    break;
-            }
-            if (!empty($subQuery)) {
-                $item['subQuery'] = $subQuery;
             }
         }
     }
@@ -2245,7 +2192,7 @@ class Base
         $id = $this->getBoolFilterParameter('notChildren');
 
         $ids = array_merge([$id], $this->getRepository()->getChildrenRecursivelyArray($id));
-        $ids = array_merge($ids, array_column($this->getRepository()->get($id)->get('parents')->toArray(), 'id'));
+        $ids = array_merge($ids, $this->getRepository()->getParentsIds($this->getRepository()->get($id)));
 
         $result['whereClause'][] = ['id!=' => $ids];
     }

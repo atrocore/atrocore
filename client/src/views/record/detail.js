@@ -808,7 +808,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
             }
 
             if (this.isHierarchical() && !this.model.isNew()) {
-                if (this.getAcl().check(this.entityType, 'edit') && this.model.get('hasChildren')) {
+                if (this.getAcl().check(this.entityType, 'edit') && this.model.get('_meta')?.hierarchy?.hasChildren) {
                     this.dropdownItemList.push({
                         'label': 'inheritAllForChildren',
                         'name': 'inheritAllForChildren',
@@ -828,7 +828,7 @@ Espo.define('views/record/detail', ['views/record/base', 'view-record-helper'], 
                     this.getMetadata().get(`scopes.${this.scope}.multiParents`) !== true
                     && (this.getMetadata().get(`scopes.${this.scope}.fieldValueInheritance`) || this.getMetadata().get(`scopes.${this.scope}.relationInheritance`))
                     && this.getAcl().check(this.entityType, 'edit')
-                    && this.model.get('hasChildren')
+                    && this.model.get('_meta')?.hierarchy?.hasChildren
                 ) {
                     this.dropdownItemList.push({
                         'label': 'fillFromChildren',

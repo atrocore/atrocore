@@ -27,18 +27,6 @@
       "readOnly": true,
       "view": "views/fields/user"
     },
-    "children": {
-      "type": "linkMultiple",
-      "layoutDetailDisabled": true,
-      "layoutNavigationDisabled": true,
-      "noLoad": true
-    },
-    "parents": {
-      "type": "linkMultiple",
-      "view": "views/fields/hierarchy-parents",
-      "layoutNavigationDisabled": true,
-      "noLoad": true
-    },
     "sortOrder": {
       "type": "int",
       "default": null
@@ -52,26 +40,6 @@
     "modifiedBy": {
       "type": "belongsTo",
       "entity": "User"
-    },
-    "children": {
-      "type": "hasMany",
-      "relationName": "{entityType}Hierarchy",
-      "foreign": "parents",
-      "entity": "{entityType}",
-      "midKeys": [
-        "entityId",
-        "parentId"
-      ]
-    },
-    "parents": {
-      "type": "hasMany",
-      "relationName": "{entityType}Hierarchy",
-      "foreign": "children",
-      "entity": "{entityType}",
-      "midKeys": [
-        "parentId",
-        "entityId"
-      ]
     }
   },
   "indexes": {

@@ -21,6 +21,7 @@ use Atro\Core\Exceptions\Forbidden;
 use Atro\Core\Exceptions\NotFound;
 use Atro\Core\Exceptions\NotModified;
 use Atro\Core\Exceptions\NotUnique;
+use Atro\Core\Http\RequestHeaders;
 use Atro\Core\Templates\Entities\Hierarchy as HierarchyEntity;
 use Atro\Core\Utils\Language;
 use Atro\Core\Utils\Util;
@@ -34,19 +35,11 @@ class Hierarchy extends Base
 
     private array $parentsCache = [];
 
-    protected function getForbiddenLinksToMerge(): array
-    {
-        $links = parent::getForbiddenLinksToMerge();
-        if (empty($this->getMetadata()->get(['scopes', $this->entityName, 'multiParents']))) {
-            $links[] = 'parents';
-        }
-
-        return $links;
-    }
+    private array $hasChildrenCache = [];
 
     protected function getFieldsNotCopiedFromPrimary(): array
     {
-        return array_merge(parent::getFieldsNotCopiedFromPrimary(), ['parentId', 'parentIds', 'childrenIds', 'routes']);
+        return array_merge(parent::getFieldsNotCopiedFromPrimary(), ['parentId', 'parentsIds', 'childrenIds', 'routes']);
     }
 
     public function getSelectAttributeList($params)
@@ -155,7 +148,7 @@ class Hierarchy extends Base
 
         $this->getAttributeFieldConverter()->putAttributesToEntity($entity);
 
-        $parents = $entity->get('parents');
+        $parents = $this->getRepository()->getParents($entity);
         if (empty($parents[0])) {
             return false;
         }
@@ -806,7 +799,7 @@ class Hierarchy extends Base
             return true;
         }
 
-        $parentsIds = $entity->getLinkMultipleIdList('parents');
+        $parentsIds = $this->getRepository()->getParentsIds($entity);
         if (empty($parentsIds)) {
             return true;
         }
@@ -882,7 +875,7 @@ class Hierarchy extends Base
             return false;
         }
 
-        $parentsIds = $entity->getLinkMultipleIdList('parents');
+        $parentsIds = $this->getRepository()->getParentsIds($entity);
         if (empty($parentsIds[0])) {
             return false;
         }
@@ -949,7 +942,7 @@ class Hierarchy extends Base
             return false;
         }
 
-        $parents = $entity->get('parents');
+        $parents = $this->getRepository()->getParents($entity);
         if (empty($parents[0])) {
             throw new BadRequest('No parents found.');
         }
@@ -1085,10 +1078,6 @@ class Hierarchy extends Base
 
         $this->prepareChildInputData($attachment);
 
-        if (property_exists($attachment, 'routesNames')) {
-            unset($attachment->routesNames);
-        }
-
         $id = parent::createEntity($attachment);
         $entity = $this->getRepository()->get($id);
 
@@ -1097,7 +1086,7 @@ class Hierarchy extends Base
             foreach ($this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links']) as $link => $linkDefs) {
                 $relationName = $this->getMetadata()->get(['entityDefs', $entity->getEntityType(), 'links', $link, 'relationName']);
                 if (!empty($relationName) && !in_array($link, $this->getRepository()->getUnInheritableFields())) {
-                    $parentsIds = $entity->getLinkMultipleIdList('parents');
+                    $parentsIds = $this->getRepository()->getParentsIds($entity);
                     if (!empty($parentsIds[0])) {
                         $this->unlinkAll($entity->get('id'), $link);
                         $this->inheritAllForLink($entity->get('id'), $link);
@@ -1118,15 +1107,17 @@ class Hierarchy extends Base
 
     public function prepareChildInputData(\stdClass $attachment): void
     {
-        if (property_exists($attachment, 'parentsIds') && !empty($attachment->parentsIds[0])) {
+        $parentId = $this->getInputParentsIds($attachment)[0] ?? null;
+
+        if (!empty($parentId)) {
             $duplicatingEntityId = $attachment->_duplicatingEntityId ?? null;
 
             $nonInheritedKeys = array_merge(
                 $this->getNonInheritedFieldsKeys(),
-                $this->getInheritanceDisabledAttributesKeys((string)$attachment->parentsIds[0])
+                $this->getInheritanceDisabledAttributesKeys((string)$parentId)
             );
 
-            foreach ($this->getDuplicateAttributes($attachment->parentsIds[0]) as $field => $value) {
+            foreach ($this->getDuplicateAttributes($parentId) as $field => $value) {
                 if (property_exists($attachment, $field) || in_array($field, $nonInheritedKeys)) {
                     continue 1;
                 }
@@ -1140,6 +1131,16 @@ class Hierarchy extends Base
                 }
             }
         }
+    }
+
+    public function getInputParentsIds(\stdClass $data): ?array
+    {
+        $field = $this->getRepository()->isMultiParents() ? 'parentsIds' : 'parentId';
+        if (!property_exists($data, $field)) {
+            return null;
+        }
+
+        return array_values(array_filter((array)$data->$field));
     }
 
     public function updateEntity(string $id, \stdClass $data): bool
@@ -1322,132 +1323,66 @@ class Hierarchy extends Base
     {
         parent::prepareCollectionForOutput($collection, $selectParams);
 
-        if ($this->isHierarchy()) {
-            $this->prepareHasChildren($collection);
-            $this->prepareRoutesNames($collection, $selectParams);
+        if ($this->isHierarchy() && RequestHeaders::isMetaGroupRequested('hierarchy')) {
+            $ids = array_column($collection->toArray(), 'id');
+            $this->hasChildrenCache = $this->getRepository()->hasChildrenByIds($ids);
         }
     }
 
-    public function prepareEntityForOutput(Entity $entity)
+    public function putMeta(Entity $entity): void
     {
-        parent::prepareEntityForOutput($entity);
+        parent::putMeta($entity);
 
-        if ($this->isHierarchy()) {
-            $entity->set('isRoot', empty($this->getRepository()->getRoutes($entity)));
-
-            if ($entity->get('hasChildren') === null) {
-                $this->prepareHasChildren(new EntityCollection([$entity], $entity->getEntityName()));
-            }
-
-            if ($entity->get('routesNames') === null) {
-                $this->prepareRoutesNames(new EntityCollection([$entity], $entity->getEntityName()));
-            }
-
-            if (empty($this->getMetadata()->get(['scopes', $entity->getEntityName(), 'multiParents']))) {
-                $routesNames = $entity->get('routesNames');
-                if ($routesNames !== null) {
-                    $route = $routesNames[0] ?? [];
-                    $parent = array_pop($route);
-
-                    $entity->set('parentId', $parent['id'] ?? null);
-                    $entity->set('parentName', $parent['name'] ?? null);
-                }
-            }
+        if ($this->isHierarchy() && RequestHeaders::isMetaGroupRequested('hierarchy')) {
+            $this->putMetaHierarchy($entity);
         }
     }
 
-    public function prepareRoutesNames(EntityCollection $collection, array $selectParams = []): void
+    protected function putMetaHierarchy(Entity $entity): void
     {
-        if (empty($collection[0]) || !$this->isRoutesNamesRequested($selectParams)) {
-            return;
+        $id = $entity->get('id');
+
+        if (array_key_exists($id, $this->hasChildrenCache)) {
+            $hasChildren = $this->hasChildrenCache[$id];
+            unset($this->hasChildrenCache[$id]);
+        } else {
+            $hasChildren = $this->getRepository()->hasChildren($id);
         }
 
-        $routesItemsIds = [];
-        foreach ($collection as $entity) {
-            foreach ($entity->getRoutes() as $ids) {
-                $routesItemsIds = array_merge($routesItemsIds, $ids);
-            }
-        }
+        $routes = $this->getRepository()->getRoutes($entity);
 
-        $routeEntities = [];
-        foreach ($this->getRepository()->where(['id' => $routesItemsIds])->find() as $item) {
-            $routeEntities[$item->get('id')] = $item;
-        }
-
-        $name = Language::getLocalizedFieldName($this->container, $collection->getEntityName(), 'name');
-
-        foreach ($collection as $entity) {
-            $routesNames = [];
-            $routesNamesSimplified = [];
-            foreach ($entity->getRoutes() as $k => $ids) {
-                foreach ($ids as $id) {
-                    $itemName = !empty($routeEntities[$id]) ? ($routeEntities[$id]->get($name) ?? $routeEntities[$id]->get('name')) : $id;
-
-                    $routesNames[$k][] = [
-                        'id'   => $id,
-                        'name' => $itemName,
-                    ];
-                    $routesNamesSimplified[$k][] = $itemName;
-                }
-            }
-            $entity->set('routesNames', $routesNames);
-            $entity->set('routesNamesSimplified', array_map(fn($names) => '|' . implode('|', $names) . '|', $routesNamesSimplified));
-        }
+        $meta = $entity->get('_meta') ?? [];
+        $meta['hierarchy'] = [
+            'isRoot'      => empty($routes),
+            'hasChildren' => $hasChildren,
+            'routes'      => $this->getRoutesWithNames($routes)
+        ];
+        $entity->set('_meta', $meta);
     }
 
-    protected function isRoutesNamesRequested(array $selectParams): bool
+    protected function getRoutesWithNames(array $routes): array
     {
-        if (!empty(array_intersect(['routes', 'routesNamesSimplified'], $selectParams['select'] ?? []))) {
-            return true;
+        if (empty($routes)) {
+            return [];
         }
 
-        if (empty($this->getMemoryStorage()->get('exportJobId'))) {
-            return true;
+        $names = [];
+        $nameField = Language::getLocalizedFieldName($this->container, $this->entityType, 'name');
+        foreach ($this->getRepository()->where(['id' => array_merge(...$routes)])->find() as $item) {
+            $names[$item->get('id')] = $item->get($nameField) ?? $item->get('name');
         }
 
-        foreach ($this->getMemoryStorage()->get('exportConfiguration') ?? [] as $item) {
-            if (in_array($item['field'] ?? null, ['routes', 'routesNamesSimplified']) && ($item['entity'] ?? null) === $this->entityType) {
-                return true;
+        $result = [];
+        foreach ($routes as $k => $ids) {
+            foreach ($ids as $id) {
+                $result[$k][] = [
+                    'id'   => $id,
+                    'name' => $names[$id] ?? $id
+                ];
             }
         }
 
-        return false;
-    }
-
-    public function prepareHasChildren(EntityCollection $collection): void
-    {
-        if (!empty($this->getMemoryStorage()->get('exportJobId'))) {
-            return;
-        }
-
-        if (empty($collection[0])) {
-            return;
-        }
-
-        $data = $this->getRepository()->hasChildrenByIds(array_column($collection->toArray(), 'id'));
-
-        foreach ($collection as $entity) {
-            $entity->set('hasChildren', $data[$entity->get('id')]);
-        }
-    }
-
-    protected function handleInput(\stdClass $data, ?string $id = null): void
-    {
-        if (empty($this->getMetadata()->get(['scopes', $this->entityType, 'multiParents']))) {
-            if (property_exists($data, 'parentId') && empty($data->parentsIds)) {
-                if (empty($data->parentId)) {
-                    $data->parentsIds = [];
-                    $data->parentsNames = new \stdClass();
-                } else {
-                    $data->parentsIds = [$data->parentId];
-                    if (property_exists($data, 'parentName')) {
-                        $data->parentsNames = json_decode(json_encode([$data->parentId => $data->parentName]));
-                    }
-                }
-            }
-        }
-
-        parent::handleInput($data, $id);
+        return $result;
     }
 
     public function findLinkedEntities($id, $link, $params)
@@ -1491,7 +1426,7 @@ class Hierarchy extends Base
             return;
         }
 
-        $parentsIds = $entity->getLinkMultipleIdList('parents');
+        $parentsIds = $this->getRepository()->getParentsIds($entity);
         if (empty($parentsIds)) {
             return;
         }
@@ -1746,10 +1681,7 @@ class Hierarchy extends Base
             return [];
         }
 
-        $parents = $this->getRepository()
-            ->join('children')
-            ->where(['children.id' => $entity->get('id')])
-            ->find();
+        $parents = $this->getRepository()->getParents($entity);
 
         if (empty($parents[0])) {
             return [];

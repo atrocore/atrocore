@@ -24,14 +24,7 @@ class Hierarchy extends Entity
 
     public function getParentId(): ?string
     {
-        $parentsIds = $this->get('parentsIds');
-        if (is_array($parentsIds)) {
-            return $parentsIds[0] ?? null;
-        }
-
-        $parents = $this->get('parents');
-
-        return !empty($parents[0]) ? $parents[0]->get('id') : null;
+        return $this->getEntityManager()->getRepository($this->entityType)->getParentsIds($this)[0] ?? null;
     }
 
     public function getParent(): ?Hierarchy

@@ -1,7 +1,6 @@
 [
   "id",
   "deleted",
-  "isRoot",
   "createdAt",
   "modifiedAt",
   "sortOrder",

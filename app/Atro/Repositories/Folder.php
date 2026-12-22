@@ -52,31 +52,27 @@ class Folder extends Hierarchy
         if (Converter::isSqlRecursiveAvailable($this->getConnection())) {
             $sql = <<<SQL
 WITH RECURSIVE parent_tree AS (
-    SELECT fh.entity_id,
-           fh.parent_id,
+    SELECT f.id      AS entity_id,
+           f.parent_id,
            f.name    AS entity_name,
            f1.name   AS parent_name
-    FROM folder_hierarchy fh
-    INNER JOIN folder f ON fh.entity_id = f.id
-    INNER JOIN folder f1 ON fh.parent_id = f1.id
-    WHERE fh.entity_id IN (:ids)
-      AND fh.parent_id <> fh.entity_id
-      AND fh.deleted = :false
+    FROM folder f
+    INNER JOIN folder f1 ON f.parent_id = f1.id
+    WHERE f.id IN (:ids)
+      AND f.parent_id <> f.id
       AND f.deleted = :false
       AND f1.deleted = :false
 
     UNION ALL
 
-    SELECT fh.entity_id,
-           fh.parent_id,
+    SELECT f.id    AS entity_id,
+           f.parent_id,
            f.name  AS entity_name,
            f1.name AS parent_name
-    FROM folder_hierarchy fh
-    INNER JOIN folder f ON fh.entity_id = f.id
-    INNER JOIN folder f1 ON fh.parent_id = f1.id
-    JOIN parent_tree pt ON fh.entity_id = pt.parent_id
-    WHERE fh.entity_id <> fh.parent_id
-      AND fh.deleted = :false
+    FROM folder f
+    INNER JOIN folder f1 ON f.parent_id = f1.id
+    JOIN parent_tree pt ON f.id = pt.parent_id
+    WHERE f.id <> f.parent_id
       AND f.deleted = :false
       AND f1.deleted = :false
 )
@@ -95,12 +91,10 @@ SQL;
             }
 
             $records = $this->getEntityManager()->getConnection()->createQueryBuilder()
-                ->select('fh.parent_id, f1.name as parent_name, fh.entity_id, f.name as entity_name')
-                ->from('folder_hierarchy', 'fh')
-                ->innerJoin('fh', 'folder', 'f', 'f.id=fh.entity_id')
-                ->innerJoin('fh', 'folder', 'f1', 'f1.id=fh.parent_id')
-                ->where('fh.deleted=:false')
-                ->andWhere('f.deleted=:false')
+                ->select('f.parent_id, f1.name as parent_name, f.id as entity_id, f.name as entity_name')
+                ->from('folder', 'f')
+                ->innerJoin('f', 'folder', 'f1', 'f1.id=f.parent_id')
+                ->where('f.deleted=:false')
                 ->andWhere('f1.deleted=:false')
                 ->setParameter('false', false, ParameterType::BOOLEAN)
                 ->fetchAllAssociative();
@@ -184,11 +178,16 @@ SQL;
                 throw new BadRequest($this->container->get('language')->translate('folderCreateFailed', 'exceptions', 'Folder'));
             }
         } else {
-            if ($entity->isAttributeChanged('name')) {
+            if ($entity->isAttributeChanged('parentId')) {
+                $this->moveItem($entity, $options);
+            }
+
+            if ($entity->isAttributeChanged('name') || $entity->isAttributeChanged('parentId')) {
                 $this->updateItem($entity);
-                if (!$this->getStorage($entity)->renameFolder($entity)) {
-                    throw new BadRequest($this->container->get('language')->translate('folderRenameFailed', 'exceptions', 'File'));
-                }
+            }
+
+            if ($entity->isAttributeChanged('name') && !$this->getStorage($entity)->renameFolder($entity)) {
+                throw new BadRequest($this->container->get('language')->translate('folderRenameFailed', 'exceptions', 'File'));
             }
         }
 
@@ -303,12 +302,24 @@ SQL;
         return $res;
     }
 
-    public function createItem(Entity $entity): void
+    protected function moveItem(Entity $entity, array $options): void
     {
-        if ($entity->getParentId() !== null) {
+        $parentStorage = $this->getFolderStorage((string)$entity->get('parentId'));
+        if ($parentStorage->get('id') !== $entity->get('storageId')) {
+            throw new BadRequest($this->container->get('language')->translate('itemCannotBeMovedToAnotherStorage', 'exceptions', 'Storage'));
+        }
+
+        if (!empty($options['scanning'])) {
             return;
         }
 
+        if (!$this->getStorage($entity)->moveFolder($entity->get('id'), (string)$entity->getFetched('parentId'), (string)$entity->get('parentId'))) {
+            throw new BadRequest($this->container->get('language')->translate('folderMoveFailed', 'exceptions', 'Folder'));
+        }
+    }
+
+    public function createItem(Entity $entity): void
+    {
         $storage = $entity->getStorage();
         if (empty($storage)) {
             return;
@@ -321,7 +332,7 @@ SQL;
         $fileFolderLinker = $this->getEntityManager()->getRepository('FileFolderLinker')->get();
         $fileFolderLinker->set([
             'name'     => $entity->get('name'),
-            'parentId' => '',
+            'parentId' => (string)$entity->get('parentId'),
             'folderId' => $entity->get('id')
         ]);
 
@@ -352,6 +363,7 @@ SQL;
         }
 
         $fileFolderLinker->set('name', $entity->get('name'));
+        $fileFolderLinker->set('parentId', (string)$entity->get('parentId'));
 
         try {
             $this->getEntityManager()->saveEntity($fileFolderLinker);
@@ -400,15 +412,10 @@ SQL;
             return;
         }
 
-        $folderHierarchy = $this->getEntityManager()->getRepository('FolderHierarchy')
-            ->select(['parentId'])
-            ->where(['entityId' => $entity->get('id')])
-            ->findOne();
-
         $fileFolderLinker = $this->getEntityManager()->getRepository('FileFolderLinker')->get();
         $fileFolderLinker->set([
             'name'     => $entity->get('name'),
-            'parentId' => !empty($folderHierarchy) ? $folderHierarchy->get('parentId') : '',
+            'parentId' => (string)$entity->get('parentId'),
             'folderId' => $entity->get('id')
         ]);
 
