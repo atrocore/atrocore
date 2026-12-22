@@ -112,7 +112,7 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
 
             this.link = this.link || this.defs.link || this.panelName;
 
-            if (this.getMetadata().get(`scopes.${this.model.name}.relationInheritance`) === true && this.model.get('isRoot') === false) {
+            if (this.getMetadata().get(`scopes.${this.model.name}.relationInheritance`) === true && this.model.get('_meta')?.hierarchy?.isRoot === false) {
                 let unInheritedRelations = ['parents', 'children'];
                 $.each((this.getMetadata().get(`entityDefs.${this.model.name}.fields`) || {}), (field, fieldDefs) => {
                     if (fieldDefs.inheritanceDisabled) {
@@ -278,7 +278,7 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                 }
             }
 
-            if (canSelect && this.isInheritingRelation() && this.model.get('isRoot') !== true) {
+            if (canSelect && this.isInheritingRelation() && this.model.get('_meta')?.hierarchy?.isRoot !== true) {
                 this.actionList.push({
                     label: 'inheritAll',
                     action: 'inheritAll',
@@ -904,7 +904,7 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             });
 
             if (this.getMetadata().get(['scopes', scope, 'type']) === 'Hierarchy') {
-                if (foreignLink === 'parents' && !this.getMetadata().get(['scopes', scope, 'multiParents'])) {
+                if (foreignLink === 'parent') {
                     if (this.model.get('id')) {
                         attributes.parentId = this.model.get('id');
                     }

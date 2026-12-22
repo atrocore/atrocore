@@ -19,7 +19,6 @@ use Atro\Core\Utils\IdGenerator;
 use Atro\ORM\DB\MapperInterface;
 use Atro\ORM\DB\RDB\Query\QueryConverter;
 use Atro\ORM\DB\RDB\QueryCallbacks\JoinManyToMany;
-use Atro\Core\Utils\Util;
 use Atro\Core\Utils\Metadata;
 use Atro\Repositories\Attribute;
 use Doctrine\DBAL\Connection;
@@ -37,7 +36,6 @@ class Mapper implements MapperInterface
     protected Connection $connection;
     protected EntityFactory $entityFactory;
     protected QueryConverter $queryConverter;
-    private array $singleParentHierarchy = [];
 
     public function __construct(EntityManager $entityManager, EntityFactory $entityFactory, Container $container)
     {
@@ -156,26 +154,6 @@ class Mapper implements MapperInterface
         }
 
         $deferredSelects = [];
-
-        // select parent_id if single parent hierarchy
-        if ($this->isSingleParentHierarchy($entity) && empty($params['aggregation']) && empty($params['disableParentLoad']) && !$innerSql) {
-            $tableName = $this->getQueryConverter()->toDb($entity->getEntityType());
-            $ta        = $this->getQueryConverter()::TABLE_ALIAS;
-            $relAlias1 = 'hierarchy_alias_' . Util::generateUniqueHash();
-            $relAlias2 = 'alias_' . Util::generateUniqueHash();
-
-            if (!empty($queryData['lookupSubqueries'])) {
-                $parentFilter = "FROM {$tableName}_hierarchy $relAlias1 WHERE $relAlias1.entity_id=$ta.id AND $relAlias1.deleted=:false";
-                $deferredSelects[] = "(SELECT $relAlias1.parent_id $parentFilter ORDER BY $relAlias1.parent_id LIMIT 1) AS " . $this->getQueryConverter()->fieldToAlias('parentId');
-                $deferredSelects[] = "(SELECT $relAlias2.name FROM {$tableName}_hierarchy $relAlias1 INNER JOIN $tableName $relAlias2 ON $relAlias2.id=$relAlias1.parent_id WHERE $relAlias1.entity_id=$ta.id AND $relAlias1.deleted=:false ORDER BY $relAlias1.parent_id LIMIT 1) AS " . $this->getQueryConverter()->fieldToAlias('parentName');
-            } else {
-                $qb->addSelect("$relAlias1.parent_id AS " . $this->getQueryConverter()->fieldToAlias('parentId'));                     // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-                $qb->addSelect("$relAlias2.name AS " . $this->getQueryConverter()->fieldToAlias('parentName'));                        // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-                $qb->leftJoin($ta, "{$tableName}_hierarchy", $relAlias1, "$ta.id=$relAlias1.entity_id AND $relAlias1.deleted=:false"); // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-                $qb->leftJoin($relAlias1, $tableName, $relAlias2, "$relAlias2.id=$relAlias1.parent_id AND $relAlias1.deleted=:false"); // nosemgrep: php.doctrine.security.audit.doctrine-orm-dangerous-query.doctrine-orm-dangerous-query
-            }
-            $qb->setParameter('false', false, ParameterType::BOOLEAN);
-        }
 
         if (!empty($params['callbacks']) && !$innerSql) {
             foreach ($params['callbacks'] as $callback) {
@@ -386,16 +364,6 @@ class Mapper implements MapperInterface
         preg_match_all('/(?<![\w.])([A-Za-z_][\w]*)\./', $sql, $matches);
 
         return array_fill_keys($matches[1], true);
-    }
-
-    protected function isSingleParentHierarchy(IEntity $entity): bool
-    {
-        if (!isset($this->singleParentHierarchy[$entity->getEntityType()])) {
-            $scopeDefs                                             = $this->getMetadata()->get(['scopes', $entity->getEntityType()], []);
-            $this->singleParentHierarchy[$entity->getEntityType()] = !empty($scopeDefs['type']) && $scopeDefs['type'] === 'Hierarchy' && empty($scopeDefs['multiParents']);
-        }
-
-        return $this->singleParentHierarchy[$entity->getEntityType()];
     }
 
     public function count(IEntity $entity, array $params = []): int

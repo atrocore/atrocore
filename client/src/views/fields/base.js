@@ -622,7 +622,7 @@ Espo.define('views/fields/base', ['view', 'conditions-checker'], function (Dep, 
             this.getNonInheritedIconEl().remove();
             this.getInheritActionEl().remove();
 
-            if (!this.isInheritableField() || this.model.get('isRoot') === true || this.readOnly === true) {
+            if (!this.isInheritableField() || this.model.get('_meta')?.hierarchy?.isRoot === true || this.readOnly === true) {
                 return;
             }
 

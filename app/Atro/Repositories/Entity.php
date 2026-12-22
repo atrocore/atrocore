@@ -447,9 +447,6 @@ class Entity extends ReferenceData
                 continue;
             }
             $contents = file_get_contents($filePath);
-            if ($entity->get('type') === 'Hierarchy' && $type === 'entityDefs') {
-                $contents = str_replace('{entityType}', $entity->get('code'), $contents);
-            }
             Util::createDir("data/metadata/{$type}");
             file_put_contents("data/metadata/$type/{$entity->get('code')}.json", $contents);
         }
@@ -620,6 +617,8 @@ class Entity extends ReferenceData
 
         $this->validateTree($entity);
 
+        $this->validateMultiParents($entity);
+
         $this->validateActiveLanguages($entity);
 
         if ($entity->isAttributeChanged('containsPersonalData') && !$entity->get('containsPersonalData')) {
@@ -715,6 +714,31 @@ class Entity extends ReferenceData
                 || $this->getMetadata()->get(['entityDefs', $code, 'links', $field]) !== null
             ) {
                 throw new BadRequest(sprintf($this->getLanguage()->translate('treeFieldIsReserved', 'exceptions', 'Entity'), $code, $field));
+            }
+        }
+    }
+
+    protected function validateMultiParents(OrmEntity $entity): void
+    {
+        if (
+            $entity->isNew()
+            || $entity->get('type') !== 'Hierarchy'
+            || !$entity->isAttributeChanged('multiParents')
+            || !empty($entity->getFetched('multiParents')) === !empty($entity->get('multiParents'))
+        ) {
+            return;
+        }
+
+        $codes = [(string)$entity->get('code')];
+        foreach ($this->getMetadata()->get('scopes', []) as $scope => $scopeDefs) {
+            if (($scopeDefs['primaryEntityId'] ?? null) === $entity->get('code')) {
+                $codes[] = $scope;
+            }
+        }
+
+        foreach ($codes as $code) {
+            if ($this->getEntityManager()->getRepository($code)->hasRecordsWithParent()) {
+                throw new BadRequest($this->getLanguage()->translate('multiParentsCannotBeChanged', 'exceptions', 'Entity'));
             }
         }
     }

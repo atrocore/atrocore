@@ -8,16 +8,6 @@
     "description": {
       "type": "text"
     },
-    "children": {
-      "type": "linkMultiple",
-      "layoutDetailDisabled": true,
-      "noLoad": true
-    },
-    "parents": {
-      "type": "linkMultiple",
-      "view": "views/fields/hierarchy-parents",
-      "noLoad": false
-    },
     "folderPath": {
       "type": "jsonObject",
       "view": "views/folder/fields/folder-path",
@@ -32,17 +22,7 @@
       "type": "int",
       "default": null,
       "massUpdateDisabled": true,
-      "filterDisabled": true,
-      "conditionalProperties": {
-        "visible": {
-          "conditionGroup": [
-            {
-              "type": "isTrue",
-              "attribute": "isRoot"
-            }
-          ]
-        }
-      }
+      "filterDisabled": true
     },
     "code": {
       "type": "varchar",
@@ -88,26 +68,6 @@
     }
   },
   "links": {
-    "children": {
-      "type": "hasMany",
-      "relationName": "FolderHierarchy",
-      "foreign": "parents",
-      "entity": "Folder",
-      "midKeys": [
-        "entityId",
-        "parentId"
-      ]
-    },
-    "parents": {
-      "type": "hasMany",
-      "relationName": "FolderHierarchy",
-      "foreign": "children",
-      "entity": "Folder",
-      "midKeys": [
-        "parentId",
-        "entityId"
-      ]
-    },
     "files": {
       "type": "hasMany",
       "foreign": "folder",

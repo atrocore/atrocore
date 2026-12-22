@@ -200,7 +200,7 @@ class Attribute extends Base
 
     public function inheritAllAttributeValuesFromParents(Entity $entity): void
     {
-        $parentsIds = $entity->get('parentsIds') ?? [];
+        $parentsIds = $this->getEntityManager()->getRepository($entity->getEntityName())->getParentsIds($entity);
         if (empty($parentsIds)) {
             return;
         }

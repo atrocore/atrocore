@@ -123,7 +123,8 @@
         "subtypeParamCannotBeChanged": "A(z) „Altípus” típusú entitás esetén a(z) %s paraméter nem módosítható. Altípushoz csak mezők és kapcsolatok adhatók hozzá.",
         "derivativeFromSubtypeNotSupporting": "Altípusból nem hozható létre származtatott entitás.",
         "treeFieldIsReserved": "A fa nem engedélyezhető, mert a(z) \"%s\" entitás már rendelkezik \"%s\" mezővel vagy kapcsolattal.",
-        "treeIsAllowedOnlyForBase": "A fa csak \"Base\" típusú entitásoknál engedélyezhető."
+        "treeIsAllowedOnlyForBase": "A fa csak \"Base\" típusú entitásoknál engedélyezhető.",
+        "multiParentsCannotBeChanged": "A „Több szülő” nem módosítható, mert legalább egy rekordnak már van szülője."
     },
     "actions": {
         "resetToDefault": "Visszaállítás alapértelmezettre"

@@ -13,7 +13,8 @@
     "audit",
     "state",
     "personalData",
-    "readOnlyFields"
+    "readOnlyFields",
+    "hierarchy"
   ],
   "subtype": [
     "subtype"

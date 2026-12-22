@@ -10,7 +10,7 @@
     "name": "channel"
   },
   {
-    "name": "parents"
+    "name": "parent"
   },
   {
     "name": "isActive"

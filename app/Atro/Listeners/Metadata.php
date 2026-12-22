@@ -50,6 +50,10 @@ class Metadata extends AbstractMetadataListener
     {
         $data = $event->getArgument('data');
 
+        $data['scopes']['Folder']['multiParents'] = false;
+
+        $this->prepareHierarchyLinks($data);
+
         $data = $this->addOwner($data);
 
         $this->addBoolFilters($data);
@@ -99,9 +103,6 @@ class Metadata extends AbstractMetadataListener
         $data['multilang']['languageList'] = $data['entityDefs']['Language']['fields']['code']['options'];
 
         $data['entityDefs']['Translation']['fields']['customizedLanguages']['options'] = $this->getLocaleLanguageCodes();
-
-        // multiParents is mandatory disabled for Folder
-        $data['scopes']['Folder']['multiParents'] = false;
 
         $this->preparePersonalDataTables($data);
 
@@ -1459,6 +1460,97 @@ class Metadata extends AbstractMetadataListener
         }
     }
 
+    protected function prepareHierarchyLinks(array &$data): void
+    {
+        foreach ($data['scopes'] as $scope => $scopeDefs) {
+            if (($scopeDefs['type'] ?? null) !== 'Hierarchy' || !empty($scopeDefs['primaryEntityId']) || empty($data['entityDefs'][$scope]['fields'])) {
+                continue;
+            }
+
+            $childrenField = [
+                'type'                     => 'linkMultiple',
+                'layoutDetailDisabled'     => true,
+                'layoutNavigationDisabled' => true,
+                'noLoad'                   => true,
+                'massUpdateDisabled'       => true,
+                'importDisabled'           => true
+            ];
+
+            if (!empty($scopeDefs['multiParents'])) {
+                $fields = [
+                    'parents'  => [
+                        'type'                     => 'linkMultiple',
+                        'view'                     => 'views/fields/hierarchy-parents',
+                        'layoutNavigationDisabled' => true,
+                        'noLoad'                   => true
+                    ],
+                    'children' => $childrenField
+                ];
+                $links = [
+                    'parents'  => [
+                        'type'         => 'hasMany',
+                        'relationName' => "{$scope}Hierarchy",
+                        'foreign'      => 'children',
+                        'entity'       => $scope,
+                        'midKeys'      => ['parentId', 'entityId']
+                    ],
+                    'children' => [
+                        'type'         => 'hasMany',
+                        'relationName' => "{$scope}Hierarchy",
+                        'foreign'      => 'parents',
+                        'entity'       => $scope,
+                        'midKeys'      => ['entityId', 'parentId']
+                    ]
+                ];
+                $absent = 'parent';
+            } else {
+                $fields = [
+                    'parent'   => [
+                        'type'                     => 'link',
+                        'view'                     => 'views/fields/hierarchy-parent',
+                        'layoutNavigationDisabled' => true
+                    ],
+                    'children' => $childrenField
+                ];
+                $links = [
+                    'parent'   => [
+                        'type'    => 'belongsTo',
+                        'foreign' => 'children',
+                        'entity'  => $scope
+                    ],
+                    'children' => [
+                        'type'    => 'hasMany',
+                        'foreign' => 'parent',
+                        'entity'  => $scope
+                    ]
+                ];
+                $absent = 'parents';
+
+                $relationEntityName = "{$scope}Hierarchy";
+                foreach ($data['entityDefs'][$relationEntityName]['fields'] ?? [] as $field => $fieldDefs) {
+                    unset($fieldDefs['additionalField']);
+                    $data['entityDefs'][$scope]['fields'][$field] = array_merge($fieldDefs, $data['entityDefs'][$scope]['fields'][$field] ?? []);
+                }
+                unset($data['entityDefs'][$relationEntityName], $data['scopes'][$relationEntityName], $data['clientDefs'][$relationEntityName]);
+            }
+
+            $structuralKeys = array_flip(['type', 'relationName', 'foreign', 'entity', 'midKeys']);
+
+            foreach ($fields as $field => $fieldDefs) {
+                $current = $data['entityDefs'][$scope]['fields'][$field] ?? [];
+                unset($current['type']);
+                $data['entityDefs'][$scope]['fields'][$field] = array_merge($fieldDefs, $current);
+            }
+
+            foreach ($links as $link => $linkDefs) {
+                $current = array_diff_key($data['entityDefs'][$scope]['links'][$link] ?? [], $structuralKeys);
+                $data['entityDefs'][$scope]['links'][$link] = array_merge($current, $linkDefs);
+            }
+
+            unset($data['entityDefs'][$scope]['fields'][$absent], $data['entityDefs'][$scope]['links'][$absent]);
+        }
+    }
+
     protected function prepareHierarchyEntities(array $data): array
     {
         foreach ($data['entityDefs'] as $scope => $scopeData) {
@@ -1470,25 +1562,25 @@ class Metadata extends AbstractMetadataListener
                 continue;
             }
 
-            if (empty($data['entityDefs'][$scope]['links']['children']['relationName'])) {
+            if (empty($data['entityDefs'][$scope]['links']['children'])) {
                 continue;
             }
 
-            $relationEntityName = ucfirst($data['entityDefs'][$scope]['links']['children']['relationName']);
+            if (!empty($data['scopes'][$scope]['multiParents'])) {
+                $relationEntityName = ucfirst($data['entityDefs'][$scope]['links']['children']['relationName']);
 
-            $data['scopes'][$relationEntityName]['isHierarchyEntity']                = true;
-            $data['entityDefs'][$relationEntityName]['fields']['hierarchySortOrder'] = [
-                'type' => 'int'
-            ];
+                $data['scopes'][$relationEntityName]['isHierarchyEntity']                = true;
+                $data['entityDefs'][$relationEntityName]['fields']['hierarchySortOrder'] = [
+                    'type' => 'int'
+                ];
 
-            $data['entityDefs'][$scope]['links']['children']['sortField'] = 'hierarchySortOrder';
+                $data['entityDefs'][$scope]['links']['children']['sortField'] = 'hierarchySortOrder';
 
-            if (!isset($data['entityDefs'][$scope]['fields']['parents']['view'])) {
-                $data['entityDefs'][$scope]['fields']['parents']['view'] = 'views/fields/hierarchy-parents';
+                $this->addScopesToRelationShip($data, $scope, $relationEntityName, 'parents');
+                $this->addScopesToRelationShip($data, $scope, $relationEntityName, 'children');
+            } else {
+                $data['entityDefs'][$scope]['links']['children']['sortField'] = 'sortOrder';
             }
-            $data['entityDefs'][$scope]['fields']['parents']['layoutDetailDisabled']      = false;
-            $data['entityDefs'][$scope]['fields']['parents']['layoutNavigationDisabled']  = true;
-            $data['entityDefs'][$scope]['fields']['children']['layoutNavigationDisabled'] = true;
 
             if (isset($data['entityDefs'][$scope]['fields']['sortOrder'])) {
                 $data['entityDefs'][$scope]['fields']['sortOrder']['matchingIgnore'] = true;
@@ -1509,53 +1601,6 @@ class Metadata extends AbstractMetadataListener
             ) {
                 $data['entityDefs'][$scope]['indexes']['routes'] = ['columns' => ['routes', 'deleted']];
             }
-
-            $data['entityDefs'][$scope]['fields']['routesNames'] = [
-                "type"                 => "jsonObject",
-                "notStorable"          => true,
-                "layoutListDisabled"   => true,
-                "layoutDetailDisabled" => true,
-                "massUpdateDisabled"   => true,
-                "filterDisabled"       => true,
-                "importDisabled"       => true,
-                "exportDisabled"       => true,
-                "emHidden"             => true,
-            ];
-
-            $data['entityDefs'][$scope]['fields']['routesNamesSimplified'] = [
-                "type"                 => "jsonObject",
-                "notStorable"          => true,
-                "layoutListDisabled"   => true,
-                "layoutDetailDisabled" => true,
-                "massUpdateDisabled"   => true,
-                "filterDisabled"       => true,
-                "importDisabled"       => true,
-                "emHidden"             => true,
-            ];
-
-            $data['entityDefs'][$scope]['fields']['isRoot'] = [
-                "type"                 => "bool",
-                "notStorable"          => true,
-                "layoutListDisabled"   => true,
-                "layoutDetailDisabled" => true,
-                "massUpdateDisabled"   => true,
-                "filterDisabled"       => true,
-                "importDisabled"       => true,
-                "exportDisabled"       => true,
-                "emHidden"             => true
-            ];
-
-            $data['entityDefs'][$scope]['fields']['hasChildren'] = [
-                "type"                 => "bool",
-                "notStorable"          => true,
-                "layoutListDisabled"   => true,
-                "layoutDetailDisabled" => true,
-                "massUpdateDisabled"   => true,
-                "filterDisabled"       => true,
-                "importDisabled"       => true,
-                "exportDisabled"       => true,
-                "emHidden"             => true
-            ];
 
             $data['entityDefs'][$scope]['fields']['inheritedFields'] = [
                 "type"                 => "array",
@@ -1583,36 +1628,6 @@ class Metadata extends AbstractMetadataListener
                     }
                     $data['scopes'][$scope]['mandatoryUnInheritedFields'][] = $fieldName;
                 }
-            }
-
-            $this->addScopesToRelationShip($data, $scope, $relationEntityName, 'parents');
-            $this->addScopesToRelationShip($data, $scope, $relationEntityName, 'children');
-
-            if (empty($data['scopes'][$scope]['multiParents'])) {
-                $data['entityDefs'][$scope]['fields']['parent'] = [
-                    "type"                     => "link",
-                    "notStorable"              => true,
-                    "entity"                   => $scope,
-                    "emHidden"                 => false,
-                    "customizable"             => false,
-                    "layoutNavigationDisabled" => true,
-                    "exportDisabled"           => false,
-                    "importDisabled"           => false,
-                    "openApiDisabled"          => true
-                ];
-
-                $data['entityDefs'][$scope]['fields']['parents'] = array_merge(
-                    $data['entityDefs'][$scope]['fields']['parents'],
-                    [
-                        "layoutListDisabled"       => true,
-                        "layoutDetailDisabled"     => true,
-                        "layoutNavigationDisabled" => true,
-                        "massUpdateDisabled"       => true,
-                        "filterDisabled"           => true,
-                        "importDisabled"           => true,
-                        "emHidden"                 => true
-                    ]
-                );
             }
         }
 
