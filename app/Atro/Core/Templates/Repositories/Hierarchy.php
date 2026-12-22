@@ -125,17 +125,35 @@ class Hierarchy extends Base
      */
     public function buildRoutes(string $id): array
     {
-        // remove old routes
-        $this->getConnection()->createQueryBuilder()
-            ->update($this->tableName)
-            ->set('routes', ':null')
-            ->where('routes LIKE :like OR id = :id')
-            ->setParameter('null', null, ParameterType::NULL)
-            ->setParameter('like', "%|$id|%")
-            ->setParameter('id', $id)
-            ->executeQuery();
+        $routes = $this->saveRoutes($id, $this->prepareRoutes($id));
 
-        $routes = $this->prepareRoutes($id);
+        foreach ($this->getChildrenIds($id) as $childId) {
+            if ($this->isMultiParents()) {
+                $this->buildRoutes($childId);
+            } else {
+                $this->buildChildRoutes($childId, $id, $routes);
+            }
+        }
+
+        return $routes;
+    }
+
+    protected function buildChildRoutes(string $id, string $parentId, array $parentRoutes): void
+    {
+        $routes = [];
+        foreach (empty($parentRoutes) ? [''] : $parentRoutes as $route) {
+            $routes[] = substr($route, 0, -1) . "|$parentId|";
+        }
+
+        $routes = $this->saveRoutes($id, $routes);
+
+        foreach ($this->getChildrenIds($id) as $childId) {
+            $this->buildChildRoutes($childId, $id, $routes);
+        }
+    }
+
+    protected function saveRoutes(string $id, array $routes): array
+    {
         if ($routes === ['']) {
             $routes = [];
         }
@@ -147,10 +165,6 @@ class Hierarchy extends Base
             ->setParameter('routes', json_encode($routes))
             ->setParameter('id', $id)
             ->executeQuery();
-
-        foreach ($this->getChildrenIds($id) as $childId) {
-            $this->buildRoutes($childId);
-        }
 
         return $routes;
     }
@@ -522,13 +536,34 @@ class Hierarchy extends Base
 
     public function getChildrenRecursivelyArray(string $id): array
     {
-        return $this->getDbal()->createQueryBuilder()
-            ->select('id')
-            ->from($this->tableName)
-            ->where('routes LIKE :like and deleted = :false')
-            ->setParameter('like', "%|$id|%")
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchFirstColumn();
+        $result = [];
+        $parentsIds = [$id];
+
+        while (!empty($parentsIds)) {
+            $qb = $this->getDbal()->createQueryBuilder();
+            if ($this->isMultiParents()) {
+                $qb->select('DISTINCT h.entity_id')
+                    ->from($this->hierarchyTableName, 'h')
+                    ->innerJoin('h', $this->tableName, 't', 't.id = h.entity_id AND t.deleted = :false')
+                    ->where('h.parent_id IN (:parentsIds)')
+                    ->andWhere('h.deleted = :false');
+            } else {
+                $qb->select('id')
+                    ->from($this->tableName)
+                    ->where('parent_id IN (:parentsIds)')
+                    ->andWhere('deleted = :false');
+            }
+
+            $childrenIds = $qb
+                ->setParameter('parentsIds', $parentsIds, Connection::PARAM_STR_ARRAY)
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->fetchFirstColumn();
+
+            $parentsIds = array_values(array_diff($childrenIds, $result, [$id]));
+            $result = array_merge($result, $parentsIds);
+        }
+
+        return $result;
     }
 
     public function getLeafChildren(string $id): array
