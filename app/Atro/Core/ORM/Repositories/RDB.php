@@ -974,14 +974,39 @@ class RDB extends \Espo\ORM\Repositories\RDB
                 continue;
             }
 
-            $last = $this
-                ->select(['id', $field])
-                ->where([$key => $entity->get($key), "$field!=" => null])
-                ->order($field, 'DESC')
-                ->findOne();
-
-            $entity->set($field, empty($last) ? 10 : (int)$last->get($field) + 10);
+            $entity->set($field, $this->getNextRelationSortOrder($entity, $field, $key));
         }
+    }
+
+    protected function getNextRelationSortOrder(Entity $entity, string $field, string $key): int
+    {
+        $last = $this
+            ->select(['id', $field])
+            ->where([$key => $entity->get($key), "$field!=" => null])
+            ->order($field, 'DESC')
+            ->findOne();
+
+        $sortOrder = empty($last) ? 0 : (int)$last->get($field);
+
+        $unsortedRecords = $this
+            ->select(['id'])
+            ->where([$key => $entity->get($key), $field => null, 'id!=' => $entity->get('id')])
+            ->order($entity->hasAttribute('createdAt') ? 'createdAt' : 'id')
+            ->find();
+
+        $mapper = $this->getEntityManager()->getMapper();
+        foreach ($unsortedRecords as $record) {
+            $sortOrder += 10;
+            $this->getDbal()->createQueryBuilder()
+                ->update($this->getDbal()->quoteIdentifier($mapper->toDb($this->entityType)))
+                ->set($this->getDbal()->quoteIdentifier($mapper->toDb($field)), ':sortOrder')
+                ->where('id = :id')
+                ->setParameter('sortOrder', $sortOrder, ParameterType::INTEGER)
+                ->setParameter('id', $record->get('id'))
+                ->executeQuery();
+        }
+
+        return $sortOrder + 10;
     }
 
     protected function getRelationSortOrderKey(string $entityName, string $link): ?string
