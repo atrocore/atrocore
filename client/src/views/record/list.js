@@ -3180,7 +3180,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             var defaultFieldInfo = this.collection.defaultSortBy ? this.getSortFieldInfo(this.collection.defaultSortBy) : null;
 
             if (defaultFieldInfo) {
-                var defaultFieldLabel = this.translate(defaultFieldInfo.field, 'fields', defaultFieldInfo.scope);
+                var defaultFieldLabel = this.getSortFieldLabel(defaultFieldInfo.field, defaultFieldInfo.scope);
                 var defaultArrowIcon = this.collection.defaultAsc ? 'ph-arrow-up' : 'ph-arrow-down';
                 options.push({
                     value: '__default__',
@@ -3197,7 +3197,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             fields.forEach(function (field) {
                 options.push({
                     value: field,
-                    label: this.translate(field, 'fields', this.scope),
+                    label: this.getSortFieldLabel(field, this.scope),
                     hidden: !!defaultFieldInfo && defaultFieldInfo.scope === this.scope && defaultFieldInfo.field === field,
                     group: fieldsGroupLabel
                 });
@@ -3209,7 +3209,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 var value = relationAlias + '.' + field;
                 options.push({
                     value: value,
-                    label: this.translate(field, 'fields', this.relationScope),
+                    label: this.getSortFieldLabel(field, this.relationScope),
                     hidden: !!defaultFieldInfo && defaultFieldInfo.scope === this.relationScope && defaultFieldInfo.field === field,
                     group: relationFieldsGroupLabel
                 });
@@ -3219,7 +3219,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 var currentFieldInfo = this.getSortFieldInfo(this.collection.sortBy);
                 options.push({
                     value: this.collection.sortBy,
-                    label: currentFieldInfo ? this.translate(currentFieldInfo.field, 'fields', currentFieldInfo.scope) : this.collection.sortBy,
+                    label: currentFieldInfo ? this.getSortFieldLabel(currentFieldInfo.field, currentFieldInfo.scope) : this.collection.sortBy,
                     hidden: true
                 });
             }
@@ -3228,7 +3228,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 key: 'sort',
                 iconClass: this.collection.asc ? 'ph ph-sort-descending' : 'ph ph-sort-ascending',
                 iconTitle: this.getLanguage().translateOption(this.collection.asc ? 'asc' : 'desc', 'sortDirection', 'Entity'),
-                iconClickable: true,
+                iconClickable: !this.isSortedByDragDropField(),
                 onIconClick: function () {
                     this.toggleSort(this.collection.sortBy);
                 }.bind(this),
@@ -3238,6 +3238,19 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                     this.toggleSort(field);
                 }.bind(this)
             };
+        },
+
+        isSortedByDragDropField() {
+            return !!this.dragableListRows && !!this.dragableSortField && this.collection.sortBy === this.dragableSortField;
+        },
+
+        getSortFieldLabel(field, scope) {
+            const dragSortInfo = this.dragableListRows && this.dragableSortField ? this.getSortFieldInfo(this.dragableSortField) : null;
+            if (dragSortInfo && dragSortInfo.field === field && dragSortInfo.scope === scope) {
+                return this.translate('sortOrder', 'fields');
+            }
+
+            return this.translate(field, 'fields', scope);
         },
 
         pageSizeMultipliers: [0.5, 1, 2, 5],
