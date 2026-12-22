@@ -167,6 +167,14 @@ class LayoutManager
                 ->getArgument('result');
         }
 
+        if (empty($isAdminPage) && is_array($layout)) {
+            $relationScope = $this->getRelationScope($scope, $relatedEntity, $relatedLink);
+
+            if (!empty($relationScope)) {
+                $layout = $this->removeForbiddenRelationFields($layout, $viewType, $relationScope);
+            }
+        }
+
         if (is_array($layout)) {
             foreach ($layout as $k => $item) {
                 if (is_array($item) && isset($item['width'])) {
@@ -185,6 +193,40 @@ class LayoutManager
             'selectedProfileId' => empty($selectedProfileId) ? null : $selectedProfileId,
             'canEdit'           => empty($layoutProfile) ? false : $this->getAcl()->check($layoutProfile, 'edit')
         ];
+    }
+
+    protected function removeForbiddenRelationFields(array $layout, string $viewType, string $relationScope): array
+    {
+        if (!in_array($viewType, ['list', 'selection', 'detail'])) {
+            return $layout;
+        }
+
+        $canRead = $this->getAcl()->checkScope($relationScope, 'read');
+        $forbiddenFields = $canRead ? $this->getAcl()->getScopeForbiddenFieldList($relationScope) : [];
+
+        $isForbidden = function ($name) use ($relationScope, $canRead, $forbiddenFields): bool {
+            if (!is_string($name) || !str_starts_with($name, $relationScope . '__')) {
+                return false;
+            }
+
+            return !$canRead || in_array(substr($name, strlen($relationScope) + 2), $forbiddenFields, true);
+        };
+
+        if ($viewType === 'detail') {
+            foreach ($layout as $panelKey => $panel) {
+                foreach ($panel['rows'] ?? [] as $rowKey => $row) {
+                    foreach ($row as $cellKey => $cell) {
+                        if (is_array($cell) && $isForbidden($cell['name'] ?? null)) {
+                            $layout[$panelKey]['rows'][$rowKey][$cellKey] = false;
+                        }
+                    }
+                }
+            }
+
+            return $layout;
+        }
+
+        return array_values(array_filter($layout, fn($item) => !is_array($item) || !$isForbidden($item['name'] ?? null)));
     }
 
     protected function removeFieldsExcludedFromDerivatives(string $primaryScope, array $layout): array
