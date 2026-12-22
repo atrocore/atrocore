@@ -36,45 +36,21 @@ Espo.define('views/fields/hierarchy-parents', 'views/fields/link-multiple',
         setup() {
             Dep.prototype.setup.call(this);
 
-            this.linkMultiple = this.getMetadata().get(['scopes', this.model.urlRoot, 'multiParents']) || false;
-
-            if (this.model.isNew()) {
-                let fieldValueInheritance = this.getMetadata().get(['scopes', this.model.name, 'fieldValueInheritance']) || false;
-
-                if (fieldValueInheritance) {
-                    this.listenTo(this.model, 'change:parentsIds', () => {
-                        let parentsIds = Espo.Utils.clone(this.model.get('parentsIds'));
-                        if (!this.linkMultiple && parentsIds && parentsIds.length > 1) {
-                            this.model.set('parentsIds', [parentsIds.pop()]);
-                        }
-                        this.loadParentData();
-                    });
-                }
+            if (this.model.isNew() && this.getMetadata().get(['scopes', this.model.name, 'fieldValueInheritance'])) {
+                this.listenTo(this.model, 'change:parentsIds', () => {
+                    const parentsIds = this.model.get('parentsIds') || [];
+                    if (parentsIds.length === 1) {
+                        this.loadParentData(parentsIds[0]);
+                    }
+                });
             }
         },
 
-        afterAddLink: function (id) {
-            if (this.linkMultiple) return
-
-            if (this.ids.length > 1) {
-                // remove all previous elements
-                const idsToDelete = this.ids.slice(0, -1)
-                idsToDelete.forEach(id => {
-                    this.deleteLink(id)
-                })
-            }
-        },
-
-        loadParentData() {
+        loadParentData(parentId) {
             setTimeout(() => {
-                let parentsIds = Espo.Utils.clone(this.model.get('parentsIds'));
-                if (!parentsIds || parentsIds.length !== 1) {
-                    return;
-                }
-
                 let scope = this.model.urlRoot;
 
-                let nonInheritedFields = ['parentsIds'];
+                let nonInheritedFields = ['parentsIds', 'parentId'];
                 (this.getMetadata().get('app.nonInheritedFields') || []).forEach(field => {
                     this.pushFieldViaType(scope, field, nonInheritedFields);
                 });
@@ -87,7 +63,7 @@ Espo.define('views/fields/hierarchy-parents', 'views/fields/link-multiple',
                     }
                 });
 
-                this.ajaxGetRequest(`entityDuplicateValues`, {id: parentsIds.shift(), entityName: scope}).then(data => {
+                this.ajaxGetRequest(`entityDuplicateValues`, {id: parentId, entityName: scope}).then(data => {
                     const attributesDefs = data.attributesDefs || {};
                     $.each(attributesDefs, (field, defs) => {
                         const mainDefs = attributesDefs[defs.mainField || defs.multilangField] || {};

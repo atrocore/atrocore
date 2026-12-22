@@ -562,7 +562,7 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
             }
             $entity->set('name', $folderData['name']);
             if (!empty($folderData['parentId'])) {
-                $entity->set('parentsIds', [$folderData['parentId']]);
+                $entity->set('parentId', $folderData['parentId']);
             }
 
             try {

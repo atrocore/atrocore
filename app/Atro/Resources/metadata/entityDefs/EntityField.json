@@ -186,11 +186,9 @@
                 "isArchived",
                 "parents",
                 "children",
-                "isRoot",
                 "hierarchySortOrder",
                 "routes",
-                "routesNames",
-                "routesNamesSimplified"
+                "parent"
               ]
             }
           ]
@@ -221,11 +219,9 @@
                     "isArchived",
                     "parents",
                     "children",
-                    "isRoot",
-                    "hierarchySortOrder",
+                        "hierarchySortOrder",
                     "routes",
-                    "routesNames",
-                    "routesNamesSimplified"
+                    "parent"
                   ]
                 }
               ]

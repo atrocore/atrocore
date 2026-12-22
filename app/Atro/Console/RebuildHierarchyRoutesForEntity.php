@@ -60,11 +60,18 @@ class RebuildHierarchyRoutesForEntity extends AbstractConsole
         $repository = $em->getRepository($entityName);
 
         while (true) {
-            $res = $conn->createQueryBuilder()
+            $qb = $conn->createQueryBuilder()
                 ->select('t.*')
-                ->from($conn->quoteIdentifier($tableName), 't')
-                ->leftJoin('t', $tableName.'_hierarchy', 'h', 't.id=h.entity_id')
-                ->where('h.id IS NULL AND t.routes IS NULL')
+                ->from($conn->quoteIdentifier($tableName), 't');
+
+            if ($repository->isMultiParents()) {
+                $qb->leftJoin('t', $tableName . '_hierarchy', 'h', 't.id=h.entity_id')
+                    ->where('h.id IS NULL AND t.routes IS NULL');
+            } else {
+                $qb->where('t.parent_id IS NULL AND t.routes IS NULL');
+            }
+
+            $res = $qb
                 ->andWhere('t.deleted = :false')
                 ->setParameter('false', false, ParameterType::BOOLEAN)
                 ->setFirstResult(0)

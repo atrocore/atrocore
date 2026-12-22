@@ -123,7 +123,8 @@
         "subtypeParamCannotBeChanged": "Le paramètre « %s » ne peut pas être modifié pour une entité de type « Sous-type ». Seuls des champs et des relations peuvent être ajoutés à un sous-type.",
         "derivativeFromSubtypeNotSupporting": "Une entité dérivée ne peut pas être créée à partir d’un sous-type.",
         "treeFieldIsReserved": "L'arborescence ne peut pas être activée car l'entité \"%s\" possède déjà le champ ou la relation \"%s\".",
-        "treeIsAllowedOnlyForBase": "L'arborescence ne peut être activée que pour les entités de type \"Base\"."
+        "treeIsAllowedOnlyForBase": "L'arborescence ne peut être activée que pour les entités de type \"Base\".",
+        "multiParentsCannotBeChanged": "L’option « Parents multiples » ne peut pas être modifiée car au moins un enregistrement a déjà un parent."
     },
     "actions": {
         "resetToDefault": "Réinitialiser par défaut"

@@ -62,11 +62,11 @@ class Storage extends Base
                 throw new BadRequest($this->translate('folderInUse', 'exceptions', 'Storage'));
             }
 
-            $folderHierarchy = $this->getEntityManager()->getRepository('FolderHierarchy')
+            $childFolder = $this->getEntityManager()->getRepository('Folder')
                 ->where(['parentId' => $entity->get('folderId')])
                 ->findOne();
 
-            if (!empty($folderHierarchy)) {
+            if (!empty($childFolder)) {
                 throw new BadRequest($this->translate('folderInUse', 'exceptions', 'Storage'));
             }
 
@@ -132,12 +132,6 @@ class Storage extends Base
             $this->getConnection()->createQueryBuilder()
                 ->delete('file_folder_linker')
                 ->where('folder_id IN (:foldersIds)')
-                ->setParameter('foldersIds', $foldersIds, $this->getConnection()::PARAM_STR_ARRAY)
-                ->executeQuery();
-
-            $this->getConnection()->createQueryBuilder()
-                ->delete('folder_hierarchy')
-                ->where('entity_id IN (:foldersIds) OR parent_id IN (:foldersIds)')
                 ->setParameter('foldersIds', $foldersIds, $this->getConnection()::PARAM_STR_ARRAY)
                 ->executeQuery();
 

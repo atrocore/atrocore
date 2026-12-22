@@ -46,12 +46,11 @@ class RefreshStoragesItems extends AbstractConsole
             ->executeQuery();
 
         $records = $this->getDbal()->createQueryBuilder()
-            ->select('f.*, h.parent_id')
+            ->select('f.*')
             ->from('folder', 'f')
             ->innerJoin('f', 'storage', 's', 'f.storage_id=s.id')
             ->leftJoin('s', 'storage_type_local', 'l', 'l.id = s.id')
-            ->leftJoin('f', 'folder_hierarchy', 'h', 'f.id=h.entity_id')
-            ->leftJoin('h', 'folder', 'f1', 'f1.id=h.parent_id')
+            ->leftJoin('f', 'folder', 'f1', 'f1.id=f.parent_id')
             ->where('f.deleted=:false')
             ->andWhere('f.deleted=:false')
             ->andWhere('f1.deleted=:false')

@@ -124,6 +124,7 @@
         "derivativeFromSubtypeNotSupporting": "Eine abgeleitete Entität kann nicht aus einem Untertyp erstellt werden.",
         "treeFieldIsReserved": "Der Baum kann nicht aktiviert werden, da die Entität \"%s\" bereits das Feld oder die Beziehung \"%s\" enthält.",
         "treeIsAllowedOnlyForBase": "Der Baum kann nur für Entitäten vom Typ \"Base\" aktiviert werden.",
+        "multiParentsCannotBeChanged": "Mehrere Eltern können nicht geändert werden, da mindestens ein Datensatz bereits einen Elterndatensatz hat.",
         "entityIsUsedByFieldsWithoutForeignField": "Die Entität kann nicht gelöscht werden, da sie von Verknüpfungsfeldern ohne Rückwärtsfeld verwendet wird: %s. Bitte löschen Sie diese zuerst."
     },
     "actions": {

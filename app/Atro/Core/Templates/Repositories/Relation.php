@@ -269,27 +269,6 @@ class Relation extends Base
         $this->updateModifiedAtForRelatedEntity($entity);
 
         if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'isHierarchyEntity']))) {
-            if (empty($this->getMetadata()->get(['scopes', $this->getHierarchicalEntity(), 'multiParents']))) {
-                $this->getDbal()->createQueryBuilder()
-                    ->delete($this->getEntityManager()->getMapper()->toDB($this->entityType))
-                    ->where('entity_id=:entityId AND parent_id <> :parentId')
-                    ->setParameter('entityId', $entity->get('entityId'))
-                    ->setParameter('parentId', $entity->get('parentId'))
-                    ->executeQuery();
-
-                if ($entity->isAttributeChanged('hierarchySortOrder') && $entity->get('hierarchySortOrder') !== null) {
-                    $hierarchicalEntity = $this->getHierarchicalEntity();
-                    $entityTableName    = $this->getEntityManager()->getMapper()->toDb($hierarchicalEntity);
-                    $this->getDbal()->createQueryBuilder()
-                        ->update($entityTableName)
-                        ->set('sort_order', ':sortOrder')
-                        ->where('id = :id')
-                        ->setParameter('sortOrder', $entity->get('hierarchySortOrder'))
-                        ->setParameter('id', $entity->get('entityId'))
-                        ->executeQuery();
-                }
-            }
-
             // rebuild routes
             if ($entity->isNew() || $entity->isAttributeChanged('parentId')) {
                 $this
