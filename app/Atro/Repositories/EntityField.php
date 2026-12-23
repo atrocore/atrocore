@@ -1468,6 +1468,7 @@ class EntityField extends ReferenceData
         if (!$enabled) {
             $this->getMetadata()->delete('entityDefs', $sortEntity, ["fields.$sortField"]);
             $this->getMetadata()->delete('entityDefs', $entityName, ["links.$link.sortField"]);
+            $this->getTranslationRepository()->deleteTranslation($sortEntity, 'fields', $sortField);
 
             return true;
         }
@@ -1484,10 +1485,6 @@ class EntityField extends ReferenceData
                         'entity' => $entityName,
                         'link'   => $link
                     ],
-                    'layoutListDisabled'        => true,
-                    'layoutListSmallDisabled'   => true,
-                    'layoutDetailDisabled'      => true,
-                    'layoutDetailSmallDisabled' => true,
                     'massUpdateDisabled'        => true,
                     'emHidden'                  => true,
                     'isCustom'                  => true
@@ -1501,6 +1498,11 @@ class EntityField extends ReferenceData
                 ]
             ]
         ]);
+
+        $this->getTranslationRepository()->setTranslation($sortEntity, 'fields', $sortField, sprintf(
+            $this->getLanguage()->translate('dragDropSortField', 'labels', 'EntityField'),
+            $this->getLanguage()->translate($entityName, 'scopeNames')
+        ));
 
         return true;
     }
@@ -1522,6 +1524,7 @@ class EntityField extends ReferenceData
         $linkDefs = $this->getMetadata()->get(['entityDefs', $scope, 'links', $name], []);
         if (!empty($linkDefs['sortField']) && $this->isDragDropSortingChangeable($scope, $name, $linkDefs)) {
             $this->getMetadata()->delete('entityDefs', $this->getDragDropSortEntity($linkDefs), ["fields.{$linkDefs['sortField']}"]);
+            $this->getTranslationRepository()->deleteTranslation($this->getDragDropSortEntity($linkDefs), 'fields', $linkDefs['sortField']);
         }
 
         $foreignScope = $this->getMetadata()->get("entityDefs.$scope.links.$name.entity");
