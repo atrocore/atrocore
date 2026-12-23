@@ -1777,7 +1777,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 }
 
                 if (!allowed) {
-                    $("td[data-name='draggableIcon'] span").remove();
+                    this.disableDraggableList();
                 }
 
                 if (allowed) {
@@ -1971,6 +1971,15 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                         });
                     }
                 });
+            }
+        },
+
+        disableDraggableList() {
+            this.$el.find("td[data-name='draggableIcon']").empty();
+
+            const $container = this.$el.find(this.listContainerEl);
+            if ($container.data('ui-sortable')) {
+                $container.sortable('destroy');
             }
         },
 
@@ -3129,7 +3138,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             var defaultFieldInfo = this.collection.defaultSortBy ? this.getSortFieldInfo(this.collection.defaultSortBy) : null;
 
             if (defaultFieldInfo) {
-                var defaultFieldLabel = this.getSortFieldLabel(defaultFieldInfo.field, defaultFieldInfo.scope);
+                var defaultFieldLabel = this.translate(defaultFieldInfo.field, 'fields', defaultFieldInfo.scope);
                 var defaultArrowIcon = this.collection.defaultAsc ? 'ph-arrow-up' : 'ph-arrow-down';
                 options.push({
                     value: '__default__',
@@ -3146,7 +3155,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
             fields.forEach(function (field) {
                 options.push({
                     value: field,
-                    label: this.getSortFieldLabel(field, this.scope),
+                    label: this.translate(field, 'fields', this.scope),
                     hidden: !!defaultFieldInfo && defaultFieldInfo.scope === this.scope && defaultFieldInfo.field === field,
                     group: fieldsGroupLabel
                 });
@@ -3158,7 +3167,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 var value = relationAlias + '.' + field;
                 options.push({
                     value: value,
-                    label: this.getSortFieldLabel(field, this.relationScope),
+                    label: this.translate(field, 'fields', this.relationScope),
                     hidden: !!defaultFieldInfo && defaultFieldInfo.scope === this.relationScope && defaultFieldInfo.field === field,
                     group: relationFieldsGroupLabel
                 });
@@ -3168,7 +3177,7 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
                 var currentFieldInfo = this.getSortFieldInfo(this.collection.sortBy);
                 options.push({
                     value: this.collection.sortBy,
-                    label: currentFieldInfo ? this.getSortFieldLabel(currentFieldInfo.field, currentFieldInfo.scope) : this.collection.sortBy,
+                    label: currentFieldInfo ? this.translate(currentFieldInfo.field, 'fields', currentFieldInfo.scope) : this.collection.sortBy,
                     hidden: true
                 });
             }
@@ -3191,15 +3200,6 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
 
         isSortedByDragDropField() {
             return !!this.dragableListRows && !!this.dragableSortBy && this.collection.sortBy === this.dragableSortBy;
-        },
-
-        getSortFieldLabel(field, scope) {
-            const dragSortInfo = this.dragableListRows && this.dragableSortBy ? this.getSortFieldInfo(this.dragableSortBy) : null;
-            if (dragSortInfo && dragSortInfo.field === field && dragSortInfo.scope === scope) {
-                return this.translate('sortOrder', 'fields');
-            }
-
-            return this.translate(field, 'fields', scope);
         },
 
         pageSizeMultipliers: [0.5, 1, 2, 5],

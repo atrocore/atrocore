@@ -207,7 +207,8 @@
   "labels": {
     "relationManagement": "Relation Management",
     "conditionalProperties": "Conditional Properties",
-    "personalData": "Personal Data"
+    "personalData": "Personal Data",
+    "dragDropSortField": "Sort Order for %s"
   },
   "exceptions": {
     "parentsAndChildrenShouldNotBothBeModifiedExtended": "{parents} and {children} should not both record the change as modification.",
