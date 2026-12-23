@@ -71,23 +71,13 @@ class DataManager
 
     public function setCacheData(string $name, $data): bool
     {
-        if (!$this->isUseCache($name)) {
-            return false;
+        if ($data === null) {
+            $this->removeCacheData($name);
+
+            return true;
         }
 
-        if (!$this->getModuleManager()->isLoaded()) {
-            return false;
-        }
-
-        $cacheTimestamp = $this->getConfig()->get('cacheTimestamp');
-        if (empty($cacheTimestamp)) {
-            $cacheTimestamp = time();
-            $this->getConfig()->set('cacheTimestamp', $cacheTimestamp);
-            $this->getConfig()->save();
-        }
-
-        $timeDiff = time() - $cacheTimestamp;
-        if ($timeDiff < 10) {
+        if (!$this->canWriteCache($name)) {
             return false;
         }
 
@@ -95,6 +85,16 @@ class DataManager
         file_put_contents(self::CACHE_DIR_PATH . "/{$name}.json", json_encode($data));
 
         return true;
+    }
+
+    public function canWriteCache(string $name): bool
+    {
+        return $this->isUseCache($name) && $this->getModuleManager()->isLoaded();
+    }
+
+    public function isPhpCacheExist(string $name): bool
+    {
+        return is_file(self::CACHE_DIR_PATH . "/{$name}.php");
     }
 
     public function getPhpCache(string $name): ?array
@@ -127,6 +127,7 @@ class DataManager
         }
 
         @chmod($tmp, 0666);
+        @touch($tmp, time() - (int)ini_get('opcache.file_update_protection') - 1);
         if (!@rename($tmp, $file)) {
             @unlink($tmp);
             return;
@@ -139,7 +140,12 @@ class DataManager
 
     public function removeCacheData(string $name): void
     {
-        unlink(self::CACHE_DIR_PATH . "/{$name}.json");
+        $file = self::CACHE_DIR_PATH . "/{$name}.json";
+        if (is_file($file)) {
+            unlink($file);
+        }
+
+        $this->getMemoryStorage()->delete($name);
     }
 
     public function isUseCache(string $name): bool

@@ -22,7 +22,6 @@ To listen for events and modify system behavior, simply create the appropriate l
 YourModule/
 ├── app/
     ├── Listeners/
-    │   ├── Metadata.php          # Modify metadata
     │   ├── Language.php          # Modify translations (deprecated)
     │   ├── Layout.php            # Modify Product entity layouts
     │   ├── ProductLayout.php     # Modify Product entity layouts
@@ -38,49 +37,7 @@ YourModule/
 
 ## Metadata Listeners
 
-**File:** `Listeners/Metadata.php`
-
-Use metadata listeners when you need to programmatically modify system metadata. This is particularly useful for:
-- Adding metadata conditionally based on system state
-- Implementing complex merging logic
-- Dynamic metadata generation
-
-### Example Implementation
-
-```php
-<?php
-namespace {ModuleNamespace}\Listeners;
-
-use Atro\Core\EventManager\Event;
-use Atro\Listeners\AbstractListener;
-
-class Metadata extends AbstractListener
-{
-    public function modify(Event $event): void
-    {
-        $data = $event->getArgument('data');
-
-        // Add custom metadata programmatically
-        $data['examples']['images']['image1'] = 'modify-programmatically';
-
-        // Update the event with modified data
-        $event->setArgument('data', $data);
-    }
-}
-```
-
-### Accessing Modified Metadata
-
-```php
-/** @var \Atro\Core\Utils\Metadata $metadata */
-$metadata = $container->get('metadata');
-
-$image1 = $metadata->get(['examples', 'images', 'image1']);
-// Result: 'modify-programmatically'
-```
-
-### Real-World Example
-Check out a production implementation: [Metadata.php in AtroPim module](https://github.com/atrocore/atropim/-/tree/1.14.26/app/Listeners/Metadata.php)
+There are no metadata events. Metadata is changed programmatically with metadata passes, and a `Listeners/Metadata.php` class is ignored. See [Metadata](../02.metadata/index.md#how-metadata-is-built).
 
 ---
 

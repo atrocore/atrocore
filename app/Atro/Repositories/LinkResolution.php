@@ -83,6 +83,13 @@ class LinkResolution extends Base
         }
     }
 
+    protected function afterRestore($entity)
+    {
+        parent::afterRestore($entity);
+
+        $this->getDataManager()->clearCache();
+    }
+
     protected function afterRemove(Entity $entity, array $options = [])
     {
         parent::afterRemove($entity, $options);
