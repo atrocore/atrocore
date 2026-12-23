@@ -176,6 +176,11 @@ class Relation extends Base
             return;
         }
 
+        $input = $this->prepareHierarchicalInput($entity);
+        if (empty(get_object_vars($input))) {
+            return;
+        }
+
         $childrenRecords = $this->getChildren($entity->_fetchedEntity ?? $entity);
         if ($childrenRecords === null) {
             return;
@@ -186,7 +191,7 @@ class Relation extends Base
 
         foreach ($childrenRecords as $childrenRecord) {
             try {
-                $service->updateEntity($childrenRecord->get('id'), clone $entity->_input);
+                $service->updateEntity($childrenRecord->get('id'), clone $input);
             } catch (Forbidden $e) {
             } catch (NotFound $e) {
             } catch (BadRequest $e) {
@@ -194,6 +199,23 @@ class Relation extends Base
                 $GLOBALS['log']->error('updateHierarchical failed: ' . $e->getMessage());
             }
         }
+    }
+
+    protected function prepareHierarchicalInput(Entity $entity): \stdClass
+    {
+        $input = clone ($entity->_input ?? new \stdClass());
+
+        foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $defs) {
+            if (empty($defs['duplicateIgnore'])) {
+                continue;
+            }
+
+            foreach ($this->getFieldManagerUtil()->getAttributeList($this->entityType, $field) as $attribute) {
+                unset($input->{$attribute});
+            }
+        }
+
+        return $input;
     }
 
     public function deleteHierarchical(Entity $entity): void
