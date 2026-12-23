@@ -3194,11 +3194,11 @@ Espo.define('views/record/list', ['view', 'conditions-checker'], function (Dep, 
         },
 
         isSortedByDragDropField() {
-            return !!this.dragableListRows && !!this.dragableSortField && this.collection.sortBy === this.dragableSortField;
+            return !!this.dragableListRows && !!this.dragableSortBy && this.collection.sortBy === this.dragableSortBy;
         },
 
         getSortFieldLabel(field, scope) {
-            const dragSortInfo = this.dragableListRows && this.dragableSortField ? this.getSortFieldInfo(this.dragableSortField) : null;
+            const dragSortInfo = this.dragableListRows && this.dragableSortBy ? this.getSortFieldInfo(this.dragableSortBy) : null;
             if (dragSortInfo && dragSortInfo.field === field && dragSortInfo.scope === scope) {
                 return this.translate('sortOrder', 'fields');
             }
