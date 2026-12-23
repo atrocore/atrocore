@@ -133,6 +133,13 @@ class Matching extends Base
         }
     }
 
+    protected function afterRestore($entity)
+    {
+        parent::afterRestore($entity);
+
+        $this->container->get('dataManager')->clearCache();
+    }
+
     /**
      * @param MatchingEntity $entity
      * @param array          $options

@@ -28,6 +28,13 @@ class PreviewTemplate extends Base
         parent::afterSave($entity, $options);
     }
 
+    protected function afterRestore($entity)
+    {
+        parent::afterRestore($entity);
+
+        $this->deleteCacheFile();
+    }
+
     protected function afterRemove(Entity $entity, array $options = [])
     {
         $this->deleteCacheFile();

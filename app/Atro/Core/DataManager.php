@@ -71,23 +71,13 @@ class DataManager
 
     public function setCacheData(string $name, $data): bool
     {
-        if (!$this->isUseCache($name)) {
-            return false;
+        if ($data === null) {
+            $this->removeCacheData($name);
+
+            return true;
         }
 
-        if (!$this->getModuleManager()->isLoaded()) {
-            return false;
-        }
-
-        $cacheTimestamp = $this->getConfig()->get('cacheTimestamp');
-        if (empty($cacheTimestamp)) {
-            $cacheTimestamp = time();
-            $this->getConfig()->set('cacheTimestamp', $cacheTimestamp);
-            $this->getConfig()->save();
-        }
-
-        $timeDiff = time() - $cacheTimestamp;
-        if ($timeDiff < 10) {
+        if (!$this->canWriteCache($name)) {
             return false;
         }
 
@@ -97,9 +87,65 @@ class DataManager
         return true;
     }
 
+    public function canWriteCache(string $name): bool
+    {
+        return $this->isUseCache($name) && $this->getModuleManager()->isLoaded();
+    }
+
+    public function isPhpCacheExist(string $name): bool
+    {
+        return is_file(self::CACHE_DIR_PATH . "/{$name}.php");
+    }
+
+    public function getPhpCache(string $name): ?array
+    {
+        $file = self::CACHE_DIR_PATH . "/{$name}.php";
+        if (!is_file($file)) {
+            return null;
+        }
+
+        $data = @include $file;
+
+        return is_array($data) ? $data : null;
+    }
+
+    public function setPhpCache(string $name, array $data, ?string $removePrefix = null): void
+    {
+        self::createCacheDir();
+
+        if ($removePrefix !== null) {
+            foreach (glob(self::CACHE_DIR_PATH . "/{$removePrefix}*.php") ?: [] as $old) {
+                @unlink($old);
+            }
+        }
+
+        $file = self::CACHE_DIR_PATH . "/{$name}.php";
+        $tmp = $file . '.' . getmypid() . '.tmp';
+
+        if (@file_put_contents($tmp, '<?php return ' . var_export($data, true) . ';') === false) {
+            return;
+        }
+
+        @chmod($tmp, 0666);
+        @touch($tmp, time() - (int)ini_get('opcache.file_update_protection') - 1);
+        if (!@rename($tmp, $file)) {
+            @unlink($tmp);
+            return;
+        }
+
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
+    }
+
     public function removeCacheData(string $name): void
     {
-        unlink(self::CACHE_DIR_PATH . "/{$name}.json");
+        $file = self::CACHE_DIR_PATH . "/{$name}.json";
+        if (is_file($file)) {
+            unlink($file);
+        }
+
+        $this->getMemoryStorage()->delete($name);
     }
 
     public function isUseCache(string $name): bool

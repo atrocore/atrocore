@@ -91,6 +91,13 @@ class DataPipeline extends Base
         }
     }
 
+    protected function afterRestore($entity)
+    {
+        parent::afterRestore($entity);
+
+        $this->getDataManager()->rebuild();
+    }
+
     protected function afterRemove(Entity $entity, array $options = [])
     {
         parent::afterRemove($entity, $options);

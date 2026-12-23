@@ -161,6 +161,13 @@ class Consolidation extends Base
         rename($tmp, $file);
     }
 
+    protected function afterRestore($entity)
+    {
+        parent::afterRestore($entity);
+
+        $this->container->get('dataManager')->clearCache();
+    }
+
     protected function afterRemove(Entity $entity, array $options = [])
     {
         parent::afterRemove($entity, $options);
