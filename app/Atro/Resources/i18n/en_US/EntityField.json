@@ -172,7 +172,8 @@
     "resetToDefault": "Reset to default",
     "relationManagement": "Relation Management",
     "conditionalProperties": "Conditional Properties",
-    "personalData": "Personal Data"
+    "personalData": "Personal Data",
+    "dragDropSortField": "Sort Order for %s"
   },
   "exceptions": {
     "nullValuesExist": "Some records have null values",

@@ -105,7 +105,7 @@ Example of Relation Management settings for Classification field in Product:
 
 Enable **Drag and Drop Sorting** for a Multiple Link field to keep the related records in a manual order. The option is in the field configuration next to **Dropdown** and is set separately for each side of a relation.
 
-When the option is enabled, the system creates a hidden integer field that stores the order:
+When the option is enabled, the system creates an integer field `Sort Order for <Entity>` (e.g. `Sort Order for Product`) that stores the order. The field is available in the layouts, in the API, in export and import:
 
 | Relation Type | Where the field is created | Field name | Example |
 |---|---|---|---|
