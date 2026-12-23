@@ -1022,7 +1022,6 @@
         "allowedOptions": "Дозволені опції",
         "disableActionHistory": "Вимкнути реєстрацію дій",
         "downloadUrl": "URL-адреса для завантаження",
-        "routes": "Маршрут(и)",
         "conditionalProperties": "Умовні властивості",
         "emailAddress": "Електронна пошта",
         "width": "Ширина",

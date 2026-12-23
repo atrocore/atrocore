@@ -31,15 +31,17 @@ use Espo\ORM\EntityCollection;
 
 class Hierarchy extends Base
 {
-    protected $mandatorySelectAttributeList = ['routes'];
-
     private array $parentsCache = [];
+
+    private array $treeParentsMap = [];
 
     private array $hasChildrenCache = [];
 
+    private array $parentsPathsCache = [];
+
     protected function getFieldsNotCopiedFromPrimary(): array
     {
-        return array_merge(parent::getFieldsNotCopiedFromPrimary(), ['parentId', 'parentsIds', 'childrenIds', 'routes']);
+        return array_merge(parent::getFieldsNotCopiedFromPrimary(), ['parentId', 'parentsIds', 'childrenIds']);
     }
 
     public function getSelectAttributeList($params)
@@ -641,6 +643,8 @@ class Hierarchy extends Base
         $tree = [];
         $treeBranches = [];
 
+        $this->loadTreeParents($ids);
+
         foreach ($this->getRepository()->where(['id' => $ids])->select($this->getSelectForTree([$sortBy]))->find() as $entity) {
             $this->createTreeBranches($entity, $treeBranches, [$sortBy]);
         }
@@ -677,12 +681,30 @@ class Hierarchy extends Base
         }
     }
 
+    protected function loadTreeParents(array $ids): void
+    {
+        $links = $this->getRepository()->getAncestorsLinks($ids);
+
+        $map = array_fill_keys(array_merge($ids, array_column($links, 'parent_id')), []);
+        foreach ($links as $row) {
+            $map[$row['entity_id']][] = $row['parent_id'];
+        }
+
+        $this->treeParentsMap = array_replace($this->treeParentsMap, $map);
+    }
+
+    protected function getTreeParentsIds(string $id): array
+    {
+        if (!array_key_exists($id, $this->treeParentsMap)) {
+            $this->loadTreeParents([$id]);
+        }
+
+        return array_values(array_unique($this->treeParentsMap[$id]));
+    }
+
     protected function createTreeBranches(HierarchyEntity $entity, array &$treeBranches, array $additionalFields = []): void
     {
-        $parentsIds = [];
-        foreach ($entity->getRoutes() as $route) {
-            $parentsIds[] = array_pop($route);
-        }
+        $parentsIds = $this->getTreeParentsIds($entity->get('id'));
 
         if (empty($parentsIds)) {
             $treeBranches[] = $entity;
@@ -1326,6 +1348,7 @@ class Hierarchy extends Base
         if ($this->isHierarchy() && RequestHeaders::isMetaGroupRequested('hierarchy')) {
             $ids = array_column($collection->toArray(), 'id');
             $this->hasChildrenCache = $this->getRepository()->hasChildrenByIds($ids);
+            $this->parentsPathsCache = $this->getRepository()->getParentsPathsByIds($ids);
         }
     }
 
@@ -1349,7 +1372,12 @@ class Hierarchy extends Base
             $hasChildren = $this->getRepository()->hasChildren($id);
         }
 
-        $routes = $this->getRepository()->getRoutes($entity);
+        if (array_key_exists($id, $this->parentsPathsCache)) {
+            $routes = $this->parentsPathsCache[$id];
+            unset($this->parentsPathsCache[$id]);
+        } else {
+            $routes = $this->getRepository()->getParentsPaths($id);
+        }
 
         $meta = $entity->get('_meta') ?? [];
         $meta['hierarchy'] = [
@@ -1776,7 +1804,7 @@ class Hierarchy extends Base
 
     public function getSelectForTree(array $additionalFields = []): array
     {
-        $res = ['id', $this->getNameFieldUtil()->getField($this->entityType), 'routes'];
+        $res = ['id', $this->getNameFieldUtil()->getField($this->entityType)];
         $field = $this->getNameFieldUtil()->getLocalizedField($this->entityType);
         if (!empty($field)) {
             $res[] = $field;

@@ -1586,22 +1586,6 @@ class Metadata extends AbstractMetadataListener
                 $data['entityDefs'][$scope]['fields']['sortOrder']['matchingIgnore'] = true;
             }
 
-            $data['entityDefs'][$scope]['fields']['routes'] = [
-                "type"               => "jsonObject",
-                "view"               => "views/fields/hierarchy-routes",
-                "protected"          => true,
-                "massUpdateDisabled" => true,
-                "importDisabled"     => true,
-                "emHidden"           => true,
-            ];
-
-            if (
-                $this->getConfig()->get('isInstalled')
-                && $this->getConfig()->get('database')['driver'] === 'pdo_pgsql'
-            ) {
-                $data['entityDefs'][$scope]['indexes']['routes'] = ['columns' => ['routes', 'deleted']];
-            }
-
             $data['entityDefs'][$scope]['fields']['inheritedFields'] = [
                 "type"                 => "array",
                 "notStorable"          => true,

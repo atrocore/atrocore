@@ -1085,7 +1085,6 @@
         "associateEverything": "Jeden Datensatz mit jedem anderen Datensatz assoziieren",
         "conditionalProperties": "Bedingte Eigenschaften",
         "__currentUser": "Aktueller Benutzer",
-        "routes": "Route(n)",
         "logs": "Protokolle",
         "extension": "Erweiterung",
         "hierarchySortOrder": "Sortierreihenfolge für Hierarchie",

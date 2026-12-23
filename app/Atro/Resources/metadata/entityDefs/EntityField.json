@@ -187,7 +187,6 @@
                 "parents",
                 "children",
                 "hierarchySortOrder",
-                "routes",
                 "parent"
               ]
             }
@@ -220,7 +219,6 @@
                     "parents",
                     "children",
                         "hierarchySortOrder",
-                    "routes",
                     "parent"
                   ]
                 }

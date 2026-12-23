@@ -267,16 +267,6 @@ class Relation extends Base
         }
 
         $this->updateModifiedAtForRelatedEntity($entity);
-
-        if (!empty($this->getMetadata()->get(['scopes', $this->entityType, 'isHierarchyEntity']))) {
-            // rebuild routes
-            if ($entity->isNew() || $entity->isAttributeChanged('parentId')) {
-                $this
-                    ->getEntityManager()
-                    ->getRepository($this->getHierarchicalEntity())
-                    ->buildRoutes($entity->get('entityId'));
-            }
-        }
     }
 
     protected function beforeRemove(Entity $entity, array $options = [])
@@ -303,13 +293,6 @@ class Relation extends Base
         $this->deleteHierarchical($entity);
 
         $this->updateModifiedAtForRelatedEntity($entity);
-
-        if (!empty($this->getMetadata()->get(['scopes', $this->entityName, 'isHierarchyEntity']))) {
-            $this
-                ->getEntityManager()
-                ->getRepository($this->getHierarchicalEntity())
-                ->buildRoutes($entity->get('entityId'));
-        }
     }
 
     public function getHierarchicalRelation(): ?string
