@@ -82,10 +82,7 @@ class Download extends AbstractEntryPoint
         /** @var StreamInterface $stream */
         $stream = $this->getEntityManager()->getRepository('File')->getStorage($file)->getStream($file);
 
-        $fileSize = $file->get('fileSize');
-        if (is_null($fileSize)) {
-            $fileSize = @filesize($file->getFilePath());
-        }
+        $fileSize = $stream->getSize();
 
         if (ob_get_level()) {
             ob_end_clean();
@@ -96,7 +93,9 @@ class Download extends AbstractEntryPoint
 
         header($_SERVER["SERVER_PROTOCOL"] . " 200 OK");
         header("Cache-Control: private");
-        header("Content-Length: {$fileSize}");
+        if ($fileSize !== null) {
+            header("Content-Length: {$fileSize}");
+        }
         if ($inline) {
             header('Content-Type: ' . $file->get('mimeType'));
             header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode((string)$file->get('name')));
