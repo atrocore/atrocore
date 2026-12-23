@@ -1254,56 +1254,29 @@ class Base
 
     protected function modifyPartForHierarchy(array &$item): void
     {
-        $this->modifyRoutesField($item);
-    }
+        if (($item['attribute'] ?? null) !== 'routesId') {
+            return;
+        }
 
-    protected function modifyRoutesField(array &$item): void
-    {
-        if (isset($item['attribute']) && $item['attribute'] === 'routesId') {
-            switch ($item['type']) {
-                case 'in':
-                    $values = [];
-                    foreach ($item['value'] as $value) {
-                        $values[] = [
-                            'type'      => 'contains',
-                            'attribute' => 'routes',
-                            'value'     => $value
-                        ];
-                    }
+        $repository = $this->getRepository();
+        $isMultiParents = $repository->isMultiParents();
 
-                    $item = [
-                        'type'  => 'or',
-                        'value' => $values
-                    ];
-                    break;
-                case 'notIn':
-                    $values = [];
-                    foreach ($item['value'] as $value) {
-                        $values[] = [
-                            'type'      => 'notContains',
-                            'attribute' => 'routes',
-                            'value'     => $value
-                        ];
-                    }
-
-                    $item = [
-                        'type'  => 'and',
-                        'value' => $values
-                    ];
-                    break;
-                case 'isNull':
-                    $item = [
-                        'type'      => 'arrayIsEmpty',
-                        'attribute' => 'routes'
-                    ];
-                    break;
-                case 'isNotNull':
-                    $item = [
-                        'type'      => 'arrayIsNotEmpty',
-                        'attribute' => 'routes'
-                    ];
-                    break;
-            }
+        switch ($item['type']) {
+            case 'in':
+            case 'notIn':
+                $ids = array_values(array_unique(array_column($repository->getDescendantsLinks((array)($item['value'] ?? [])), 'entity_id')));
+                $item = [
+                    'type'      => $item['type'],
+                    'attribute' => 'id',
+                    'value'     => empty($ids) ? [''] : $ids
+                ];
+                break;
+            case 'isNull':
+                $item = $isMultiParents ? ['type' => 'isNotLinked', 'attribute' => 'parents'] : ['type' => 'isNull', 'attribute' => 'parentId'];
+                break;
+            case 'isNotNull':
+                $item = $isMultiParents ? ['type' => 'isLinked', 'attribute' => 'parents'] : ['type' => 'isNotNull', 'attribute' => 'parentId'];
+                break;
         }
     }
 

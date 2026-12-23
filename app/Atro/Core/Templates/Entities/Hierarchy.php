@@ -20,11 +20,6 @@ class Hierarchy extends Entity
 {
     use ActiveLanguagesTrait;
 
-    public function getRoutes(): array
-    {
-        return $this->getEntityManager()->getRepository($this->entityType)->getRoutes($this);
-    }
-
     public function getParentId(): ?string
     {
         return $this->getEntityManager()->getRepository($this->entityType)->getParentsIds($this)[0] ?? null;

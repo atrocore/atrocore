@@ -20,7 +20,6 @@ use Atro\Core\Exceptions\NotUnique;
 use Atro\Core\FileStorage\FileStorageInterface;
 use Atro\Core\FileStorage\HasBasketInterface;
 use Atro\Core\Templates\Repositories\Hierarchy;
-use Atro\Core\Utils\Database\DBAL\Schema\Converter;
 use Atro\Entities\Storage as StorageEntity;
 use Atro\Entities\Folder as FolderEntity;
 use Atro\ORM\DB\RDB\Mapper;
@@ -49,8 +48,7 @@ class Folder extends Hierarchy
             return;
         }
 
-        if (Converter::isSqlRecursiveAvailable($this->getConnection())) {
-            $sql = <<<SQL
+        $sql = <<<SQL
 WITH RECURSIVE parent_tree AS (
     SELECT f.id      AS entity_id,
            f.parent_id,
@@ -80,25 +78,11 @@ SELECT *
 FROM parent_tree
 SQL;
 
-            $records = $this->getEntityManager()->getConnection()->executeQuery(
-                $sql,
-                ['ids' => $idsToLoad, 'false' => false],
-                ['ids' => Mapper::getParameterType($idsToLoad), 'false' => ParameterType::BOOLEAN]
-            )->fetchAllAssociative();
-        } else {
-            if (!empty($this->loadedHierarchyIds)) {
-                return;
-            }
-
-            $records = $this->getEntityManager()->getConnection()->createQueryBuilder()
-                ->select('f.parent_id, f1.name as parent_name, f.id as entity_id, f.name as entity_name')
-                ->from('folder', 'f')
-                ->innerJoin('f', 'folder', 'f1', 'f1.id=f.parent_id')
-                ->where('f.deleted=:false')
-                ->andWhere('f1.deleted=:false')
-                ->setParameter('false', false, ParameterType::BOOLEAN)
-                ->fetchAllAssociative();
-        }
+        $records = $this->getEntityManager()->getConnection()->executeQuery(
+            $sql,
+            ['ids' => $idsToLoad, 'false' => false],
+            ['ids' => Mapper::getParameterType($idsToLoad), 'false' => ParameterType::BOOLEAN]
+        )->fetchAllAssociative();
 
         foreach ($records as &$record) {
             $this->hierarchyData[$record['entity_id']] = &$record;
