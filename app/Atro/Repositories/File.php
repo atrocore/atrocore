@@ -658,43 +658,39 @@ class File extends Base
             return;
         }
 
-        $isTempFile = false;
-        if ($localPath !== null) {
-            $filePath = $localPath;
-        } elseif ($this->getStorage($file) instanceof LocalFileStorageInterface) {
-            $filePath = $this->getFilePath($file);
-        } else {
-            $filePath = LocalStorage::TMP_DIR . DIRECTORY_SEPARATOR . $file->get('name');
-            if (!is_dir(LocalStorage::TMP_DIR)) {
-                mkdir(LocalStorage::TMP_DIR, 0777, true);
-            }
-            file_put_contents($filePath, $file->getContents());
-            $isTempFile = true;
+        $tmpDir = LocalStorage::TMP_DIR . DIRECTORY_SEPARATOR . IdGenerator::uuid();
+        if (!mkdir($tmpDir, 0777, true) && !is_dir($tmpDir)) {
+            throw new Error(sprintf("Can't create temporary directory for file '%s'.", $file->get('id')));
         }
 
-        if ($file->isImage()) {
-            $this->addDimensionFromImage($file, $filePath);
-        }
-
-        if ($file->isPdf()) {
-            if (!is_dir(LocalStorage::TMP_DIR)) {
-                mkdir(LocalStorage::TMP_DIR, 0777, true);
+        try {
+            if ($localPath !== null) {
+                $filePath = $localPath;
+            } elseif ($this->getStorage($file) instanceof LocalFileStorageInterface) {
+                $filePath = $this->getFilePath($file);
+            } else {
+                $filePath = $tmpDir . DIRECTORY_SEPARATOR . basename($file->get('name'));
+                file_put_contents($filePath, $file->getContents());
             }
 
-            $firstPagePath = LocalStorage::TMP_DIR . '/page-1.png';
-            $pdflib = new PDFLib($this->getConfig());
-            $pdflib->setPdfPath($filePath);
-            $pdflib->setOutputPath(LocalStorage::TMP_DIR);
-            $pdflib->setImageFormat(PDFLib::$IMAGE_FORMAT_PNG);
-            $pdflib->setPageRange(1, 1);
-            $pdflib->setFilePrefix('page-');
-            $pdflib->convert();
-            $this->addDimensionFromImage($file, $firstPagePath);
-            @unlink($firstPagePath);
-        }
+            if ($file->isImage()) {
+                $this->addDimensionFromImage($file, $filePath);
+            }
 
-        if (!empty($isTempFile)) {
-            @unlink($filePath);
+            if ($file->isPdf()) {
+                $pdflib = new PDFLib($this->getConfig());
+                $pdflib->setPdfPath($filePath);
+                $pdflib->setOutputPath($tmpDir);
+                $pdflib->setImageFormat(PDFLib::$IMAGE_FORMAT_PNG);
+                $pdflib->setPageRange(1, 1);
+                $pdflib->setFilePrefix('page-');
+                $pdflib->convert();
+                $this->addDimensionFromImage($file, $tmpDir . DIRECTORY_SEPARATOR . 'page-1.png');
+            }
+        } finally {
+            if (!empty($tmpDir)) {
+                Util::removeDir($tmpDir);
+            }
         }
     }
 
