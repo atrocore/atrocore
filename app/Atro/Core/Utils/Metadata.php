@@ -16,6 +16,9 @@ use Atro\Core\DataManager;
 use Atro\Core\EventManager\Event;
 use Atro\Core\EventManager\Manager as EventManager;
 use Atro\Core\Exceptions\Error;
+use Atro\Core\Metadata\Compiler\CompiledMetadataStore;
+use Atro\Core\Metadata\Compiler\MetadataCompiler;
+use Atro\Core\Metadata\Sources\MetadataSourceLoader;
 use Atro\Core\ModuleManager\Manager as ModuleManager;
 
 class Metadata
@@ -35,8 +38,11 @@ class Metadata
     private ModuleManager $moduleManager;
     private EventManager $eventManager;
     private DataManager $dataManager;
+    private ?MetadataCompiler $compiler = null;
+    private ?CompiledMetadataStore $store = null;
 
     private $data = null;
+    private ?string $dataHash = null;
     private string $customPath = 'data/metadata';
     private array $deletedData = [];
     private array $changedData = [];
@@ -51,34 +57,49 @@ class Metadata
 
     public function isCached(): bool
     {
-        return $this->dataManager->isCacheExist('metadata');
+        return $this->getStore()->exists();
     }
 
     public function init(bool $reload = false): void
     {
-        $data = $reload ? null : $this->dataManager->getCacheData('metadata');
-        if ($data === null) {
-            $data = $this
-                ->getEventManager()
-                ->dispatch('Metadata', 'loadData', new Event(['data' => $this->loadData()]))
-                ->getArgument('data');
+        $sources = new MetadataSourceLoader($this->container);
 
-            $this->dataManager->setCacheData('metadata', $data);
+        $compiled = $reload ? null : $this->getStore()->load($sources);
+        if ($compiled === null) {
+            $compiled = $this->getCompiler()->compile($this->loadData(), $sources);
+            $this->getStore()->save($compiled, $sources);
         }
 
-        $data = $this
-            ->getEventManager()
-            ->dispatch('Metadata', 'modify', new Event(['data' => $data]))
-            ->getArgument('data');
+        $this->data = $compiled['data'];
+        $this->dataHash = $compiled['hash'];
+    }
 
-        $data = $this
-            ->getEventManager()
-            ->dispatch('Metadata', 'afterInit', new Event(['data' => $data]))
-            ->getArgument('data');
+    private function getCompiler(): MetadataCompiler
+    {
+        if ($this->compiler === null) {
+            $this->compiler = new MetadataCompiler($this->container);
+        }
 
-        $this->clearMetadata($data);
+        return $this->compiler;
+    }
 
-        $this->data = $data;
+    private function getStore(): CompiledMetadataStore
+    {
+        if ($this->store === null) {
+            $this->store = new CompiledMetadataStore($this->dataManager, $this->getConfig());
+        }
+
+        return $this->store;
+    }
+
+    public function getDataHash(): string
+    {
+        $data = $this->getData();
+        if ($this->dataHash === null) {
+            $this->dataHash = hash('xxh3', serialize($data));
+        }
+
+        return $this->dataHash;
     }
 
     public function getFieldList(string $scope, string $field): array
@@ -715,46 +736,5 @@ class Metadata
     public function getConfig(): Config
     {
         return $this->container->get('config');
-    }
-
-    protected function clearMetadata(array &$data): void
-    {
-        $boolParameters = [
-            'notNull',
-            'required',
-            'audited',
-            'readOnly',
-            'unique',
-            'index',
-            'tooltip',
-            'notStorable',
-            'emHidden',
-            'emDisabled',
-            'importDisabled',
-            'exportDisabled',
-            'massUpdateDisabled',
-            'filterDisabled',
-            'relationVirtualField',
-        ];
-
-        foreach ($data['entityDefs'] as $entityType => $entityDefs) {
-            if (!empty($entityDefs['fields'])) {
-                foreach ($entityDefs['fields'] as $field => $fieldDefs) {
-                    if (!isset($fieldDefs['type'])) {
-                        unset($data['entityDefs'][$entityType]['fields'][$field]);
-                        continue;
-                    }
-
-                    foreach ($fieldDefs as $param => $paramValue) {
-                        if (in_array($param, $boolParameters) && $paramValue === false) {
-                            if (!empty($fieldDefs['type']) && $fieldDefs['type'] === 'bool' && $param === 'notNull') {
-                                continue;
-                            }
-                            unset($data['entityDefs'][$entityType]['fields'][$field][$param]);
-                        }
-                    }
-                }
-            }
-        }
     }
 }
