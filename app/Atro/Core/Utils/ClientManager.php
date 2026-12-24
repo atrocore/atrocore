@@ -55,7 +55,14 @@ class ClientManager
             return (string)time();
         }
 
-        return $this->getConfig()->get('cacheTimestamp', (string)time());
+        $cacheTimestamp = $this->getConfig()->get('cacheTimestamp');
+        if (empty($cacheTimestamp)) {
+            $cacheTimestamp = time();
+            $this->getConfig()->set('cacheTimestamp', $cacheTimestamp);
+            $this->getConfig()->save();
+        }
+
+        return (string)$cacheTimestamp;
     }
 
     protected function getFaviconUrl(string $faviconId): string

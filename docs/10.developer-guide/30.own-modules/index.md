@@ -23,6 +23,8 @@ As you can see module consist of two main folders - `app`, where the backend par
 - `Controllers` - contains the controllers of the module
 - `Entities` - folder with ORM entity classes
 - `Listeners` - event listener classes
+- `MetadataPasses` - classes that change the metadata programmatically, found by the core without registration. See [Metadata](../02.understanding-atrocore/02.metadata/index.md#passes)
+- `MetadataSources` - classes that load the database data and files for the metadata passes. See [Metadata](../02.understanding-atrocore/02.metadata/index.md#sources)
 - `Repositories` - stores entities repositories where are contain queries logic.
 - `Resources` - has several subfolders such as:
   - `i18n` - contain modules translations

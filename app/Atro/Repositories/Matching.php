@@ -149,6 +149,13 @@ class Matching extends Base
      *
      * @return void
      */
+    protected function afterRestore($entity)
+    {
+        parent::afterRestore($entity);
+
+        $this->container->get('dataManager')->clearCache();
+    }
+
     protected function afterRemove(OrmEntity $entity, array $options = [])
     {
         parent::afterRemove($entity, $options);

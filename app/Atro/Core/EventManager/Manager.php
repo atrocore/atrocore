@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Atro\Core\EventManager;
 
 use Atro\Core\Container;
-use Atro\Listeners\AbstractMetadataListener;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class Manager
@@ -103,7 +102,7 @@ class Manager
         $data = [];
         foreach ($listeners as $target => $classes) {
             foreach ($classes as $listener) {
-                if ($target === 'Metadata' && !is_a($listener, AbstractMetadataListener::class, true)) {
+                if ($target === 'Metadata') {
                     continue;
                 }
 
@@ -180,15 +179,6 @@ class Manager
 
     private function createListener(string $className)
     {
-        if (is_a($className, AbstractMetadataListener::class, true)) {
-            return new $className(
-                $this->container->get('config'),
-                $this->container->get('dbal'),
-                $this->container->get('dataManager'),
-                $this->container->get('memoryStorage')
-            );
-        }
-
         return new $className();
     }
 }

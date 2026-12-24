@@ -137,6 +137,8 @@ class Action extends Base
 
     protected function afterRestore($entity)
     {
+        $this->deleteCacheFile();
+
         parent::afterRestore($entity);
 
         $this->syncReportingEnabled($entity, (bool)$entity->get('isActive'));
@@ -176,10 +178,7 @@ class Action extends Base
     public function deleteCacheFile(): void
     {
         if (empty($this->getMemoryStorage()->get('importJobId'))) {
-            $file = DataManager::CACHE_DIR_PATH . '/dynamic_action.json';
-            if (file_exists($file)) {
-                unlink($file);
-            }
+            $this->container->get('dataManager')->removeCacheData('dynamic_action');
 
             $this->getConfig()->remove('cacheTimestamp');
             $this->getConfig()->save();
