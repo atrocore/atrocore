@@ -1212,7 +1212,7 @@ abstract class AbstractRecordService extends AbstractService
             foreach ($this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'fields'], []) as $fieldName => $fieldData) {
                 if (!empty($fieldData['isMultilang']) && $language !== 'main') {
                     $langField = $fieldName . ucfirst(Util::toCamelCase(strtolower($language)));
-                    $entity->set($fieldName, $entity->get($langField));
+                    $this->localizeOutputField($entity, $fieldName, $langField);
                 }
             }
 
@@ -1226,7 +1226,7 @@ abstract class AbstractRecordService extends AbstractService
                 foreach ($attributesDefs as $attributeName => $attributeData) {
                     if (!empty($attributeData['multilangLocale']) && $language !== 'main') {
                         if ($attributeData['multilangLocale'] === $language) {
-                            $entity->set($attributeData['multilangField'], $entity->get($attributeName));
+                            $this->localizeOutputField($entity, $attributeData['multilangField'], $attributeName);
                         }
                         $entity->clear($attributeName);
                     }
@@ -1235,6 +1235,20 @@ abstract class AbstractRecordService extends AbstractService
         }
 
         $this->dispatchEvent('prepareEntityForOutput', new Event(['entity' => $entity, 'service' => $this]));
+    }
+
+    protected function localizeOutputField(Entity $entity, string $field, string $languageField): void
+    {
+        $localizedFields = $entity->_localizedOutputFields ?? [];
+
+        if (!empty($localizedFields[$field]) && !$entity->has($languageField)) {
+            return;
+        }
+
+        $entity->set($field, $entity->get($languageField));
+
+        $localizedFields[$field] = true;
+        $entity->_localizedOutputFields = $localizedFields;
     }
 
     public function getSelectAttributeList($params)
