@@ -118,6 +118,8 @@ class Avatar extends Image
         if (!empty($mimeType)) {
             header('Content-Type: ' . $mimeType);
         }
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Security-Policy: sandbox');
         header('Pragma: public');
         header('Cache-Control: max-age=360000, must-revalidate');
         header('Content-Length: ' . mb_strlen($contents, '8bit'));

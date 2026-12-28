@@ -57,6 +57,10 @@ class Sharing extends Download
 
         if (!empty($_GET['view']) && in_array($file->get('mimeType'), $this->getMetadata()->get(['app', 'typesWithWebPreview'], []))) {
             header('Content-Type: ' . $file->get('mimeType'));
+            header('X-Content-Type-Options: nosniff');
+            if ($file->get('mimeType') === 'image/svg+xml') {
+                header('Content-Security-Policy: sandbox');
+            }
             echo $file->getContents(); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
             exit;
         }
