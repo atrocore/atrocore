@@ -105,10 +105,12 @@ class Unit extends Base
                     && !empty($fieldDef['measureId'])
                     && $fieldDef['measureId'] === $entity->get('measureId')
                 ) {
-                    $column = $fieldDef['type'] === 'measure' ? Util::toUnderScore($field) : Util::toUnderScore($field) . '_unit_id';
-                    $record = $this->getConnection()->createQueryBuilder()
+                    $column = $fieldDef['type'] === 'measure'
+                        ? Util::toUnderScore($field)
+                        : Util::toUnderScore($fieldDef['mainField'] ?? $field) . '_unit_id';
+                    $record = $this->getDbal()->createQueryBuilder()
                         ->select('t.*')
-                        ->from($this->getConnection()->quoteIdentifier(Util::toUnderScore(lcfirst($entityName))), 't')
+                        ->from($this->getDbal()->quoteIdentifier(Util::toUnderScore(lcfirst($entityName))), 't')
                         ->where("t.$column = :unitId")
                         ->andWhere('t.deleted = :false')
                         ->setParameter('unitId', $entity->get('id'))
@@ -120,7 +122,7 @@ class Unit extends Base
                             sprintf(
                                 $this->getLanguage()->translate('unitIsUsed', 'exceptions', 'Unit'),
                                 $entity->get('name'),
-                                $this->getLanguage()->translate($field, 'fields', $entity->getEntityType()),
+                                $this->getLanguage()->translate($fieldDef['mainField'] ?? $field, 'fields', $entityName),
                                 $entityName,
                                 $record['name'] ?? $record['id']
                             )
