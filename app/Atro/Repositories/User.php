@@ -234,7 +234,7 @@ class User extends RDB
         Util::createDir($dir);
 
         try {
-            file_put_contents($dir . DIRECTORY_SEPARATOR . $name, $decoded);
+            file_put_contents($dir . DIRECTORY_SEPARATOR . 'avatar.' . $extension, $decoded);
         } catch (\Throwable $e) {
             return false;
         }

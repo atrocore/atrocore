@@ -66,6 +66,8 @@ class Image extends AbstractEntryPoint
         if (!empty($fileType)) {
             header('Content-Type: ' . $fileType);
         }
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Security-Policy: sandbox');
         header('Pragma: public');
         header('Cache-Control: max-age=360000, must-revalidate');
         $fileSize = mb_strlen($contents, "8bit");
