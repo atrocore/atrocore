@@ -114,8 +114,15 @@ class PostUpdate
             self::renderLine($message);
 
             self::renderLine('Restoring database');
-            exec(self::getPhpBin() . " atrocore-installer.phar restore --force --auto 2>/dev/null");
-            self::renderLine('Done!');
+            exec(self::getPhpBin() . " atrocore-installer.phar restore --force --auto --no-ansi 2>&1", $output, $exitCode);
+            if ($exitCode !== 0) {
+                foreach ($output as $line) {
+                    self::renderLine($line);
+                }
+                self::renderLine('Restoring database failed!');
+            } else {
+                self::renderLine('Done!');
+            }
 
             exit(1);
         }
