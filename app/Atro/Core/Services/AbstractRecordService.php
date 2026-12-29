@@ -1144,21 +1144,23 @@ abstract class AbstractRecordService extends AbstractService
 
     public function prepareEntityForOutput(Entity $entity)
     {
-        $this->prepareOutputValues($entity);
-
-        if (!empty($_GET['timezone'])) {
-            $this->modifyEntityFieldsByTimezone($entity, $_GET['timezone']);
-        }
+        $isExport = !empty($this->getMemoryStorage()->get('exportJobId'));
 
         foreach ($entity->entityDefs['fields'] as $field => $fieldDefs) {
             if (!empty($fieldDefs['type']) && $fieldDefs['type'] === 'script' && !empty($fieldDefs['script'])
                 && $entity->has($field)
-                && $entity->get($field) === null
+                && ($isExport || $entity->get($field) === null)
             ) {
                 $entity->_realtimeDisabled = true;
-                $this->getRepository()->calculateScriptFields($entity);
+                $this->getRepository()->calculateScriptFields($entity, !$isExport);
                 break;
             }
+        }
+
+        $this->prepareOutputValues($entity);
+
+        if (!empty($_GET['timezone'])) {
+            $this->modifyEntityFieldsByTimezone($entity, $_GET['timezone']);
         }
     }
 
