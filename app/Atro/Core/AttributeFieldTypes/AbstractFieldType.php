@@ -161,6 +161,11 @@ abstract class AbstractFieldType implements AttributeFieldTypeInterface
     {
     }
 
+    public function getForeignReference(array $row, array $locales): ?array
+    {
+        return null;
+    }
+
     protected function getCachedCurrentLocale(): ?IEntity
     {
         $localeId = Language::detectLocale($this->config, $this->getUser()) ?? '';

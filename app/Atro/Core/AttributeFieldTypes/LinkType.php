@@ -17,7 +17,6 @@ use Atro\Core\Utils\Language;
 use Atro\Core\Utils\Util;
 use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\ORM\IEntity;
 
@@ -115,36 +114,26 @@ class LinkType extends AbstractFieldType
                 $entity->entityDefs['fields'][$name]['disableFieldValueLock'] = true;
             }
 
-            if (empty($skipValueProcessing)) {
-                $referenceTable = Util::toUnderScore(lcfirst($entityName));
-
-                if (!empty($row['reference_value'])) {
-                    $localizedNameColumn = Language::getLocalizedFieldName($this->em->getContainer(), $entityName, $foreignName);
-                    $columns = array_map(fn($column) => $this->conn->quoteIdentifier(Util::toUnderScore($column)), array_unique(['id', $foreignName, $localizedNameColumn]));
-
-                    try {
-                        $referenceItem = $this->conn->createQueryBuilder()
-                            ->select(join(', ', $columns))
-                            ->from($referenceTable)
-                            ->where('id=:id')
-                            ->andWhere('deleted=:false')
-                            ->setParameter('id', $row['reference_value'])
-                            ->setParameter('false', false, ParameterType::BOOLEAN)
-                            ->fetchAssociative();
-
-
-                        $localizedValue = $referenceItem[Util::toUnderScore($localizedNameColumn)] ?? null;
-                        $foreignValue = $referenceItem[Util::toUnderScore($foreignName)] ?? null;
-
-                        $entity->set($name . 'Name', !empty(trim((string)$localizedValue)) ? $localizedValue : $foreignValue);
-                    } catch (\Throwable $e) {
-                        // ignore all
-                    }
-                }
+            if (empty($skipValueProcessing) && !empty($row['reference_value'])) {
+                $entity->set($name . 'Name', $row['foreign_names'][$row['reference_value']] ?? null);
             }
 
             $attributesDefs[$name] = $entity->entityDefs['fields'][$name];
         }
+    }
+
+    public function getForeignReference(array $row, array $locales): ?array
+    {
+        $entityName = $this->getSetting($row, 'entityType');
+        if (empty($entityName) || empty($row['reference_value'])) {
+            return null;
+        }
+
+        return [
+            'entityName'  => $entityName,
+            'foreignName' => $this->getSetting($row, 'entityField') ?? 'name',
+            'ids'         => [$row['reference_value']],
+        ];
     }
 
     public function select(array $row, string $alias, QueryBuilder $qb, Mapper $mapper, array $params): void

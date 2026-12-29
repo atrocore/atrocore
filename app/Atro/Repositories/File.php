@@ -31,7 +31,6 @@ use Atro\Core\Utils\UrlGuard;
 use Atro\Core\Utils\Util;
 use Atro\Entities\File as FileEntity;
 use Atro\Core\Templates\Repositories\Base;
-use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
@@ -809,18 +808,6 @@ class File extends Base
     public function getStorage(FileEntity $file): FileStorageInterface
     {
         return $this->getEntityManager()->getRepository('Storage')->getFileStorage($file->get('storageId'));
-    }
-
-    public function getNamesByIds(array $ids): array
-    {
-        return $this->getConnection()->createQueryBuilder()
-            ->select('id, name')
-            ->from($this->getConnection()->quoteIdentifier('file'))
-            ->where('id IN (:ids)')
-            ->andWhere('deleted = :false')
-            ->setParameter('ids', array_values(array_unique($ids)), Connection::PARAM_STR_ARRAY)
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchAllKeyValue();
     }
 
     protected function getFileValidator(): FileValidator

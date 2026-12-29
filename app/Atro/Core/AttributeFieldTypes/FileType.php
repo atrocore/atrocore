@@ -136,8 +136,22 @@ class FileType extends AbstractFieldType
 
         if (!$skipValueProcessing) {
             $entity->set($name . 'Id', $row[$column] ?? null);
-            $entity->set($name . 'Name', $row['file_name' . $columnSuffix] ?? null);
+            $entity->set($name . 'Name', $row['foreign_names'][$row[$column] ?? ''] ?? null);
         }
+    }
+
+    public function getForeignReference(array $row, array $locales): ?array
+    {
+        $ids = [$row[$this->column] ?? null];
+        if (!empty($row['is_multilang'])) {
+            foreach ($locales as $locale) {
+                $ids[] = $row["{$this->column}_$locale"] ?? null;
+            }
+        }
+
+        $ids = array_filter($ids);
+
+        return empty($ids) ? null : ['entityName' => 'File', 'foreignName' => 'name', 'ids' => $ids];
     }
 
     protected function getLanguageFieldName(string $name, string $language): string
