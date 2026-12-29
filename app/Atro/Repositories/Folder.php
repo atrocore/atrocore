@@ -161,21 +161,29 @@ SQL;
             if (empty($options['scanning']) && !$this->getStorage($entity)->createFolder($entity)) {
                 throw new BadRequest($this->container->get('language')->translate('folderCreateFailed', 'exceptions', 'Folder'));
             }
-        } else {
-            if ($entity->isAttributeChanged('parentId')) {
-                $this->moveItem($entity, $options);
-            }
 
-            if ($entity->isAttributeChanged('name') || $entity->isAttributeChanged('parentId')) {
-                $this->updateItem($entity);
-            }
+            parent::beforeSave($entity, $options);
 
-            if ($entity->isAttributeChanged('name') && !$this->getStorage($entity)->renameFolder($entity)) {
-                throw new BadRequest($this->container->get('language')->translate('folderRenameFailed', 'exceptions', 'File'));
-            }
+            return;
         }
 
         parent::beforeSave($entity, $options);
+
+        if ($entity->isAttributeChanged('parentId')) {
+            $this->validateMoveStorage($entity);
+        }
+
+        if ($entity->isAttributeChanged('name') || $entity->isAttributeChanged('parentId')) {
+            $this->updateItem($entity);
+        }
+
+        if ($entity->isAttributeChanged('parentId')) {
+            $this->moveItem($entity, $options);
+        }
+
+        if ($entity->isAttributeChanged('name') && !$this->getStorage($entity)->renameFolder($entity)) {
+            throw new BadRequest($this->container->get('language')->translate('folderRenameFailed', 'exceptions', 'File'));
+        }
     }
 
     protected function beforeRemove(Entity $entity, array $options = [])
@@ -286,13 +294,16 @@ SQL;
         return $res;
     }
 
-    protected function moveItem(Entity $entity, array $options): void
+    protected function validateMoveStorage(Entity $entity): void
     {
         $parentStorage = $this->getFolderStorage((string)$entity->get('parentId'));
         if ($parentStorage->get('id') !== $entity->get('storageId')) {
             throw new BadRequest($this->container->get('language')->translate('itemCannotBeMovedToAnotherStorage', 'exceptions', 'Storage'));
         }
+    }
 
+    protected function moveItem(Entity $entity, array $options): void
+    {
         if (!empty($options['scanning'])) {
             return;
         }

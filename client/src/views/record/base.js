@@ -686,7 +686,7 @@ Espo.define('views/record/base', ['view', 'view-record-helper'], function (Dep, 
                 url += '/' + model.get('id');
             }
 
-            this[method](url, attrs).success(function (res) {
+            this[method](url, attrs, {metaContext: 'detail'}).success(function (res) {
                 // set to model
                 model.set(res);
                 if (!_.isEmpty(attrs._lockedFields)) {

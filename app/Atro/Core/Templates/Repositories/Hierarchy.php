@@ -211,6 +211,16 @@ class Hierarchy extends Base
 
         $res = $this->getParentRows((string)$id)[0] ?? [];
 
+        if (empty($res) && !$this->isMultiParents()) {
+            $this->getConnection()->createQueryBuilder()
+                ->update($this->tableName)
+                ->set('parent_id', ':null')
+                ->where('id = :id')
+                ->setParameter('null', null, ParameterType::NULL)
+                ->setParameter('id', (string)$id)
+                ->executeStatement();
+        }
+
         if (!empty($res['id']) && !empty($res['deleted'])) {
             if ($this->isMultiParents()) {
                 throw new BadRequest('Restore prohibited for entity with possible multiple parents.');
@@ -295,6 +305,7 @@ class Hierarchy extends Base
         parent::clearDeletedRecords();
 
         if (!$this->isMultiParents()) {
+            $this->clearMissingParents();
             return;
         }
 
@@ -321,6 +332,49 @@ class Hierarchy extends Base
                     ->setParameter('ids', $ids, $this->getDbal()::PARAM_STR_ARRAY)
                     ->executeQuery();
             }
+        }
+    }
+
+    public function deleteFromDb(string $id): bool
+    {
+        $result = parent::deleteFromDb($id);
+
+        if (!$this->isMultiParents()) {
+            $this->getConnection()->createQueryBuilder()
+                ->update($this->tableName)
+                ->set('parent_id', ':null')
+                ->where('parent_id = :id')
+                ->setParameter('null', null, ParameterType::NULL)
+                ->setParameter('id', $id)
+                ->executeStatement();
+        }
+
+        return $result;
+    }
+
+    protected function clearMissingParents(): void
+    {
+        while (true) {
+            $ids = $this->getConnection()->createQueryBuilder()
+                ->select('t.id')
+                ->from($this->tableName, 't')
+                ->leftJoin('t', $this->tableName, 'p', 'p.id = t.parent_id')
+                ->where('t.parent_id IS NOT NULL')
+                ->andWhere('p.id IS NULL')
+                ->setMaxResults(10000)
+                ->fetchFirstColumn();
+
+            if (empty($ids)) {
+                break;
+            }
+
+            $this->getConnection()->createQueryBuilder()
+                ->update($this->tableName)
+                ->set('parent_id', ':null')
+                ->where('id IN (:ids)')
+                ->setParameter('null', null, ParameterType::NULL)
+                ->setParameter('ids', $ids, $this->getConnection()::PARAM_STR_ARRAY)
+                ->executeStatement();
         }
     }
 
@@ -827,6 +881,10 @@ class Hierarchy extends Base
 
     protected function beforeSave(Entity $entity, array $options = [])
     {
+        if ($entity->get('parentId') === '') {
+            $entity->set('parentId', null);
+        }
+
         if ($this->isMultiParents()) {
             $parentsIds = $entity->get('parentsIds') ?? [];
         } else {
