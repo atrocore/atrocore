@@ -21,6 +21,8 @@ class V3Dot0Dot25 extends Base
 {
     private const MULTI_PARENTS_BY_DEFAULT = ['Attribute'];
 
+    private const METADATA_PATH = 'data/metadata';
+
     private const HIERARCHY_COLUMNS = [
         'id',
         'deleted',
@@ -33,6 +35,20 @@ class V3Dot0Dot25 extends Base
         'hierarchy_sort_order'
     ];
 
+    private const HIERARCHY_FIELDS = [
+        'id',
+        'deleted',
+        'createdAt',
+        'modifiedAt',
+        'createdBy',
+        'modifiedBy',
+        'entity',
+        'parent',
+        'hierarchySortOrder'
+    ];
+
+    private const COLUMN_OPTIONS = ['default', 'notnull', 'length', 'precision', 'scale', 'fixed', 'unsigned', 'comment'];
+
     public function getMigrationDateTime(): ?\DateTime
     {
         return new \DateTime('2026-12-18 18:00:00');
@@ -41,7 +57,8 @@ class V3Dot0Dot25 extends Base
     public function up(): void
     {
         $schemaManager = $this->getDbal()->createSchemaManager();
-        $scopes = $this->getCustomScopes();
+        $scopes = $this->getCustomMetadata('scopes');
+        $entityDefs = $this->getCustomMetadata('entityDefs');
         $multiParents = $this->getMultiParentsMap($scopes);
 
         $items = [];
@@ -67,11 +84,15 @@ class V3Dot0Dot25 extends Base
             }
 
             $items[$entityName] = [
-                'tableName'          => $tableName,
-                'hierarchyTableName' => $hierarchyTableName,
-                'columns'            => array_diff_key($hierarchyColumns, array_flip(self::HIERARCHY_COLUMNS))
+                'tableName'             => $tableName,
+                'hierarchyTableName'    => $hierarchyTableName,
+                'columns'               => array_diff_key($hierarchyColumns, array_flip(self::HIERARCHY_COLUMNS)),
+                'existingColumns'       => array_keys($columns),
+                'hasHierarchySortOrder' => isset($hierarchyColumns['hierarchy_sort_order'])
             ];
         }
+
+        $this->validate($items, $entityDefs);
 
         foreach ($items as $entityName => $item) {
             $primaryEntity = $scopes[$entityName]['primaryEntityId'] ?? null;
@@ -79,6 +100,12 @@ class V3Dot0Dot25 extends Base
 
             $this->addColumns($item['tableName'], $columns);
             $this->copyData($item['tableName'], $item['hierarchyTableName'], array_keys($item['columns']));
+            if (in_array('sort_order', $item['existingColumns'], true) && $item['hasHierarchySortOrder']) {
+                $this->copySortOrder($item['tableName'], $item['hierarchyTableName']);
+            }
+            $this->updateForeignKeys($entityName, $item['hierarchyTableName'], $entityDefs);
+            $this->moveMetadata($entityName);
+            $this->moveTranslations($entityName);
             $this->updateLayouts($entityName);
         }
 
@@ -87,17 +114,17 @@ class V3Dot0Dot25 extends Base
         }
     }
 
-    private function getCustomScopes(): array
+    private function getCustomMetadata(string $type): array
     {
-        $scopes = [];
-        foreach (glob('data/metadata/scopes/*.json') ?: [] as $file) {
+        $result = [];
+        foreach (glob(self::METADATA_PATH . "/$type/*.json") ?: [] as $file) {
             $data = json_decode((string)file_get_contents($file), true);
             if (is_array($data)) {
-                $scopes[basename($file, '.json')] = $data;
+                $result[basename($file, '.json')] = $data;
             }
         }
 
-        return $scopes;
+        return $result;
     }
 
     private function getMultiParentsMap(array $scopes): array
@@ -118,6 +145,47 @@ class V3Dot0Dot25 extends Base
         $result['Folder'] = false;
 
         return $result;
+    }
+
+    private function validate(array $items, array $entityDefs): void
+    {
+        $errors = [];
+        foreach ($items as $entityName => $item) {
+            $relationEntityName = "{$entityName}Hierarchy";
+
+            foreach (array_keys($item['columns']) as $columnName) {
+                if (in_array($columnName, $item['existingColumns'], true)) {
+                    $errors[] = "$relationEntityName.$columnName conflicts with the column of $entityName";
+                }
+            }
+
+            $defs = $entityDefs[$relationEntityName] ?? [];
+            foreach (['fields', 'links'] as $type) {
+                foreach (array_keys($defs[$type] ?? []) as $name) {
+                    if (!in_array($name, self::HIERARCHY_FIELDS, true) && isset($entityDefs[$entityName][$type][$name])) {
+                        $errors[] = "$relationEntityName.$name conflicts with the field of $entityName";
+                    }
+                }
+            }
+
+            foreach ($defs['links'] ?? [] as $link => $linkDefs) {
+                if (!empty($linkDefs['relationName'])) {
+                    $errors[] = "$relationEntityName.$link is a many-to-many relation";
+                }
+            }
+
+            foreach ($entityDefs as $scope => $scopeDefs) {
+                foreach ($scopeDefs['links'] ?? [] as $link => $linkDefs) {
+                    if (($linkDefs['entity'] ?? null) === $relationEntityName && !empty($linkDefs['relationName'])) {
+                        $errors[] = "$scope.$link is a many-to-many relation with $relationEntityName";
+                    }
+                }
+            }
+        }
+
+        if (!empty($errors)) {
+            throw new \Exception('Fields of the hierarchy links cannot be moved to the entities, rename or delete them before the update: ' . implode('; ', array_unique($errors)));
+        }
     }
 
     private function addColumns(string $tableName, array $columns): void
@@ -141,8 +209,8 @@ class V3Dot0Dot25 extends Base
                 continue;
             }
 
-            $options = $column->toArray();
-            unset($options['name'], $options['type']);
+            $options = array_intersect_key($column->toArray(), array_flip(self::COLUMN_OPTIONS));
+            $options['platformOptions'] = $column->getPlatformOptions();
 
             $table->addColumn($columnName, Type::getTypeRegistry()->lookupName($column->getType()), $options);
         }
@@ -169,6 +237,12 @@ class V3Dot0Dot25 extends Base
         $hierarchyTable = $conn->quoteIdentifier($hierarchyTableName);
 
         $conn->executeStatement(
+            "DELETE FROM $hierarchyTable WHERE NOT EXISTS (SELECT p.id FROM $table p WHERE p.id = $hierarchyTable.parent_id AND p.deleted = :false)",
+            ['false' => false],
+            ['false' => ParameterType::BOOLEAN]
+        );
+
+        $conn->executeStatement(
             "UPDATE $table SET parent_id = (SELECT MIN(h.parent_id) FROM $hierarchyTable h WHERE h.entity_id = $table.id AND h.deleted = :false) WHERE parent_id IS NULL",
             ['false' => false],
             ['false' => ParameterType::BOOLEAN]
@@ -184,9 +258,172 @@ class V3Dot0Dot25 extends Base
         }
     }
 
+    private function copySortOrder(string $tableName, string $hierarchyTableName): void
+    {
+        $conn = $this->getDbal();
+        $table = $conn->quoteIdentifier($tableName);
+        $hierarchyTable = $conn->quoteIdentifier($hierarchyTableName);
+        $condition = "h.entity_id = $table.id AND h.parent_id = $table.parent_id AND h.deleted = :false AND h.hierarchy_sort_order IS NOT NULL";
+
+        $conn->executeStatement(
+            "UPDATE $table SET sort_order = (SELECT h.hierarchy_sort_order FROM $hierarchyTable h WHERE $condition LIMIT 1) WHERE parent_id IS NOT NULL AND EXISTS (SELECT h.id FROM $hierarchyTable h WHERE $condition)",
+            ['false' => false],
+            ['false' => ParameterType::BOOLEAN]
+        );
+    }
+
+    private function updateForeignKeys(string $entityName, string $hierarchyTableName, array $entityDefs): void
+    {
+        $conn = $this->getDbal();
+        $schemaManager = $conn->createSchemaManager();
+        $hierarchyTable = $conn->quoteIdentifier($hierarchyTableName);
+
+        foreach ($entityDefs as $scope => $scopeDefs) {
+            foreach ($scopeDefs['links'] ?? [] as $link => $linkDefs) {
+                if (($linkDefs['entity'] ?? null) !== "{$entityName}Hierarchy" || ($linkDefs['type'] ?? null) !== 'belongsTo') {
+                    continue;
+                }
+
+                $tableName = $this->toUnderScore($scope);
+                $columnName = $this->toUnderScore($link) . '_id';
+                if (!$schemaManager->tablesExist([$tableName]) || !isset($schemaManager->listTableColumns($tableName)[$columnName])) {
+                    continue;
+                }
+
+                $table = $conn->quoteIdentifier($tableName);
+                $column = $conn->quoteIdentifier($columnName);
+                $conn->executeStatement(
+                    "UPDATE $table SET $column = (SELECT h.entity_id FROM $hierarchyTable h WHERE h.id = $table.$column) WHERE $column IS NOT NULL"
+                );
+            }
+        }
+    }
+
+    private function moveMetadata(string $entityName): void
+    {
+        $relationEntityName = "{$entityName}Hierarchy";
+        $relationFile = self::METADATA_PATH . "/entityDefs/$relationEntityName.json";
+        $relationDefs = $this->readJson($relationFile);
+
+        if (!empty($relationDefs['fields']) || !empty($relationDefs['links'])) {
+            $file = self::METADATA_PATH . "/entityDefs/$entityName.json";
+            $defs = $this->readJson($file);
+
+            foreach (['fields', 'links'] as $type) {
+                foreach ($relationDefs[$type] ?? [] as $name => $itemDefs) {
+                    if (in_array($name, self::HIERARCHY_FIELDS, true)) {
+                        continue;
+                    }
+
+                    if ($type === 'fields') {
+                        unset($itemDefs['additionalField']);
+                        $itemDefs['inheritanceDisabled'] = true;
+                    }
+
+                    $defs[$type][$name] = $itemDefs;
+                    unset($relationDefs[$type][$name]);
+                }
+
+                if (empty($relationDefs[$type])) {
+                    unset($relationDefs[$type]);
+                }
+            }
+
+            $this->writeJson($file, $defs);
+            if (empty($relationDefs)) {
+                unlink($relationFile);
+            } else {
+                $this->writeJson($relationFile, $relationDefs);
+            }
+        }
+
+        foreach (glob(self::METADATA_PATH . '/entityDefs/*.json') ?: [] as $file) {
+            $defs = $this->readJson($file);
+            $changed = false;
+            foreach ($defs['links'] ?? [] as $link => $linkDefs) {
+                if (($linkDefs['entity'] ?? null) === $relationEntityName) {
+                    $defs['links'][$link]['entity'] = $entityName;
+                    $changed = true;
+                }
+            }
+
+            if ($changed) {
+                $this->writeJson($file, $defs);
+            }
+        }
+    }
+
+    private function moveTranslations(string $entityName): void
+    {
+        $conn = $this->getDbal();
+        $prefix = "{$entityName}Hierarchy.";
+
+        $rows = $conn->createQueryBuilder()
+            ->select('id', 'code')
+            ->from('translation')
+            ->where('code LIKE :prefix')
+            ->andWhere('deleted = :false')
+            ->setParameter('prefix', $prefix . '%')
+            ->setParameter('false', false, ParameterType::BOOLEAN)
+            ->fetchAllAssociative();
+
+        foreach ($rows as $row) {
+            $parts = explode('.', $row['code']);
+            if (!str_starts_with($row['code'], $prefix) || count($parts) < 3 || !in_array($parts[1], ['fields', 'tooltips', 'options', 'links'], true) || in_array($parts[2], self::HIERARCHY_FIELDS, true)) {
+                continue;
+            }
+
+            $code = $entityName . '.' . substr($row['code'], strlen($prefix));
+
+            $exists = $conn->createQueryBuilder()
+                ->select('id')
+                ->from('translation')
+                ->where('code = :code')
+                ->setParameter('code', $code)
+                ->fetchOne();
+
+            if ($exists !== false) {
+                continue;
+            }
+
+            $conn->createQueryBuilder()
+                ->update('translation')
+                ->set('code', ':code')
+                ->where('id = :id')
+                ->setParameter('code', $code)
+                ->setParameter('id', $row['id'])
+                ->executeStatement();
+        }
+    }
+
     private function updateLayouts(string $entityName): void
     {
         $conn = $this->getDbal();
+        $prefix = "{$entityName}Hierarchy__";
+
+        foreach (['layout_list_item', 'layout_row_item'] as $tableName) {
+            $rows = $conn->createQueryBuilder()
+                ->select('id', 'name')
+                ->from($tableName)
+                ->where('name LIKE :prefix')
+                ->setParameter('prefix', $prefix . '%')
+                ->fetchAllAssociative();
+
+            foreach ($rows as $row) {
+                $name = substr($row['name'], strlen($prefix));
+                if (!str_starts_with($row['name'], $prefix) || in_array($name, self::HIERARCHY_FIELDS, true)) {
+                    continue;
+                }
+
+                $conn->createQueryBuilder()
+                    ->update($tableName)
+                    ->set('name', ':name')
+                    ->where('id = :id')
+                    ->setParameter('name', $name)
+                    ->setParameter('id', $row['id'])
+                    ->executeStatement();
+            }
+        }
 
         $layoutsIds = $conn->createQueryBuilder()
             ->select('id')
@@ -235,5 +472,28 @@ class V3Dot0Dot25 extends Base
             ->setParameter('parents', 'parents')
             ->setParameter('layoutsIds', $layoutsIds, $conn::PARAM_STR_ARRAY)
             ->executeStatement();
+    }
+
+    private function readJson(string $file): array
+    {
+        if (!file_exists($file)) {
+            return [];
+        }
+
+        $data = json_decode((string)file_get_contents($file), true);
+
+        return is_array($data) ? $data : [];
+    }
+
+    private function writeJson(string $file, array $data): void
+    {
+        if (file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) === false) {
+            throw new \Exception("Can't write to the file '$file'");
+        }
+    }
+
+    private function toUnderScore(string $name): string
+    {
+        return strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $name));
     }
 }
