@@ -462,12 +462,14 @@ class LocalStorage implements FileStorageInterface, LocalFileStorageInterface, H
             if ($folder->get('id') !== $folder->getStorage()->get('folderId')) {
                 array_unshift($folders, $folder->$method('name'));
             }
+            $visited = [$folder->get('id') => true];
             while (true) {
                 $parent = $folder->getParent();
-                if (empty($parent)) {
+                if (empty($parent) || isset($visited[$parent->get('id')])) {
                     break;
                 }
                 $folder = $parent;
+                $visited[$folder->get('id')] = true;
 
                 if ($folder->get('id') !== $folder->getStorage()->get('folderId')) {
                     array_unshift($folders, $folder->$method('name'));
