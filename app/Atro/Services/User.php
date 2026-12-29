@@ -427,7 +427,7 @@ class User extends Base
     protected function sendChangePasswordLink(
         $requestId,
         $emailAddress,
-        Entity $user = null,
+        ?Entity $user = null,
         bool $isResetAction = false
     ) {
         if (empty($emailAddress)) {

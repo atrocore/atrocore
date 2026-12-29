@@ -17,7 +17,7 @@ use Espo\ORM\Entity as OrmEntity;
 
 class AttributePanel extends Base
 {
-    public function checkScope(User $user, $data, $action = null, OrmEntity $entity = null, $entityAccessData = array())
+    public function checkScope(User $user, $data, $action = null, ?OrmEntity $entity = null, $entityAccessData = array())
     {
         return true;
     }

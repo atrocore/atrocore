@@ -19,7 +19,7 @@ use Atro\Core\Utils\Config;
 
 class ConnectionHttp extends AbstractConnection implements HttpConnectionInterface
 {
-    public function request(string $url, string $method = 'GET', array $headers = [], string $body = null, bool $validate = true): HttpResponseDTO
+    public function request(string $url, string $method = 'GET', array $headers = [], ?string $body = null, bool $validate = true): HttpResponseDTO
     {
         return $this->send($url, $method, $headers, $body, $validate, true);
     }

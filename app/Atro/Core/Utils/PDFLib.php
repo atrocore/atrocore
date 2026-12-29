@@ -39,7 +39,7 @@ class PDFLib
 
     private $config = null;
 
-    public function __construct(Config $config = null)
+    public function __construct(?Config $config = null)
     {
         $this->resolution = 0;
         $this->jpeg_quality = 100;

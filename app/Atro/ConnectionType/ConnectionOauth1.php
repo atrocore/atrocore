@@ -58,7 +58,7 @@ class ConnectionOauth1 extends ConnectionHttp implements ConnectionInterface
         }
     }
 
-    public function request(string $url, string $method = 'GET', array $headers = [], string $body = null, bool $validate = true): HttpResponseDTO
+    public function request(string $url, string $method = 'GET', array $headers = [], ?string $body = null, bool $validate = true): HttpResponseDTO
     {
         $this->setData([
             "httpUrl"  => $url,

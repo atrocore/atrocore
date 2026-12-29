@@ -1089,7 +1089,7 @@ class QueryConverter
         return $joinSqlList;
     }
 
-    protected function buildJoinConditionStatement($entity, $alias = null, $left, $right)
+    protected function buildJoinConditionStatement($entity, $alias, $left, $right)
     {
         $sql = '';
 

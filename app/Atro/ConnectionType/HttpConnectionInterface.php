@@ -17,7 +17,7 @@ use Atro\DTOs\HttpResponseDTO;
 
 interface HttpConnectionInterface
 {
-    public function request(string $url, string $method = 'GET', array $headers = [], string $body = null, bool $validate = true): HttpResponseDTO;
+    public function request(string $url, string $method = 'GET', array $headers = [], ?string $body = null, bool $validate = true): HttpResponseDTO;
 
     public function generateUrlForEntity(string $entityName): string;
 }

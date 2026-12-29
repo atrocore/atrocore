@@ -532,7 +532,7 @@ class Mapper implements MapperInterface
     /**
      * @deprecated
      */
-    public function addRelation(IEntity $entity, string $relName, string $id = null, IEntity $relEntity = null, array $data = null): bool
+    public function addRelation(IEntity $entity, string $relName, ?string $id = null, ?IEntity $relEntity = null, ?array $data = null): bool
     {
         if (!is_null($relEntity)) {
             $id = $relEntity->id;
@@ -616,7 +616,7 @@ class Mapper implements MapperInterface
     /**
      * @deprecated
      */
-    public function removeRelation(IEntity $entity, string $relationName, string $id = null, bool $all = false, IEntity $relEntity = null): bool
+    public function removeRelation(IEntity $entity, string $relationName, ?string $id = null, bool $all = false, ?IEntity $relEntity = null): bool
     {
         if (!is_null($relEntity)) {
             $id = $relEntity->id;

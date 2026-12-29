@@ -17,7 +17,7 @@ use Espo\ORM\Entity;
 
 class EntityField extends Base
 {
-    public function checkScope(User $user, $data, $action = null, Entity $entity = null, $entityAccessData = array())
+    public function checkScope(User $user, $data, $action = null, ?Entity $entity = null, $entityAccessData = array())
     {
         return true;
     }

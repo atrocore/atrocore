@@ -144,7 +144,7 @@ class Entity extends ReferenceData
         return parent::countRelated($entity, $relationName, $params);
     }
 
-    protected function prepareItem(string $code, array $row = null): ?array
+    protected function prepareItem(string $code, ?array $row = null): ?array
     {
         if ($row === null) {
             $row = $this->getMetadata()->get("scopes.$code");

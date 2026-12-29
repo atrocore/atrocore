@@ -22,7 +22,7 @@ class UpdateCurrencyExchangeViaECB extends AbstractJob implements JobInterface
         $this->updateCurrencyRates();
     }
 
-    public function updateCurrencyRates(Entity $toUpdateUnit = null): void
+    public function updateCurrencyRates(?Entity $toUpdateUnit = null): void
     {
         $units = $this->getEntityManager()->getRepository('Unit')
             ->where(['measureId' => 'currency'])

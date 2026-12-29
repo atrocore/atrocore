@@ -22,7 +22,7 @@ class SavedSearch extends Base
         return $user->id === $entity->get('userId');
     }
 
-    public function checkScope(\Atro\Entities\User $user, $data, $action = null, Entity $entity = null, $entityAccessData = array())
+    public function checkScope(\Atro\Entities\User $user, $data, $action = null, ?Entity $entity = null, $entityAccessData = array())
     {
         return true;
     }
