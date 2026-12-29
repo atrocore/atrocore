@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Core\ActiveLanguages;
 
+use Atro\Core\AttributeFieldTypes\FileType;
 use Atro\Core\Container;
 use Atro\Core\Utils\Metadata;
 use Atro\Core\Utils\Util;
@@ -36,6 +37,22 @@ class Resolver
     public function isEnabled(string $entityName): bool
     {
         return !empty($this->getMetadata()->get(['scopes', $entityName, 'hasActiveLanguages']));
+    }
+
+    public function getInactiveValueNames(array $fieldsDefs, array $activeLanguages): array
+    {
+        $names = [];
+        foreach ($fieldsDefs as $field => $defs) {
+            if (empty($defs['multilangLocale']) || in_array($defs['multilangLocale'], $activeLanguages, true)) {
+                continue;
+            }
+
+            foreach (FileType::getValueSuffixes($defs['type'] ?? null) as $suffix) {
+                $names[] = $field . $suffix;
+            }
+        }
+
+        return $names;
     }
 
     public function getLinkPath(string $entityName): array

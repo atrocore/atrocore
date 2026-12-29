@@ -15,6 +15,7 @@ namespace Atro\Core\Services\Traits;
 
 use Atro\Core\ActiveLanguages\Resolver;
 use Atro\Core\AttributeFieldConverter;
+use Atro\Core\AttributeFieldTypes\FileType;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Conflict;
@@ -482,6 +483,9 @@ trait EditableTrait
 
         foreach ($this->getAcl()->getScopeForbiddenAttributeList($this->entityType, 'edit') as $attribute) {
             unset($data->$attribute);
+            foreach (FileType::getValueSuffixes($entity?->entityDefs['fields'][$attribute]['type'] ?? null) as $suffix) {
+                unset($data->{$attribute . $suffix});
+            }
             if (!empty($attributeId = $entity->fields[$attribute]['attributeId'] ?? null)) {
                 if (!empty($entity->_originalInput->__attributesToRemove)) {
                     $entity->_originalInput->__attributesToRemove = array_values(
@@ -559,10 +563,9 @@ trait EditableTrait
         }
 
         $activeLanguages = $this->resolveActiveLanguagesForInput($resolver, $data, $entity);
-        foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $defs) {
-            if (!empty($defs['multilangLocale']) && !in_array($defs['multilangLocale'], $activeLanguages, true)) {
-                unset($data->$field);
-            }
+        $fieldsDefs = $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []);
+        foreach ($resolver->getInactiveValueNames($fieldsDefs, $activeLanguages) as $name) {
+            unset($data->$name);
         }
     }
 

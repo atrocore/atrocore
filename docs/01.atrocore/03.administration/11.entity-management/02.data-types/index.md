@@ -303,6 +303,7 @@ References to uploaded files (images, documents, etc).
 
 - **File Type**: Restricts allowed file types for upload - see [File Management](../../15.file-management/index.md#file-types) for details
 - **Preview size**: Options: Small, Medium, Large. Sets the preview size for files
+- **Multilingual**: Allows a separate file to be set per language
 - **Default**: Sets a default value for the field
 
 ### Link

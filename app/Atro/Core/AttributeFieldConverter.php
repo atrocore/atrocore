@@ -356,6 +356,7 @@ class AttributeFieldConverter
         foreach ($locales as $locale) {
             $select[] = 'av.varchar_value_' . $locale;
             $select[] = 'av.text_value_' . $locale;
+            $select[] = 'av.reference_value_' . $locale;
         }
 
         $qb = $this->conn->createQueryBuilder()
@@ -377,7 +378,7 @@ class AttributeFieldConverter
 
         $this->joinSubtypes($qb, 'a');
 
-        $res = array_map([$this, 'prepareSubtypeColumns'], $qb->fetchAllAssociative());
+        $res = $this->addLanguageFileNames(array_map([$this, 'prepareSubtypeColumns'], $qb->fetchAllAssociative()), $locales);
 
         foreach ($res as $k => $attribute) {
             if (!empty($attribute['channel_name'])) {
@@ -569,6 +570,34 @@ class AttributeFieldConverter
         $entity->hasAllEntityAttributes = true;
     }
 
+
+    protected function addLanguageFileNames(array $rows, array $locales): array
+    {
+        $rowsFiles = [];
+        foreach ($rows as $k => $row) {
+            if ($row['type'] !== 'file' || empty($row['is_multilang'])) {
+                continue;
+            }
+            foreach ($locales as $locale) {
+                if (!empty($row["reference_value_$locale"])) {
+                    $rowsFiles[$k]["file_name_$locale"] = $row["reference_value_$locale"];
+                }
+            }
+        }
+
+        if (empty($rowsFiles)) {
+            return $rows;
+        }
+
+        $names = $this->container->get('entityManager')->getRepository('File')->getNamesByIds(array_merge(...array_map('array_values', $rowsFiles)));
+        foreach ($rowsFiles as $k => $files) {
+            foreach ($files as $key => $fileId) {
+                $rows[$k][$key] = $names[$fileId] ?? null;
+            }
+        }
+
+        return $rows;
+    }
 
     protected function getActiveLanguages(IEntity $entity): ?array
     {
