@@ -803,7 +803,7 @@ class Base
 
     protected function prepareSortBy(array &$params, bool $withAcl = false): void
     {
-        if (empty($params['sortBy']) || !$withAcl) {
+        if (empty($params['sortBy']) || $params['sortBy'] === 'id' || !$withAcl) {
             return;
         }
 
