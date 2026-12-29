@@ -239,6 +239,7 @@
     "fieldNameConflictsWithSupertype": "The name \"%s\" is already used in the supertype \"%s\".",
     "fieldNameConflictsWithSubtype": "The name \"%s\" is already used in the subtype \"%s\".",
     "subtypeFieldIsReserved": "The name \"%s\" is reserved for subtypes.",
+    "columnNameIsTooLong": "The database column name \"%s\" is %d characters long, but the maximum is %d. Use a shorter System Name. Each uppercase letter counts as two characters.",
     "dragDropSortingCannotBeChanged": "The drag and drop sorting of the field \"%s\" is provided by the system or a module and cannot be changed.",
     "dragDropSortingFieldIsUsed": "The field \"%s\" already exists in the entity \"%s\", so the drag and drop sorting cannot be enabled."
   },

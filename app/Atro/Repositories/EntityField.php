@@ -23,6 +23,7 @@ use Atro\Core\Templates\Repositories\ReferenceData;
 use Atro\Core\DataManager;
 use Atro\Core\Utils\Util;
 use Atro\ORM\DB\RDB\Mapper;
+use Atro\ORM\DB\RDB\Query\QueryConverter;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\ORM\Entity as OrmEntity;
@@ -904,6 +905,8 @@ class EntityField extends ReferenceData
             $this->validateSubtypeNames($entity->get('foreignEntityId'), $entity->get('foreignCode'), $foreignType, false);
         }
 
+        $this->validateColumnNames($entity);
+
         $entity->id = "{$entity->get('entityId')}_{$entity->get('code')}";
         $entity->set('isCustom', true);
 
@@ -911,6 +914,100 @@ class EntityField extends ReferenceData
         $this->updateField($entity, []);
 
         return true;
+    }
+
+    protected function validateColumnNames(OrmEntity $entity): void
+    {
+        $code = $entity->get('code');
+        $type = $entity->get('type');
+
+        $this->validateColumnNamesLength($entity->get('entityId'), $this->getStoredFieldNames($entity));
+
+        if ($entity->isNew() && $type === 'linkMultiple' && $entity->get('relationType') !== 'manyToMany' && !empty($entity->get('foreignCode'))) {
+            $this->validateColumnNamesLength($entity->get('foreignEntityId'), [$entity->get('foreignCode') . 'Id']);
+        }
+
+        if ($entity->isNew() && $type === 'linkMultiple' && !empty($entity->get('dragDropSorting'))) {
+            $relationName = $entity->get('relationType') === 'manyToMany' ? $entity->get('relationName') : null;
+            $this->validateColumnNamesLength(
+                !empty($relationName) ? ucfirst($relationName) : $entity->get('foreignEntityId'),
+                [$this->getDragDropSortField($entity->get('entityId'), $code, ['relationName' => $relationName])]
+            );
+        }
+    }
+
+    protected function validateColumnNamesLength(string $entityName, array $fields): void
+    {
+        if ($this->getMetadata()->get(['scopes', $entityName, 'type']) === 'ReferenceData') {
+            return;
+        }
+
+        foreach ($fields as $field) {
+            $column = Util::toUnderScore($field);
+            if (strlen($column) > QueryConverter::MAX_IDENTIFIER_LENGTH) {
+                throw new BadRequest(sprintf(
+                    $this->getLanguage()->translate('columnNameIsTooLong', 'exceptions', 'EntityField'),
+                    $column,
+                    strlen($column),
+                    QueryConverter::MAX_IDENTIFIER_LENGTH
+                ));
+            }
+        }
+    }
+
+    protected function getStoredFieldNames(OrmEntity $entity): array
+    {
+        $code = $entity->get('code');
+        $type = $entity->get('type');
+
+        if (in_array($type, ['linkMultiple', 'foreign'], true)) {
+            return [];
+        }
+
+        $storedFields = array_filter(
+            in_array($type, ['rangeInt', 'rangeFloat'], true) ? [$code . 'From', $code . 'To'] : [$code],
+            fn(string $field) => empty($this->getMetadata()->get(['entityDefs', $entity->get('entityId'), 'fields', $field, 'notStorable']))
+        );
+
+        if (empty($storedFields)) {
+            return [];
+        }
+
+        $isMultilang = !empty($entity->get('isMultilang')) && !empty($this->getMetadata()->get(['fields', $type, 'multilingual']));
+        $hasUnit     = !empty($entity->get('measureId')) && in_array($type, ['int', 'float', 'rangeInt', 'rangeFloat', 'varchar'], true);
+        $hasPrefix   = !empty($entity->get('prefixEnabled')) && in_array($type, ['int', 'float', 'varchar'], true);
+
+        $names = $isMultilang ? $this->getDerivedNames($code, $type, true) : [$code];
+
+        $result = [];
+        foreach ($names as $name) {
+            switch ($type) {
+                case 'link':
+                case 'file':
+                    $result[] = $name . 'Id';
+                    break;
+                case 'linkParent':
+                    $result[] = $name . 'Id';
+                    $result[] = $name . 'Type';
+                    break;
+                case 'rangeInt':
+                case 'rangeFloat':
+                    array_push($result, ...array_values($storedFields));
+                    break;
+                default:
+                    $result[] = $name;
+            }
+
+            if ($hasUnit) {
+                $result[] = $name . 'UnitId';
+            }
+
+            if ($hasPrefix) {
+                $result[] = $name . 'PrefixId';
+            }
+        }
+
+        return $result;
     }
 
     public function isWithoutForeignField(OrmEntity $entity): bool
@@ -1047,6 +1144,13 @@ class EntityField extends ReferenceData
 
         if ($entity->isAttributeChanged('relationName')) {
             throw new BadRequest("Middle Table Name cannot be changed.");
+        }
+
+        foreach (['isMultilang', 'measureId', 'prefixEnabled'] as $param) {
+            if ($entity->isAttributeChanged($param) && !empty($entity->get($param))) {
+                $this->validateColumnNames($entity);
+                break;
+            }
         }
 
         $loadedData = $this->getMetadata()->loadData();
@@ -1476,6 +1580,8 @@ class EntityField extends ReferenceData
         if (!empty($this->getMetadata()->get(['entityDefs', $sortEntity, 'fields', $sortField]))) {
             throw new BadRequest(sprintf($this->getLanguage()->translate('dragDropSortingFieldIsUsed', 'exceptions', 'EntityField'), $sortField, $sortEntity));
         }
+
+        $this->validateColumnNamesLength($sortEntity, [$sortField]);
 
         $this->getMetadata()->set('entityDefs', $sortEntity, [
             'fields' => [

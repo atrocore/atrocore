@@ -235,7 +235,8 @@
         "invalidSlugFieldType": "Лише поля типу varchar, int або autoincrement можна позначити як слаг.",
         "fieldNameConflictsWithSupertype": "Назва «%s» уже використовується в надтипі «%s».",
         "fieldNameConflictsWithSubtype": "Назва «%s» уже використовується в підтипі «%s».",
-        "subtypeFieldIsReserved": "Назва «%s» зарезервована для підтипів."
+        "subtypeFieldIsReserved": "Назва «%s» зарезервована для підтипів.",
+        "columnNameIsTooLong": "Назва стовпця бази даних «%s» має довжину %d символів, а максимум — %d. Використайте коротшу системну назву. Кожна велика літера рахується як два символи."
     },
     "actions": {
         "resetToDefault": "Скинути до значень за замовчуванням"

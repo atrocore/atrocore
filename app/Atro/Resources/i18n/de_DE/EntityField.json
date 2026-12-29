@@ -235,7 +235,8 @@
         "invalidSlugFieldType": "Nur varchar-, int- oder Autoincrement-Felder können als Slug gekennzeichnet werden.",
         "fieldNameConflictsWithSupertype": "Der Name \"%s\" wird bereits im Obertyp \"%s\" verwendet.",
         "fieldNameConflictsWithSubtype": "Der Name \"%s\" wird bereits im Untertyp \"%s\" verwendet.",
-        "subtypeFieldIsReserved": "Der Name \"%s\" ist für Untertypen reserviert."
+        "subtypeFieldIsReserved": "Der Name \"%s\" ist für Untertypen reserviert.",
+        "columnNameIsTooLong": "Der Name der Datenbankspalte \"%s\" ist %d Zeichen lang, erlaubt sind höchstens %d. Verwenden Sie einen kürzeren Systemnamen. Jeder Großbuchstabe zählt als zwei Zeichen."
     },
     "actions": {
         "resetToDefault": "Auf Standardwert zurücksetzen"
