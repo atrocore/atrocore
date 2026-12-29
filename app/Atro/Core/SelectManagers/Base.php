@@ -1436,6 +1436,9 @@ class Base
         if (!empty($item['subQuery'])) {
             $link          = substr($attribute, -2) === 'Id' ? substr($attribute, 0, -2) : $attribute;
             $foreignEntity = $this->getMetadata()->get(['entityDefs', $this->entityType, 'links', $link, 'entity']) ?? $item['foreignEntity'] ?? null;
+            if (empty($foreignEntity) && $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields', $link, 'type']) === 'file') {
+                $foreignEntity = 'File';
+            }
             $foreignField  = $item['foreignField'] ?? 'id';
             if (!empty($foreignEntity)) {
                 $foreignRepository             = $this->getEntityManager()->getRepository($foreignEntity);
