@@ -73,7 +73,14 @@ On each run, the action:
 
 ### Calculate script fields
 
-The action of the type `Calculate Script Fields` recalculates the values of the script fields of all records.
+The action of the type `Calculate Script Fields` calculates the script fields and script attributes of the records that
+
+- have an empty script value, or
+- were changed since the last successful run of the action, for example by an import or a mass update.
+
+A record is saved only if a calculated value is different. A change in a related record, for example a new name of the brand, does not select the records that use it.
+
+The action is skipped while the jobs of its previous run are not finished.
 
 ### Send anonymous error reports
 
