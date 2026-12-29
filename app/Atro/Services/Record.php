@@ -83,15 +83,17 @@ class Record extends RecordService
         }
 
         if ($this->getMetadata()->get(['scopes', $entity->getEntityName(), 'type']) !== 'ReferenceData') {
+            $isExport = !empty($this->getMemoryStorage()->get('exportJobId'));
+
             foreach ($entity->entityDefs['fields'] as $field => $fieldDefs) {
                 $fieldDefs = $entity->entityDefs['fields'][$field];
 
                 if (!empty($fieldDefs['type']) && $fieldDefs['type'] === 'script' && !empty($fieldDefs['script'])
                     && $entity->has($field)
-                    && $entity->get($field) === null
+                    && ($isExport || $entity->get($field) === null)
                 ) {
                     $entity->_realtimeDisabled = true;
-                    $this->getRepository()->calculateScriptFields($entity);
+                    $this->getRepository()->calculateScriptFields($entity, !$isExport);
                     break;
                 }
             }
