@@ -236,6 +236,13 @@ If you need to access multiple attribute values and do not require channel- or l
 {{ product.your_attribute_code }}
 ```
 
+Script fields and script attributes store their last calculated value. To export up-to-date values, add the `prepareEntity` filter, which recalculates them during the export. Load the attributes first, otherwise script attributes are not recalculated:
+
+```twig
+{% set product = record | putAttributesToEntity | prepareEntity %}
+{{ product.your_script_attribute_code }}
+```
+
 ### Units in Configurator
 
 For fields or attributes that contain unit values, the following export options are available:
