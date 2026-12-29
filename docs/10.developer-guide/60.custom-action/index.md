@@ -220,6 +220,15 @@ class CleanupFoo extends AbstractJobAction
 
 The job is named after the action. When the action runs in an Action Set, the payload contains `actionSetLinkerId`, so the set continues once the job is finished.
 
+To prevent overlapping runs, override `getExclusiveJobTypes()` and return the job types of the action, including the types of the jobs its job creates. While one of these jobs is waiting or running, the action is skipped:
+
+```php
+protected function getExclusiveJobTypes(): array
+{
+    return ['CleanupFoo', 'CleanupFooChunk'];
+}
+```
+
 The work of such a type is always done in the background, so the type has one route, `POST /api/ActionType<Type>/{id}/<type>`, which creates the job and returns immediately. The type has no `Async` route and its detail layout has no `inBackground` field.
 
 ## Settings of an Action Type

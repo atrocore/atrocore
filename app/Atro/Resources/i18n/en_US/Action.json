@@ -115,7 +115,8 @@
     "actionSetExecutionDisabled": "The action '%s' cannot be executed in an action set.",
     "uniqueActionTypeExists": "Only one action of the type '%s' is allowed.",
     "actionIsUsedByScheduledJobs": "The action '%s' cannot be deleted, it is executed by the scheduled jobs: %s.",
-    "actionIsNotActive": "The action '%s' is not active."
+    "actionIsNotActive": "The action '%s' is not active.",
+    "previousRunIsNotFinished": "The action '%s' is skipped, because its previous run is not finished yet."
   },
   "subtypeGroups": {
     "records": "Create, Update and Delete Records",
