@@ -1076,6 +1076,7 @@ class Hierarchy extends Base
             return parent::createEntity($attachment);
         }
 
+        $this->normalizeParentInput($attachment);
         $this->prepareChildInputData($attachment);
 
         $id = parent::createEntity($attachment);
@@ -1133,6 +1134,13 @@ class Hierarchy extends Base
         }
     }
 
+    protected function normalizeParentInput(\stdClass $data): void
+    {
+        if (property_exists($data, 'parentId') && $data->parentId === '') {
+            $data->parentId = null;
+        }
+    }
+
     public function getInputParentsIds(\stdClass $data): ?array
     {
         $field = $this->getRepository()->isMultiParents() ? 'parentsIds' : 'parentId';
@@ -1148,6 +1156,8 @@ class Hierarchy extends Base
         if (!$this->isHierarchy()) {
             return parent::updateEntity($id, $data);
         }
+
+        $this->normalizeParentInput($data);
 
         if (property_exists($data, '_position') && property_exists($data, '_target') && property_exists($data, 'parentId')) {
             if (empty($entity = $this->getRepository()->get($id))) {

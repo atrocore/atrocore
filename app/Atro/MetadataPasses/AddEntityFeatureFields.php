@@ -112,6 +112,7 @@ final class AddEntityFeatureFields implements MetadataPassInterface
                 $relationEntityName = "{$scope}Hierarchy";
                 foreach ($data['entityDefs'][$relationEntityName]['fields'] ?? [] as $field => $fieldDefs) {
                     unset($fieldDefs['additionalField']);
+                    $fieldDefs['inheritanceDisabled'] = true;
                     $data['entityDefs'][$scope]['fields'][$field] = array_merge($fieldDefs, $data['entityDefs'][$scope]['fields'][$field] ?? []);
                 }
                 unset($data['entityDefs'][$relationEntityName], $data['scopes'][$relationEntityName], $data['clientDefs'][$relationEntityName]);
