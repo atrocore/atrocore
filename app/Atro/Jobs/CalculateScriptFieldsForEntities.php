@@ -19,6 +19,8 @@ class CalculateScriptFieldsForEntities extends AbstractJob implements JobInterfa
 {
     public function run(Job $job): void
     {
+        $modifiedSince = $this->getEntityManager()->getRepository('Job')->getLastSuccessfulStart('CalculateScriptFieldsForEntities');
+
         foreach ($this->getMetadata()->get('scopes') as $entityName => $scopeDefs) {
 
             if (empty($scopeDefs['type']) || $scopeDefs['type'] === 'ReferenceData') {
@@ -26,13 +28,14 @@ class CalculateScriptFieldsForEntities extends AbstractJob implements JobInterfa
             }
 
             $offset = 0;
+            $afterId = '';
             $limit = (int)$this->getConfig()->get('massUpdateMaxChunkSizeFor' . ucfirst($entityName));
             if (empty($limit)) {
                 $limit = $this->getConfig()->get('massUpdateMaxChunkSize', 3000);
             }
 
             while (true) {
-                $ids = $this->getEntityManager()->getRepository($entityName)->getEntitiesIdsWithNullScriptFields($offset, $limit);
+                $ids = $this->getEntityManager()->getRepository($entityName)->getIdsForScriptFieldsCalculation($modifiedSince, $afterId, $limit);
 
                 if (empty($ids)) {
                     break;
@@ -50,7 +53,8 @@ class CalculateScriptFieldsForEntities extends AbstractJob implements JobInterfa
                     ]
                 ]);
                 $this->getEntityManager()->saveEntity($jobEntity);
-                $offset += $limit;
+                $offset = $last;
+                $afterId = end($ids);
             }
         }
     }

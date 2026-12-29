@@ -1826,7 +1826,7 @@
     "ActionTypeUpdateCurrencyExchangeViaEcb": "Updates the currency exchange rates with the rates of the European Central Bank.",
     "ActionTypeFindMatches": "Finds the matching records by the active matching rules.",
     "ActionTypeCreateClusters": "Groups the matched records into clusters.",
-    "ActionTypeCalculateScriptFields": "Recalculates the values of the script fields of all records.",
+    "ActionTypeCalculateScriptFields": "Calculates the script fields of the records that have an empty script value or were changed since the last run.",
     "ActionTypeSendReports": "Sends the anonymous error reports to AtroCore. The reports are collected while the action is active.",
     "ActionTypeExecutePendingEntityActions": "Gives the pending actions with the related records, e.g. the inheritance of the values by the child records, to the jobs executing them in parallel.",
     "ActionTypeScanStorage": "Scans the storage and registers the files that were added or removed outside the system."

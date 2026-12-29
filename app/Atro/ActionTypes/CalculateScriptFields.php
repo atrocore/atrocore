@@ -21,4 +21,9 @@ class CalculateScriptFields extends AbstractJobAction
     {
         return 'CalculateScriptFieldsForEntities';
     }
+
+    protected function getExclusiveJobTypes(): array
+    {
+        return ['CalculateScriptFieldsForEntities', 'CalculateScriptFieldsForEntity'];
+    }
 }

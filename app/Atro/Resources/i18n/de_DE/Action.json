@@ -112,7 +112,8 @@
         "actionSetExecutionDisabled": "Die Aktion '%s' kann nicht in einem Aktionsset ausgeführt werden.",
         "uniqueActionTypeExists": "Es ist nur eine Aktion vom Typ '%s' erlaubt.",
         "actionIsUsedByScheduledJobs": "Die Aktion '%s' kann nicht gelöscht werden, sie wird von den geplanten Aufträgen ausgeführt: %s.",
-        "actionIsNotActive": "Die Aktion '%s' ist nicht aktiv."
+        "actionIsNotActive": "Die Aktion '%s' ist nicht aktiv.",
+        "previousRunIsNotFinished": "Die Aktion '%s' wird übersprungen, da ihre vorherige Ausführung noch nicht abgeschlossen ist."
     },
     "subtypeGroups": {
         "records": "Datensätze erstellen, aktualisieren und löschen",

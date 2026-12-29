@@ -1307,22 +1307,24 @@ class RDB extends \Espo\ORM\Repositories\RDB
             ->setParameter('false', false, ParameterType::BOOLEAN);
     }
 
-    public function getEntitiesIdsWithNullScriptFields(int $offset = 0, int $limit = 2000): array
+    public function getIdsForScriptFieldsCalculation(?string $modifiedSince, string $afterId, int $limit): array
     {
-        // we build the query to retrieve record with at least one script field null or one null attribute values;
         $table = Util::toUnderScore($this->entityType);
         $qb    = $this->getConnection()->createQueryBuilder()
             ->select('t.id')
             ->from($this->getConnection()->quoteIdentifier($table), 't')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
             ->distinct()
+            ->where('t.id > :afterId')
+            ->orderBy('t.id')
+            ->setMaxResults($limit)
+            ->setParameter('afterId', $afterId)
             ->setParameter('false', false, ParameterType::BOOLEAN)
             ->setParameter('true', true, ParameterType::BOOLEAN);
 
         $this->whereNotDeleted($qb, 't');
 
-        $conditions = [];
+        $includeModified = $modifiedSince !== null && $this->hasModifiedAt($this->entityType);
+        $conditions      = [];
 
         foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $fieldDefs) {
             if (!empty($fieldDefs['supertypeField'])) {
@@ -1331,6 +1333,10 @@ class RDB extends \Espo\ORM\Repositories\RDB
             if (!empty($fieldDefs['type']) && $fieldDefs['type'] === 'script' && !empty($fieldDefs['script'])) {
                 $conditions[] = 't.' . $this->getEntityManager()->getMapper()->toDb($field) . ' IS NULL';
             }
+        }
+
+        if ($includeModified && !empty($conditions)) {
+            $conditions[] = 't.modified_at >= :modifiedSince';
         }
 
         if ($this->getMetadata()->get(['scopes', $this->entityType, 'hasAttribute']) && class_exists('\AdvancedDataManagement\Module')) {
@@ -1360,10 +1366,18 @@ class RDB extends \Espo\ORM\Repositories\RDB
                 $conditions[] = "(ast.output_type = :$outputType AND at.$column IS NULL )";
                 $qb->setParameter($outputType, $outputType);
             }
+
+            if ($includeModified) {
+                $conditions[] = '(ast.id IS NOT NULL AND t.modified_at >= :modifiedSince)';
+            }
         }
 
         if (empty($conditions)) {
             return [];
+        }
+
+        if ($includeModified) {
+            $qb->setParameter('modifiedSince', $modifiedSince);
         }
 
         $qb->andWhere(join(' OR ', $conditions));

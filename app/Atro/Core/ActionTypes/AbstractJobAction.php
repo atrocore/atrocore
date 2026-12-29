@@ -30,6 +30,15 @@ abstract class AbstractJobAction extends AbstractAction
     {
         $action = $execution->get('action');
 
+        $exclusiveJobTypes = $this->getExclusiveJobTypes();
+        if (!empty($exclusiveJobTypes) && $this->getEntityManager()->getRepository('Job')->hasActiveJobs($exclusiveJobTypes)) {
+            $message = sprintf($this->container->get('language')->translate('previousRunIsNotFinished', 'exceptions', 'Action'), $action->get('name'));
+            $execution->set('statusMessage', $message);
+            $this->getEntityManager()->saveEntity($execution);
+
+            return ActionResultDTO::skipped($message);
+        }
+
         $payload = $this->getJobPayload($action);
         if (property_exists($input, 'actionSetLinkerId')) {
             $payload['actionSetLinkerId'] = $input->actionSetLinkerId;
@@ -46,6 +55,11 @@ abstract class AbstractJobAction extends AbstractAction
         $this->getEntityManager()->saveEntity($job);
 
         return ActionResultDTO::queued();
+    }
+
+    protected function getExclusiveJobTypes(): array
+    {
+        return [];
     }
 
     protected function getJobPayload(Entity $action): array

@@ -1820,7 +1820,7 @@
         "ActionTypeUpdateCurrencyExchangeViaEcb": "Aktualisiert die Wechselkurse mit den Kursen der Europäischen Zentralbank.",
         "ActionTypeFindMatches": "Findet die übereinstimmenden Datensätze anhand der aktiven Abgleichsregeln.",
         "ActionTypeCreateClusters": "Fasst die übereinstimmenden Datensätze zu Clustern zusammen.",
-        "ActionTypeCalculateScriptFields": "Berechnet die Werte der Skriptfelder aller Datensätze neu.",
+        "ActionTypeCalculateScriptFields": "Berechnet die Skriptfelder der Datensätze, die einen leeren Skriptwert haben oder seit der letzten Ausführung geändert wurden.",
         "ActionTypeSendReports": "Sendet die anonymen Fehlerberichte an AtroCore. Die Berichte werden gesammelt, solange die Aktion aktiv ist.",
         "ActionTypeScanStorage": "Scannt den Speicher und registriert die Dateien, die außerhalb des Systems hinzugefügt oder entfernt wurden."
     }

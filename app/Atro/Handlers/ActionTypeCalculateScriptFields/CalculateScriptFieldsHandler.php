@@ -22,7 +22,7 @@ use Atro\Core\Routing\Route;
         'POST',
     ],
     summary: 'Start Calculate Script Fields action',
-    description: 'Starts the specified Calculate Script Fields action: the work is done by a background job, the response is returned immediately. Recalculates the values of the script fields of all records.',
+    description: 'Starts the specified Calculate Script Fields action: the work is done by a background job, the response is returned immediately. Calculates the script fields of the records that have an empty script value or were changed since the last run.',
     tag: 'ActionTypeCalculateScriptFields',
     operationId: 'executeCalculateScriptFieldsAction',
     parameters: [
