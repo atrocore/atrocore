@@ -228,7 +228,8 @@
         "invalidSlugFieldType": "Solo i campi varchar, int o autoincremento possono essere contrassegnati come slug.",
         "fieldNameConflictsWithSupertype": "Il nome \"%s\" è già utilizzato nel supertipo \"%s\".",
         "fieldNameConflictsWithSubtype": "Il nome \"%s\" è già utilizzato nel sottotipo \"%s\".",
-        "subtypeFieldIsReserved": "Il nome \"%s\" è riservato ai sottotipi."
+        "subtypeFieldIsReserved": "Il nome \"%s\" è riservato ai sottotipi.",
+        "columnNameIsTooLong": "Il nome della colonna del database \"%s\" è lungo %d caratteri, ma il massimo è %d. Utilizzare un nome di sistema più breve. Ogni lettera maiuscola conta come due caratteri."
     },
     "actions": {
         "resetToDefault": "Ripristino delle impostazioni predefinite"

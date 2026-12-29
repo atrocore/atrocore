@@ -228,7 +228,8 @@
         "invalidSlugFieldType": "Csak varchar, int vagy autoincrement típusú mező jelölhető meg slugként.",
         "fieldNameConflictsWithSupertype": "A „%s” név már használatban van a „%s” szupertípusban.",
         "fieldNameConflictsWithSubtype": "A(z) „%s” név már használatban van a(z) „%s” altípus esetében.",
-        "subtypeFieldIsReserved": "A(z) „%s” név altípusok számára van fenntartva."
+        "subtypeFieldIsReserved": "A(z) „%s” név altípusok számára van fenntartva.",
+        "columnNameIsTooLong": "A(z) „%s” adatbázisoszlop neve %d karakter hosszú, a megengedett maximum %d. Használjon rövidebb rendszernevet. Minden nagybetű két karakternek számít."
     },
     "actions": {
         "resetToDefault": "Visszaállítás alapértelmezettre"

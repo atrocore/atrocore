@@ -228,7 +228,8 @@
         "invalidSlugFieldType": "Jako slug można oznaczyć tylko pola typu varchar, int lub autoinkrementujące.",
         "fieldNameConflictsWithSupertype": "Nazwa „%s” jest już używana w typie nadrzędnym „%s”.",
         "fieldNameConflictsWithSubtype": "Nazwa „%s” jest już używana w podtypie „%s”.",
-        "subtypeFieldIsReserved": "Nazwa „%s” jest zarezerwowana dla podtypów."
+        "subtypeFieldIsReserved": "Nazwa „%s” jest zarezerwowana dla podtypów.",
+        "columnNameIsTooLong": "Nazwa kolumny bazy danych „%s” ma długość %d znaków, a maksimum to %d. Należy użyć krótszej nazwy systemowej. Każda wielka litera liczy się jako dwa znaki."
     },
     "actions": {
         "resetToDefault": "Resetuj do domyślnego"

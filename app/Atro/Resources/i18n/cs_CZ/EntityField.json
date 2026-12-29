@@ -228,7 +228,8 @@
         "invalidSlugFieldType": "Jako slug lze označit pouze pole typu varchar, int nebo autoincrement.",
         "fieldNameConflictsWithSupertype": "Název „%s“ se již používá v nadtypu „%s“.",
         "fieldNameConflictsWithSubtype": "Název „%s“ se již používá v podtypu „%s“.",
-        "subtypeFieldIsReserved": "Název „%s“ je vyhrazen pro podtypy."
+        "subtypeFieldIsReserved": "Název „%s“ je vyhrazen pro podtypy.",
+        "columnNameIsTooLong": "Název databázového sloupce „%s“ má délku %d znaků, maximum je %d. Použijte kratší systémový název. Každé velké písmeno se počítá jako dva znaky."
     },
     "actions": {
         "resetToDefault": "Obnovení výchozího nastavení"

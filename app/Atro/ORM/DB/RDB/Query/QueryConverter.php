@@ -25,6 +25,7 @@ class QueryConverter
     public const TABLE_ALIAS = 't1';
     public const AGGREGATE_VALUE = 'aggregate_value';
     public const MAX_LOOKUP_SUBQUERY_ROWS = 1000;
+    public const MAX_IDENTIFIER_LENGTH = 63;
 
     protected static array $selectParamList
         = [
@@ -1310,7 +1311,12 @@ class QueryConverter
     public function fieldToAlias(string $field): string
     {
         if (!isset($this->selectFieldAliases[$field])) {
-            $this->selectFieldAliases[$field] = 'atro_' . Util::toUnderScore($this->sanitizeAlias(str_replace(':', '__twodot__', str_replace('.', '__dot__', $field))));
+            $alias = 'atro_' . Util::toUnderScore($this->sanitizeAlias(str_replace(':', '__twodot__', str_replace('.', '__dot__', $field))));
+            if (strlen($alias) > self::MAX_IDENTIFIER_LENGTH) {
+                $alias = 'atro_' . md5($field);
+            }
+
+            $this->selectFieldAliases[$field] = $alias;
         }
 
         return $this->selectFieldAliases[$field];
