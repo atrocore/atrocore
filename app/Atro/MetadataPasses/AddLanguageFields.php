@@ -104,7 +104,7 @@ final class AddLanguageFields implements MetadataPassInterface
                             $toSkip[] = $mField;
                         }
 
-                        foreach (['default', 'defaultValueType'] as $key) {
+                        foreach (['default', 'defaultValueType', 'defaultAttributes'] as $key) {
                             if (array_key_exists($key, $mParams)) {
                                 unset($mParams[$key]);
                             }

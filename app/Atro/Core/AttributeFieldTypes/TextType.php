@@ -26,8 +26,6 @@ class TextType extends AbstractFieldType
 
     protected Connection $conn;
 
-    private ?array $cachedLanguages = null;
-
     public function __construct(Container $container)
     {
         parent::__construct($container);
@@ -256,61 +254,6 @@ class TextType extends AbstractFieldType
         }
 
         $attributesDefs[$name] = $entity->entityDefs['fields'][$name];
-    }
-
-    protected function getLanguageMap(): array
-    {
-        if ($this->cachedLanguages !== null) {
-            return $this->cachedLanguages;
-        }
-
-        $this->cachedLanguages = [];
-        if (!empty($this->config->get('isMultilangActive'))) {
-            $referenceLanguages = $this->config->get('referenceData.Language', []);
-            $codeToName         = [];
-            foreach ($referenceLanguages as $v) {
-                $codeToName[$v['code']] = $v['name'];
-            }
-            foreach ($this->config->get('inputLanguageList', []) as $code) {
-                $this->cachedLanguages[$code] = $codeToName[$code] ?? $code;
-            }
-        }
-
-        return $this->cachedLanguages;
-    }
-
-    public function getAttributeLabel(array $row, string $languageCode, array $languages): string
-    {
-        $currentLocale = $this->getCachedCurrentLocale();
-        $nameKey       = $this->prepareKey('name', $row);
-
-        if (!empty($currentLocale)) {
-            if (!empty($currentLocale->get('displayLabelsInContentLanguage'))) {
-                if (!empty($row['name_' . strtolower($languageCode)])) {
-                    return $row['name_' . strtolower($languageCode)];
-                }
-            }
-
-            if (array_key_exists($currentLocale->get('languageCode'), $languages)) {
-                if ($languageCode === $currentLocale->get('languageCode')) {
-                    return $row[$nameKey];
-                }
-                if (empty($languageCode)) {
-                    foreach ($this->config->get('referenceData.Language', []) as $v) {
-                        if ($v['role'] === 'main') {
-                            return $row[$nameKey] . ' / ' . $v['name'];
-                        }
-                    }
-                }
-            }
-        }
-
-        $res = $row[$nameKey];
-        if (!empty($languageCode)) {
-            $res .= ' / ' . $languages[$languageCode];
-        }
-
-        return $res;
     }
 
     public function select(array $row, string $alias, QueryBuilder $qb, Mapper $mapper, array $params): void

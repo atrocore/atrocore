@@ -34,6 +34,7 @@ The following field types can be made multilingual in the AtroCore system:
 - [Text](../11.entity-management/02.data-types/index.md#text)
 - [Array](../11.entity-management/02.data-types/index.md#array)
 - [Boolean](../11.entity-management/02.data-types/index.md#boolean)
+- [File](../11.entity-management/02.data-types/index.md#file)
 
 To create multilingual fields, select the `Multilingual` checkbox when creating or editing fields. For detailed information about field creation and configuration, see [Fields and Attributes](../11.entity-management/03.fields-and-attributes/).
 

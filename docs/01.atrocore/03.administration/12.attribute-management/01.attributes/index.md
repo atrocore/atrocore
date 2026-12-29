@@ -165,7 +165,7 @@ If you do not need this panel, you can simply hide it from the [layout](../../..
 
 ## Multilingual Attributes
 
-It is possible to set the selected attributes as multilingual attributes. This makes it easy and convenient to manage the translations of product descriptions. The multilingual property is only applicable to text attribute types (Text, String, HTML and Markdown).
+It is possible to set the selected attributes as multilingual attributes. This makes it easy and convenient to manage the translations of product descriptions. The multilingual property is only applicable to text attribute types (Text, String, HTML and Markdown) and to the File type, where a separate file can be set per language.
 
 To make an attribute multilingual, select the corresponding checkbox on the attribute page.
 
