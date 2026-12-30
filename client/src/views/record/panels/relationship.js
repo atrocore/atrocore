@@ -249,7 +249,6 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                     };
                     linkActionItems.push(selectActionItem);
 
-                    debugger
                     const relationData = this.getRelationWithDetails();
                     if (relationData) {
                         linkActionItems.push({
