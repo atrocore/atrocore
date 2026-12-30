@@ -30,6 +30,24 @@ class Role extends \Atro\Core\ORM\Repositories\RDB
         'deleteAttributeValue'
     ];
 
+    public const DEFAULT_SCOPES = [
+        'UserProfile'         => [
+            'edit' => 'own'
+        ],
+        'NotificationProfile' => [
+            'create' => 'no',
+            'read'   => 'all',
+            'edit'   => 'no',
+            'delete' => 'no'
+        ],
+        'Job'                 => [
+            'create' => 'yes',
+            'read'   => 'own',
+            'edit'   => 'own',
+            'delete' => 'no'
+        ]
+    ];
+
     public static function createCacheKey(RoleEntity $role): string
     {
         return "role_acl_{$role->get('id')}";
@@ -120,9 +138,31 @@ class Role extends \Atro\Core\ORM\Repositories\RDB
     {
         parent::afterSave($entity, $options);
 
+        if ($entity->isNew() && empty($entity->_input->_duplicatingEntityId)) {
+            $this->createDefaultScopes($entity);
+        }
+
         $this
             ->getAclManager()
             ->clearAclCache();
+    }
+
+    protected function createDefaultScopes(Entity $role): void
+    {
+        $repository = $this->getEntityManager()->getRepository('RoleScope');
+
+        foreach (self::DEFAULT_SCOPES as $scope => $actions) {
+            $roleScope = $repository->get();
+            $roleScope->set([
+                'name'      => $scope,
+                'roleId'    => $role->get('id'),
+                'hasAccess' => true
+            ]);
+            foreach ($actions as $action => $level) {
+                $roleScope->set("{$action}Action", $level);
+            }
+            $repository->save($roleScope);
+        }
     }
 
     protected function getAclManager(): AclManager
