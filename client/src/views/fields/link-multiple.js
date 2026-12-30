@@ -410,7 +410,7 @@ Espo.define('views/fields/link-multiple', ['views/fields/base', 'views/fields/co
                     self.notify(false);
 
                     this.listenTo(dialog, 'select', function (models) {
-                        if (this.foreignScope !== 'File') {
+                        if (this.foreignScope !== 'File' || !dialog.hasView('upload')) {
                             this.clearView('dialog');
                         }
                         if (models.massRelate) {

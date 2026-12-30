@@ -70,42 +70,10 @@ class LinkMultipleType extends AbstractFieldType
             }
 
             if (!empty($value) && !empty($entityName)) {
-                $localizedNameColumn = Language::getLocalizedFieldName($this->em->getContainer(), $entityName, $foreignName);
-                $columns             = array_unique(['id', $foreignName, $localizedNameColumn]);
+                $names = $row['foreign_names'] ?? [];
 
-                $collectionDefs = $this->em->getContainer()->get('metadata')->get(['entityDefs', $entityName, 'collection']);
-                $defs           = [];
-                if (!empty($collectionDefs['sortBy'])) {
-                    $orderBy = $collectionDefs['sortBy'];
-                    $order   = 'ASC';
-                    if ($collectionDefs['asc'] === false) {
-                        $order = 'DESC';
-                    }
-                    if (!empty($this->em->getContainer()->get('metadata')->get(['entityDefs', $entityName, 'fields', $orderBy]))) {
-                        $defs['orderBy'] = $orderBy;
-                        $defs['order']   = $order;
-                    }
-                }
-
-                $collection = $this->em->getRepository($entityName)
-                    ->select($columns)
-                    ->where(['id' => $value])
-                    ->find($defs);
-
-                $names = [];
-                foreach ($collection as $foreign) {
-                    $names[$foreign->get('id')] = empty($foreign->get($localizedNameColumn)) ? $foreign->get($foreignName) : $foreign->get($localizedNameColumn);
-                }
-
-                if (!empty($defs)) {
-                    $ids = array_keys($names);
-                    foreach ($value as $id) {
-                        if (!in_array($id, $ids)) {
-                            $ids[] = $id;
-                        }
-                    }
-
-                    $entity->set($name . 'Ids', $ids);
+                if (!empty($this->getCollectionOrder($entityName))) {
+                    $entity->set($name . 'Ids', array_values(array_unique(array_merge(array_keys($names), $value))));
                 }
                 $entity->set($name . 'Names', $names);
             }
@@ -154,6 +122,35 @@ class LinkMultipleType extends AbstractFieldType
         }
 
         $attributesDefs[$name] = $entity->entityDefs['fields'][$name];
+    }
+
+    public function getForeignReference(array $row, array $locales): ?array
+    {
+        $entityName = $this->getSetting($row, 'entityType');
+        $ids        = @json_decode((string)($row['json_value'] ?? ''), true);
+        if (empty($entityName) || empty($ids) || !is_array($ids)) {
+            return null;
+        }
+
+        return [
+            'entityName'  => $entityName,
+            'foreignName' => $this->getSetting($row, 'entityField') ?? 'name',
+            'ids'         => $ids,
+            'order'       => $this->getCollectionOrder($entityName),
+        ];
+    }
+
+    protected function getCollectionOrder(string $entityName): array
+    {
+        $metadata       = $this->em->getContainer()->get('metadata');
+        $collectionDefs = $metadata->get(['entityDefs', $entityName, 'collection']);
+        $orderBy        = $collectionDefs['sortBy'] ?? null;
+
+        if (empty($orderBy) || empty($metadata->get(['entityDefs', $entityName, 'fields', $orderBy]))) {
+            return [];
+        }
+
+        return ['orderBy' => $orderBy, 'order' => ($collectionDefs['asc'] ?? true) === false ? 'DESC' : 'ASC'];
     }
 
     public function select(array $row, string $alias, QueryBuilder $qb, Mapper $mapper, array $params): void

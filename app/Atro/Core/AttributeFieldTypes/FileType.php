@@ -12,56 +12,15 @@
 namespace Atro\Core\AttributeFieldTypes;
 
 use Atro\Core\AttributeFieldConverter;
-use Atro\Core\Container;
-use Atro\ORM\DB\RDB\Mapper;
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\ORM\IEntity;
 
-class FileType extends AbstractFieldType
+class FileType extends LinkType
 {
-    protected string $column = 'reference_value';
-    protected Connection $conn;
-
-    public function __construct(Container $container)
-    {
-        parent::__construct($container);
-
-        $this->conn = $container->get('connection');
-    }
-
     public function convert(IEntity $entity, array $row, array &$attributesDefs, bool $skipValueProcessing = false): void
     {
         $name = AttributeFieldConverter::prepareFieldName($row);
 
-        $entity->fields[$name . 'Id'] = [
-            'type'                     => 'varchar',
-            'name'                     => $name,
-            'attributeId'              => $row['id'],
-            'column'                   => 'reference_value',
-            'required'                 => !empty($row['is_required']),
-            'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
-            'inheritanceDisabled'      => !empty($row['disable_inheritance'])
-        ];
-
-        $entity->fields[$name . 'Name'] = [
-            'type'        => 'varchar',
-            'attributeId' => $row['id'],
-            'notStorable' => true
-        ];
-
-        $entity->fields[$name . 'PathsData'] = [
-            'type'        => 'jsonObject',
-            'attributeId' => $row['id'],
-            'notStorable' => true
-        ];
-
-        if (empty($skipValueProcessing)) {
-            $entity->set($name . 'Id', $row[$entity->fields[$name . 'Id']['column']] ?? null);
-            $entity->set($name . 'Name', $row['file_name'] ?? null);
-        }
-
+        $this->addValueFields($entity, $row, $name, '', $skipValueProcessing);
 
         $attributeData = @json_decode($row['data'], true)['field'] ?? null;
         $attributesDefs[$name] = $entity->entityDefs['fields'][$name] = [
@@ -98,36 +57,28 @@ class FileType extends AbstractFieldType
         if (!empty($row['disable_field_value_lock'])) {
             $entity->entityDefs['fields'][$name]['disableFieldValueLock'] = true;
         }
-    }
 
-    public function select(array $row, string $alias, QueryBuilder $qb, Mapper $mapper, array $params): void
-    {
-        $name = AttributeFieldConverter::prepareFieldName($row);
-
-        $fileAlias = "{$alias}file";
-        $qb->leftJoin($alias, $this->conn->quoteIdentifier('file'), $fileAlias, "{$fileAlias}.id={$alias}.reference_value AND {$fileAlias}.deleted=:false AND {$alias}.attribute_id=:{$alias}AttributeId");
-
-        $qb->addSelect("{$fileAlias}.id as " . $mapper->getQueryConverter()->fieldToAlias($name . 'Id'));
-        $qb->addSelect("{$fileAlias}.name as " . $mapper->getQueryConverter()->fieldToAlias($name . 'Name'));
-
-        if ($name === $params['orderBy']) {
-            $qb->add('orderBy', $mapper->getQueryConverter()->fieldToAlias($name . 'Name') . ' ' . $params['order']);
+        if (!empty($row['is_multilang'])) {
+            $this->convertLanguages($entity, $row, $attributesDefs, $name, $skipValueProcessing);
         }
     }
 
-    public function getSelectCost(array $row): int
+    protected function addExtraValueFields(IEntity $entity, array $row, string $name): void
     {
-        return 3;
+        $entity->fields[$name . 'PathsData'] = [
+            'type'        => 'jsonObject',
+            'attributeId' => $row['id'],
+            'notStorable' => true
+        ];
     }
 
-    protected function convertWhere(IEntity $entity, array $attribute, array $item): array
+    protected function getForeignEntityName(array $row): ?string
     {
-        if (!empty($item['subQuery'])) {
-            $this->convertSubquery($entity, 'File', $item);
-        }
+        return 'File';
+    }
 
-        $item['attribute'] = 'referenceValue';
-
-        return $item;
+    protected function getForeignName(array $row): string
+    {
+        return 'name';
     }
 }

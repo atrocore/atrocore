@@ -1,5 +1,11 @@
 {
   "fields": {
+    "isMultilang": {
+      "type": "bool",
+      "hideMultilang": true,
+      "layoutDetailDisabled": true,
+      "layoutRemoveDisabled": true
+    },
     "entityType": {
       "type": "varchar",
       "view": "views/attribute/fields/entity-type",

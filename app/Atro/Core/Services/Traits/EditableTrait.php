@@ -178,7 +178,7 @@ trait EditableTrait
         }
 
         foreach ($this->getMetadata()->get(['entityDefs', $this->entityName, 'links'], []) as $link => $linkData) {
-            if (empty($attachment->{"{$link}Id"})) {
+            if (empty($attachment->{"{$link}Id"}) || empty($linkData['foreign'])) {
                 continue;
             }
 
@@ -482,6 +482,9 @@ trait EditableTrait
 
         foreach ($this->getAcl()->getScopeForbiddenAttributeList($this->entityType, 'edit') as $attribute) {
             unset($data->$attribute);
+            foreach (AttributeFieldConverter::getValueSuffixes($entity?->entityDefs['fields'][$attribute]['type'] ?? null) as $suffix) {
+                unset($data->{$attribute . $suffix});
+            }
             if (!empty($attributeId = $entity->fields[$attribute]['attributeId'] ?? null)) {
                 if (!empty($entity->_originalInput->__attributesToRemove)) {
                     $entity->_originalInput->__attributesToRemove = array_values(
@@ -559,10 +562,9 @@ trait EditableTrait
         }
 
         $activeLanguages = $this->resolveActiveLanguagesForInput($resolver, $data, $entity);
-        foreach ($this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []) as $field => $defs) {
-            if (!empty($defs['multilangLocale']) && !in_array($defs['multilangLocale'], $activeLanguages, true)) {
-                unset($data->$field);
-            }
+        $fieldsDefs = $this->getMetadata()->get(['entityDefs', $this->entityType, 'fields'], []);
+        foreach ($resolver->getInactiveValueNames($fieldsDefs, $activeLanguages) as $name) {
+            unset($data->$name);
         }
     }
 

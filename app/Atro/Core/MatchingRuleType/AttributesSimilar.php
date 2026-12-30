@@ -117,7 +117,8 @@ class AttributesSimilar extends FieldsSimilar
                     $isStageEmpty = true;
                     $isMasterEmpty = true;
                     $isEqual = true;
-                    foreach (array_unique([$column, $column . '1', 'reference_value', 'prefix_value']) as $key) {
+                    $languageColumns = array_filter(array_keys($stageRow ?? $masterRow), fn($key) => str_starts_with($key, 'reference_value_'));
+                    foreach (array_unique([$column, $column . '1', 'reference_value', 'prefix_value', ...$languageColumns]) as $key) {
                         $stageValue = $stageRow[$key] ?? null;
                         $masterValue = $masterRow[$key] ?? null;
                         $stageValue = $stageValue === '' ? null : $stageValue;

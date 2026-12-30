@@ -26,11 +26,8 @@ trait EntityTrait
             return $result;
         }
 
-        $activeLanguages = $this->get('activeLanguages');
-        foreach ($this->entityDefs['fields'] as $fieldName => $defs) {
-            if (!empty($defs['multilangLocale']) && !in_array($defs['multilangLocale'], $activeLanguages, true)) {
-                unset($result->$fieldName);
-            }
+        foreach ($resolver->getInactiveValueNames($this->entityDefs['fields'], $this->get('activeLanguages')) as $name) {
+            unset($result->$name);
         }
 
         return $result;
