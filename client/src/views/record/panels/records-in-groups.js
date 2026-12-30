@@ -103,7 +103,7 @@ Espo.define('views/record/panels/records-in-groups', ['views/record/panels/relat
                 data.scope = this.selectScope;
 
                 this.actionList.unshift({
-                    label: 'Select',
+                    label: 'Link',
                     action: this.defs.selectAction || 'selectRelated',
                     data: data,
                     acl: 'edit',

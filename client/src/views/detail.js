@@ -692,6 +692,7 @@ Espo.define('views/detail', ['views/main', 'lib!JsTree'], function (Dep) {
             this.createView('dialog', viewName, {
                 scope: scope,
                 multiple: data.multiple ?? true,
+                selectLabel: 'Link',
                 createButton: false,
                 listLayout: data.listLayout,
                 filters: filters,
@@ -1073,6 +1074,7 @@ Espo.define('views/detail', ['views/main', 'lib!JsTree'], function (Dep) {
             this.createView('dialog', viewName, {
                 scope: scope,
                 multiple: type !== 'belongsTo',
+                selectLabel: 'Link',
                 createButton: false,
                 allowSelectAllResult: !this.getMetadata().get(`clientDefs.${this.model.name}.relationshipPanels.${link}.disabledSelectAllResult`),
                 filters: filters,

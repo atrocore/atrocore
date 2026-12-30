@@ -464,6 +464,8 @@
         "Saved": "Gespeichert",
         "Error": "Fehler",
         "Select": "Auswählen",
+        "Link": "Verknüpfen",
+        "linkOneWithDetails": "Einen Datensatz mit Details verknüpfen",
         "Not valid": "Ungültig",
         "Please wait...": "Bitte warten...",
         "Please wait": "Bitte warten",
@@ -984,7 +986,7 @@
         "download": "Nachladen",
         "compare": "Vergleichen Sie",
         "removeAttribute": "Attribut löschen",
-        "select": "Wählen",
+        "select": "Auswahl erstellen",
         "inheritAllFromParent": "Vererben alles von Eltern",
         "fillFromChildren": "Aus untergeordneten Elementen füllen"
     },

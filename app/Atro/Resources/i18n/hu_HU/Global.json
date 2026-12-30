@@ -413,6 +413,8 @@
         "Saved": "Mentve",
         "Error": "Hiba",
         "Select": "Kiválasztás",
+        "Link": "Összekapcsolás",
+        "linkOneWithDetails": "Egy összekapcsolása részletekkel",
         "Not valid": "Érvénytelen",
         "Please wait...": "Kérjük, várjon...",
         "Please wait": "Kérjük, várjon",
@@ -802,7 +804,7 @@
         "download": "Letöltés",
         "compare": "Összehasonlítás",
         "removeAttribute": "Attribútum törlése",
-        "select": "Kiválasztás",
+        "select": "Kijelölés létrehozása",
         "inheritAllFromParent": "Összes öröklése a szülőtől",
         "fillFromChildren": "Kitöltés gyermekelemekből"
     },
