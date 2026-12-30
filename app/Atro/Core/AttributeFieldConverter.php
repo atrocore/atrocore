@@ -322,7 +322,6 @@ class AttributeFieldConverter
             'av.reference_value',
             'av.prefix_value',
             'av.json_value',
-            'f.name as file_name',
             'p.value as prefix_name',
             'ag.id as attribute_group_id',
             'ag.name as attribute_group_name',
@@ -356,6 +355,7 @@ class AttributeFieldConverter
         foreach ($locales as $locale) {
             $select[] = 'av.varchar_value_' . $locale;
             $select[] = 'av.text_value_' . $locale;
+            $select[] = 'av.reference_value_' . $locale;
         }
 
         $qb = $this->conn->createQueryBuilder()
@@ -363,13 +363,11 @@ class AttributeFieldConverter
             ->from("{$tableName}_attribute_value", 'av')
             ->innerJoin('av', $this->conn->quoteIdentifier('attribute'), 'a', 'a.id=av.attribute_id AND a.deleted=:false')
             ->leftJoin('a', 'attribute_group', 'ag', 'ag.id=a.attribute_group_id AND ag.deleted=:false')
-            ->leftJoin('av', $this->conn->quoteIdentifier('file'), 'f', 'f.id=av.reference_value AND a.type=:fileType AND f.deleted=:false')
             ->leftJoin('av', $this->conn->quoteIdentifier('prefix'), 'p', 'p.id=av.prefix_value AND p.deleted=:false')
             ->where("av.{$tableName}_id=:id")
             ->orderBy('a.sort_order', 'ASC')
             ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->setParameter('id', $entity->get('id'))
-            ->setParameter('fileType', 'file');
+            ->setParameter('id', $entity->get('id'));
 
         if (class_exists("\\Pim\\Module")) {
             $qb->leftJoin('a', $this->conn->quoteIdentifier('channel'), 'c', 'c.id=a.channel_id AND c.deleted=:false');
@@ -526,6 +524,8 @@ class AttributeFieldConverter
             }
         }
 
+        $res = $this->addForeignNames($res, $locales);
+
         $attributePanelsIds = array_column($this->config->get('referenceData.AttributePanel', []), 'id');
 
         $attributesDefs = [];
@@ -569,6 +569,86 @@ class AttributeFieldConverter
         $entity->hasAllEntityAttributes = true;
     }
 
+
+    public static function getValueSuffixes(?string $fieldType): array
+    {
+        return match ($fieldType) {
+            'file'  => ['Id', 'Name', 'PathsData'],
+            'link'  => ['Id', 'Name'],
+            default => ['']
+        };
+    }
+
+    protected function addForeignNames(array $rows, array $locales): array
+    {
+        $references = [];
+        $entities   = [];
+        foreach ($rows as $k => $row) {
+            $reference = $this->getFieldType($row['type'])->getForeignReference($row, $locales);
+            if ($reference === null) {
+                continue;
+            }
+
+            $references[$k] = $reference;
+
+            $entityName = $reference['entityName'];
+            $entities[$entityName] ??= ['foreignNames' => [], 'ids' => [], 'order' => []];
+
+            $entities[$entityName]['foreignNames'][$reference['foreignName']] = $reference['foreignName'];
+            $entities[$entityName]['ids']   = array_merge($entities[$entityName]['ids'], array_values($reference['ids']));
+            $entities[$entityName]['order'] = $entities[$entityName]['order'] ?: ($reference['order'] ?? []);
+        }
+
+        $names = [];
+        foreach ($entities as $entityName => $data) {
+            $names[$entityName] = $this->getForeignNames($entityName, $data['foreignNames'], array_values(array_unique($data['ids'])), $data['order']);
+        }
+
+        foreach ($references as $k => $reference) {
+            $foreignNames = $names[$reference['entityName']][$reference['foreignName']] ?? [];
+
+            $rows[$k]['foreign_names'] = array_intersect_key($foreignNames, array_flip($reference['ids']));
+        }
+
+        return $rows;
+    }
+
+    protected function getForeignNames(string $entityName, array $foreignNames, array $ids, array $order): array
+    {
+        $names        = [];
+        $foreignNames = array_filter(
+            $foreignNames,
+            fn(string $foreignName) => $foreignName === 'id' || !empty($this->metadata->get(['entityDefs', $entityName, 'fields', $foreignName]))
+        );
+
+        if (empty($foreignNames)) {
+            return $names;
+        }
+
+        try {
+            $localizedNames = array_map(
+                fn(string $foreignName) => Language::getLocalizedFieldName($this->container, $entityName, $foreignName),
+                $foreignNames
+            );
+
+            $collection = $this->container->get('entityManager')->getRepository($entityName)
+                ->select(array_values(array_unique(array_merge(['id'], array_values($foreignNames), array_values($localizedNames)))))
+                ->where(['id' => $ids])
+                ->find($order);
+
+            foreach ($collection as $foreign) {
+                foreach ($localizedNames as $foreignName => $localizedName) {
+                    $localizedValue = $foreign->get($localizedName);
+
+                    $names[$foreignName][$foreign->get('id')] = trim((string)$localizedValue) !== '' ? $localizedValue : $foreign->get($foreignName);
+                }
+            }
+        } catch (\Throwable $e) {
+            $GLOBALS['log']->error("Loading names of '$entityName' records failed: {$e->getMessage()}");
+        }
+
+        return $names;
+    }
 
     protected function getActiveLanguages(IEntity $entity): ?array
     {

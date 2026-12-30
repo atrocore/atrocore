@@ -40,6 +40,7 @@ class EntityField extends ReferenceData
         '_meta',
         'supertype',
         'relationType',
+        'isMirrorField',
         'foreignEntity',
         'foreignCode',
         'relationName',
@@ -192,9 +193,8 @@ class EntityField extends ReferenceData
                 $fieldDefs['dragDropSortingLocked'] = !$this->isDragDropSortingChangeable($entityName, $fieldName, $linkDefs);
             }
             if ($fieldDefs['type'] === 'link') {
-                $fieldDefs['relationType'] = ($linkDefs['type'] ?? null) === 'hasOne'
-                    ? 'oneToOne'
-                    : $linkDefs['relationType'] ?? 'manyToOne';
+                $fieldDefs['isMirrorField'] = ($linkDefs['type'] ?? null) === 'hasOne';
+                $fieldDefs['relationType'] = $fieldDefs['isMirrorField'] ? 'oneToOne' : $linkDefs['relationType'] ?? 'manyToOne';
             }
             if (!empty($linkDefs['entity'])) {
                 $fieldDefs['foreignEntityId']   = $linkDefs['entity'];
@@ -391,6 +391,10 @@ class EntityField extends ReferenceData
 
         $this->validateDefaultValue($entity);
         $this->validateModifiedExtended($entity);
+
+        if ($this->getMetadata()->get("entityDefs.{$entity->get('entityId')}.links.{$entity->get('code')}.type") === 'hasOne') {
+            $entity->set('isMultilang', $entity->getFetched('isMultilang'));
+        }
 
         if (!empty($entity->get('pattern')) && ($entity->isNew() || $entity->isAttributeChanged('pattern'))) {
             if (!RegexUtil::validate($entity->get('pattern'))) {
@@ -901,7 +905,7 @@ class EntityField extends ReferenceData
 
         if (in_array($entity->get('type'), ['link', 'linkMultiple']) && !empty($entity->get('foreignEntityId')) && !empty($entity->get('foreignCode'))) {
             $foreignType = $entity->get('type') === 'link' && $entity->get('relationType') === 'oneToOne' ? 'link' : 'linkMultiple';
-            $this->validateSubtypeNames($entity->get('foreignEntityId'), $entity->get('foreignCode'), $foreignType, false);
+            $this->validateSubtypeNames($entity->get('foreignEntityId'), $entity->get('foreignCode'), $foreignType, $entity->get('type') === 'link' && !empty($entity->get('isMultilang')));
         }
 
         $entity->id = "{$entity->get('entityId')}_{$entity->get('code')}";
@@ -1000,19 +1004,23 @@ class EntityField extends ReferenceData
 
     protected function getDerivedNames(string $field, string $type, bool $isMultilang): array
     {
-        $names = [$field];
-
-        if ($type === 'link') {
-            $names[] = $field . 'Id';
-            $names[] = $field . 'Name';
-        } elseif ($type === 'linkMultiple') {
-            $names[] = $field . 'Ids';
-            $names[] = $field . 'Names';
-        }
-
+        $fields = [$field];
         if ($isMultilang) {
             foreach ($this->getConfig()->get('inputLanguageList', []) as $locale) {
-                $names[] = $field . ucfirst(Util::toCamelCase(strtolower($locale)));
+                $fields[] = $field . ucfirst(Util::toCamelCase(strtolower($locale)));
+            }
+        }
+
+        $names = [];
+        foreach ($fields as $name) {
+            $names[] = $name;
+
+            if ($type === 'link') {
+                $names[] = $name . 'Id';
+                $names[] = $name . 'Name';
+            } elseif ($type === 'linkMultiple') {
+                $names[] = $name . 'Ids';
+                $names[] = $name . 'Names';
             }
         }
 

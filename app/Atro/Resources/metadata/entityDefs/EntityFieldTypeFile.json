@@ -1,5 +1,27 @@
 {
   "fields": {
+    "isMultilang": {
+      "type": "bool",
+      "tooltip": true,
+      "conditionalProperties": {
+        "readOnly": {
+          "conditionGroup": [
+            {
+              "type": "isFalse",
+              "attribute": "customizable"
+            }
+          ]
+        },
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isEmpty",
+              "attribute": "multilangField"
+            }
+          ]
+        }
+      }
+    },
     "duplicateIgnore": {
       "type": "bool",
       "tooltip": true

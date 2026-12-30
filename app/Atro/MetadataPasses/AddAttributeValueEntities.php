@@ -93,8 +93,9 @@ final class AddAttributeValueEntities implements MetadataPassInterface
                             "isMultilang" => true
                         ],
                         "referenceValue" => [
-                            "type"      => "varchar",
-                            "maxLength" => 50
+                            "type"        => "varchar",
+                            "maxLength"   => 50,
+                            "isMultilang" => true
                         ],
                         "prefixValue"    => [
                             "type" => "varchar",

@@ -34,7 +34,9 @@
         {
           "name": "required"
         },
-        false
+        {
+          "name": "isMultilang"
+        }
       ],
       [
         {
