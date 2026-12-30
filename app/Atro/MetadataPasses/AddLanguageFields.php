@@ -67,7 +67,7 @@ final class AddLanguageFields implements MetadataPassInterface
 
                 $multilingual = !empty($data['fields'][$params['type']]['multilingual']);
 
-                if ($multilingual && !empty($params['isMultilang'])) {
+                if ($multilingual && !empty($params['isMultilang']) && ($rows['links'][$field]['type'] ?? null) !== 'hasOne') {
                     $newFields[$field]['lingualFields'] = [];
                     foreach ($locales as $locale) {
                         $preparedLocale = ucfirst(Util::toCamelCase(strtolower($locale)));
@@ -117,6 +117,7 @@ final class AddLanguageFields implements MetadataPassInterface
                         if ($params['type'] === 'link' && !empty($rows['links'][$field])) {
                             $data['entityDefs'][$scope]['links'][$mField] = $rows['links'][$field];
                             $languageLinks[] = [$scope, $field, $mField, $locale];
+                            $this->copyInheritanceRestriction($data, $scope, $field, $mField);
                         }
                     }
                     $newFields[$field]['lingualFields'] = array_values($newFields[$field]['lingualFields']);
@@ -127,6 +128,10 @@ final class AddLanguageFields implements MetadataPassInterface
 
         foreach ($languageLinks as [$scope, $field, $mField, $locale]) {
             $this->addReverseLanguageLink($data, $scope, $field, $mField, $locale);
+        }
+
+        foreach ($languageLinks as [$scope, $field, $mField]) {
+            $this->markMirrorFieldAsMultilingual($data, $data['entityDefs'][$scope]['links'][$field], $data['entityDefs'][$scope]['links'][$mField]);
         }
     }
 
@@ -152,6 +157,27 @@ final class AddLanguageFields implements MetadataPassInterface
             $data['entityDefs'][$foreignScope]['fields'][$languageCode] ?? [],
             ['isCustom' => false, 'required' => false, 'multilangField' => $foreign, 'multilangLocale' => $locale]
         );
+
+        $this->copyInheritanceRestriction($data, $foreignScope, $foreign, $languageCode);
+    }
+
+    private function markMirrorFieldAsMultilingual(array &$data, array $linkDefs, array $languageLinkDefs): void
+    {
+        if (($linkDefs['relationType'] ?? null) !== 'oneToOne' || empty($languageLinkDefs['foreign'])) {
+            return;
+        }
+
+        $mirrorField = &$data['entityDefs'][$linkDefs['entity']]['fields'][$linkDefs['foreign']];
+
+        $mirrorField['isMultilang']     = true;
+        $mirrorField['lingualFields'][] = $languageLinkDefs['foreign'];
+    }
+
+    private function copyInheritanceRestriction(array &$data, string $scope, string $field, string $languageField): void
+    {
+        if (in_array($field, $data['scopes'][$scope]['mandatoryUnInheritedFields'] ?? [], true)) {
+            $data['scopes'][$scope]['mandatoryUnInheritedFields'][] = $languageField;
+        }
     }
 
     private function setTranslationRequiredLanguage(array &$data): void

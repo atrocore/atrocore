@@ -41,6 +41,7 @@ class EntityField extends ReferenceData
         '_meta',
         'supertype',
         'relationType',
+        'isMirrorField',
         'foreignEntity',
         'foreignCode',
         'relationName',
@@ -193,9 +194,8 @@ class EntityField extends ReferenceData
                 $fieldDefs['dragDropSortingLocked'] = !$this->isDragDropSortingChangeable($entityName, $fieldName, $linkDefs);
             }
             if ($fieldDefs['type'] === 'link') {
-                $fieldDefs['relationType'] = ($linkDefs['type'] ?? null) === 'hasOne'
-                    ? 'oneToOne'
-                    : $linkDefs['relationType'] ?? 'manyToOne';
+                $fieldDefs['isMirrorField'] = ($linkDefs['type'] ?? null) === 'hasOne';
+                $fieldDefs['relationType'] = $fieldDefs['isMirrorField'] ? 'oneToOne' : $linkDefs['relationType'] ?? 'manyToOne';
             }
             if (!empty($linkDefs['entity'])) {
                 $fieldDefs['foreignEntityId']   = $linkDefs['entity'];
@@ -393,8 +393,8 @@ class EntityField extends ReferenceData
         $this->validateDefaultValue($entity);
         $this->validateModifiedExtended($entity);
 
-        if ($entity->get('type') === 'link' && $entity->get('relationType') === 'oneToOne') {
-            $entity->set('isMultilang', false);
+        if ($this->getMetadata()->get("entityDefs.{$entity->get('entityId')}.links.{$entity->get('code')}.type") === 'hasOne') {
+            $entity->set('isMultilang', $entity->getFetched('isMultilang'));
         }
 
         if (!empty($entity->get('pattern')) && ($entity->isNew() || $entity->isAttributeChanged('pattern'))) {
