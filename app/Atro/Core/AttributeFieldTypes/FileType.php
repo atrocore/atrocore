@@ -12,30 +12,10 @@
 namespace Atro\Core\AttributeFieldTypes;
 
 use Atro\Core\AttributeFieldConverter;
-use Atro\Core\Container;
-use Atro\Core\Utils\Util;
-use Atro\ORM\DB\RDB\Mapper;
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Query\QueryBuilder;
 use Espo\ORM\IEntity;
 
-class FileType extends AbstractFieldType
+class FileType extends LinkType
 {
-    protected string $column = 'reference_value';
-    protected Connection $conn;
-
-    public function __construct(Container $container)
-    {
-        parent::__construct($container);
-
-        $this->conn = $container->get('connection');
-    }
-
-    public static function getValueSuffixes(?string $fieldType): array
-    {
-        return $fieldType === 'file' ? ['Id', 'Name', 'PathsData'] : [''];
-    }
-
     public function convert(IEntity $entity, array $row, array &$attributesDefs, bool $skipValueProcessing = false): void
     {
         $name = AttributeFieldConverter::prepareFieldName($row);
@@ -83,127 +63,22 @@ class FileType extends AbstractFieldType
         }
     }
 
-    protected function convertLanguages(IEntity $entity, array $row, array &$attributesDefs, string $name, bool $skipValueProcessing): void
+    protected function addExtraValueFields(IEntity $entity, array $row, string $name): void
     {
-        $languages      = $this->getLanguageMap();
-        $fieldLanguages = isset($row['active_languages']) ? array_intersect_key($languages, array_flip($row['active_languages'])) : $languages;
-
-        foreach (array_keys($fieldLanguages) as $language) {
-            $languageName = $this->getLanguageFieldName($name, $language);
-
-            $this->addValueFields($entity, $row, $languageName, '_' . strtolower($language), $skipValueProcessing);
-
-            $attributesDefs[$languageName] = $entity->entityDefs['fields'][$languageName] = array_merge($entity->entityDefs['fields'][$name], [
-                'name'            => $languageName,
-                'label'           => $this->getAttributeLabel($row, $language, $languages),
-                'multilangField'  => $name,
-                'multilangLocale' => $language,
-            ]);
-        }
-
-        $entity->entityDefs['fields'][$name]['isMultilang'] = true;
-        $entity->entityDefs['fields'][$name]['label']       = $this->getAttributeLabel($row, '', $languages);
-
-        $attributesDefs[$name] = $entity->entityDefs['fields'][$name];
-    }
-
-    protected function addValueFields(IEntity $entity, array $row, string $name, string $columnSuffix, bool $skipValueProcessing): void
-    {
-        $column = $this->column . $columnSuffix;
-
-        $entity->fields[$name . 'Id'] = [
-            'type'                     => 'varchar',
-            'name'                     => $name,
-            'attributeId'              => $row['id'],
-            'column'                   => $column,
-            'required'                 => !empty($row['is_required']),
-            'modifiedExtendedDisabled' => !empty($row['modified_extended_disabled']),
-            'duplicateIgnore'          => !empty($row['duplicate_ignore']),
-            'inheritanceDisabled'      => !empty($row['disable_inheritance'])
-        ];
-
-        $entity->fields[$name . 'Name'] = [
-            'type'        => 'varchar',
-            'attributeId' => $row['id'],
-            'notStorable' => true
-        ];
-
         $entity->fields[$name . 'PathsData'] = [
             'type'        => 'jsonObject',
             'attributeId' => $row['id'],
             'notStorable' => true
         ];
-
-        if (!$skipValueProcessing) {
-            $entity->set($name . 'Id', $row[$column] ?? null);
-            $entity->set($name . 'Name', $row['foreign_names'][$row[$column] ?? ''] ?? null);
-        }
     }
 
-    public function getForeignReference(array $row, array $locales): ?array
+    protected function getForeignEntityName(array $row): ?string
     {
-        $ids = [$row[$this->column] ?? null];
-        if (!empty($row['is_multilang'])) {
-            foreach ($locales as $locale) {
-                $ids[] = $row["{$this->column}_$locale"] ?? null;
-            }
-        }
-
-        $ids = array_filter($ids);
-
-        return empty($ids) ? null : ['entityName' => 'File', 'foreignName' => 'name', 'ids' => $ids];
+        return 'File';
     }
 
-    protected function getLanguageFieldName(string $name, string $language): string
+    protected function getForeignName(array $row): string
     {
-        return $name . ucfirst(Util::toCamelCase(strtolower($language)));
-    }
-
-    public function select(array $row, string $alias, QueryBuilder $qb, Mapper $mapper, array $params): void
-    {
-        $name = AttributeFieldConverter::prepareFieldName($row);
-
-        $this->selectFile($name, '', $alias, $qb, $mapper, $params);
-
-        if (!empty($row['is_multilang'])) {
-            foreach (array_keys($this->getLanguageMap()) as $language) {
-                $this->selectFile($this->getLanguageFieldName($name, $language), '_' . strtolower($language), $alias, $qb, $mapper, $params);
-            }
-        }
-    }
-
-    protected function selectFile(string $name, string $columnSuffix, string $alias, QueryBuilder $qb, Mapper $mapper, array $params): void
-    {
-        $fileAlias = "{$alias}file{$columnSuffix}";
-        $column    = $this->column . $columnSuffix;
-
-        $qb->leftJoin($alias, $this->conn->quoteIdentifier('file'), $fileAlias, "{$fileAlias}.id={$alias}.{$column} AND {$fileAlias}.deleted=:false AND {$alias}.attribute_id=:{$alias}AttributeId");
-
-        $qb->addSelect("{$fileAlias}.id as " . $mapper->getQueryConverter()->fieldToAlias($name . 'Id'));
-        $qb->addSelect("{$fileAlias}.name as " . $mapper->getQueryConverter()->fieldToAlias($name . 'Name'));
-
-        if ($name === $params['orderBy']) {
-            $qb->add('orderBy', $mapper->getQueryConverter()->fieldToAlias($name . 'Name') . ' ' . $params['order']);
-        }
-    }
-
-    public function getSelectCost(array $row): int
-    {
-        return 3 * (1 + (!empty($row['is_multilang']) ? count($this->getLanguageMap()) : 0));
-    }
-
-    protected function convertWhere(IEntity $entity, array $attribute, array $item): array
-    {
-        if (!empty($item['subQuery'])) {
-            $this->convertSubquery($entity, 'File', $item);
-        }
-
-        $item['attribute'] = 'referenceValue';
-
-        if (!empty($attribute['is_multilang']) && !empty($item['language']) && $item['language'] !== 'main') {
-            $item['attribute'] = $this->getLanguageFieldName($item['attribute'], $item['language']);
-        }
-
-        return $item;
+        return 'name';
     }
 }

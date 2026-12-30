@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Atro\Core\Services\Traits;
 
 use Atro\Core\AttributeFieldConverter;
-use Atro\Core\AttributeFieldTypes\FileType;
 use Atro\Core\EventManager\Event;
 use Atro\Core\Exceptions\BadRequest;
 use Atro\Core\Exceptions\Conflict;
@@ -178,7 +177,7 @@ trait EditableTrait
         }
 
         foreach ($this->getMetadata()->get(['entityDefs', $this->entityName, 'links'], []) as $link => $linkData) {
-            if (empty($attachment->{"{$link}Id"})) {
+            if (empty($attachment->{"{$link}Id"}) || empty($linkData['foreign'])) {
                 continue;
             }
 
@@ -482,7 +481,7 @@ trait EditableTrait
 
         foreach ($this->getAcl()->getScopeForbiddenAttributeList($this->entityType, 'edit') as $attribute) {
             unset($data->$attribute);
-            foreach (FileType::getValueSuffixes($entity?->entityDefs['fields'][$attribute]['type'] ?? null) as $suffix) {
+            foreach (AttributeFieldConverter::getValueSuffixes($entity?->entityDefs['fields'][$attribute]['type'] ?? null) as $suffix) {
                 unset($data->{$attribute . $suffix});
             }
             if (!empty($attributeId = $entity->fields[$attribute]['attributeId'] ?? null)) {

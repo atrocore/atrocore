@@ -46,6 +46,7 @@ final class AddLanguageFields implements MetadataPassInterface
             return;
         }
 
+        $languageLinks = [];
         foreach ($data['entityDefs'] as $scope => $rows) {
             if (!isset($rows['fields']) || !is_array($rows['fields'])) {
                 continue 1;
@@ -111,12 +112,45 @@ final class AddLanguageFields implements MetadataPassInterface
                         }
 
                         $newFields[$mField] = $mParams;
+
+                        if ($params['type'] === 'link' && !empty($rows['links'][$field])) {
+                            $data['entityDefs'][$scope]['links'][$mField] = $rows['links'][$field];
+                            $languageLinks[] = [$scope, $field, $mField, $locale];
+                        }
                     }
                     $newFields[$field]['lingualFields'] = array_values($newFields[$field]['lingualFields']);
                 }
             }
             $data['entityDefs'][$scope]['fields'] = $newFields;
         }
+
+        foreach ($languageLinks as [$scope, $field, $mField, $locale]) {
+            $this->addReverseLanguageLink($data, $scope, $field, $mField, $locale);
+        }
+    }
+
+    private function addReverseLanguageLink(array &$data, string $scope, string $field, string $languageField, string $locale): void
+    {
+        $linkDefs      = $data['entityDefs'][$scope]['links'][$field];
+        $foreignScope  = $linkDefs['entity'] ?? '';
+        $foreign       = $linkDefs['foreign'] ?? '';
+        $foreignParams = $data['entityDefs'][$foreignScope]['fields'][$foreign] ?? null;
+        $foreignLink   = $data['entityDefs'][$foreignScope]['links'][$foreign] ?? null;
+        $languageCode  = $foreign . ucfirst(Util::toCamelCase(strtolower($locale)));
+
+        if (empty($foreignParams) || empty($foreignLink) || isset($data['entityDefs'][$foreignScope]['fields'][$languageCode]['type'])) {
+            unset($data['entityDefs'][$scope]['links'][$languageField]['foreign']);
+            return;
+        }
+
+        $data['entityDefs'][$scope]['links'][$languageField]['foreign'] = $languageCode;
+
+        $data['entityDefs'][$foreignScope]['links'][$languageCode]  = array_merge($foreignLink, ['foreign' => $languageField]);
+        $data['entityDefs'][$foreignScope]['fields'][$languageCode] = array_merge(
+            $foreignParams,
+            $data['entityDefs'][$foreignScope]['fields'][$languageCode] ?? [],
+            ['isCustom' => false, 'required' => false, 'multilangField' => $foreign, 'multilangLocale' => $locale]
+        );
     }
 
     private function setTranslationRequiredLanguage(array &$data): void
