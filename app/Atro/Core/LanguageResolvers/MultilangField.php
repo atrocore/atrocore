@@ -90,7 +90,7 @@ class MultilangField extends AbstractLanguageResolver
             }
 
             foreach ($entityDefs['fields'] ?? [] as $field => $fieldDefs) {
-                if (!empty($fieldDefs['multilangField']) && ($fieldDefs['type'] ?? null) === 'linkMultiple') {
+                if (!empty($fieldDefs['multilangField']) && empty($entityDefs['fields'][$fieldDefs['multilangField']]['isMultilang'])) {
                     foreach (self::CATEGORIES as $category) {
                         yield new TranslationKeyDTO($scope, $category, $field);
                     }

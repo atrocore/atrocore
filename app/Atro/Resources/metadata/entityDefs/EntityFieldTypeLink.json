@@ -19,15 +19,17 @@
               "attribute": "multilangField"
             },
             {
-              "type": "notIn",
-              "attribute": "relationType",
-              "value": [
-                "oneToOne"
-              ]
+              "type": "isFalse",
+              "attribute": "isMirrorField"
             }
           ]
         }
       }
+    },
+    "isMirrorField": {
+      "type": "bool",
+      "notStorable": true,
+      "readOnly": true
     },
     "foreignCode": {
       "type": "varchar",

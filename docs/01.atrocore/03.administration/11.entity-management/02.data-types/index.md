@@ -317,7 +317,7 @@ Reference to another entity record. Creates relationships between different enti
 - **Dropdown**: Displays the field as a dropdown selection in the UI.
 - **Records per page (select dialog)**: Sets the number of records shown per page when selecting a value via the dialog.
 - **Filter Results**: Specifies the [selectable values](../03.fields-and-attributes/index.md#filter-results) for the field.
-- **Multilingual**: Allows a separate record to be linked per language. Not available for one-to-one relations. If the link has a foreign field, the foreign entity gets one relation per language, for example `Products` and `Products / German`, which can be added to the relationships [layout](../../13.user-interface/02.layouts/index.md) separately.
+- **Multilingual**: Allows a separate record to be linked per language. If the link has a foreign field, the foreign entity gets one relation per language, for example `Products` and `Products / German`, which can be added to the relationships [layout](../../13.user-interface/02.layouts/index.md) separately. For [one-to-one relations](../07.fields-and-relations/index.md#the-owning-field-and-the-mirror-field), the setting is available on the owning field. The foreign entity gets one mirror field per language, and a record can be used once per language.
 - **Default**: A record of the foreign entity that is set by default
 - **Text filter fields**: Fields of the foreign entity that are searched when the link field is used for [searching records](../../../11.search-and-filtering/index.md#searching-in-linked-records), e.g. the name of the linked record. Fields of the String, Text, Email, URL, HTML, Markdown, Integer, Float, Auto-increment, List and Multi-value List types can be selected.
 
