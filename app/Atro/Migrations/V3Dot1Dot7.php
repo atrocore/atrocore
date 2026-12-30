@@ -25,8 +25,10 @@ class V3Dot1Dot7 extends Base
         $fromSchema = $this->getCurrentSchema();
         $toSchema = clone $fromSchema;
 
-        if ($toSchema->hasTable('attribute_type_file') && !$toSchema->getTable('attribute_type_file')->hasColumn('is_multilang')) {
-            $toSchema->getTable('attribute_type_file')->addColumn('is_multilang', 'boolean', ['default' => false, 'notnull' => true]);
+        foreach (['attribute_type_file', 'attribute_type_link'] as $tableName) {
+            if ($toSchema->hasTable($tableName) && !$toSchema->getTable($tableName)->hasColumn('is_multilang')) {
+                $toSchema->getTable($tableName)->addColumn('is_multilang', 'boolean', ['default' => false, 'notnull' => true]);
+            }
         }
 
         foreach ($toSchema->getTables() as $table) {

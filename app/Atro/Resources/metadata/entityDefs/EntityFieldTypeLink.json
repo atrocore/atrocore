@@ -1,5 +1,34 @@
 {
   "fields": {
+    "isMultilang": {
+      "type": "bool",
+      "tooltip": true,
+      "conditionalProperties": {
+        "readOnly": {
+          "conditionGroup": [
+            {
+              "type": "isFalse",
+              "attribute": "customizable"
+            }
+          ]
+        },
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "isEmpty",
+              "attribute": "multilangField"
+            },
+            {
+              "type": "notIn",
+              "attribute": "relationType",
+              "value": [
+                "oneToOne"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "foreignCode": {
       "type": "varchar",
       "view": "views/admin/field-manager/fields/foreign-code",

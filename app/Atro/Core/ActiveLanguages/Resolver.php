@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Atro\Core\ActiveLanguages;
 
-use Atro\Core\AttributeFieldTypes\FileType;
+use Atro\Core\AttributeFieldConverter;
 use Atro\Core\Container;
 use Atro\Core\Utils\Metadata;
 use Atro\Core\Utils\Util;
@@ -47,7 +47,7 @@ class Resolver
                 continue;
             }
 
-            foreach (FileType::getValueSuffixes($defs['type'] ?? null) as $suffix) {
+            foreach (AttributeFieldConverter::getValueSuffixes($defs['type'] ?? null) as $suffix) {
                 $names[] = $field . $suffix;
             }
         }

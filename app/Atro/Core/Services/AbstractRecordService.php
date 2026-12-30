@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Atro\Core\Services;
 
 use Atro\Core\AttributeFieldConverter;
-use Atro\Core\AttributeFieldTypes\FileType;
 use Atro\Core\Container;
 use Atro\Core\ConditionChecker;
 use Atro\Core\EventManager\Event;
@@ -1180,7 +1179,7 @@ abstract class AbstractRecordService extends AbstractService
                 continue;
             }
             $entity->clear($attribute);
-            foreach (FileType::getValueSuffixes($entity->entityDefs['fields'][$attribute]['type'] ?? null) as $suffix) {
+            foreach (AttributeFieldConverter::getValueSuffixes($entity->entityDefs['fields'][$attribute]['type'] ?? null) as $suffix) {
                 $entity->clear($attribute . $suffix);
             }
         }
@@ -1218,7 +1217,7 @@ abstract class AbstractRecordService extends AbstractService
             foreach ($this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'fields'], []) as $fieldName => $fieldData) {
                 if (!empty($fieldData['isMultilang']) && $language !== 'main') {
                     $langField = $fieldName . ucfirst(Util::toCamelCase(strtolower($language)));
-                    foreach (FileType::getValueSuffixes($fieldData['type'] ?? null) as $suffix) {
+                    foreach (AttributeFieldConverter::getValueSuffixes($fieldData['type'] ?? null) as $suffix) {
                         $this->localizeOutputField($entity, $fieldName . $suffix, $langField . $suffix);
                     }
                 }
@@ -1226,7 +1225,7 @@ abstract class AbstractRecordService extends AbstractService
 
             foreach ($this->getMetadata()->get(['entityDefs', $this->getEntityType(), 'fields'], []) as $fieldName => $fieldData) {
                 if (!empty($fieldData['multilangLocale'])) {
-                    foreach (FileType::getValueSuffixes($fieldData['type'] ?? null) as $suffix) {
+                    foreach (AttributeFieldConverter::getValueSuffixes($fieldData['type'] ?? null) as $suffix) {
                         $entity->clear($fieldName . $suffix);
                     }
                 }
@@ -1235,7 +1234,7 @@ abstract class AbstractRecordService extends AbstractService
             if (!empty($attributesDefs = $entity->get('attributesDefs'))) {
                 foreach ($attributesDefs as $attributeName => $attributeData) {
                     if (!empty($attributeData['multilangLocale']) && $language !== 'main') {
-                        foreach (FileType::getValueSuffixes($attributeData['type'] ?? null) as $suffix) {
+                        foreach (AttributeFieldConverter::getValueSuffixes($attributeData['type'] ?? null) as $suffix) {
                             if ($attributeData['multilangLocale'] === $language) {
                                 $this->localizeOutputField($entity, $attributeData['multilangField'] . $suffix, $attributeName . $suffix);
                             }
@@ -1259,7 +1258,7 @@ abstract class AbstractRecordService extends AbstractService
             }
 
             $field = substr($attribute, 0, strlen($attribute) - strlen($suffix));
-            if (empty($fieldsDefs[$field]['isMultilang']) || !in_array($suffix, FileType::getValueSuffixes($fieldsDefs[$field]['type'] ?? null), true)) {
+            if (empty($fieldsDefs[$field]['isMultilang']) || !in_array($suffix, AttributeFieldConverter::getValueSuffixes($fieldsDefs[$field]['type'] ?? null), true)) {
                 continue;
             }
 

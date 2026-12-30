@@ -393,6 +393,10 @@ class EntityField extends ReferenceData
         $this->validateDefaultValue($entity);
         $this->validateModifiedExtended($entity);
 
+        if ($entity->get('type') === 'link' && $entity->get('relationType') === 'oneToOne') {
+            $entity->set('isMultilang', false);
+        }
+
         if (!empty($entity->get('pattern')) && ($entity->isNew() || $entity->isAttributeChanged('pattern'))) {
             if (!RegexUtil::validate($entity->get('pattern'))) {
                 throw new BadRequest(
@@ -902,7 +906,7 @@ class EntityField extends ReferenceData
 
         if (in_array($entity->get('type'), ['link', 'linkMultiple']) && !empty($entity->get('foreignEntityId')) && !empty($entity->get('foreignCode'))) {
             $foreignType = $entity->get('type') === 'link' && $entity->get('relationType') === 'oneToOne' ? 'link' : 'linkMultiple';
-            $this->validateSubtypeNames($entity->get('foreignEntityId'), $entity->get('foreignCode'), $foreignType, false);
+            $this->validateSubtypeNames($entity->get('foreignEntityId'), $entity->get('foreignCode'), $foreignType, $entity->get('type') === 'link' && !empty($entity->get('isMultilang')));
         }
 
         $this->validateColumnNames($entity);
@@ -977,7 +981,7 @@ class EntityField extends ReferenceData
         $hasUnit     = !empty($entity->get('measureId')) && in_array($type, ['int', 'float', 'rangeInt', 'rangeFloat', 'varchar'], true);
         $hasPrefix   = !empty($entity->get('prefixEnabled')) && in_array($type, ['int', 'float', 'varchar'], true);
 
-        $names = $isMultilang ? $this->getDerivedNames($code, $type, true) : [$code];
+        $names = $isMultilang ? $this->getLanguageFieldNames($code) : [$code];
 
         $result = [];
         foreach ($names as $name) {
@@ -1097,20 +1101,27 @@ class EntityField extends ReferenceData
 
     protected function getDerivedNames(string $field, string $type, bool $isMultilang): array
     {
-        $names = [$field];
+        $names = [];
+        foreach ($isMultilang ? $this->getLanguageFieldNames($field) : [$field] as $name) {
+            $names[] = $name;
 
-        if ($type === 'link') {
-            $names[] = $field . 'Id';
-            $names[] = $field . 'Name';
-        } elseif ($type === 'linkMultiple') {
-            $names[] = $field . 'Ids';
-            $names[] = $field . 'Names';
+            if ($type === 'link') {
+                $names[] = $name . 'Id';
+                $names[] = $name . 'Name';
+            } elseif ($type === 'linkMultiple') {
+                $names[] = $name . 'Ids';
+                $names[] = $name . 'Names';
+            }
         }
 
-        if ($isMultilang) {
-            foreach ($this->getConfig()->get('inputLanguageList', []) as $locale) {
-                $names[] = $field . ucfirst(Util::toCamelCase(strtolower($locale)));
-            }
+        return $names;
+    }
+
+    protected function getLanguageFieldNames(string $field): array
+    {
+        $names = [$field];
+        foreach ($this->getConfig()->get('inputLanguageList', []) as $locale) {
+            $names[] = $field . ucfirst(Util::toCamelCase(strtolower($locale)));
         }
 
         return $names;

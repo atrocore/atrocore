@@ -570,6 +570,15 @@ class AttributeFieldConverter
     }
 
 
+    public static function getValueSuffixes(?string $fieldType): array
+    {
+        return match ($fieldType) {
+            'file'  => ['Id', 'Name', 'PathsData'],
+            'link'  => ['Id', 'Name'],
+            default => ['']
+        };
+    }
+
     protected function addForeignNames(array $rows, array $locales): array
     {
         $references = [];
