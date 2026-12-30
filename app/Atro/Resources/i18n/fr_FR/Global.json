@@ -334,6 +334,8 @@
         "Saved": "Enregistré",
         "Error": "Erreur",
         "Select": "Sélectionner",
+        "Link": "Lier",
+        "linkOneWithDetails": "Lier un élément avec détails",
         "Not valid": "Non valide",
         "Please wait...": "Veuillez patienter...",
         "Please wait": "Veuillez patienter",
@@ -1033,7 +1035,7 @@
         "massRestore": "Restauration en masse",
         "removeAttribute": "Supprimer un attribut",
         "compare": "Comparer",
-        "select": "Sélectionner",
+        "select": "Créer une sélection",
         "inheritAllFromParent": "Hériter tout du parent",
         "fillFromChildren": "Remplir à partir des enfants"
     },

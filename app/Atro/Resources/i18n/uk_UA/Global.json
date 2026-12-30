@@ -401,6 +401,8 @@
         "Saved": "Збережено",
         "Error": "Помилка",
         "Select": "Вибрати",
+        "Link": "Зв'язати",
+        "linkOneWithDetails": "Зв'язати один із деталями",
         "Not valid": "Некоректні дані",
         "Please wait...": "Будь ласка, зачекайте...",
         "Please wait": "Будь ласка, зачекайте",
@@ -919,7 +921,7 @@
         "download": "Завантажити",
         "compare": "Порівняти",
         "removeAttribute": "Видалити атрибут",
-        "select": "Виберіть",
+        "select": "Створити виділення",
         "deletePermanently": "Видалити назавжди",
         "inheritAllFromParent": "Успадкувати все від батьківського елементу",
         "fillFromChildren": "Заповнити з дочірніх"

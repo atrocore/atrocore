@@ -483,6 +483,8 @@
     "Saved": "Saved",
     "Error": "Error",
     "Select": "Select",
+    "Link": "Link",
+    "linkOneWithDetails": "Link one with details",
     "Not valid": "Not valid",
     "Please wait...": "Please wait...",
     "Please wait": "Please wait",
@@ -955,7 +957,7 @@
     "download": "Download",
     "compare": "Compare",
     "removeAttribute": "Delete Attribute",
-    "select": "Select",
+    "select": "Create Selection",
     "inheritAllFromParent": "Inherit all from parent",
     "fillFromChildren": "Fill from children"
   },

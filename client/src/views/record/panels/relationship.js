@@ -168,6 +168,7 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
             let canUnlink = true;
             let createButtonItem = null;
             let selectActionItem = null;
+            let linkActionItems = [];
 
             let relationName = this.getMetadata().get(['entityDefs', this.model.urlRoot, 'links', this.link, 'relationName']);
             if (relationName) {
@@ -240,14 +241,28 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
 
                 if (canSelect) {
                     selectActionItem = {
-                        label: 'Select',
+                        label: 'Link',
                         action: this.defs.selectAction || 'selectRelated',
                         data: data,
                         acl: 'edit',
                         aclScope: this.model.name
                     };
+                    linkActionItems.push(selectActionItem);
+
+                    debugger
+                    const relationData = this.getRelationWithDetails();
+                    if (relationData) {
+                        linkActionItems.push({
+                            label: 'linkOneWithDetails',
+                            action: 'linkOneWithDetails',
+                            data: { link: this.link },
+                            acl: 'create',
+                            aclScope: relationData.scope
+                        });
+                    }
+
                     if (!this.isFileTypeRestricted()) {
-                        this.actionList.unshift(selectActionItem);
+                        this.actionList.unshift(...linkActionItems);
                     }
                 }
             }
@@ -298,7 +313,7 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                 });
             }
 
-            if (this.model.urlRoot === 'File' && (createButtonItem || selectActionItem)) {
+            if (this.model.urlRoot === 'File' && (createButtonItem || linkActionItems.length)) {
                 this.listenTo(this.model, 'sync after:save after:inlineEditSave', () => {
                     let changed = false;
                     const restricted = this.isFileTypeRestricted();
@@ -314,13 +329,13 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                         }
                     }
 
-                    if (selectActionItem) {
-                        const included = this.actionList.includes(selectActionItem);
+                    if (linkActionItems.length) {
+                        const included = this.actionList.includes(linkActionItems[0]);
                         if (restricted && included) {
-                            this.actionList = this.actionList.filter(item => item !== selectActionItem);
+                            this.actionList = this.actionList.filter(item => !linkActionItems.includes(item));
                             changed = true;
                         } else if (!restricted && !included) {
-                            this.actionList.unshift(selectActionItem);
+                            this.actionList.unshift(...linkActionItems);
                             changed = true;
                         }
                     }
@@ -943,6 +958,57 @@ Espo.define('views/record/panels/relationship', ['views/record/panels/bottom', '
                         this.afterCreateRelated(link);
                     });
                 });
+            });
+        },
+
+        getRelationWithDetails: function () {
+            const linkDefs = this.model.defs.links?.[this.link] || {};
+            if (!linkDefs.relationName || linkDefs.isAssociateRelation) {
+                return null;
+            }
+
+            const scope = Espo.Utils.upperCaseFirst(linkDefs.relationName);
+            if (this.getMetadata().get(['scopes', scope, 'type']) !== 'Relation') {
+                return null;
+            }
+
+            const fields = this.getMetadata().get(['entityDefs', scope, 'fields']) || {};
+            const hasDetails = Object.values(fields).some(defs => !defs.relationField && !defs.notStorable && !defs.readOnly);
+            if (!hasDetails) {
+                return null;
+            }
+
+            let relationFields = Object.keys(fields).filter(field => fields[field].relationField);
+            if (linkDefs.midKeys?.length === 2) {
+                relationFields = relationFields.filter(field => field + 'Id' === linkDefs.midKeys[1]);
+            } else {
+                relationFields = relationFields.filter(field => this.getMetadata().get(['entityDefs', scope, 'links', field, 'entity']) !== linkDefs.entity);
+            }
+
+            return relationFields.length === 1 ? { scope: scope, field: relationFields[0] } : null;
+        },
+
+        actionLinkOneWithDetails: function (data) {
+            const relationData = this.getRelationWithDetails();
+            if (!relationData) {
+                return;
+            }
+
+            const link = data.link || this.link;
+            const viewName = this.getMetadata().get(['clientDefs', relationData.scope, 'modalViews', 'edit']) || 'views/modals/edit';
+
+            this.notify('Loading...');
+            this.createView('linkOneWithDetails', viewName, {
+                scope: relationData.scope,
+                fullFormDisabled: true,
+                attributes: {
+                    [relationData.field + 'Id']: this.model.id,
+                    [relationData.field + 'Name']: this.getModelTitle(this.model)
+                }
+            }, view => {
+                view.render();
+                view.notify(false);
+                this.listenToOnce(view, 'after:save', () => this.afterCreateRelated(link));
             });
         },
 
