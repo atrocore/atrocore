@@ -43,6 +43,9 @@
       "User": {
         "read": "all"
       },
+      "UserProfile": {
+        "edit": "own"
+      },
       "Locale": {
         "read": "all",
         "edit": "no"
@@ -53,17 +56,80 @@
     "scopeFieldLevel": {
       "User": {
         "gender": false
+      },
+      "UserProfile": {
+        "roles": false,
+        "teams": false
+      },
+      "Job": {
+        "ownerUser": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "type": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "payload": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "pid": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "actionExecution": {
+          "read": "yes",
+          "edit": "no"
+        }
       }
     }
   },
   "strictDefault": {
     "scopeLevel": {
+      "UserProfile": {
+        "edit": "own"
+      },
+      "NotificationProfile": {
+        "read": "all"
+      },
+      "Job": {
+        "read": "own",
+        "create": "yes",
+        "edit": "own"
+      }
     },
     "fieldLevel": {
     },
     "scopeFieldLevel": {
       "User": {
         "gender": false
+      },
+      "UserProfile": {
+        "roles": false,
+        "teams": false
+      },
+      "Job": {
+        "ownerUser": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "type": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "payload": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "pid": {
+          "read": "yes",
+          "edit": "no"
+        },
+        "actionExecution": {
+          "read": "yes",
+          "edit": "no"
+        }
       }
     }
   },
